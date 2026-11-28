@@ -1,29 +1,15 @@
 import { useMemo, useState } from 'react';
-import {
-  ChevronDown,
-  ChevronRight,
-  Layers,
-  CheckCircle2,
-  Clock,
-  Calendar,
-  User,
-  ArrowRight,
-  Maximize2,
-  Minimize2,
-  CheckSquare
-} from 'lucide-react';
-import { typeToken, priorityToken, statusToken, SURFACE } from '../../constants/jiraTokens.js';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { typeToken } from '../../constants/jiraTokens.js';
+import { C } from '../ui/tokens.js';
 import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
 import { getStatusDisplayName } from '../../constants/workConstants.js';
 
-const GRID_COLUMNS = 'minmax(320px, 1fr) 130px 160px 150px 90px';
+const GRID_COLUMNS = 'minmax(320px, 1fr) 130px 160px 150px 80px';
 
 export default function BoardListView({
   cards = [],
   onSelectItem,
-  canTransition = false,
-  onReload,
-  projectId,
   isBusiness = false,
 }) {
   const [collapsedIds, setCollapsedIds] = useState(new Set());
@@ -124,284 +110,102 @@ export default function BoardListView({
       orphanTasks: standalone,
       totalItemsCount: cards.length,
     };
-  }, [cards]);
+  }, [cards, isBusiness]);
 
   if (cards.length === 0) {
     return (
-      <div
-        style={{
-          padding: '48px 24px',
-          textAlign: 'center',
-          backgroundColor: '#FFFFFF',
-          borderRadius: 8,
-          border: `1px solid ${SURFACE.border}`,
-          color: SURFACE.textMuted,
-          fontSize: 13,
-        }}
-      >
+      <div role="status" style={{ padding: '16px 0', color: C.muted, fontSize: 13 }}>
         Không có công việc nào phù hợp với bộ lọc hiện tại.
       </div>
     );
   }
 
+  const groupLabel = isBusiness ? 'Giai đoạn' : 'Hạng mục lớn';
+
   return (
-    <div
-      style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: 8,
-        border: `1px solid ${SURFACE.border}`,
-        overflow: 'hidden',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-      }}
-    >
-      {/* ─── Toolbar Danh sách ─── */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '10px 16px',
-          backgroundColor: '#F8FAFC',
-          borderBottom: `1px solid ${SURFACE.border}`,
-          fontSize: 12,
-          color: SURFACE.textMuted,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontWeight: 600, color: SURFACE.text }}>
-            Cấu trúc phân cấp công việc ({totalItemsCount} mục)
+    <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, overflowX: 'auto' }}>
+      <style>{`
+        .bl-row{display:grid;grid-template-columns:${GRID_COLUMNS};align-items:center;min-height:40px;padding:4px 16px;border-top:1px solid ${C.divider};cursor:pointer}
+        .bl-row:hover{background:#F4F4F7}
+        .bl-row:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
+        .bl-row.group{background:#FAFAFB;min-height:44px}
+        .bl-row.static{cursor:default}.bl-row.static:hover{background:#FAFAFB}
+        .bl-tg{width:24px;height:24px;border:0;border-radius:4px;background:transparent;color:${C.muted};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+        .bl-tg:hover{background:#ECECEF}
+        .bl-tg:focus-visible,.bl-tool:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
+        .bl-tool{border:0;background:none;padding:4px 8px;border-radius:6px;color:${C.accent};font:13px Inter,system-ui,sans-serif;cursor:pointer}
+        .bl-tool:hover{background:#F4F4F7}
+      `}</style>
+      <div style={{ minWidth: 820 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px', fontSize: 12, color: C.muted }}>
+          <span style={{ flex: 1 }}>
+            {totalItemsCount} mục · {epicTree.length} {groupLabel.toLowerCase()}
           </span>
-          <span style={{ color: '#CBD5E1' }}>|</span>
-          <span>{epicTree.length} {isBusiness ? 'Giai đoạn' : 'Hạng mục lớn'}</span>
+          <button type="button" className="bl-tool" onClick={expandAll}>Mở rộng tất cả</button>
+          <button type="button" className="bl-tool" onClick={collapseAll}>Thu gọn tất cả</button>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button
-            onClick={expandAll}
-            style={toolBtn}
-            title="Mở rộng tất cả các nhánh"
-          >
-            <Maximize2 size={12} /> Mở rộng
-          </button>
-          <button
-            onClick={collapseAll}
-            style={toolBtn}
-            title="Thu gọn tất cả các nhánh"
-          >
-            <Minimize2 size={12} /> Thu gọn
-          </button>
+        <div className="bl-row static" style={{ minHeight: 32, fontSize: 12, color: C.muted, background: 'transparent' }}>
+          <div>{isBusiness ? 'Công việc / Giai đoạn' : 'Công việc / Hạng mục'}</div>
+          <div>Trạng thái</div>
+          <div>Người thực hiện</div>
+          <div>Hạn chót</div>
+          <div style={{ textAlign: 'right' }}>Ước lượng</div>
         </div>
-      </div>
 
-      {/* ─── Header Các Cột ─── */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: GRID_COLUMNS,
-          padding: '8px 16px',
-          backgroundColor: '#F1F5F9',
-          borderBottom: `1px solid ${SURFACE.border}`,
-          fontSize: 11,
-          fontWeight: 700,
-          color: '#475569',
-          textTransform: 'uppercase',
-          letterSpacing: '0.04em',
-        }}
-      >
-        <div>{isBusiness ? 'Công việc / Giai đoạn' : 'Công việc / Hạng mục'}</div>
-        <div>Trạng thái</div>
-        <div>Người thực hiện</div>
-        <div>Thời gian đến hạn</div>
-        <div style={{ textAlign: 'right' }}>Ước lượng</div>
-      </div>
-
-      {/* ─── Thân Danh Sách: Cây Phân Cấp ─── */}
-      <div style={{ divideY: '1px solid #F1F5F9' }}>
-        {/* Render từng Hạng mục lớn (Epic) */}
         {epicTree.map((epic) => {
           const isCollapsed = collapsedIds.has(epic.id);
           const tasks = epic.tasks || [];
           const totalTasks = tasks.length;
           const doneTasks = tasks.filter((t) => t.statusCategory === 'DONE').length;
-          const percent = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
           const epicDueDate = epic.dueDate || (tasks.length > 0
             ? tasks.map((t) => t.dueDate).filter(Boolean).sort().reverse()[0]
             : null);
+          const open = () => !epic.isVirtual && onSelectItem?.(epic.id);
 
           return (
-            <div key={epic.id} style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
-              {/* ─── LEVEL 1: Hạng mục lớn (Epic Row) ─── */}
+            <div key={epic.id}>
               <div
-                onClick={() => !epic.isVirtual && onSelectItem?.(epic.id)}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: GRID_COLUMNS,
-                  alignItems: 'center',
-                  padding: '9px 16px 9px 12px',
-                  backgroundColor: '#FAF5FF',
-                  borderLeft: `4px solid ${epic.typeColor || '#8B5CF6'}`,
-                  cursor: epic.isVirtual ? 'default' : 'pointer',
-                  transition: 'background-color 0.15s ease',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F5EDFD')}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FAF5FF')}
+                className={`bl-row group${epic.isVirtual ? ' static' : ''}`}
+                role={epic.isVirtual ? undefined : 'button'}
+                tabIndex={epic.isVirtual ? undefined : 0}
+                onClick={open}
+                onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && open()}
               >
-                {/* Cột 1: Expand icon + Epic icon + Code + Summary + Progress */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, paddingRight: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, paddingRight: 12 }}>
                   <button
                     type="button"
+                    className="bl-tg"
+                    aria-expanded={!isCollapsed}
+                    aria-label={`${isCollapsed ? 'Mở' : 'Thu gọn'} ${epic.code}`}
                     onClick={(e) => toggleCollapse(epic.id, e)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#7E22CE',
-                      cursor: 'pointer',
-                      padding: 2,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: 4,
-                    }}
                   >
-                    {isCollapsed ? <ChevronRight size={15} /> : <ChevronDown size={15} />}
+                    {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
                   </button>
-
-                  {/* Icon Epic */}
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontSize: 10,
-                      fontWeight: 700,
-                      color: '#7E22CE',
-                      backgroundColor: '#F3E8FF',
-                      border: '1px solid #E9D5FF',
-                      padding: '2px 6px',
-                      borderRadius: 4,
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Layers size={11} /> {isBusiness ? 'GIAI ĐOẠN' : 'HẠNG MỤC LỚN'}
-                  </span>
-
-                  {/* Mã code */}
-                  <span
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: '#6B21A8',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {epic.code}
-                  </span>
-
-                  {/* Tên tóm tắt */}
-                  <span
-                    title={epic.summary}
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                      color: '#0F172A',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      flex: 1,
-                    }}
-                  >
-                    {epic.summary}
-                  </span>
-
-                  {/* Tiến độ hoàn thành */}
+                  <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: epic.typeColor || '#8B5CF6', flexShrink: 0 }} />
+                  <span style={{ fontSize: 12, color: C.muted, flexShrink: 0 }}>{epic.code}</span>
+                  <span title={epic.summary} style={ellipsis(500)}>{epic.summary}</span>
                   {totalTasks > 0 && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        flexShrink: 0,
-                        fontSize: 11,
-                        color: '#6B21A8',
-                        fontWeight: 600,
-                      }}
-                      title={`${doneTasks}/${totalTasks} công việc đã xong (${percent}%)`}
-                    >
-                      <div
-                        style={{
-                          width: 44,
-                          height: 5,
-                          borderRadius: 3,
-                          backgroundColor: '#E9D5FF',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: `${percent}%`,
-                            height: '100%',
-                            backgroundColor: '#10B981',
-                            borderRadius: 3,
-                          }}
-                        />
-                      </div>
-                      <span>{doneTasks}/{totalTasks}</span>
-                    </div>
+                    <span style={{ fontSize: 12, color: C.muted, flexShrink: 0 }} title={`${doneTasks}/${totalTasks} công việc đã xong`}>
+                      {doneTasks}/{totalTasks} xong
+                    </span>
                   )}
                 </div>
-
-                {/* Cột 2: Trạng thái */}
-                <div>
-                  {epic.statusName ? (
-                    <StatusBadge statusName={epic.statusName} category={epic.statusCategory} />
-                  ) : (
-                    <span style={{ fontSize: 11, color: '#94A3B8' }}>—</span>
-                  )}
-                </div>
-
-                {/* Cột 3: Người thực hiện */}
-                <div>
-                  <AssigneeCell name={epic.assigneeName} />
-                </div>
-
-                {/* Cột 4: Thời gian đến hạn */}
-                <div>
-                  <DueDateCell
-                    dueDate={epicDueDate}
-                    isOverdue={epic.isOverdue}
-                    isDone={epic.statusCategory === 'DONE'}
-                  />
-                </div>
-
-                {/* Cột 5: Ước lượng */}
-                <div style={{ textAlign: 'right', fontSize: 12, fontWeight: 600, color: '#64748B' }}>
-                  {epic.storyPoints != null ? `${epic.storyPoints} SP` : '—'}
-                </div>
+                <div>{epic.statusName ? <StatusCell statusName={epic.statusName} category={epic.statusCategory} /> : <Dash />}</div>
+                <div><AssigneeCell name={epic.assigneeName} /></div>
+                <div><DueDateCell dueDate={epicDueDate} isOverdue={epic.isOverdue} isDone={epic.statusCategory === 'DONE'} /></div>
+                <div style={{ textAlign: 'right', fontSize: 12, color: C.muted }}>{epic.storyPoints != null ? `${epic.storyPoints} điểm` : '—'}</div>
               </div>
 
-              {/* ─── LEVEL 2: Các công việc thuộc Hạng mục lớn (LÙI 1 CHÚT) ─── */}
               {!isCollapsed && (
-                <div style={{ backgroundColor: '#FFFFFF' }}>
+                <div>
                   {tasks.length === 0 ? (
-                    <div
-                      style={{
-                        padding: '8px 16px 8px 46px',
-                        fontSize: 12,
-                        color: '#94A3B8',
-                        fontStyle: 'italic',
-                      }}
-                    >
-                      Chưa có công việc nào trong chu kỳ thuộc ${isBusiness ? 'giai đoạn' : 'hạng mục lớn'} này.
+                    <div style={{ padding: '8px 16px 8px 46px', fontSize: 12, color: C.muted, borderTop: `1px solid ${C.divider}` }}>
+                      Chưa có công việc nào thuộc {groupLabel.toLowerCase()} này.
                     </div>
                   ) : (
                     tasks.map((task) => (
-                      <TaskTreeRow
-                        key={task.id}
-                        task={task}
-                        collapsedIds={collapsedIds}
-                        toggleCollapse={toggleCollapse}
-                        onSelectItem={onSelectItem}
-                      />
+                      <TaskTreeRow key={task.id} task={task} collapsedIds={collapsedIds} toggleCollapse={toggleCollapse} onSelectItem={onSelectItem} />
                     ))
                   )}
                 </div>
@@ -410,31 +214,13 @@ export default function BoardListView({
           );
         })}
 
-        {/* ─── Render các công việc độc lập (Không thuộc Epic nào) ─── */}
         {orphanTasks.length > 0 && (
-          <div style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
-            <div
-              style={{
-                padding: '8px 16px',
-                backgroundColor: '#F8FAFC',
-                borderLeft: '4px solid #94A3B8',
-                fontSize: 11,
-                fontWeight: 700,
-                color: '#64748B',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-              }}
-            >
-              Công việc độc lập ({orphanTasks.length})
+          <div>
+            <div className="bl-row group static" style={{ fontSize: 12, color: C.muted }}>
+              <div style={{ gridColumn: '1 / -1' }}>Công việc độc lập ({orphanTasks.length})</div>
             </div>
             {orphanTasks.map((task) => (
-              <TaskTreeRow
-                key={task.id}
-                task={task}
-                collapsedIds={collapsedIds}
-                toggleCollapse={toggleCollapse}
-                onSelectItem={onSelectItem}
-              />
+              <TaskTreeRow key={task.id} task={task} collapsedIds={collapsedIds} toggleCollapse={toggleCollapse} onSelectItem={onSelectItem} />
             ))}
           </div>
         )}
@@ -443,9 +229,13 @@ export default function BoardListView({
   );
 }
 
-/**
- * Row hiển thị một Công việc (Task/Story/Bug - Level 2) kèm các công việc con (Subtasks - Level 3)
- */
+const ellipsis = (weight = 400) => ({
+  fontSize: 13, fontWeight: weight, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0,
+});
+
+const Dash = () => <span style={{ fontSize: 12, color: C.muted }}>—</span>;
+
+/** Một công việc (cấp 2) kèm các công việc con (cấp 1) thụt vào. */
 function TaskTreeRow({ task, collapsedIds, toggleCollapse, onSelectItem }) {
   const subtasks = task.subtasks || [];
   const hasSubtasks = subtasks.length > 0;
@@ -455,253 +245,65 @@ function TaskTreeRow({ task, collapsedIds, toggleCollapse, onSelectItem }) {
 
   return (
     <div>
-      {/* ─── LEVEL 2: Công việc (Lùi 36px) ─── */}
       <div
+        className="bl-row"
+        role="button"
+        tabIndex={0}
         onClick={() => onSelectItem?.(task.id)}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: GRID_COLUMNS,
-          alignItems: 'center',
-          padding: '8px 16px 8px 36px', // Lùi 1 chút dưới Hạng mục lớn
-          borderBottom: '1px solid #F1F5F9',
-          cursor: 'pointer',
-          backgroundColor: '#FFFFFF',
-          transition: 'background-color 0.15s ease',
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
-        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
+        onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && onSelectItem?.(task.id)}
+        style={{ paddingLeft: 36 }}
       >
-        {/* Cột 1: Nhánh cây + Expand + Loại icon + Mã + Tên */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, paddingRight: 12 }}>
-          {/* Ký hiệu nhánh cây */}
-          <span
-            style={{
-              color: '#94A3B8',
-              fontSize: 13,
-              fontWeight: 700,
-              userSelect: 'none',
-              flexShrink: 0,
-            }}
-          >
-            ↳
-          </span>
-
-          {/* Nút collapse nếu có subtasks */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, paddingRight: 12 }}>
           {hasSubtasks ? (
             <button
               type="button"
+              className="bl-tg"
+              aria-expanded={!isCollapsed}
+              aria-label={`${isCollapsed ? 'Mở' : 'Thu gọn'} việc con của ${task.code}`}
               onClick={(e) => toggleCollapse(task.id, e)}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#64748B',
-                cursor: 'pointer',
-                padding: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
             >
               {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
             </button>
           ) : (
-            <span style={{ width: 14 }} />
+            <span style={{ width: 24, flexShrink: 0 }} />
           )}
-
-          {/* Icon loại công việc */}
-          <span
-            title={type.label}
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 3,
-              backgroundColor: task.typeColor || type.color,
-              display: 'inline-block',
-              flexShrink: 0,
-            }}
-          />
-
-          {/* Mã công việc */}
-          <span
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              color: SURFACE.textMuted,
-              flexShrink: 0,
-              minWidth: 70,
-              textDecoration: isDone ? 'line-through' : 'none',
-            }}
-          >
-            {task.code}
-          </span>
-
-          {/* Tiêu đề */}
-          <span
-            title={task.summary}
-            style={{
-              fontSize: 13,
-              color: SURFACE.text,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              flex: 1,
-              fontWeight: 500,
-              textDecoration: isDone ? 'line-through' : 'none',
-            }}
-          >
-            {task.summary}
-          </span>
-
-          {/* Huy hiệu số lượng subtasks */}
+          <span title={type.label} aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: task.typeColor || type.color, flexShrink: 0 }} />
+          <span style={{ fontSize: 12, color: C.muted, flexShrink: 0, minWidth: 64, textDecoration: isDone ? 'line-through' : 'none' }}>{task.code}</span>
+          <span title={task.summary} style={{ ...ellipsis(), color: isDone ? C.muted : C.text, textDecoration: isDone ? 'line-through' : 'none' }}>{task.summary}</span>
           {hasSubtasks && (
-            <span
-              style={{
-                fontSize: 10,
-                color: '#64748B',
-                backgroundColor: '#F1F5F9',
-                padding: '1px 5px',
-                borderRadius: 4,
-                flexShrink: 0,
-                fontWeight: 600,
-              }}
-            >
-              {subtasks.filter((s) => s.statusCategory === 'DONE').length}/{subtasks.length} con
+            <span style={{ fontSize: 12, color: C.muted, flexShrink: 0 }}>
+              {subtasks.filter((s) => s.statusCategory === 'DONE').length}/{subtasks.length} việc con
             </span>
           )}
         </div>
-
-        {/* Cột 2: Trạng thái */}
-        <div>
-          <StatusBadge statusName={task.statusName} category={task.statusCategory} />
-        </div>
-
-        {/* Cột 3: Người thực hiện */}
-        <div>
-          <AssigneeCell name={task.assigneeName} />
-        </div>
-
-        {/* Cột 4: Thời gian đến hạn */}
-        <div>
-          <DueDateCell
-            dueDate={task.dueDate}
-            isOverdue={task.isOverdue}
-            isDone={task.statusCategory === 'DONE'}
-          />
-        </div>
-
-        {/* Cột 5: Ước lượng */}
-        <div style={{ textAlign: 'right', fontSize: 12, fontWeight: 600, color: '#64748B' }}>
-          {task.storyPoints != null ? `${task.storyPoints} SP` : '—'}
-        </div>
+        <div><StatusCell statusName={task.statusName} category={task.statusCategory} /></div>
+        <div><AssigneeCell name={task.assigneeName} /></div>
+        <div><DueDateCell dueDate={task.dueDate} isOverdue={task.isOverdue} isDone={isDone} /></div>
+        <div style={{ textAlign: 'right', fontSize: 12, color: C.muted }}>{task.storyPoints != null ? `${task.storyPoints} điểm` : '—'}</div>
       </div>
 
-      {/* ─── LEVEL 3: Các công việc con (Subtasks - LÙI TIẾP 1 CHÚT: 68px) ─── */}
       {!isCollapsed &&
         subtasks.map((sub) => {
           const subDone = sub.statusCategory === 'DONE';
-          const subType = typeToken(sub.typeCode, sub.typeName);
-
           return (
             <div
               key={sub.id}
+              className="bl-row"
+              role="button"
+              tabIndex={0}
               onClick={() => onSelectItem?.(sub.id)}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: GRID_COLUMNS,
-                alignItems: 'center',
-                padding: '7px 16px 7px 68px', // Lùi sâu hơn cho công việc con
-                borderBottom: '1px solid #F8FAFC',
-                backgroundColor: '#FAFAFC',
-                cursor: 'pointer',
-                transition: 'background-color 0.15s ease',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F1F5F9')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FAFAFC')}
+              onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && onSelectItem?.(sub.id)}
+              style={{ paddingLeft: 68 }}
             >
-              {/* Cột 1: Ký hiệu nhánh ↳ + Icon subtask + Code + Summary */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, paddingRight: 12 }}>
-                <span
-                  style={{
-                    color: '#0284C7',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    userSelect: 'none',
-                    flexShrink: 0,
-                  }}
-                >
-                  ↳
-                </span>
-
-                <span
-                  title={subType.label}
-                  style={{
-                    width: 14,
-                    height: 14,
-                    borderRadius: 3,
-                    backgroundColor: sub.typeColor || '#0284C7',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    color: '#FFFFFF',
-                  }}
-                >
-                  <CheckSquare size={10} />
-                </span>
-
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 600,
-                    color: SURFACE.textMuted,
-                    flexShrink: 0,
-                    minWidth: 70,
-                    textDecoration: subDone ? 'line-through' : 'none',
-                  }}
-                >
-                  {sub.code}
-                </span>
-
-                <span
-                  title={sub.summary}
-                  style={{
-                    fontSize: 12,
-                    color: subDone ? '#94A3B8' : '#334155',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    flex: 1,
-                    textDecoration: subDone ? 'line-through' : 'none',
-                  }}
-                >
-                  {sub.summary}
-                </span>
+                <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: sub.typeColor || '#0284C7', flexShrink: 0 }} />
+                <span style={{ fontSize: 12, color: C.muted, flexShrink: 0, minWidth: 64, textDecoration: subDone ? 'line-through' : 'none' }}>{sub.code}</span>
+                <span title={sub.summary} style={{ ...ellipsis(), fontSize: 12, color: subDone ? C.muted : C.textSoft, textDecoration: subDone ? 'line-through' : 'none' }}>{sub.summary}</span>
               </div>
-
-              {/* Cột 2: Trạng thái */}
-              <div>
-                <StatusBadge statusName={sub.statusName} category={sub.statusCategory} isSmall />
-              </div>
-
-              {/* Cột 3: Người thực hiện */}
-              <div>
-                <AssigneeCell name={sub.assigneeName} isSmall />
-              </div>
-
-              {/* Cột 4: Thời gian đến hạn */}
-              <div>
-                <DueDateCell
-                  dueDate={sub.dueDate}
-                  isOverdue={sub.isOverdue}
-                  isDone={sub.statusCategory === 'DONE'}
-                  isSmall
-                />
-              </div>
-
-              {/* Cột 5: Ước lượng */}
-              <div style={{ textAlign: 'right', fontSize: 11, color: '#94A3B8' }}>
-                {sub.storyPoints != null ? `${sub.storyPoints} SP` : '—'}
-              </div>
+              <div><StatusCell statusName={sub.statusName} category={sub.statusCategory} /></div>
+              <div><AssigneeCell name={sub.assigneeName} isSmall /></div>
+              <div><DueDateCell dueDate={sub.dueDate} isOverdue={sub.isOverdue} isDone={subDone} /></div>
+              <div style={{ textAlign: 'right', fontSize: 12, color: C.muted }}>{sub.storyPoints != null ? `${sub.storyPoints} điểm` : '—'}</div>
             </div>
           );
         })}
@@ -709,175 +311,66 @@ function TaskTreeRow({ task, collapsedIds, toggleCollapse, onSelectItem }) {
   );
 }
 
-function StatusBadge({ statusName, category, isSmall = false }) {
-  const token = statusToken(category);
+const STATUS_DOT = { TODO: C.idle, IN_PROGRESS: C.accent, DONE: C.ok };
+
+/** Trạng thái: chấm 6px + chữ 12px (theo nhóm trạng thái). */
+function StatusCell({ statusName, category }) {
+  if (!statusName) return <Dash />;
   return (
-    <span
-      style={{
-        display: 'inline-block',
-        padding: isSmall ? '1px 6px' : '2px 8px',
-        borderRadius: 4,
-        fontSize: isSmall ? 10 : 11,
-        fontWeight: 700,
-        textTransform: 'uppercase',
-        backgroundColor: token.bg,
-        color: token.text,
-        border: `1px solid ${token.border || 'transparent'}`,
-        whiteSpace: 'nowrap',
-      }}
-    >
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: C.textSoft, whiteSpace: 'nowrap' }}>
+      <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_DOT[category] || C.idle }} />
       {getStatusDisplayName(statusName)}
     </span>
   );
 }
 
 function AssigneeCell({ name, isSmall = false }) {
-  if (!name) {
-    return <span style={{ fontSize: 12, color: '#94A3B8', fontStyle: 'italic' }}>Chưa phân công</span>;
-  }
+  if (!name) return <span style={{ fontSize: 12, color: C.muted }}>Chưa phân công</span>;
   const color = getAvatarColor(name);
-  const initials = getInitials(name);
-
+  const size = isSmall ? 18 : 22;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <span
+        aria-hidden="true"
         style={{
-          width: isSmall ? 18 : 22,
-          height: isSmall ? 18 : 22,
-          borderRadius: '50%',
-          backgroundColor: color.bg,
-          color: color.text,
-          fontSize: isSmall ? 9 : 10,
-          fontWeight: 700,
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
+          width: size, height: size, borderRadius: '50%', backgroundColor: color.bg, color: color.text,
+          fontSize: 10, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}
       >
-        {initials}
+        {getInitials(name)}
       </span>
-      <span
-        title={name}
-        style={{
-          fontSize: isSmall ? 11 : 12,
-          color: SURFACE.text,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          maxWidth: 130,
-        }}
-      >
+      <span title={name} style={{ fontSize: 12, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 120 }}>
         {name}
       </span>
     </div>
   );
 }
 
-const toolBtn = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 4,
-  padding: '4px 8px',
-  borderRadius: 4,
-  border: '1px solid #CBD5E1',
-  backgroundColor: '#FFFFFF',
-  color: '#475569',
-  fontSize: 11,
-  fontWeight: 600,
-  cursor: 'pointer',
-};
-
 function formatDueDate(dateStr) {
   if (!dateStr) return null;
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return null;
-
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const year = d.getFullYear();
-
-  return `${day}/${month}/${year}`;
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
 
-function DueDateCell({ dueDate, isOverdue = false, isDone = false, isSmall = false }) {
-  if (!dueDate) {
-    return <span style={{ fontSize: isSmall ? 11 : 12, color: '#94A3B8' }}>—</span>;
-  }
-
+/** Hạn chót: chữ đỏ khi quá hạn, kèm nhãn chữ "Quá hạn" / "Hôm nay" / "Ngày mai" (không chỉ dựa vào màu). */
+function DueDateCell({ dueDate, isOverdue = false, isDone = false }) {
   const formatted = formatDueDate(dueDate);
-  if (!formatted) {
-    return <span style={{ fontSize: isSmall ? 11 : 12, color: '#94A3B8' }}>—</span>;
-  }
+  if (!formatted) return <Dash />;
 
-  // So sánh ngày hôm nay để nhận diện quá hạn / hôm nay / ngày mai
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const target = new Date(dueDate);
   target.setHours(0, 0, 0, 0);
-
-  const diffTime = target.getTime() - today.getTime();
-  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+  const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
 
   const overdue = !isDone && (isOverdue || diffDays < 0);
-  const isToday = !isDone && diffDays === 0;
-  const isTomorrow = !isDone && diffDays === 1;
-
-  let textColor = '#475569';
-  let bgColor = 'transparent';
-  let badgeText = null;
-
-  if (isDone) {
-    textColor = '#94A3B8';
-  } else if (overdue) {
-    textColor = '#DC2626';
-    bgColor = '#FEF2F2';
-    badgeText = 'Quá hạn';
-  } else if (isToday) {
-    textColor = '#D97706';
-    bgColor = '#FFFBEB';
-    badgeText = 'Hôm nay';
-  } else if (isTomorrow) {
-    textColor = '#2563EB';
-    bgColor = '#EFF6FF';
-    badgeText = 'Ngày mai';
-  }
+  const note = isDone ? null : overdue ? 'Quá hạn' : diffDays === 0 ? 'Hôm nay' : diffDays === 1 ? 'Ngày mai' : null;
 
   return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 4,
-          fontSize: isSmall ? 11 : 12,
-          fontWeight: overdue || isToday ? 600 : 500,
-          color: textColor,
-          backgroundColor: bgColor,
-          padding: bgColor !== 'transparent' ? '1px 6px' : '0',
-          borderRadius: 4,
-          border: overdue ? '1px solid #FECACA' : isToday ? '1px solid #FDE68A' : 'none',
-        }}
-        title={`Hạn chót: ${formatted}${overdue ? ' (Đã quá hạn)' : ''}`}
-      >
-        <Calendar size={isSmall ? 11 : 12} />
-        <span>{formatted}</span>
-      </span>
-      {badgeText && !isSmall && (
-        <span
-          style={{
-            fontSize: 9,
-            fontWeight: 700,
-            padding: '1px 5px',
-            borderRadius: 3,
-            backgroundColor: overdue ? '#EF4444' : isToday ? '#F59E0B' : '#3B82F6',
-            color: '#FFFFFF',
-            letterSpacing: '0.02em',
-          }}
-        >
-          {badgeText}
-        </span>
-      )}
-    </div>
+    <span title={`Hạn chót: ${formatted}${overdue ? ' (đã quá hạn)' : ''}`} style={{ fontSize: 12, color: overdue ? C.danger : isDone ? C.muted : C.textSoft, whiteSpace: 'nowrap' }}>
+      {formatted}
+      {note && <span style={{ marginLeft: 6, color: overdue ? C.danger : C.muted }}>{note}</span>}
+    </span>
   );
 }
