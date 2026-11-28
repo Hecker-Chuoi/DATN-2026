@@ -79,11 +79,11 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
         <div
           style={{
             padding: '18px 24px',
-            borderBottom: '1px solid #F1F5F9',
+            borderBottom: '1px solid #F0F0F3',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#FEF2F2',
+            backgroundColor: '#FDF6F5',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -92,20 +92,20 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
                 width: 34,
                 height: 34,
                 borderRadius: 8,
-                backgroundColor: '#FEE2E2',
+                backgroundColor: '#F3D6D3',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#EF4444',
+                color: '#B42318',
               }}
             >
               <Trash2 size={18} />
             </div>
             <div>
-              <h3 style={{ fontSize: 16, fontWeight: 700, color: '#991B1B', margin: 0 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 600, color: '#991B1B', margin: 0 }}>
                 Xóa dự án
               </h3>
-              <span style={{ fontSize: 12, color: '#B91C1C' }}>
+              <span style={{ fontSize: 12, color: '#B42318' }}>
                 Chuyển vào thùng rác tạm thời
               </span>
             </div>
@@ -157,11 +157,11 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
                 display: 'block',
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#334155',
+                color: '#3C3F45',
                 marginBottom: 6,
               }}
             >
-              Để xác nhận, vui lòng nhập mã dự án <span style={{ color: '#EF4444', fontWeight: 700 }}>{project.key}</span>:
+              Để xác nhận, vui lòng nhập mã dự án <span style={{ color: '#B42318', fontWeight: 600 }}>{project.key}</span>:
             </label>
             <input
               type="text"
@@ -174,7 +174,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: 6,
-                border: isMatch ? '1px solid #10B981' : '1px solid #CBD5E1',
+                border: isMatch ? '1px solid #10B981' : '1px solid #DCDCE1',
                 fontSize: 13,
                 outline: 'none',
                 boxSizing: 'border-box',
@@ -183,7 +183,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
               }}
             />
             {confirmInput && !isMatch && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 4, fontSize: 11, color: '#EF4444' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 4, fontSize: 11, color: '#B42318' }}>
                 <AlertCircle size={12} />
                 <span>Mã xác nhận chưa chính xác</span>
               </div>
@@ -199,9 +199,9 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
               style={{
                 padding: '9px 16px',
                 borderRadius: 6,
-                border: '1px solid #E2E8F0',
+                border: '1px solid #E6E6EA',
                 backgroundColor: '#FFFFFF',
-                color: '#475569',
+                color: '#3C3F45',
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: isDeleting ? 'not-allowed' : 'pointer',
@@ -216,7 +216,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
                 padding: '9px 18px',
                 borderRadius: 6,
                 border: 'none',
-                backgroundColor: isMatch ? '#EF4444' : '#FCA5A5',
+                backgroundColor: isMatch ? '#B42318' : '#FCA5A5',
                 color: '#FFFFFF',
                 fontSize: 13,
                 fontWeight: 600,

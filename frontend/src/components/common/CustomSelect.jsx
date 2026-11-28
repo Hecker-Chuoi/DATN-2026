@@ -120,8 +120,8 @@ export default function CustomSelect({
           justifyContent: 'space-between',
           padding: '7px 12px',
           borderRadius: 8,
-          border: `1px solid ${isOpen ? '#2563EB' : '#CBD5E1'}`,
-          backgroundColor: disabled ? '#F8FAFC' : '#FFFFFF',
+          border: `1px solid ${isOpen ? '#2563EB' : '#DCDCE1'}`,
+          backgroundColor: disabled ? '#FAFAFB' : '#FFFFFF',
           cursor: disabled ? 'not-allowed' : 'pointer',
           outline: 'none',
           boxSizing: 'border-box',
@@ -138,7 +138,7 @@ export default function CustomSelect({
                 style={{
                   fontSize: 13,
                   fontWeight: 600,
-                  color: '#0F172A',
+                  color: '#1B1B1F',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
                   overflow: 'hidden',
@@ -149,13 +149,13 @@ export default function CustomSelect({
               {selectedOption.badge}
             </div>
           ) : (
-            <span style={{ fontSize: 13, color: '#94A3B8' }}>{placeholder}</span>
+            <span style={{ fontSize: 13, color: '#6B6F76' }}>{placeholder}</span>
           )}
         </div>
 
         <ChevronDown
           size={16}
-          color="#64748B"
+          color="#6B6F76"
           style={{
             transform: isOpen ? 'rotate(180deg)' : 'none',
             transition: 'transform 0.15s ease',
@@ -175,7 +175,7 @@ export default function CustomSelect({
             visibility: 'hidden',
             backgroundColor: '#FFFFFF',
             borderRadius: 8,
-            border: '1px solid #E2E8F0',
+            border: '1px solid #E6E6EA',
             boxShadow: 'none',
             zIndex: MENU_Z_INDEX,
             overflow: 'hidden',
@@ -188,14 +188,14 @@ export default function CustomSelect({
             <div
               style={{
                 padding: '8px 10px',
-                borderBottom: '1px solid #F1F5F9',
+                borderBottom: '1px solid #F0F0F3',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
                 backgroundColor: '#FAFAFA',
               }}
             >
-              <Search size={13} color="#94A3B8" />
+              <Search size={13} color="#6B6F76" />
               <input
                 type="text"
                 value={searchTerm}
@@ -207,7 +207,7 @@ export default function CustomSelect({
                   outline: 'none',
                   fontSize: 12,
                   width: '100%',
-                  color: '#0F172A',
+                  color: '#1B1B1F',
                   backgroundColor: 'transparent',
                 }}
               />
@@ -215,7 +215,7 @@ export default function CustomSelect({
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, color: '#94A3B8' }}
+                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, color: '#6B6F76' }}
                 >
                   <X size={12} />
                 </button>
@@ -226,7 +226,7 @@ export default function CustomSelect({
           {/* Danh sách options */}
           <div style={{ maxHeight: 240, overflowY: 'auto', padding: 4 }}>
             {filteredOptions.length === 0 ? (
-              <div style={{ padding: '12px 14px', fontSize: 13, color: '#94A3B8', textAlign: 'center' }}>
+              <div style={{ padding: '12px 14px', fontSize: 13, color: '#6B6F76', textAlign: 'center' }}>
                 Không tìm thấy kết quả
               </div>
             ) : (
@@ -249,15 +249,15 @@ export default function CustomSelect({
                       padding: '8px 10px',
                       borderRadius: 6,
                       cursor: opt.disabled ? 'not-allowed' : 'pointer',
-                      backgroundColor: isSelected ? '#EFF6FF' : 'transparent',
-                      color: isSelected ? '#1D4ED8' : opt.disabled ? '#94A3B8' : '#1E293B',
+                      backgroundColor: isSelected ? '#F4F5FB' : 'transparent',
+                      color: isSelected ? '#1D4ED8' : opt.disabled ? '#6B6F76' : '#1B1B1F',
                       fontSize: 13,
                       transition: 'background-color 0.1s ease',
                       gap: 8,
                     }}
                     onMouseEnter={(e) => {
                       if (!isSelected && !opt.disabled) {
-                        e.currentTarget.style.backgroundColor = '#F8FAFC';
+                        e.currentTarget.style.backgroundColor = '#FAFAFB';
                       }
                     }}
                     onMouseLeave={(e) => {
@@ -276,7 +276,7 @@ export default function CustomSelect({
                           {opt.badge}
                         </div>
                         {opt.sublabel && (
-                          <span style={{ fontSize: 11, color: '#64748B', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                          <span style={{ fontSize: 11, color: '#6B6F76', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                             {opt.sublabel}
                           </span>
                         )}

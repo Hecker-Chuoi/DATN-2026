@@ -34,10 +34,10 @@ export const CATEGORY_META = {
 
 /** Mức độ → màu (luôn đi kèm nhãn chữ + biểu tượng, không dựa riêng vào màu). */
 export const SEVERITY_META = {
-  INFO: { label: 'Thông thường', color: '#2563EB', soft: '#EFF6FF', ink: '#1D4ED8', Icon: Info },
+  INFO: { label: 'Thông thường', color: '#2563EB', soft: '#F4F5FB', ink: '#1D4ED8', Icon: Info },
   SUCCESS: { label: 'Tích cực', color: '#16A34A', soft: '#F0FDF4', ink: '#15803D', Icon: CircleCheck },
   WARNING: { label: 'Cảnh báo', color: '#D97706', soft: '#FFFBEB', ink: '#B45309', Icon: TriangleAlert },
-  URGENT: { label: 'Khẩn cấp', color: '#DC2626', soft: '#FEF2F2', ink: '#B91C1C', Icon: OctagonAlert },
+  URGENT: { label: 'Khẩn cấp', color: '#B42318', soft: '#FDF6F5', ink: '#B42318', Icon: OctagonAlert },
 };
 
 export const ACTION_COLOR = { color: '#7C3AED', soft: '#F5F3FF', ink: '#6D28D9' };
@@ -64,7 +64,7 @@ export function renderTitle(title) {
   let key = 0;
   while ((m = re.exec(title)) !== null) {
     if (m.index > last) parts.push(decode(title.slice(last, m.index)));
-    parts.push(<b key={key++} style={{ fontWeight: 650, color: '#0F172A' }}>{decode(m[1])}</b>);
+    parts.push(<b key={key++} style={{ fontWeight: 650, color: '#1B1B1F' }}>{decode(m[1])}</b>);
     last = re.lastIndex;
   }
   if (last < title.length) parts.push(decode(title.slice(last).replace(/<\/?b>/g, '')));

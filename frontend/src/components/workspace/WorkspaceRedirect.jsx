@@ -23,9 +23,9 @@ export default function WorkspaceRedirect({ sub = '/projects' }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#F8FAFC',
+          background: '#FAFAFB',
           fontSize: 13,
-          color: '#94A3B8',
+          color: '#6B6F76',
         }}
       >
         Đang tải workspace...

@@ -8,7 +8,7 @@ export default function ChartTooltip({ active, payload, label, unit = '' }) {
   if (!active || !payload?.length) return null;
   return (
     <div style={TOOLTIP_BOX}>
-      <div style={{ fontWeight: 700, marginBottom: 4 }}>{label}</div>
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>{label}</div>
       {payload.map((p) => (
         <div key={p.dataKey} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: p.color, display: 'inline-block' }} />

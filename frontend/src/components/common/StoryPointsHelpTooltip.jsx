@@ -71,7 +71,7 @@ export default function StoryPointsHelpTooltip({
     maxWidth: 'calc(100vw - 32px)',
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
-    border: '1px solid #E2E8F0',
+    border: '1px solid #E6E6EA',
     boxShadow: 'none',
     padding: '12px 14px',
     textAlign: 'left',
@@ -93,13 +93,13 @@ export default function StoryPointsHelpTooltip({
   if (position === 'bottom') {
     popupStyle.top = 'calc(100% + 8px)';
     arrowStyle.top = -5;
-    arrowStyle.borderLeft = '1px solid #E2E8F0';
-    arrowStyle.borderTop = '1px solid #E2E8F0';
+    arrowStyle.borderLeft = '1px solid #E6E6EA';
+    arrowStyle.borderTop = '1px solid #E6E6EA';
   } else {
     popupStyle.bottom = 'calc(100% + 8px)';
     arrowStyle.bottom = -5;
-    arrowStyle.borderRight = '1px solid #E2E8F0';
-    arrowStyle.borderBottom = '1px solid #E2E8F0';
+    arrowStyle.borderRight = '1px solid #E6E6EA';
+    arrowStyle.borderBottom = '1px solid #E6E6EA';
   }
 
   if (align === 'center') {
@@ -153,8 +153,8 @@ export default function StoryPointsHelpTooltip({
           height: size + 4,
           padding: 0,
           border: 'none',
-          backgroundColor: isOpen ? '#EFF6FF' : 'transparent',
-          color: isOpen ? '#2563EB' : '#94A3B8',
+          backgroundColor: isOpen ? '#F4F5FB' : 'transparent',
+          color: isOpen ? '#2563EB' : '#6B6F76',
           borderRadius: '50%',
           cursor: 'pointer',
           transition: 'all 0.15s ease',
@@ -178,7 +178,7 @@ export default function StoryPointsHelpTooltip({
               justifyContent: 'space-between',
               marginBottom: 8,
               paddingBottom: 6,
-              borderBottom: '1px solid #F1F5F9',
+              borderBottom: '1px solid #F0F0F3',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -187,7 +187,7 @@ export default function StoryPointsHelpTooltip({
                   width: 20,
                   height: 20,
                   borderRadius: 6,
-                  backgroundColor: '#EFF6FF',
+                  backgroundColor: '#F4F5FB',
                   color: '#2563EB',
                   display: 'flex',
                   alignItems: 'center',
@@ -196,7 +196,7 @@ export default function StoryPointsHelpTooltip({
               >
                 <Sparkles size={12} />
               </div>
-              <span style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F' }}>
                 Điểm ước lượng là gì?
               </span>
             </div>
@@ -206,7 +206,7 @@ export default function StoryPointsHelpTooltip({
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#94A3B8',
+                color: '#6B6F76',
                 cursor: 'pointer',
                 padding: 2,
                 borderRadius: 4,
@@ -223,7 +223,7 @@ export default function StoryPointsHelpTooltip({
           <p
             style={{
               fontSize: 12,
-              color: '#334155',
+              color: '#3C3F45',
               lineHeight: 1.45,
               margin: '0 0 8px 0',
             }}
@@ -236,18 +236,18 @@ export default function StoryPointsHelpTooltip({
           {/* Fibonacci Scale Reference */}
           <div
             style={{
-              backgroundColor: '#F8FAFC',
+              backgroundColor: '#FAFAFB',
               borderRadius: 6,
               padding: '6px 8px',
               marginBottom: 8,
-              border: '1px solid #F1F5F9',
+              border: '1px solid #F0F0F3',
             }}
           >
             <div
               style={{
                 fontSize: 11,
-                fontWeight: 700,
-                color: '#475569',
+                fontWeight: 600,
+                color: '#3C3F45',
                 marginBottom: 4,
                 display: 'flex',
                 alignItems: 'center',
@@ -261,12 +261,12 @@ export default function StoryPointsHelpTooltip({
                     key={pt}
                     style={{
                       fontSize: 10,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       padding: '0 4px',
                       borderRadius: 3,
                       backgroundColor: '#FFFFFF',
-                      border: '1px solid #CBD5E1',
-                      color: '#1E293B',
+                      border: '1px solid #DCDCE1',
+                      color: '#1B1B1F',
                     }}
                   >
                     {pt}
@@ -274,7 +274,7 @@ export default function StoryPointsHelpTooltip({
                 ))}
               </span>
             </div>
-            <div style={{ fontSize: 11, color: '#64748B', lineHeight: 1.4 }}>
+            <div style={{ fontSize: 11, color: '#6B6F76', lineHeight: 1.4 }}>
               <div>• <strong>1 - 2:</strong> Việc nhỏ, đơn giản (vài giờ)</div>
               <div>• <strong>3 - 5:</strong> Trung bình, phổ biến (1 - 2 ngày)</div>
               <div>• <strong>8 - 13:</strong> Lớn, phức tạp (nên phân rã nhỏ)</div>
@@ -285,7 +285,7 @@ export default function StoryPointsHelpTooltip({
           <div
             style={{
               fontSize: 11,
-              color: '#475569',
+              color: '#3C3F45',
               display: 'flex',
               flexDirection: 'column',
               gap: 3,
@@ -322,7 +322,7 @@ export default function StoryPointsHelpTooltip({
                   width: 6,
                   height: 6,
                   borderRadius: '50%',
-                  backgroundColor: '#94A3B8',
+                  backgroundColor: '#6B6F76',
                   flexShrink: 0,
                 }}
               />
@@ -335,7 +335,7 @@ export default function StoryPointsHelpTooltip({
             style={{
               fontSize: 11,
               color: '#1D4ED8',
-              backgroundColor: '#EFF6FF',
+              backgroundColor: '#F4F5FB',
               padding: '5px 8px',
               borderRadius: 6,
               lineHeight: 1.35,

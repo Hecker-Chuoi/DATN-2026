@@ -84,7 +84,7 @@ export default function CompleteSprintModal({
                   style={{
                     margin: 0,
                     fontSize: 16,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     color: SURFACE.text,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -167,11 +167,11 @@ export default function CompleteSprintModal({
           {/* Thống kê hoàn thành vs chưa xong */}
           <div style={{ display: 'flex', gap: 10 }}>
             <StatCard
-              icon={<CheckCircle2 size={16} color={done > 0 ? '#059669' : '#64748B'} />}
+              icon={<CheckCircle2 size={16} color={done > 0 ? '#059669' : '#6B6F76'} />}
               value={done}
               label="công việc đã hoàn thành"
-              bg={done > 0 ? '#ECFDF5' : '#F8FAFC'}
-              border={done > 0 ? '1px solid #A7F3D0' : '1px solid #E2E8F0'}
+              bg={done > 0 ? '#ECFDF5' : '#FAFAFB'}
+              border={done > 0 ? '1px solid #A7F3D0' : '1px solid #E6E6EA'}
               valueColor={done > 0 ? '#065F46' : SURFACE.textMuted}
             />
             <StatCard
@@ -179,13 +179,13 @@ export default function CompleteSprintModal({
                 isWarning ? (
                   <AlertTriangle size={16} color="#D97706" />
                 ) : (
-                  <CircleDashed size={16} color="#64748B" />
+                  <CircleDashed size={16} color="#6B6F76" />
                 )
               }
               value={incomplete}
               label="công việc chưa xong"
-              bg={isWarning ? '#FEF3C7' : '#F8FAFC'}
-              border={isWarning ? '1px solid #FCD34D' : '1px solid #E2E8F0'}
+              bg={isWarning ? '#FEF3C7' : '#FAFAFB'}
+              border={isWarning ? '1px solid #FCD34D' : '1px solid #E6E6EA'}
               valueColor={isWarning ? '#92400E' : SURFACE.textMuted}
             />
           </div>
@@ -266,7 +266,7 @@ function StatCard({ icon, value, label, bg, border, valueColor }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         {icon}
-        <span style={{ fontSize: 20, fontWeight: 700, color: valueColor || SURFACE.text }}>
+        <span style={{ fontSize: 20, fontWeight: 600, color: valueColor || SURFACE.text }}>
           {value}
         </span>
       </div>
@@ -390,8 +390,8 @@ function actionBtn(disabled, isWarning) {
       fontSize: 13,
       fontWeight: 600,
       cursor: 'not-allowed',
-      backgroundColor: '#E2E8F0',
-      color: '#94A3B8',
+      backgroundColor: '#E6E6EA',
+      color: '#6B6F76',
       display: 'inline-flex',
       alignItems: 'center',
       gap: 6,

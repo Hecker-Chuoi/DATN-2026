@@ -48,21 +48,21 @@ export default function AiApprovalCard({ interaction, disabled, onDecide }) {
         <ShieldCheck size={14} /> Cần bạn duyệt
       </div>
       <div style={{ fontSize: 13, marginTop: 4 }}>{interaction.summary}</div>
-      <div style={{ fontSize: 11, color: '#64748B' }}>Công cụ: {interaction.toolName}</div>
+      <div style={{ fontSize: 11, color: '#6B6F76' }}>Công cụ: {interaction.toolName}</div>
 
       {editing ? (
         <textarea
           value={json}
           onChange={(e) => setJson(e.target.value)}
           rows={6}
-          style={{ width: '100%', marginTop: 6, fontFamily: 'monospace', fontSize: 12, borderRadius: 6, border: '1px solid #CBD5E1', padding: 6 }}
+          style={{ width: '100%', marginTop: 6, fontFamily: 'monospace', fontSize: 12, borderRadius: 6, border: '1px solid #DCDCE1', padding: 6 }}
         />
       ) : (
         Object.keys(args).length > 0 && (
           <div style={{ marginTop: 6, fontSize: 12 }}>
             {Object.entries(args).map(([k, v]) => (
               <div key={k}>
-                <span style={{ color: '#64748B' }}>{k}:</span>{' '}
+                <span style={{ color: '#6B6F76' }}>{k}:</span>{' '}
                 <span style={{ whiteSpace: 'pre-wrap' }}>{typeof v === 'object' ? JSON.stringify(v) : String(v)}</span>
               </div>
             ))}
@@ -75,7 +75,7 @@ export default function AiApprovalCard({ interaction, disabled, onDecide }) {
           <button type="button" onClick={() => decide(true)} disabled={disabled} style={btn('#2563EB', '#fff')}>
             Duyệt
           </button>
-          <button type="button" onClick={() => decide(false)} disabled={disabled} style={btn('#F1F5F9', '#0F172A')}>
+          <button type="button" onClick={() => decide(false)} disabled={disabled} style={btn('#F0F0F3', '#1B1B1F')}>
             Bỏ qua
           </button>
           {SHOW_EDIT_PARAMS && (
@@ -85,7 +85,7 @@ export default function AiApprovalCard({ interaction, disabled, onDecide }) {
           )}
         </div>
       ) : (
-        <div style={{ marginTop: 8, fontSize: 12, color: interaction.status === 'APPROVED' ? '#059669' : '#64748B' }}>
+        <div style={{ marginTop: 8, fontSize: 12, color: interaction.status === 'APPROVED' ? '#059669' : '#6B6F76' }}>
           {STATUS_LABEL[interaction.status] || interaction.status}
         </div>
       )}

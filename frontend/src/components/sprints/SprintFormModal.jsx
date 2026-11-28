@@ -88,7 +88,7 @@ export default function SprintFormModal({
     <div style={overlay} {...backdropProps}>
       <div style={panel} onClick={(e) => e.stopPropagation()}>
         <div style={header}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: SURFACE.text }}>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: SURFACE.text }}>
             {isStart ? 'Bắt đầu chu kỳ' : isEdit ? 'Sửa chu kỳ' : 'Tạo chu kỳ mới'}
           </h3>
           <button onClick={onClose} style={iconBtn}><X size={18} /></button>
@@ -164,7 +164,7 @@ export default function SprintFormModal({
           </div>
 
           {error && (
-            <div style={{ fontSize: 12, color: '#DC2626', backgroundColor: '#FEF2F2', padding: '8px 10px', borderRadius: 6 }}>
+            <div style={{ fontSize: 12, color: '#B42318', backgroundColor: '#FDF6F5', padding: '8px 10px', borderRadius: 6 }}>
               {error}
             </div>
           )}
@@ -238,7 +238,7 @@ function primaryBtn(disabled) {
   return {
     padding: '7px 16px', borderRadius: 6, border: 'none', fontSize: 13, fontWeight: 600,
     cursor: disabled ? 'not-allowed' : 'pointer',
-    backgroundColor: disabled ? '#E2E8F0' : '#2563EB',
-    color: disabled ? '#94A3B8' : '#FFFFFF',
+    backgroundColor: disabled ? '#E6E6EA' : '#2563EB',
+    color: disabled ? '#6B6F76' : '#FFFFFF',
   };
 }

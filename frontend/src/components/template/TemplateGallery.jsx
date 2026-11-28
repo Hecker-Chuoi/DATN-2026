@@ -51,7 +51,7 @@ export default function TemplateGallery({ workspaceId, selectedId, onPreview }) 
       {/* Bộ lọc */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
         <div style={{ position: 'relative', flex: '1 1 220px' }}>
-          <Search size={14} style={{ position: 'absolute', left: 10, top: 10, color: '#94A3B8' }} />
+          <Search size={14} style={{ position: 'absolute', left: 10, top: 10, color: '#6B6F76' }} />
           <input
             type="text"
             placeholder="Tìm mẫu theo tên, mã, mô tả..."
@@ -61,7 +61,7 @@ export default function TemplateGallery({ workspaceId, selectedId, onPreview }) 
               width: '100%',
               padding: '7px 10px 7px 30px',
               borderRadius: 8,
-              border: '1px solid #CBD5E1',
+              border: '1px solid #DCDCE1',
               fontSize: 13,
               outline: 'none',
               boxSizing: 'border-box',
@@ -85,7 +85,7 @@ export default function TemplateGallery({ workspaceId, selectedId, onPreview }) 
       {loading ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} style={{ height: 170, borderRadius: 10, backgroundColor: '#F1F5F9' }} />
+            <div key={i} style={{ height: 170, borderRadius: 10, backgroundColor: '#F0F0F3' }} />
           ))}
         </div>
       ) : visible.length === 0 ? (
@@ -112,7 +112,7 @@ function TemplateCard({ template, selected, onClick }) {
         textAlign: 'left',
         padding: 14,
         borderRadius: 10,
-        border: `2px solid ${selected ? '#2563EB' : '#E2E8F0'}`,
+        border: `2px solid ${selected ? '#2563EB' : '#E6E6EA'}`,
         backgroundColor: selected ? '#F8FBFF' : '#FFFFFF',
         cursor: 'pointer',
         display: 'flex',
@@ -130,21 +130,21 @@ function TemplateCard({ template, selected, onClick }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span style={chip(cat.color, cat.bg)}>{cat.label}</span>
-        <span style={chip('#475569', '#F1F5F9')}>{PROJECT_TYPE_LABELS[template.projectType] || template.projectType}</span>
-        <span style={{ marginLeft: 'auto', fontSize: 11, color: '#94A3B8', display: 'flex', alignItems: 'center', gap: 3 }}>
+        <span style={chip('#3C3F45', '#F0F0F3')}>{PROJECT_TYPE_LABELS[template.projectType] || template.projectType}</span>
+        <span style={{ marginLeft: 'auto', fontSize: 11, color: '#6B6F76', display: 'flex', alignItems: 'center', gap: 3 }}>
           <Users2 size={12} /> {template.usageCount || 0}
         </span>
       </div>
 
       <div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', lineHeight: 1.3 }}>{template.name}</div>
-        <div style={{ fontSize: 11, color: '#2563EB', fontWeight: 700, marginTop: 2 }}>{template.key}</div>
+        <div style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F', lineHeight: 1.3 }}>{template.name}</div>
+        <div style={{ fontSize: 11, color: '#2563EB', fontWeight: 600, marginTop: 2 }}>{template.key}</div>
       </div>
 
       <div
         style={{
           fontSize: 12,
-          color: '#64748B',
+          color: '#6B6F76',
           lineHeight: 1.4,
           minHeight: 34,
           display: '-webkit-box',
@@ -162,7 +162,7 @@ function TemplateCard({ template, selected, onClick }) {
           const tk = STATUS_TOKENS[s.category] || STATUS_TOKENS.TODO;
           return (
             <React.Fragment key={s.name + idx}>
-              {idx > 0 && <ArrowRight size={10} color="#CBD5E1" />}
+              {idx > 0 && <ArrowRight size={10} color="#DCDCE1" />}
               <span
                 style={{
                   fontSize: 10,
@@ -178,15 +178,15 @@ function TemplateCard({ template, selected, onClick }) {
             </React.Fragment>
           );
         })}
-        {statuses.length > 5 && <span style={{ fontSize: 10, color: '#94A3B8' }}>+{statuses.length - 5}</span>}
+        {statuses.length > 5 && <span style={{ fontSize: 10, color: '#6B6F76' }}>+{statuses.length - 5}</span>}
       </div>
 
-      <div style={{ display: 'flex', gap: 10, fontSize: 11, color: '#475569', borderTop: '1px solid #F1F5F9', paddingTop: 8 }}>
+      <div style={{ display: 'flex', gap: 10, fontSize: 11, color: '#3C3F45', borderTop: '1px solid #F0F0F3', paddingTop: 8 }}>
         <Stat icon={<Layers size={12} />} value={template.workItemTypeCount} label="loại" />
         <Stat icon={<Timer size={12} />} value={template.sprintCount} label="chu kỳ" />
         <Stat icon={<ListChecks size={12} />} value={template.workItemCount} label="việc" />
         {template.timelineSpanDays != null && (
-          <span style={{ marginLeft: 'auto', color: '#64748B' }}>{template.timelineSpanDays} ngày</span>
+          <span style={{ marginLeft: 'auto', color: '#6B6F76' }}>{template.timelineSpanDays} ngày</span>
         )}
       </div>
 
@@ -214,9 +214,9 @@ function CategoryChip({ active, label, color = '#2563EB', onClick }) {
       style={{
         padding: '5px 10px',
         borderRadius: 999,
-        border: `1px solid ${active ? color : '#E2E8F0'}`,
+        border: `1px solid ${active ? color : '#E6E6EA'}`,
         backgroundColor: active ? color : '#FFFFFF',
-        color: active ? '#FFFFFF' : '#475569',
+        color: active ? '#FFFFFF' : '#3C3F45',
         fontSize: 12,
         fontWeight: 600,
         cursor: 'pointer',
@@ -234,14 +234,14 @@ function EmptyState({ hasTemplates }) {
       style={{
         padding: '36px 16px',
         textAlign: 'center',
-        border: '1px dashed #CBD5E1',
+        border: '1px dashed #DCDCE1',
         borderRadius: 10,
-        color: '#64748B',
+        color: '#6B6F76',
         fontSize: 13,
       }}
     >
-      <LayoutTemplate size={28} color="#94A3B8" style={{ marginBottom: 8 }} />
-      <div style={{ fontWeight: 600, color: '#334155' }}>
+      <LayoutTemplate size={28} color="#6B6F76" style={{ marginBottom: 8 }} />
+      <div style={{ fontWeight: 600, color: '#3C3F45' }}>
         {hasTemplates ? 'Không có mẫu phù hợp bộ lọc' : 'Workspace chưa có dự án mẫu nào'}
       </div>
       {!hasTemplates && (
@@ -256,12 +256,11 @@ function EmptyState({ hasTemplates }) {
 function chip(color, bg) {
   return {
     fontSize: 10,
-    fontWeight: 700,
+    fontWeight: 600,
     padding: '2px 7px',
     borderRadius: 4,
     color,
     backgroundColor: bg,
-    textTransform: 'uppercase',
     letterSpacing: '0.03em',
   };
 }

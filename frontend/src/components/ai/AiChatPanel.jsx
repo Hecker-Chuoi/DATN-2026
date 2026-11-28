@@ -22,7 +22,7 @@ const iconBtn = {
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
-  color: '#64748B',
+  color: '#6B6F76',
 };
 
 /** Nút nổi mở/đóng khung chat (đặt trong WorkspaceLayout). */
@@ -101,7 +101,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
         width: 400,
         minWidth: 400,
         height: '100%',
-        borderLeft: '1px solid #E2E8F0',
+        borderLeft: '1px solid #E6E6EA',
         background: '#FFFFFF',
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
@@ -109,11 +109,11 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
       <style>{'@keyframes ai-spin{to{transform:rotate(360deg)}} .ai-spin{animation:ai-spin 1s linear infinite}'}</style>
 
       {/* ─── Header ─── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid #E2E8F0' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid #E6E6EA' }}>
         <Bot size={18} color="#2563EB" />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 700, fontSize: 14, color: '#0F172A' }}>Trợ lý AI</div>
-          <div style={{ fontSize: 11, color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ fontWeight: 600, fontSize: 14, color: '#1B1B1F' }}>Trợ lý AI</div>
+          <div style={{ fontSize: 11, color: '#6B6F76', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {projectId ? `Dự án: ${projectName || '…'}` : 'Chưa mở dự án – mở một dự án để dùng công cụ dự án'}
             {panel.workItemId ? ' · đang xem 1 công việc' : ''}
           </div>
@@ -138,7 +138,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
       {view === 'history' && (
         <div style={{ flex: 1, overflowY: 'auto', padding: 8 }}>
           {chat.conversations.length === 0 && (
-            <div style={{ color: '#94A3B8', fontSize: 13, fontStyle: 'italic', padding: 8 }}>Chưa có hội thoại nào.</div>
+            <div style={{ color: '#6B6F76', fontSize: 13, fontStyle: 'italic', padding: 8 }}>Chưa có hội thoại nào.</div>
           )}
           {chat.conversations.map((c) => (
             <button
@@ -151,16 +151,16 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
                 gap: 8,
                 width: '100%',
                 textAlign: 'left',
-                background: c.id === chat.conversationId ? '#EFF6FF' : 'transparent',
+                background: c.id === chat.conversationId ? '#F4F5FB' : 'transparent',
                 border: 'none',
                 borderRadius: 8,
                 padding: '8px 10px',
                 cursor: 'pointer',
                 fontSize: 13,
-                color: '#0F172A',
+                color: '#1B1B1F',
               }}
             >
-              <MessageSquare size={14} color="#64748B" />
+              <MessageSquare size={14} color="#6B6F76" />
               <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title || 'Hội thoại mới'}</span>
               {c.status === 'WAITING_INPUT' && <span style={{ fontSize: 10, color: '#B45309' }}>đang chờ</span>}
             </button>
@@ -172,7 +172,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
         <>
           <div ref={listRef} style={{ flex: 1, overflowY: 'auto', padding: 12 }}>
             {chat.messages.length === 0 && (
-              <div style={{ color: '#64748B', fontSize: 13 }}>
+              <div style={{ color: '#6B6F76', fontSize: 13 }}>
                 <p style={{ marginTop: 0 }}>Hỏi về công việc, sprint, báo cáo hoặc nhờ tôi tạo/sửa công việc (mọi thay đổi đều chờ bạn duyệt).</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {SUGGESTIONS.map((s) => (
@@ -180,7 +180,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
                       key={s}
                       type="button"
                       onClick={() => chat.send(s)}
-                      style={{ textAlign: 'left', background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '8px 10px', fontSize: 12, cursor: 'pointer', color: '#0F172A' }}
+                      style={{ textAlign: 'left', background: '#FAFAFB', border: '1px solid #E6E6EA', borderRadius: 8, padding: '8px 10px', fontSize: 12, cursor: 'pointer', color: '#1B1B1F' }}
                     >
                       {s}
                     </button>
@@ -200,7 +200,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
             ))}
           </div>
 
-          <div style={{ borderTop: '1px solid #E2E8F0', padding: 10, display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+          <div style={{ borderTop: '1px solid #E6E6EA', padding: 10, display: 'flex', gap: 8, alignItems: 'flex-end' }}>
             <textarea
               ref={inputRef}
               value={input}
@@ -209,10 +209,10 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
               rows={2}
               maxLength={4000}
               placeholder="Nhập câu hỏi… (Enter gửi, Shift+Enter xuống dòng)"
-              style={{ flex: 1, resize: 'none', fontSize: 13, padding: '8px 10px', borderRadius: 8, border: '1px solid #CBD5E1', fontFamily: 'inherit' }}
+              style={{ flex: 1, resize: 'none', fontSize: 13, padding: '8px 10px', borderRadius: 8, border: '1px solid #DCDCE1', fontFamily: 'inherit' }}
             />
             {chat.streaming ? (
-              <button type="button" onClick={chat.stop} title="Dừng" style={{ ...iconBtn, width: 36, height: 36, background: '#FEE2E2', color: '#B91C1C' }}>
+              <button type="button" onClick={chat.stop} title="Dừng" style={{ ...iconBtn, width: 36, height: 36, background: '#F3D6D3', color: '#B42318' }}>
                 <Square size={16} />
               </button>
             ) : (

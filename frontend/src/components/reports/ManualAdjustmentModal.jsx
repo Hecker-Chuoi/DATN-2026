@@ -61,7 +61,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
           alignItems: 'center',
           justifyContent: 'center',
           fontSize: 11,
-          fontWeight: 700,
+          fontWeight: 600,
           flexShrink: 0,
         }}
       >
@@ -95,7 +95,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ padding: '16px 20px', borderBottom: `1px solid ${SURFACE.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: SURFACE.text }}>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: SURFACE.text }}>
             Điều Chỉnh Điểm Đóng Góp
           </h3>
           <button
@@ -108,7 +108,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
 
         <form onSubmit={handleSubmit} style={{ padding: '20px' }}>
           {error && (
-            <div style={{ padding: '8px 12px', borderRadius: 6, backgroundColor: '#FEE2E2', color: '#DC2626', fontSize: 13, marginBottom: 14 }}>
+            <div style={{ padding: '8px 12px', borderRadius: 6, backgroundColor: '#F3D6D3', color: '#B42318', fontSize: 13, marginBottom: 14 }}>
               {error}
             </div>
           )}
@@ -116,7 +116,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
           {/* 1. Thanh vien */}
           <div style={{ marginBottom: 14 }}>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>
-              Thành viên thụ hưởng <span style={{ color: '#EF4444' }}>*</span>
+              Thành viên thụ hưởng <span style={{ color: '#B42318' }}>*</span>
             </label>
             <CustomSelect
               value={userId}
@@ -129,7 +129,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
           {/* 2. Loai dieu chinh */}
           <div style={{ marginBottom: 14 }}>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>
-              Loại điều chỉnh <span style={{ color: '#EF4444' }}>*</span>
+              Loại điều chỉnh <span style={{ color: '#B42318' }}>*</span>
             </label>
             <div style={{ display: 'flex', gap: 12 }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
@@ -150,7 +150,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
                   checked={type === 'subtract'}
                   onChange={() => setType('subtract')}
                 />
-                <span style={{ color: '#DC2626', fontWeight: 600 }}>Trừ điểm phạt (-)</span>
+                <span style={{ color: '#B42318', fontWeight: 600 }}>Trừ điểm phạt (-)</span>
               </label>
             </div>
           </div>
@@ -158,15 +158,15 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
           {/* 3. So diem */}
           <div style={{ marginBottom: 14 }}>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>
-              Số điểm thay đổi (tối đa ±8) <span style={{ color: '#EF4444' }}>*</span>
+              Số điểm thay đổi (tối đa ±8) <span style={{ color: '#B42318' }}>*</span>
             </label>
             <div style={{ display: 'flex', gap: 8 }}>
               {[1, 2, 3, 5, 8].map((val) => {
                 const isSelected = points === val;
                 const sign = type === 'add' ? '+' : '-';
-                const activeBg = type === 'add' ? '#EFF6FF' : '#FEF2F2';
-                const activeBorder = type === 'add' ? '#93C5FD' : '#FECACA';
-                const activeColor = type === 'add' ? '#1D4ED8' : '#DC2626';
+                const activeBg = type === 'add' ? '#F4F5FB' : '#FDF6F5';
+                const activeBorder = type === 'add' ? '#93C5FD' : '#F3D6D3';
+                const activeColor = type === 'add' ? '#1D4ED8' : '#B42318';
 
                 return (
                   <button
@@ -196,7 +196,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
           {/* 4. Ly do */}
           <div style={{ marginBottom: 16 }}>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>
-              Lý do điều chỉnh  <span style={{ color: '#EF4444' }}>*</span>
+              Lý do điều chỉnh  <span style={{ color: '#B42318' }}>*</span>
             </label>
             <textarea
               rows={3}

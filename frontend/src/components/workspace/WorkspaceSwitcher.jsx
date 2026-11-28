@@ -147,7 +147,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
           padding: '4px 6px',
           borderRadius: 6,
           border: 'none',
-          backgroundColor: open || triggerHovered ? '#F1F5F9' : 'transparent',
+          backgroundColor: open || triggerHovered ? '#F0F0F3' : 'transparent',
           cursor: 'pointer',
           textAlign: 'left',
           maxWidth: '100%',
@@ -166,7 +166,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontWeight: 700,
+            fontWeight: 600,
             fontSize: 11,
             flexShrink: 0,
             boxShadow: 'none',
@@ -180,7 +180,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
           style={{
             fontSize: 14,
             fontWeight: 600,
-            color: '#0F172A',
+            color: '#1B1B1F',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
@@ -194,7 +194,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
         {/* Chevron icon */}
         <ChevronDown
           size={13}
-          color="#64748B"
+          color="#6B6F76"
           style={{
             flexShrink: 0,
             transition: 'transform 0.15s ease',
@@ -215,7 +215,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
             minWidth: 236,
             maxWidth: 260,
             backgroundColor: '#FFFFFF',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #E6E6EA',
             borderRadius: 10,
             boxShadow: 'none',
             padding: 5,
@@ -239,15 +239,15 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
               transition: 'background-color 0.12s ease',
             }}
             onMouseEnterCapture={(e) => {
-              e.currentTarget.style.backgroundColor = '#F1F5F9';
+              e.currentTarget.style.backgroundColor = '#F0F0F3';
             }}
             onMouseLeaveCapture={(e) => {
               e.currentTarget.style.backgroundColor = 'transparent';
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-              <Settings size={15} color="#475569" />
-              <span style={{ fontSize: 13, fontWeight: 500, color: '#1E293B' }}>
+              <Settings size={15} color="#3C3F45" />
+              <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>
                 Cài đặt không gian làm việc
               </span>
             </div>
@@ -271,22 +271,22 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
               transition: 'background-color 0.12s ease',
             }}
             onMouseEnterCapture={(e) => {
-              e.currentTarget.style.backgroundColor = '#F1F5F9';
+              e.currentTarget.style.backgroundColor = '#F0F0F3';
             }}
             onMouseLeaveCapture={(e) => {
               e.currentTarget.style.backgroundColor = 'transparent';
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-              <Users size={15} color="#475569" />
-              <span style={{ fontSize: 13, fontWeight: 500, color: '#1E293B' }}>
+              <Users size={15} color="#3C3F45" />
+              <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>
                 Mời & quản lý thành viên
               </span>
             </div>
           </button>
 
           {/* Divider */}
-          <div style={{ height: 1, backgroundColor: '#F1F5F9', margin: '4px 2px' }} />
+          <div style={{ height: 1, backgroundColor: '#F0F0F3', margin: '4px 2px' }} />
 
           {/* Chuyển workspace (Switch workspace) with Submenu Flyout */}
           <div
@@ -303,7 +303,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                 justifyContent: 'space-between',
                 width: '100%',
                 padding: '7px 8px',
-                backgroundColor: submenuOpen ? '#F1F5F9' : 'transparent',
+                backgroundColor: submenuOpen ? '#F0F0F3' : 'transparent',
                 border: 'none',
                 borderRadius: 6,
                 cursor: 'pointer',
@@ -312,12 +312,12 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                <Building2 size={15} color="#475569" />
-                <span style={{ fontSize: 13, fontWeight: 500, color: '#1E293B' }}>
+                <Building2 size={15} color="#3C3F45" />
+                <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>
                   Chuyển không gian làm việc
                 </span>
               </div>
-              <ChevronRight size={13} color="#94A3B8" />
+              <ChevronRight size={13} color="#6B6F76" />
             </button>
 
             {/* ─── 3. Flyout Submenu for Switching Workspace ─── */}
@@ -331,7 +331,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                   minWidth: 240,
                   maxWidth: 280,
                   backgroundColor: '#FFFFFF',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #E6E6EA',
                   borderRadius: 10,
                   boxShadow: 'none',
                   padding: 5,
@@ -344,8 +344,8 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                     padding: '6px 8px 8px',
                     fontSize: 12,
                     fontWeight: 500,
-                    color: '#64748B',
-                    borderBottom: '1px solid #F1F5F9',
+                    color: '#6B6F76',
+                    borderBottom: '1px solid #F0F0F3',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -358,7 +358,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                 {/* Workspace items */}
                 <div style={{ maxHeight: 220, overflowY: 'auto', padding: '4px 0' }}>
                   {workspaces.length === 0 && (
-                    <div style={{ padding: '8px 10px', fontSize: 12, color: '#94A3B8' }}>
+                    <div style={{ padding: '8px 10px', fontSize: 12, color: '#6B6F76' }}>
                       Chưa có không gian làm việc nào
                     </div>
                   )}
@@ -377,13 +377,13 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                           padding: '6px 8px',
                           borderRadius: 6,
                           border: 'none',
-                          backgroundColor: isCurrent ? '#EFF6FF' : 'transparent',
+                          backgroundColor: isCurrent ? '#F4F5FB' : 'transparent',
                           cursor: 'pointer',
                           textAlign: 'left',
                           transition: 'background-color 0.12s ease',
                         }}
                         onMouseEnter={(e) => {
-                          if (!isCurrent) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                          if (!isCurrent) e.currentTarget.style.backgroundColor = '#FAFAFB';
                         }}
                         onMouseLeave={(e) => {
                           if (!isCurrent) e.currentTarget.style.backgroundColor = 'transparent';
@@ -400,7 +400,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                             alignItems: 'center',
                             justifyContent: 'center',
                             fontSize: 10,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             flexShrink: 0,
                           }}
                         >
@@ -412,7 +412,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                             minWidth: 0,
                             fontSize: 13,
                             fontWeight: isCurrent ? 600 : 500,
-                            color: isCurrent ? '#1D4ED8' : '#1E293B',
+                            color: isCurrent ? '#1D4ED8' : '#1B1B1F',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -427,14 +427,13 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                 </div>
 
                 {/* Account Section */}
-                <div style={{ height: 1, backgroundColor: '#F1F5F9', margin: '4px 2px' }} />
+                <div style={{ height: 1, backgroundColor: '#F0F0F3', margin: '4px 2px' }} />
                 <div
                   style={{
                     padding: '4px 8px 2px',
                     fontSize: 11,
                     fontWeight: 600,
-                    color: '#94A3B8',
-                    textTransform: 'uppercase',
+                    color: '#6B6F76',
                     letterSpacing: '0.04em',
                   }}
                 >
@@ -463,7 +462,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                     textAlign: 'left',
                     transition: 'background-color 0.12s ease',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#EFF6FF')}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F4F5FB')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
                   <Plus size={14} color="#2563EB" />
@@ -486,16 +485,16 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                     border: 'none',
                     backgroundColor: 'transparent',
                     cursor: 'pointer',
-                    color: '#475569',
+                    color: '#3C3F45',
                     fontSize: 13,
                     fontWeight: 500,
                     textAlign: 'left',
                     transition: 'background-color 0.12s ease',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FAFAFB')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <Compass size={14} color="#64748B" />
+                  <Compass size={14} color="#6B6F76" />
                   <span>Xem tất cả không gian làm việc</span>
                 </button>
               </div>
@@ -503,7 +502,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
           </div>
 
           {/* Divider */}
-          <div style={{ height: 1, backgroundColor: '#F1F5F9', margin: '4px 2px' }} />
+          <div style={{ height: 1, backgroundColor: '#F0F0F3', margin: '4px 2px' }} />
 
           {/* Đăng xuất (Log out) */}
           <button
@@ -519,7 +518,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
               alignItems: 'center',
               width: '100%',
               padding: '7px 8px',
-              backgroundColor: isLogoutHovered ? '#FEF2F2' : 'transparent',
+              backgroundColor: isLogoutHovered ? '#FDF6F5' : 'transparent',
               border: 'none',
               borderRadius: 6,
               cursor: 'pointer',
@@ -528,12 +527,12 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-              <LogOut size={15} color={isLogoutHovered ? '#DC2626' : '#64748B'} />
+              <LogOut size={15} color={isLogoutHovered ? '#B42318' : '#6B6F76'} />
               <span
                 style={{
                   fontSize: 13,
                   fontWeight: 500,
-                  color: isLogoutHovered ? '#DC2626' : '#334155',
+                  color: isLogoutHovered ? '#B42318' : '#3C3F45',
                   transition: 'color 0.12s ease',
                 }}
               >

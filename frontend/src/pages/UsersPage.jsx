@@ -310,7 +310,7 @@ export default function UsersPage({ currentUser, onLogout }) {
                       <button
                         className="btn btn-ghost btn-sm"
                         style={{
-                          color: '#ef4444',
+                          color: '#B42318',
                           padding: '2px 8px',
                           fontSize: '0.75rem',
                           fontWeight: '500',

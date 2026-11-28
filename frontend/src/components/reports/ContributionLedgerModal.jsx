@@ -63,7 +63,7 @@ export default function ContributionLedgerModal({ projectId, sprintId, isLeader,
         <div style={{ padding: '20px 24px', borderBottom: `1px solid ${SURFACE.border}` }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#0F172A' }}>
+              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600, color: '#1B1B1F' }}>
                 Sổ ghi công: chỉ viết thêm, không xoá
               </h2>
               <p style={{ margin: '4px 0 0 0', fontSize: 13, color: SURFACE.textMuted }}>
@@ -125,7 +125,7 @@ export default function ContributionLedgerModal({ projectId, sprintId, isLeader,
                   const pts = Number(item.points);
                   const isPositive = pts > 0;
                   const isNegative = pts < 0;
-                  const ptsColor = isPositive ? '#16A34A' : isNegative ? '#DC2626' : '#64748B';
+                  const ptsColor = isPositive ? '#16A34A' : isNegative ? '#B42318' : '#6B6F76';
 
                   let actionText = '';
                   if (item.entryType === 'REOPENED') {
@@ -149,13 +149,13 @@ export default function ContributionLedgerModal({ projectId, sprintId, isLeader,
                       <td style={{ padding: '14px 8px', color: SURFACE.textMuted }}>
                         {formatDate(item.createdAt)}
                       </td>
-                      <td style={{ padding: '14px 8px', fontWeight: 700, color: SURFACE.text }}>
+                      <td style={{ padding: '14px 8px', fontWeight: 600, color: SURFACE.text }}>
                         {item.userName}
                       </td>
                       <td style={{ padding: '14px 8px', color: SURFACE.text }}>
                         {item.workItemCode ? <strong>[{item.workItemCode}] </strong> : ''}
                         <span>{item.workItemTitle || 'Công việc'}</span>
-                        <span style={{ color: isNegative ? '#DC2626' : SURFACE.textMuted, fontWeight: isNegative ? 600 : 400 }}>
+                        <span style={{ color: isNegative ? '#B42318' : SURFACE.textMuted, fontWeight: isNegative ? 600 : 400 }}>
                           {actionText}
                         </span>
                       </td>
@@ -163,7 +163,7 @@ export default function ContributionLedgerModal({ projectId, sprintId, isLeader,
                         style={{
                           padding: '14px 8px',
                           textAlign: 'right',
-                          fontWeight: 700,
+                          fontWeight: 600,
                           fontSize: 14,
                           color: ptsColor,
                         }}

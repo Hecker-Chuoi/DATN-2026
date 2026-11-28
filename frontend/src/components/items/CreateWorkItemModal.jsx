@@ -33,8 +33,8 @@ import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
 const TYPE_CONFIGS = {
   EPIC: { label: 'Hạng mục lớn', icon: Zap, color: '#9333EA', bgColor: '#F5F3FF', level: 1 },
   STORY: { label: 'Yêu cầu', icon: Bookmark, color: '#10B981', bgColor: '#ECFDF5', level: 0 },
-  TASK: { label: 'Công việc', icon: CheckSquare, color: '#3B82F6', bgColor: '#EFF6FF', level: 0 },
-  BUG: { label: 'Sự cố', icon: AlertCircle, color: '#EF4444', bgColor: '#FEF2F2', level: 0 },
+  TASK: { label: 'Công việc', icon: CheckSquare, color: '#3B82F6', bgColor: '#F4F5FB', level: 0 },
+  BUG: { label: 'Sự cố', icon: AlertCircle, color: '#B42318', bgColor: '#FDF6F5', level: 0 },
   SUBTASK: { label: 'Công việc con', icon: GitCommit, color: '#06B6D4', bgColor: '#ECFEFF', level: -1 },
 };
 
@@ -179,9 +179,9 @@ export default function CreateWorkItemModal({
           gap: 6,
           padding: '6px 12px',
           borderRadius: 8,
-          border: `1.5px solid ${isSelected ? color : '#E2E8F0'}`,
+          border: `1.5px solid ${isSelected ? color : '#E6E6EA'}`,
           backgroundColor: bgColor,
-          color: isSelected ? color : '#334155',
+          color: isSelected ? color : '#3C3F45',
           fontSize: 13,
           fontWeight: isSelected ? 700 : 500,
           cursor: 'pointer',
@@ -189,17 +189,17 @@ export default function CreateWorkItemModal({
           boxShadow: isSelected ? `0 1px 3px ${color}33` : 'none',
         }}
       >
-        {renderTypeIcon(iconName, isSelected ? color : '#64748B', 14)}
+        {renderTypeIcon(iconName, isSelected ? color : '#6B6F76', 14)}
         <span>{getTypeDisplayName(t.name || conf?.label || t.code)}</span>
         <span
           style={{
             fontSize: 10,
-            fontWeight: 700,
+            fontWeight: 600,
             padding: '1px 5px',
             borderRadius: 4,
-            backgroundColor: isSelected ? `${color}20` : '#F1F5F9',
-            color: isSelected ? color : '#64748B',
-            border: `1px solid ${isSelected ? `${color}40` : '#E2E8F0'}`,
+            backgroundColor: isSelected ? `${color}20` : '#F0F0F3',
+            color: isSelected ? color : '#6B6F76',
+            border: `1px solid ${isSelected ? `${color}40` : '#E6E6EA'}`,
             letterSpacing: '0.02em',
           }}
         >
@@ -320,7 +320,7 @@ export default function CreateWorkItemModal({
         <div
           style={{
             padding: '16px 24px',
-            borderBottom: '1px solid #E2E8F0',
+            borderBottom: '1px solid #E6E6EA',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -333,7 +333,7 @@ export default function CreateWorkItemModal({
                 width: 32,
                 height: 32,
                 borderRadius: 8,
-                backgroundColor: '#EFF6FF',
+                backgroundColor: '#F4F5FB',
                 color: '#2563EB',
                 display: 'flex',
                 alignItems: 'center',
@@ -343,10 +343,10 @@ export default function CreateWorkItemModal({
               <Sparkles size={18} />
             </div>
             <div>
-              <h2 style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                 Tạo Công việc Mới
               </h2>
-              <p style={{ fontSize: 12, color: '#64748B', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: 12, color: '#6B6F76', margin: '2px 0 0 0' }}>
                 Dự án: <strong>{projectKey || 'SALES'}</strong>
               </p>
             </div>
@@ -356,7 +356,7 @@ export default function CreateWorkItemModal({
             style={{
               background: 'none',
               border: 'none',
-              color: '#94A3B8',
+              color: '#6B6F76',
               cursor: 'pointer',
               padding: 6,
               borderRadius: 6,
@@ -383,10 +383,10 @@ export default function CreateWorkItemModal({
           {/* Issue Type Selector */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#334155', margin: 0 }}>
-                Loại công việc <span style={{ color: '#EF4444' }}>*</span>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45', margin: 0 }}>
+                Loại công việc <span style={{ color: '#B42318' }}>*</span>
               </label>
-              <span style={{ fontSize: 11, color: '#64748B' }}>
+              <span style={{ fontSize: 11, color: '#6B6F76' }}>
                 Phân cấp 3 tầng (Cấp 3, Cấp 2, Cấp 1)
               </span>
             </div>
@@ -396,10 +396,10 @@ export default function CreateWorkItemModal({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
-                backgroundColor: '#F8FAFC',
+                backgroundColor: '#FAFAFB',
                 padding: '12px 14px',
                 borderRadius: 10,
-                border: '1px solid #E2E8F0',
+                border: '1px solid #E6E6EA',
               }}
             >
               {/* Group Cấp 1: Epic */}
@@ -409,8 +409,7 @@ export default function CreateWorkItemModal({
                     <span
                       style={{
                         fontSize: 10,
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
+                        fontWeight: 600,
                         letterSpacing: '0.05em',
                         color: '#7C3AED',
                         backgroundColor: '#F5F3FF',
@@ -424,7 +423,7 @@ export default function CreateWorkItemModal({
                     >
                       <Zap size={10} /> Cấp 3 • Hạng mục lớn
                     </span>
-                    <span style={{ fontSize: 11, color: '#94A3B8' }}>Cấp cao nhất, không có cha</span>
+                    <span style={{ fontSize: 11, color: '#6B6F76' }}>Cấp cao nhất, không có cha</span>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {epicTypes.map(renderTypeButton)}
@@ -439,11 +438,10 @@ export default function CreateWorkItemModal({
                     <span
                       style={{
                         fontSize: 10,
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
+                        fontWeight: 600,
                         letterSpacing: '0.05em',
                         color: '#2563EB',
-                        backgroundColor: '#EFF6FF',
+                        backgroundColor: '#F4F5FB',
                         padding: '1px 7px',
                         borderRadius: 4,
                         border: '1px solid #BFDBFE',
@@ -454,7 +452,7 @@ export default function CreateWorkItemModal({
                     >
                       <CheckSquare size={10} /> Cấp 2 • Tiêu chuẩn
                     </span>
-                    <span style={{ fontSize: 11, color: '#94A3B8' }}>Công việc chính, có thể gắn vào Hạng mục lớn</span>
+                    <span style={{ fontSize: 11, color: '#6B6F76' }}>Công việc chính, có thể gắn vào Hạng mục lớn</span>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {standardTypes.map(renderTypeButton)}
@@ -469,8 +467,7 @@ export default function CreateWorkItemModal({
                     <span
                       style={{
                         fontSize: 10,
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
+                        fontWeight: 600,
                         letterSpacing: '0.05em',
                         color: '#0891B2',
                         backgroundColor: '#ECFEFF',
@@ -484,7 +481,7 @@ export default function CreateWorkItemModal({
                     >
                       <GitCommit size={10} /> Cấp 1 • Công việc con
                     </span>
-                    <span style={{ fontSize: 11, color: '#94A3B8' }}>Phụ thuộc, bắt buộc có cha Cấp 2</span>
+                    <span style={{ fontSize: 11, color: '#6B6F76' }}>Phụ thuộc, bắt buộc có cha Cấp 2</span>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {subtaskTypes.map(renderTypeButton)}
@@ -509,14 +506,14 @@ export default function CreateWorkItemModal({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ color: '#64748B' }}>Đang chọn:</span>
+                  <span style={{ color: '#6B6F76' }}>Đang chọn:</span>
                   <strong style={{ color: isEpic ? '#7C3AED' : isSubtask ? '#0D9488' : '#0284C7' }}>
                     {getTypeDisplayName(selectedType.name || selectedType.code)}
                   </strong>
                   <span
                     style={{
                       fontSize: 10,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       padding: '1px 6px',
                       borderRadius: 4,
                       backgroundColor: isEpic ? '#7C3AED' : isSubtask ? '#0D9488' : '#0284C7',
@@ -526,7 +523,7 @@ export default function CreateWorkItemModal({
                     {isEpic ? 'Cấp 3 (Hạng mục lớn)' : isSubtask ? 'Cấp 1 (Công việc con)' : 'Cấp 2 (Tiêu chuẩn)'}
                   </span>
                 </div>
-                <span style={{ color: '#64748B', fontSize: 11, fontStyle: 'italic' }}>
+                <span style={{ color: '#6B6F76', fontSize: 11, fontStyle: 'italic' }}>
                   {isEpic
                     ? 'Không có công việc cha'
                     : isSubtask
@@ -537,7 +534,7 @@ export default function CreateWorkItemModal({
             )}
 
             {errors.typeId && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 12, marginTop: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
                 <AlertCircle size={13} />
                 <span>{errors.typeId}</span>
               </div>
@@ -546,8 +543,8 @@ export default function CreateWorkItemModal({
 
           {/* Summary / Title */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
-              Tiêu đề công việc <span style={{ color: '#EF4444' }}>*</span>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+              Tiêu đề công việc <span style={{ color: '#B42318' }}>*</span>
             </label>
             <input
               type="text"
@@ -561,16 +558,16 @@ export default function CreateWorkItemModal({
                 width: '100%',
                 padding: '9px 12px',
                 borderRadius: 8,
-                border: `1px solid ${errors.summary ? '#EF4444' : '#CBD5E1'}`,
+                border: `1px solid ${errors.summary ? '#B42318' : '#DCDCE1'}`,
                 fontSize: 14,
-                color: '#0F172A',
+                color: '#1B1B1F',
                 outline: 'none',
                 boxSizing: 'border-box',
               }}
               autoFocus
             />
             {errors.summary && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 12, marginTop: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
                 <AlertCircle size={13} />
                 <span>{errors.summary}</span>
               </div>
@@ -579,19 +576,19 @@ export default function CreateWorkItemModal({
 
           {/* Parent Issue Selector (Controlled by 3-Level Hierarchy) */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
-              Công việc cha {isSubtask && <span style={{ color: '#EF4444' }}>*</span>}
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+              Công việc cha {isSubtask && <span style={{ color: '#B42318' }}>*</span>}
             </label>
             {isEpic ? (
               <div
                 style={{
                   padding: '8px 12px',
                   borderRadius: 8,
-                  backgroundColor: '#F1F5F9',
-                  color: '#64748B',
+                  backgroundColor: '#F0F0F3',
+                  color: '#6B6F76',
                   fontSize: 12,
                   fontStyle: 'italic',
-                  border: '1px dashed #CBD5E1',
+                  border: '1px dashed #DCDCE1',
                 }}
               >
                 ℹ️ Hạng mục lớn là cấp cao nhất (Cấp 3) và không thể trực thuộc công việc khác.
@@ -617,7 +614,7 @@ export default function CreateWorkItemModal({
               />
             )}
             {errors.parentId && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 12, marginTop: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
                 <AlertCircle size={13} />
                 <span>{errors.parentId}</span>
               </div>
@@ -626,7 +623,7 @@ export default function CreateWorkItemModal({
 
           {/* Priority Selection Pills */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 8 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 8 }}>
               Mức độ ưu tiên
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -646,16 +643,16 @@ export default function CreateWorkItemModal({
                       gap: 6,
                       padding: '6px 12px',
                       borderRadius: 8,
-                      border: `1.5px solid ${isSelected ? pConf.color : '#E2E8F0'}`,
+                      border: `1.5px solid ${isSelected ? pConf.color : '#E6E6EA'}`,
                       backgroundColor: isSelected ? pConf.bgColor : '#FFFFFF',
-                      color: isSelected ? pConf.color : '#64748B',
+                      color: isSelected ? pConf.color : '#6B6F76',
                       fontSize: 12,
                       fontWeight: isSelected ? 700 : 500,
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <PIcon size={13} color={isSelected ? pConf.color : '#94A3B8'} />
+                    <PIcon size={13} color={isSelected ? pConf.color : '#6B6F76'} />
                     <span>{pConf.label}</span>
                     <span style={{ fontSize: 10, opacity: 0.75 }}>({pConf.subLabel})</span>
                   </button>
@@ -668,7 +665,7 @@ export default function CreateWorkItemModal({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.5fr', gap: 12 }}>
             {/* Due Date */}
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                 Hạn chót
               </label>
               <input
@@ -679,9 +676,9 @@ export default function CreateWorkItemModal({
                   width: '100%',
                   padding: '7px 10px',
                   borderRadius: 8,
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid #DCDCE1',
                   fontSize: 13,
-                  color: '#0F172A',
+                  color: '#1B1B1F',
                   outline: 'none',
                   boxSizing: 'border-box',
                 }}
@@ -691,7 +688,7 @@ export default function CreateWorkItemModal({
             {/* Story Points */}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', margin: 0 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', margin: 0 }}>
                   Điểm ước lượng
                 </label>
                 <StoryPointsHelpTooltip align="center" />
@@ -706,16 +703,16 @@ export default function CreateWorkItemModal({
                       width: '100%',
                       padding: '7px 10px',
                       borderRadius: 8,
-                      border: '1px solid #E2E8F0',
-                      backgroundColor: '#F1F5F9',
+                      border: '1px solid #E6E6EA',
+                      backgroundColor: '#F0F0F3',
                       fontSize: 13,
-                      color: '#94A3B8',
+                      color: '#6B6F76',
                       cursor: 'not-allowed',
                       boxSizing: 'border-box',
                     }}
                     title="Hạng mục lớn tự động tính điểm từ các công việc con"
                   />
-                  <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 4 }}>
+                  <div style={{ fontSize: 11, color: '#6B6F76', marginTop: 4 }}>
                     Hạng mục lớn tự động tính điểm từ các công việc con
                   </div>
                 </div>
@@ -730,7 +727,7 @@ export default function CreateWorkItemModal({
                     align="left"
                   />
                   {errors.storyPoints && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 11, marginTop: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 11, marginTop: 4 }}>
                       <AlertCircle size={12} />
                       <span>{errors.storyPoints}</span>
                     </div>
@@ -741,7 +738,7 @@ export default function CreateWorkItemModal({
 
             {/* Assignee */}
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                 Người thực hiện
               </label>
               <MemberSelect
@@ -755,15 +752,15 @@ export default function CreateWorkItemModal({
             {/* Sprint - Sub-task luon di theo Sprint cua cong viec cha */}
             {sprints.length > 0 && (
               <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Chu kỳ
                 </label>
                 {isSubtask ? (
                   <div
                     title="Công việc con đi theo chu kỳ của công việc cha"
                     style={{
-                      padding: '7px 10px', borderRadius: 8, border: '1px solid #CBD5E1',
-                      fontSize: 13, color: '#94A3B8', backgroundColor: '#F8FAFC',
+                      padding: '7px 10px', borderRadius: 8, border: '1px solid #DCDCE1',
+                      fontSize: 13, color: '#6B6F76', backgroundColor: '#FAFAFB',
                     }}
                   >
                     Theo công việc cha
@@ -804,7 +801,7 @@ export default function CreateWorkItemModal({
 
           {/* Description */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
               Mô tả chi tiết
             </label>
             <textarea
@@ -816,9 +813,9 @@ export default function CreateWorkItemModal({
                 width: '100%',
                 padding: '9px 12px',
                 borderRadius: 8,
-                border: '1px solid #CBD5E1',
+                border: '1px solid #DCDCE1',
                 fontSize: 13,
-                color: '#0F172A',
+                color: '#1B1B1F',
                 outline: 'none',
                 resize: 'vertical',
                 boxSizing: 'border-box',
@@ -831,7 +828,7 @@ export default function CreateWorkItemModal({
           <div
             style={{
               paddingTop: 12,
-              borderTop: '1px solid #E2E8F0',
+              borderTop: '1px solid #E6E6EA',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',
@@ -845,9 +842,9 @@ export default function CreateWorkItemModal({
               style={{
                 padding: '8px 16px',
                 borderRadius: 8,
-                border: '1px solid #CBD5E1',
+                border: '1px solid #DCDCE1',
                 backgroundColor: '#FFFFFF',
-                color: '#475569',
+                color: '#3C3F45',
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',

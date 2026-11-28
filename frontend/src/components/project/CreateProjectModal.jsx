@@ -276,7 +276,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #E2E8F0',
+            borderBottom: '1px solid #E6E6EA',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -289,7 +289,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 width: 36,
                 height: 36,
                 borderRadius: 8,
-                backgroundColor: '#EFF6FF',
+                backgroundColor: '#F4F5FB',
                 color: '#2563EB',
                 display: 'flex',
                 alignItems: 'center',
@@ -299,8 +299,8 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
               <FolderKanban size={20} />
             </div>
             <div>
-              <h2 style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', margin: 0 }}>Tạo Dự án Mới</h2>
-              <p style={{ fontSize: 12, color: '#64748B', margin: '2px 0 0 0' }}>
+              <h2 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>Tạo Dự án Mới</h2>
+              <p style={{ fontSize: 12, color: '#6B6F76', margin: '2px 0 0 0' }}>
                 {currentWorkspace?.name
                   ? `Trong không gian làm việc ${currentWorkspace.name}`
                   : 'Khởi tạo không gian quản lý tiến độ cho nhóm của bạn'}
@@ -312,7 +312,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
             style={{
               background: 'none',
               border: 'none',
-              color: '#94A3B8',
+              color: '#6B6F76',
               cursor: 'pointer',
               padding: 6,
               borderRadius: 6,
@@ -326,7 +326,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
         </div>
 
         {/* ─── Tabs: Dự án trống / Chọn mẫu dự án ─── */}
-        <div style={{ display: 'flex', gap: 4, padding: '0 24px', borderBottom: '1px solid #E2E8F0', backgroundColor: '#FAFAFC' }}>
+        <div style={{ display: 'flex', gap: 4, padding: '0 24px', borderBottom: '1px solid #E6E6EA', backgroundColor: '#FAFAFC' }}>
           {[
             { id: 'BLANK', label: 'Dự án trống', icon: <FilePlus2 size={14} /> },
             { id: 'TEMPLATE', label: 'Chọn mẫu dự án', icon: <LayoutTemplate size={14} /> },
@@ -346,7 +346,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 border: 'none',
                 borderBottom: `2px solid ${mode === t.id ? '#2563EB' : 'transparent'}`,
                 background: 'none',
-                color: mode === t.id ? '#2563EB' : '#64748B',
+                color: mode === t.id ? '#2563EB' : '#6B6F76',
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -361,7 +361,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
         {showGallery ? (
           <div style={{ overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ fontSize: 13, color: '#475569' }}>
+            <div style={{ fontSize: 13, color: '#3C3F45' }}>
               Chọn một mẫu để xem trước. Dự án mới sẽ kế thừa trạng thái, workflow, board, phân quyền và (tùy chọn)
               sprint, công việc của mẫu - mọi mốc thời gian được dời theo ngày bắt đầu bạn chọn.
             </div>
@@ -370,16 +370,16 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
               selectedId={selectedTemplate?.id}
               onPreview={(t) => setPreviewTemplateId(t.id)}
             />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 12, borderTop: '1px solid #E2E8F0' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 12, borderTop: '1px solid #E6E6EA' }}>
               <button
                 type="button"
                 onClick={onClose}
                 style={{
                   padding: '8px 16px',
                   borderRadius: 8,
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid #DCDCE1',
                   backgroundColor: '#FFFFFF',
-                  color: '#475569',
+                  color: '#3C3F45',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -406,8 +406,8 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
           {/* Project Name */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
-              Tên dự án <span style={{ color: '#EF4444' }}>*</span>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+              Tên dự án <span style={{ color: '#B42318' }}>*</span>
             </label>
             <input
               type="text"
@@ -418,9 +418,9 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 width: '100%',
                 padding: '9px 12px',
                 borderRadius: 8,
-                border: `1px solid ${errors.name ? '#EF4444' : '#CBD5E1'}`,
+                border: `1px solid ${errors.name ? '#B42318' : '#DCDCE1'}`,
                 fontSize: 14,
-                color: '#0F172A',
+                color: '#1B1B1F',
                 outline: 'none',
                 boxSizing: 'border-box',
                 transition: 'border-color 0.15s ease',
@@ -428,7 +428,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
               autoFocus
             />
             {errors.name && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 12, marginTop: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
                 <AlertCircle size={13} />
                 <span>{errors.name}</span>
               </div>
@@ -437,8 +437,8 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
           {/* Project Key */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
-              Mã dự án (Tiền tố viết tắt) <span style={{ color: '#EF4444' }}>*</span>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+              Mã dự án (Tiền tố viết tắt) <span style={{ color: '#B42318' }}>*</span>
             </label>
             <div style={{ position: 'relative' }}>
               <input
@@ -451,9 +451,9 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                   width: '100%',
                   padding: '9px 12px',
                   borderRadius: 8,
-                  border: `1px solid ${errors.key ? '#EF4444' : '#CBD5E1'}`,
+                  border: `1px solid ${errors.key ? '#B42318' : '#DCDCE1'}`,
                   fontSize: 14,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: '#2563EB',
                   letterSpacing: '0.05em',
                   outline: 'none',
@@ -461,11 +461,11 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 }}
               />
             </div>
-            <div style={{ fontSize: 11, color: '#64748B', marginTop: 4 }}>
+            <div style={{ fontSize: 11, color: '#6B6F76', marginTop: 4 }}>
               Tiền tố cho mã thẻ công việc (VD: <strong>{formData.key || 'PRJ'}-101</strong>)
             </div>
             {errors.key && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 12, marginTop: 4 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
                 <AlertCircle size={13} />
                 <span>{errors.key}</span>
               </div>
@@ -475,7 +475,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
           {/* Project Type Card Selector (dự án từ mẫu kế thừa mô hình của mẫu) */}
           {!isTemplateMode && (
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 8 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 8 }}>
               Mô hình quản lý công việc
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -485,8 +485,8 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 style={{
                   padding: '14px 16px',
                   borderRadius: 8,
-                  border: `2px solid ${formData.projectType === 'SOFTWARE_SCRUM' ? '#2563EB' : '#E2E8F0'}`,
-                  backgroundColor: formData.projectType === 'SOFTWARE_SCRUM' ? '#EFF6FF' : '#FFFFFF',
+                  border: `2px solid ${formData.projectType === 'SOFTWARE_SCRUM' ? '#2563EB' : '#E6E6EA'}`,
+                  backgroundColor: formData.projectType === 'SOFTWARE_SCRUM' ? '#F4F5FB' : '#FFFFFF',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                   position: 'relative',
@@ -515,7 +515,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                   <Zap size={16} />
                   <span>Theo chu kỳ, giai đoạn</span>
                 </div>
-                <p style={{ fontSize: 12, color: '#475569', margin: 0, lineHeight: 1.4 }}>
+                <p style={{ fontSize: 12, color: '#3C3F45', margin: 0, lineHeight: 1.4 }}>
                   Chia dự án thành các giai đoạn hoặc chu kỳ thực thi (mở quán cafe, phần mềm, thi công...). Lập kế hoạch và theo dõi tiến độ từng chặng.
                 </p>
               </div>
@@ -526,8 +526,8 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 style={{
                   padding: '14px 16px',
                   borderRadius: 8,
-                  border: `2px solid ${formData.projectType === 'SOFTWARE_KANBAN' ? '#2563EB' : '#E2E8F0'}`,
-                  backgroundColor: formData.projectType === 'SOFTWARE_KANBAN' ? '#EFF6FF' : '#FFFFFF',
+                  border: `2px solid ${formData.projectType === 'SOFTWARE_KANBAN' ? '#2563EB' : '#E6E6EA'}`,
+                  backgroundColor: formData.projectType === 'SOFTWARE_KANBAN' ? '#F4F5FB' : '#FFFFFF',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                   position: 'relative',
@@ -556,7 +556,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                   <Kanban size={16} />
                   <span>Bảng công việc liên tục</span>
                 </div>
-                <p style={{ fontSize: 12, color: '#475569', margin: 0, lineHeight: 1.4 }}>
+                <p style={{ fontSize: 12, color: '#3C3F45', margin: 0, lineHeight: 1.4 }}>
                   Luồng công việc phát sinh liên tục, không chia giai đoạn (vận hành hàng ngày, hỗ trợ, bảo trì...). Quản lý trực quan theo cột trạng thái.
                 </p>
               </div>
@@ -567,7 +567,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
           {/* Timeline Dates */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                 Ngày bắt đầu
               </label>
               <input
@@ -578,16 +578,16 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: 8,
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid #DCDCE1',
                   fontSize: 13,
-                  color: '#0F172A',
+                  color: '#1B1B1F',
                   outline: 'none',
                   boxSizing: 'border-box',
                 }}
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                 Hạn chót dự kiến
               </label>
               <input
@@ -601,15 +601,15 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: 8,
-                  border: `1px solid ${errors.endDate ? '#EF4444' : '#CBD5E1'}`,
+                  border: `1px solid ${errors.endDate ? '#B42318' : '#DCDCE1'}`,
                   fontSize: 13,
-                  color: '#0F172A',
+                  color: '#1B1B1F',
                   outline: 'none',
                   boxSizing: 'border-box',
                 }}
               />
               {errors.endDate && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 12, marginTop: 4 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
                   <AlertCircle size={13} />
                   <span>{errors.endDate}</span>
                 </div>
@@ -619,7 +619,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
           {/* Description */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
               Mô tả dự án
             </label>
             <textarea
@@ -631,9 +631,9 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 width: '100%',
                 padding: '9px 12px',
                 borderRadius: 8,
-                border: '1px solid #CBD5E1',
+                border: '1px solid #DCDCE1',
                 fontSize: 13,
-                color: '#0F172A',
+                color: '#1B1B1F',
                 outline: 'none',
                 resize: 'vertical',
                 boxSizing: 'border-box',
@@ -644,9 +644,9 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
           {/* Tùy chọn sao chép từ mẫu */}
           {isTemplateMode && selectedTemplate && (
-            <div style={{ padding: '12px 14px', backgroundColor: '#F8FAFC', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>Sao chép từ mẫu</div>
-              <div style={{ fontSize: 12, color: '#64748B' }}>
+            <div style={{ padding: '12px 14px', backgroundColor: '#FAFAFB', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>Sao chép từ mẫu</div>
+              <div style={{ fontSize: 12, color: '#6B6F76' }}>
                 Trạng thái, quy trình làm việc, bảng làm việc, loại công việc, phân quyền, nhãn, hợp phần luôn được sao chép.
               </div>
               {[
@@ -654,7 +654,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 ['includeWorkItems', `Công việc (${selectedTemplate.stats?.workItemCount || 0})`, 'Hạng mục lớn, yêu cầu, nhiệm vụ, nhiệm vụ con kèm liên kết & nhãn'],
                 ['includeVersions', `Phiên bản (${selectedTemplate.versions?.length || 0})`, 'Ngày phát hành được dời theo lịch mới'],
               ].map(([key, label, hint]) => (
-                <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#334155', cursor: 'pointer' }}>
+                <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#3C3F45', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={cloneOptions[key]}
@@ -662,7 +662,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                     style={{ width: 15, height: 15, accentColor: '#2563EB' }}
                   />
                   <span style={{ fontWeight: 600 }}>{label}</span>
-                  <span style={{ fontSize: 12, color: '#94A3B8' }}>{hint}</span>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>{hint}</span>
                 </label>
               ))}
             </div>
@@ -672,7 +672,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
           <div
             style={{
               paddingTop: 12,
-              borderTop: '1px solid #E2E8F0',
+              borderTop: '1px solid #E6E6EA',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',
@@ -687,9 +687,9 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 style={{
                   padding: '8px 16px',
                   borderRadius: 8,
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid #DCDCE1',
                   backgroundColor: '#FFFFFF',
-                  color: '#334155',
+                  color: '#3C3F45',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -708,9 +708,9 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 style={{
                   padding: '8px 16px',
                   borderRadius: 8,
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid #DCDCE1',
                   backgroundColor: '#FFFFFF',
-                  color: '#475569',
+                  color: '#3C3F45',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -807,16 +807,16 @@ function SelectedTemplateBanner({ template, customizations, onPreview, onChange 
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11, color: '#64748B', fontWeight: 600 }}>
+          <span style={{ fontSize: 11, color: '#6B6F76', fontWeight: 600 }}>
             MẪU · {cat.label} · {PROJECT_TYPE_LABELS[template.projectType] || template.projectType}
           </span>
           {customCount > 0 && (
             <span
               style={{
                 fontSize: 10.5,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: '#1D4ED8',
-                backgroundColor: '#EFF6FF',
+                backgroundColor: '#F4F5FB',
                 padding: '1px 6px',
                 borderRadius: 4,
                 border: '1px solid #BFDBFE',
@@ -826,8 +826,8 @@ function SelectedTemplateBanner({ template, customizations, onPreview, onChange 
             </span>
           )}
         </div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginTop: 1 }}>{template.name}</div>
-        <div style={{ fontSize: 12, color: '#475569', marginTop: 1 }}>
+        <div style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F', marginTop: 1 }}>{template.name}</div>
+        <div style={{ fontSize: 12, color: '#3C3F45', marginTop: 1 }}>
           {s.statusCount || 0} trạng thái · {s.workflowCount || 0} workflow · {s.sprintCount || 0} sprint ·{' '}
           {s.workItemCount || 0} công việc
           {template.timeline?.spanDays != null && <> · {template.timeline.spanDays} ngày</>}
@@ -849,9 +849,9 @@ const bannerBtn = {
   gap: 4,
   padding: '6px 10px',
   borderRadius: 6,
-  border: '1px solid #CBD5E1',
+  border: '1px solid #DCDCE1',
   backgroundColor: '#FFFFFF',
-  color: '#334155',
+  color: '#3C3F45',
   fontSize: 12,
   fontWeight: 600,
   cursor: 'pointer',

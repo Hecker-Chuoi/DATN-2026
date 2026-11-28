@@ -59,17 +59,17 @@ export default function NotificationBell() {
         onClick={() => setOpen((v) => !v)}
         style={{
           position: 'relative', width: 28, height: 28, borderRadius: 6, border: 'none',
-          background: open ? '#EFF6FF' : 'transparent', color: open ? '#2563EB' : '#64748B',
+          background: open ? '#F4F5FB' : 'transparent', color: open ? '#2563EB' : '#6B6F76',
           display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
         }}
-        onMouseEnter={(e) => { if (!open) e.currentTarget.style.backgroundColor = '#F1F5F9'; }}
+        onMouseEnter={(e) => { if (!open) e.currentTarget.style.backgroundColor = '#F0F0F3'; }}
         onMouseLeave={(e) => { if (!open) e.currentTarget.style.backgroundColor = 'transparent'; }}
       >
         <Bell size={16} />
         {total > 0 && (
           <span style={{
             position: 'absolute', top: -4, right: -5, minWidth: 17, height: 17, padding: '0 4px', borderRadius: 999,
-            background: '#DC2626', color: '#FFFFFF', fontSize: 10, fontWeight: 700, lineHeight: '17px', textAlign: 'center',
+            background: '#B42318', color: '#FFFFFF', fontSize: 10, fontWeight: 600, lineHeight: '17px', textAlign: 'center',
             border: '2px solid #FFFFFF', boxSizing: 'content-box',
           }}
           >
@@ -89,18 +89,18 @@ export default function NotificationBell() {
           style={{
             position: 'fixed', top: pos.top, left: pos.left, width: PANEL_WIDTH, maxWidth: 'calc(100vw - 24px)',
             maxHeight: 'calc(100vh - 24px)', display: 'flex', flexDirection: 'column', background: '#FFFFFF',
-            border: '1px solid #E2E8F0', borderRadius: 12, boxShadow: 'none', zIndex: 10040,
+            border: '1px solid #E6E6EA', borderRadius: 12, boxShadow: 'none', zIndex: 10040,
             overflow: 'hidden', fontFamily: 'inherit',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', padding: '12px 12px 8px 14px' }}>
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#0F172A', flex: 1 }}>Thông báo</span>
+            <span style={{ fontSize: 15, fontWeight: 600, color: '#1B1B1F', flex: 1 }}>Thông báo</span>
             <button
               type="button"
               aria-label="Cài đặt thông báo"
               title="Cài đặt thông báo"
               onClick={() => { setOpen(false); navigate(wsPath(workspaceId, '/notifications?tab=settings')); }}
-              style={{ border: 'none', background: 'none', color: '#94A3B8', cursor: 'pointer', display: 'flex', padding: 4, borderRadius: 6 }}
+              style={{ border: 'none', background: 'none', color: '#6B6F76', cursor: 'pointer', display: 'flex', padding: 4, borderRadius: 6 }}
             >
               <Settings size={16} />
             </button>
@@ -108,7 +108,7 @@ export default function NotificationBell() {
               type="button"
               aria-label="Đóng"
               onClick={() => setOpen(false)}
-              style={{ border: 'none', background: 'none', color: '#94A3B8', cursor: 'pointer', display: 'flex', padding: 4, borderRadius: 6 }}
+              style={{ border: 'none', background: 'none', color: '#6B6F76', cursor: 'pointer', display: 'flex', padding: 4, borderRadius: 6 }}
             >
               <X size={16} />
             </button>
@@ -116,7 +116,7 @@ export default function NotificationBell() {
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
             <NotificationPanel compact maxHeight="min(520px, calc(100vh - 150px))" onNavigate={() => setOpen(false)} />
           </div>
-          <div style={{ borderTop: '1px solid #E2E8F0', padding: '8px 12px' }}>
+          <div style={{ borderTop: '1px solid #E6E6EA', padding: '8px 12px' }}>
             <button
               type="button"
               onClick={() => { setOpen(false); navigate(wsPath(workspaceId, '/notifications')); }}

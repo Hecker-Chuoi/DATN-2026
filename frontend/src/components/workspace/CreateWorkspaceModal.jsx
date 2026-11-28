@@ -22,9 +22,9 @@ const inputStyle = {
   width: '100%',
   padding: '8px 12px',
   borderRadius: 6,
-  border: '1px solid #CBD5E1',
+  border: '1px solid #DCDCE1',
   fontSize: 14,
-  color: '#0F172A',
+  color: '#1B1B1F',
   outline: 'none',
 };
 
@@ -32,7 +32,7 @@ const labelStyle = {
   display: 'block',
   fontSize: 13,
   fontWeight: 600,
-  color: '#334155',
+  color: '#3C3F45',
   marginBottom: 6,
 };
 
@@ -120,7 +120,7 @@ export default function CreateWorkspaceModal() {
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: '1px solid #E2E8F0',
+            borderBottom: '1px solid #E6E6EA',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -133,7 +133,7 @@ export default function CreateWorkspaceModal() {
                 width: 36,
                 height: 36,
                 borderRadius: 8,
-                backgroundColor: '#EFF6FF',
+                backgroundColor: '#F4F5FB',
                 color: '#2563EB',
                 display: 'flex',
                 alignItems: 'center',
@@ -143,10 +143,10 @@ export default function CreateWorkspaceModal() {
               <Building2 size={20} />
             </div>
             <div>
-              <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                 Tạo Không gian làm việc mới
               </h3>
-              <p style={{ fontSize: 12, color: '#64748B', margin: 0 }}>
+              <p style={{ fontSize: 12, color: '#6B6F76', margin: 0 }}>
                 Cấp cao nhất: một không gian làm việc chứa nhiều nhóm và dự án
               </p>
             </div>
@@ -159,7 +159,7 @@ export default function CreateWorkspaceModal() {
               padding: 6,
               borderRadius: 6,
               cursor: 'pointer',
-              color: '#64748B',
+              color: '#6B6F76',
             }}
           >
             <X size={18} />
@@ -175,9 +175,9 @@ export default function CreateWorkspaceModal() {
               style={{
                 padding: '10px 14px',
                 borderRadius: 6,
-                backgroundColor: '#FEF2F2',
-                border: '1px solid #FEE2E2',
-                color: '#DC2626',
+                backgroundColor: '#FDF6F5',
+                border: '1px solid #F3D6D3',
+                color: '#B42318',
                 fontSize: 13,
                 display: 'flex',
                 alignItems: 'center',
@@ -191,7 +191,7 @@ export default function CreateWorkspaceModal() {
 
           <div>
             <label style={labelStyle}>
-              Tên không gian làm việc <span style={{ color: '#EF4444' }}>*</span>
+              Tên không gian làm việc <span style={{ color: '#B42318' }}>*</span>
             </label>
             <input
               type="text"
@@ -204,7 +204,7 @@ export default function CreateWorkspaceModal() {
               autoFocus
               style={inputStyle}
             />
-            <p style={{ fontSize: 11, color: '#94A3B8', margin: '6px 0 0' }}>
+            <p style={{ fontSize: 11, color: '#6B6F76', margin: '6px 0 0' }}>
               Đường dẫn (slug) sẽ được sinh tự động từ tên.
             </p>
           </div>
@@ -228,15 +228,15 @@ export default function CreateWorkspaceModal() {
               gap: 10,
               marginTop: 8,
               paddingTop: 16,
-              borderTop: '1px solid #F1F5F9',
+              borderTop: '1px solid #F0F0F3',
             }}
           >
             <button
               type="button"
               onClick={close}
               style={{
-                backgroundColor: '#F1F5F9',
-                color: '#475569',
+                backgroundColor: '#F0F0F3',
+                color: '#3C3F45',
                 border: 'none',
                 padding: '8px 16px',
                 borderRadius: 6,
@@ -251,7 +251,7 @@ export default function CreateWorkspaceModal() {
               type="submit"
               disabled={disabled}
               style={{
-                backgroundColor: disabled ? '#94A3B8' : '#2563EB',
+                backgroundColor: disabled ? '#6B6F76' : '#2563EB',
                 color: '#FFFFFF',
                 border: 'none',
                 padding: '8px 18px',

@@ -5,13 +5,13 @@ import { githubIntegrationApi } from '../../api.js';
 
 const C = {
   accent: '#2563EB',
-  text: '#0F172A',
-  textSoft: '#334155',
-  muted: '#64748B',
-  border: '#E2E8F0',
-  divider: '#F1F5F9',
+  text: '#1B1B1F',
+  textSoft: '#3C3F45',
+  muted: '#6B6F76',
+  border: '#E6E6EA',
+  divider: '#F0F0F3',
   ok: '#059669',
-  idle: '#94A3B8',
+  idle: '#6B6F76',
   merged: '#7C3AED',
   warn: '#B45309',
 };

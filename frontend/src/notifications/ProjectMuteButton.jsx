@@ -38,7 +38,7 @@ export default function ProjectMuteButton({ projectId, projectName }) {
       aria-pressed={muted}
       style={{
         background: muted ? '#FEF3C7' : 'transparent', border: 'none', cursor: busy ? 'wait' : 'pointer',
-        color: muted ? '#B45309' : '#94A3B8', padding: 4, borderRadius: 4, display: 'flex', alignItems: 'center',
+        color: muted ? '#B45309' : '#6B6F76', padding: 4, borderRadius: 4, display: 'flex', alignItems: 'center',
       }}
     >
       {muted ? <BellOff size={15} /> : <Bell size={15} />}

@@ -20,10 +20,10 @@ export default function ConfirmModal({
   // Determine color theme based on modal type
   const themeColors = {
     danger: {
-      bg: '#FEF2F2',
-      text: '#DC2626',
-      btnBg: '#EF4444',
-      btnHover: '#DC2626',
+      bg: '#FDF6F5',
+      text: '#B42318',
+      btnBg: '#B42318',
+      btnHover: '#B42318',
       icon: <AlertTriangle size={20} />
     },
     warning: {
@@ -34,7 +34,7 @@ export default function ConfirmModal({
       icon: <AlertCircle size={20} />
     },
     info: {
-      bg: '#EFF6FF',
+      bg: '#F4F5FB',
       text: '#2563EB',
       btnBg: '#3B82F6',
       btnHover: '#2563EB',
@@ -76,7 +76,7 @@ export default function ConfirmModal({
           backgroundColor: '#FFFFFF',
           borderRadius: 16,
           boxShadow: 'none',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #E6E6EA',
           overflow: 'hidden',
           animation: 'scaleUp 0.15s ease-out'
         }}
@@ -106,7 +106,7 @@ export default function ConfirmModal({
             >
               {currentTheme.icon}
             </div>
-            <h2 style={{ fontSize: 17, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+            <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
               {title}
             </h2>
           </div>
@@ -116,7 +116,7 @@ export default function ConfirmModal({
             style={{
               background: 'none',
               border: 'none',
-              color: '#94A3B8',
+              color: '#6B6F76',
               cursor: 'pointer',
               padding: 4,
               borderRadius: 6,
@@ -125,7 +125,7 @@ export default function ConfirmModal({
               justifyContent: 'center',
               transition: 'background-color 0.15s'
             }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F1F5F9'}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F0F0F3'}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
           >
             <X size={18} />
@@ -134,7 +134,7 @@ export default function ConfirmModal({
  
         {/* Message body */}
         <div style={{ padding: '0 20px 20px 20px', marginTop: 8 }}>
-          <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.5, margin: 0 }}>
+          <p style={{ fontSize: 14, color: '#3C3F45', lineHeight: 1.5, margin: 0 }}>
             {message}
           </p>
         </div>
@@ -143,8 +143,8 @@ export default function ConfirmModal({
         <div
           style={{
             padding: '14px 20px',
-            backgroundColor: '#F8FAFC',
-            borderTop: '1px solid #F1F5F9',
+            backgroundColor: '#FAFAFB',
+            borderTop: '1px solid #F0F0F3',
             display: 'flex',
             justifyContent: 'flex-end',
             gap: 10,
@@ -157,20 +157,20 @@ export default function ConfirmModal({
             style={{
               padding: '8px 16px',
               borderRadius: 8,
-              border: '1px solid #CBD5E1',
+              border: '1px solid #DCDCE1',
               backgroundColor: '#FFFFFF',
-              color: '#475569',
+              color: '#3C3F45',
               fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',
               transition: 'all 0.15s'
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = '#94A3B8';
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
+              e.currentTarget.style.borderColor = '#6B6F76';
+              e.currentTarget.style.backgroundColor = '#FAFAFB';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = '#CBD5E1';
+              e.currentTarget.style.borderColor = '#DCDCE1';
               e.currentTarget.style.backgroundColor = '#FFFFFF';
             }}
           >

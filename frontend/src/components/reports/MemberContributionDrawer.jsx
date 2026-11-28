@@ -52,7 +52,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
         {/* Header */}
         <div style={{ padding: '16px 24px', borderBottom: `1px solid ${SURFACE.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: SURFACE.text }}>
+            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: SURFACE.text }}>
               {data?.name || 'Chi tiết thành viên'} · {data?.sprintName || 'Chu kỳ'}
             </h2>
           </div>
@@ -76,23 +76,23 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
               <div style={{ flex: '1 1 300px', maxWidth: 360 }}>
                 {/* 3 mini cards */}
                 <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
-                  <div style={{ flex: 1, padding: '12px 10px', backgroundColor: '#F8FAFC', border: `1px solid ${SURFACE.border}`, borderRadius: 8, textAlign: 'center' }}>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: SURFACE.text }}>{data.totalPoints}</div>
+                  <div style={{ flex: 1, padding: '12px 10px', backgroundColor: '#FAFAFB', border: `1px solid ${SURFACE.border}`, borderRadius: 8, textAlign: 'center' }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: SURFACE.text }}>{data.totalPoints}</div>
                     <div style={{ fontSize: 11, color: SURFACE.textMuted, marginTop: 2 }}>Điểm</div>
                   </div>
-                  <div style={{ flex: 1, padding: '12px 10px', backgroundColor: '#F8FAFC', border: `1px solid ${SURFACE.border}`, borderRadius: 8, textAlign: 'center' }}>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: SURFACE.text }}>{data.completedTasks}</div>
+                  <div style={{ flex: 1, padding: '12px 10px', backgroundColor: '#FAFAFB', border: `1px solid ${SURFACE.border}`, borderRadius: 8, textAlign: 'center' }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: SURFACE.text }}>{data.completedTasks}</div>
                     <div style={{ fontSize: 11, color: SURFACE.textMuted, marginTop: 2 }}>Việc xong</div>
                   </div>
-                  <div style={{ flex: 1, padding: '12px 10px', backgroundColor: '#F8FAFC', border: `1px solid ${SURFACE.border}`, borderRadius: 8, textAlign: 'center' }}>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: '#16A34A' }}>{data.onTimeRatePercent}%</div>
+                  <div style={{ flex: 1, padding: '12px 10px', backgroundColor: '#FAFAFB', border: `1px solid ${SURFACE.border}`, borderRadius: 8, textAlign: 'center' }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: '#16A34A' }}>{data.onTimeRatePercent}%</div>
                     <div style={{ fontSize: 11, color: SURFACE.textMuted, marginTop: 2 }}>Đúng hạn</div>
                   </div>
                 </div>
 
                 {/* Biểu đồ điểm theo tuần */}
                 <div>
-                  <h4 style={{ margin: '0 0 16px 0', fontSize: 13, fontWeight: 700, color: SURFACE.text }}>
+                  <h4 style={{ margin: '0 0 16px 0', fontSize: 13, fontWeight: 600, color: SURFACE.text }}>
                     Điểm theo tuần
                   </h4>
 
@@ -103,7 +103,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
 
                       return (
                         <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                          <span style={{ fontSize: 12, fontWeight: 700, color: SURFACE.text, marginBottom: 4 }}>
+                          <span style={{ fontSize: 12, fontWeight: 600, color: SURFACE.text, marginBottom: 4 }}>
                             {w.points}
                           </span>
                           <div
@@ -148,7 +148,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
                         const pts = Number(item.points);
                         const isPositive = pts > 0;
                         const isNegative = pts < 0;
-                        const ptsColor = isPositive ? '#16A34A' : isNegative ? '#DC2626' : '#64748B';
+                        const ptsColor = isPositive ? '#16A34A' : isNegative ? '#B42318' : '#6B6F76';
 
                         let noteColor = SURFACE.textMuted;
                         if (item.note?.includes('Đúng hạn')) {
@@ -156,7 +156,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
                         } else if (item.note?.includes('Trễ')) {
                           noteColor = '#D97706';
                         } else if (item.note?.includes('mở lại')) {
-                          noteColor = '#DC2626';
+                          noteColor = '#B42318';
                         }
 
                         return (
@@ -165,7 +165,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
                               {item.code ? <span style={{ color: SURFACE.textMuted, marginRight: 6 }}>[{item.code}]</span> : ''}
                               {item.title}
                             </td>
-                            <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 700, color: ptsColor }}>
+                            <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 600, color: ptsColor }}>
                               {isPositive ? `+${pts}` : pts}
                             </td>
                             <td style={{ padding: '12px 8px', color: noteColor, fontWeight: 500 }}>

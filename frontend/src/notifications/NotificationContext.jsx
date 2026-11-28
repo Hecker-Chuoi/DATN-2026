@@ -240,7 +240,7 @@ export function NotificationProvider({ children }) {
           <button
             type="button"
             onClick={() => { toast.dismiss(t.id); restore(n); }}
-            style={{ border: 'none', background: 'none', color: '#2563EB', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: 13 }}
+            style={{ border: 'none', background: 'none', color: '#2563EB', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 13 }}
           >
             Hoàn tác
           </button>

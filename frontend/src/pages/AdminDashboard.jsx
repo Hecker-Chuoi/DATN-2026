@@ -280,7 +280,7 @@ export default function AdminDashboard({ onLogout }) {
     const currentField = sort.split(',')[0];
     const currentDir = sort.split(',')[1] || 'asc';
     if (currentField !== field) {
-      return <span style={{ color: '#94a3b8', marginLeft: 6, fontSize: '11px', fontWeight: 'normal' }}>⇅</span>;
+      return <span style={{ color: '#6B6F76', marginLeft: 6, fontSize: '11px', fontWeight: 'normal' }}>⇅</span>;
     }
     return currentDir === 'asc' ?
       <span style={{ color: 'var(--accent, #ea580c)', marginLeft: 6, fontSize: '11px' }}>▲</span> :
@@ -337,9 +337,9 @@ export default function AdminDashboard({ onLogout }) {
               justifyContent: 'center',
               gap: 10,
               padding: '10px 16px',
-              background: '#1e293b',
-              color: '#f8fafc',
-              border: '1px solid #334155',
+              background: '#1B1B1F',
+              color: '#FAFAFB',
+              border: '1px solid #3C3F45',
               borderRadius: 8,
               cursor: 'pointer',
               fontWeight: 500,
@@ -357,8 +357,8 @@ export default function AdminDashboard({ onLogout }) {
         {/* Top Header */}
         <header className="admin-header">
           <div>
-            <span style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>Bảng Quản Trị Hệ Thống</span>
-            <h1 style={{ fontSize: 20, fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
+            <span style={{ fontSize: 13, color: '#6B6F76', fontWeight: 500 }}>Bảng Quản Trị Hệ Thống</span>
+            <h1 style={{ fontSize: 20, fontWeight: 600, fontFamily: 'var(--font-heading)' }}>
               {activeTab === 'projects' ? 'Quản lý Dự án & Mẫu quy trình' : 'Quản lý Người dùng & Phân quyền'}
             </h1>
           </div>
@@ -371,7 +371,7 @@ export default function AdminDashboard({ onLogout }) {
                 </div>
                 <div className="user-info-text">
                   <div style={{ fontWeight: 600 }}>{currentUser.username}</div>
-                  <div style={{ fontSize: 11, color: '#64748b' }}>{currentUser.email}</div>
+                  <div style={{ fontSize: 11, color: '#6B6F76' }}>{currentUser.email}</div>
                 </div>
                 {currentUser.roles?.map((r) => (
                   <span key={r} className={`role-tag ${r.toLowerCase()}`}>
@@ -390,21 +390,21 @@ export default function AdminDashboard({ onLogout }) {
                 gap: 6,
                 padding: '6px 14px',
                 borderRadius: 8,
-                border: '1px solid #fee2e2',
+                border: '1px solid #F3D6D3',
                 backgroundColor: '#fff5f5',
-                color: '#dc2626',
+                color: '#B42318',
                 cursor: 'pointer',
                 fontSize: 13,
                 fontWeight: 600,
                 transition: 'all 0.15s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#fee2e2';
+                e.currentTarget.style.backgroundColor = '#F3D6D3';
                 e.currentTarget.style.borderColor = '#fca5a5';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = '#fff5f5';
-                e.currentTarget.style.borderColor = '#fee2e2';
+                e.currentTarget.style.borderColor = '#F3D6D3';
               }}
             >
               <LogOut size={14} />
@@ -421,20 +421,20 @@ export default function AdminDashboard({ onLogout }) {
             <>
               {error && (
                 <div style={{
-                  background: '#fef2f2',
-                  color: '#dc2626',
+                  background: '#FDF6F5',
+                  color: '#B42318',
                   padding: '16px 20px',
                   borderRadius: 12,
                   fontSize: 14,
                   marginBottom: 24,
-                  border: '1px solid #fecaca',
+                  border: '1px solid #F3D6D3',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12
                 }}>
                   <AlertCircle size={24} />
                   <div>
-                    <div style={{ fontWeight: 700 }}>Không thể tải danh sách người dùng</div>
+                    <div style={{ fontWeight: 600 }}>Không thể tải danh sách người dùng</div>
                     <div>{error}</div>
                   </div>
                 </div>
@@ -470,11 +470,11 @@ export default function AdminDashboard({ onLogout }) {
                 </div>
 
                 {loading ? (
-                  <div style={{ padding: 40, textAlign: 'center', color: '#64748b' }}>
+                  <div style={{ padding: 40, textAlign: 'center', color: '#6B6F76' }}>
                     Đang tải danh sách tài khoản người dùng...
                   </div>
                 ) : users.length === 0 ? (
-                  <div style={{ padding: 40, textAlign: 'center', color: '#64748b' }}>
+                  <div style={{ padding: 40, textAlign: 'center', color: '#6B6F76' }}>
                     {error ? 'Không có quyền truy cập danh sách' : 'Không tìm thấy người dùng phù hợp.'}
                   </div>
                 ) : (
@@ -506,7 +506,7 @@ export default function AdminDashboard({ onLogout }) {
                                   </div>
                                   <div>
                                     <div style={{ fontWeight: 600 }}>{user.username}</div>
-                                    <div style={{ fontSize: 11, color: '#94a3b8' }}>Mã: {user.id}</div>
+                                    <div style={{ fontSize: 11, color: '#6B6F76' }}>Mã: {user.id}</div>
                                   </div>
                                 </div>
                               </td>
@@ -541,11 +541,10 @@ export default function AdminDashboard({ onLogout }) {
                                   padding: '4px 8px',
                                   borderRadius: '6px',
                                   fontSize: '11px',
-                                  fontWeight: '700',
-                                  textTransform: 'uppercase',
+                                  fontWeight: 600,
                                   letterSpacing: '0.05em',
-                                  backgroundColor: user.status === 'ACTIVE' ? '#ECFDF5' : '#FEF2F2',
-                                  color: user.status === 'ACTIVE' ? '#10B981' : '#EF4444',
+                                  backgroundColor: user.status === 'ACTIVE' ? '#ECFDF5' : '#FDF6F5',
+                                  color: user.status === 'ACTIVE' ? '#10B981' : '#B42318',
                                   border: `1px solid ${user.status === 'ACTIVE' ? '#A7F3D0' : '#FCA5A5'}`,
                                   minWidth: '65px',
                                   textAlign: 'center'
@@ -554,7 +553,7 @@ export default function AdminDashboard({ onLogout }) {
                                 </span>
                               </td>
 
-                              <td style={{ fontSize: '13px', color: '#64748b' }}>
+                              <td style={{ fontSize: '13px', color: '#6B6F76' }}>
                                 {user.createdAt ? new Date(user.createdAt).toLocaleDateString('vi-VN', {
                                   day: '2-digit',
                                   month: '2-digit',
@@ -580,7 +579,7 @@ export default function AdminDashboard({ onLogout }) {
                                       transition: 'all 0.15s ease',
                                     }}
                                     onClick={() => handleOpenRoleModal(user)}
-                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#EFF6FF'; e.currentTarget.style.borderColor = '#BFDBFE'; }}
+                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F4F5FB'; e.currentTarget.style.borderColor = '#BFDBFE'; }}
                                     onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#DBEAFE'; }}
                                   >
                                     <Edit3 size={15} />
@@ -615,15 +614,15 @@ export default function AdminDashboard({ onLogout }) {
                                       width: '32px',
                                       height: '32px',
                                       borderRadius: '6px',
-                                      border: '1px solid #FEE2E2',
+                                      border: '1px solid #F3D6D3',
                                       backgroundColor: '#FFFFFF',
-                                      color: '#EF4444',
+                                      color: '#B42318',
                                       cursor: 'pointer',
                                       transition: 'all 0.15s ease',
                                     }}
                                     onClick={() => handleDeleteUser(user)}
-                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#FEF2F2'; e.currentTarget.style.borderColor = '#FCA5A5'; }}
-                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#FEE2E2'; }}
+                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#FDF6F5'; e.currentTarget.style.borderColor = '#FCA5A5'; }}
+                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#F3D6D3'; }}
                                   >
                                     <Trash2 size={15} />
                                   </button>
@@ -641,14 +640,14 @@ export default function AdminDashboard({ onLogout }) {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       padding: '16px 24px',
-                      borderTop: '1px solid #e2e8f0',
+                      borderTop: '1px solid #E6E6EA',
                       backgroundColor: '#ffffff',
                       flexWrap: 'wrap',
                       gap: 12
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#64748b' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#6B6F76' }}>
                           <span>Hiển thị:</span>
                           <CustomSelect
                             value={size}
@@ -676,10 +675,10 @@ export default function AdminDashboard({ onLogout }) {
                             opacity: page === 0 ? 0.5 : 1,
                             padding: '6px 12px',
                             borderRadius: 6,
-                            border: '1px solid #cbd5e1',
+                            border: '1px solid #DCDCE1',
                             backgroundColor: '#fff',
                             fontSize: 13,
-                            color: '#334155',
+                            color: '#3C3F45',
                             fontWeight: 500
                           }}
                         >
@@ -698,8 +697,8 @@ export default function AdminDashboard({ onLogout }) {
                               justifyContent: 'center',
                               borderRadius: 6,
                               background: page === i ? 'var(--accent, #ea580c)' : '#fff',
-                              color: page === i ? '#fff' : '#64748b',
-                              border: page === i ? 'none' : '1px solid #cbd5e1',
+                              color: page === i ? '#fff' : '#6B6F76',
+                              border: page === i ? 'none' : '1px solid #DCDCE1',
                               cursor: 'pointer',
                               fontWeight: 600,
                               fontSize: 13
@@ -719,10 +718,10 @@ export default function AdminDashboard({ onLogout }) {
                             opacity: page >= totalPages - 1 ? 0.5 : 1,
                             padding: '6px 12px',
                             borderRadius: 6,
-                            border: '1px solid #cbd5e1',
+                            border: '1px solid #DCDCE1',
                             backgroundColor: '#fff',
                             fontSize: 13,
-                            color: '#334155',
+                            color: '#3C3F45',
                             fontWeight: 500
                           }}
                         >
@@ -752,12 +751,12 @@ export default function AdminDashboard({ onLogout }) {
               </button>
             </div>
 
-            <div style={{ fontSize: 14, color: '#64748b', marginBottom: 12 }}>
-              Đang chỉnh sửa quyền hạn cho tài khoản: <strong style={{ color: '#0f172a' }}>{selectedUser.username}</strong>
+            <div style={{ fontSize: 14, color: '#6B6F76', marginBottom: 12 }}>
+              Đang chỉnh sửa quyền hạn cho tài khoản: <strong style={{ color: '#1B1B1F' }}>{selectedUser.username}</strong>
             </div>
 
             {modalError && (
-              <div style={{ background: '#fef2f2', color: '#dc2626', padding: 10, borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
+              <div style={{ background: '#FDF6F5', color: '#B42318', padding: 10, borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
                 {modalError}
               </div>
             )}
@@ -787,7 +786,7 @@ export default function AdminDashboard({ onLogout }) {
                       <div style={{ fontWeight: 600, fontSize: 14 }}>
                         {role === 'ADMIN' ? 'Quản trị viên' : role === 'MANAGER' ? 'Quản lý' : 'Thành viên'}
                       </div>
-                      <div style={{ fontSize: 12, color: '#64748b' }}>
+                      <div style={{ fontSize: 12, color: '#6B6F76' }}>
                         {role === 'ADMIN' && 'Quyền quản trị cao nhất hệ thống'}
                         {role === 'USER' && 'Quyền người dùng tiêu chuẩn'}
                         {role === 'MANAGER' && 'Quyền quản lý danh mục và tài nguyên'}
@@ -836,25 +835,25 @@ export default function AdminDashboard({ onLogout }) {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
               <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>Tên đăng nhập</label>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>Tên đăng nhập</label>
                 <input
                   type="text"
                   placeholder="Nhập tên tài khoản..."
                   value={createUsername}
                   onChange={(e) => setCreateUsername(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #DCDCE1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
                   disabled={creatingUser}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>Mật Khẩu</label>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>Mật Khẩu</label>
                 <input
                   type="password"
                   placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)..."
                   value={createPassword}
                   onChange={(e) => setCreatePassword(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #DCDCE1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
                   disabled={creatingUser}
                 />
               </div>
@@ -896,19 +895,19 @@ export default function AdminDashboard({ onLogout }) {
               </button>
             </div>
 
-            <div style={{ fontSize: 14, color: '#64748b', marginBottom: 16 }}>
-              Nhập mật khẩu mới cho tài khoản: <strong style={{ color: '#0f172a' }}>{resetUser.username}</strong>
+            <div style={{ fontSize: 14, color: '#6B6F76', marginBottom: 16 }}>
+              Nhập mật khẩu mới cho tài khoản: <strong style={{ color: '#1B1B1F' }}>{resetUser.username}</strong>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
               <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#475569', marginBottom: 6 }}>Mật Khẩu Mới</label>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>Mật Khẩu Mới</label>
                 <input
                   type="password"
                   placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..."
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #DCDCE1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
                   disabled={resettingPassword}
                 />
               </div>

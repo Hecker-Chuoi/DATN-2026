@@ -91,13 +91,13 @@ export default function LoginPage({ onLoginSuccess }) {
 
           {error && (
             <div style={{
-              background: '#fef2f2',
-              color: '#dc2626',
+              background: '#FDF6F5',
+              color: '#B42318',
               padding: '12px 16px',
               borderRadius: 8,
               fontSize: 13,
               marginBottom: 20,
-              border: '1px solid #fecaca'
+              border: '1px solid #F3D6D3'
             }}>
               {error}
             </div>
@@ -151,7 +151,7 @@ export default function LoginPage({ onLoginSuccess }) {
             </div>
 
             <div className="form-options">
-              <span style={{ color: '#94a3b8' }}>Ghi nhớ tài khoản</span>
+              <span style={{ color: '#6B6F76' }}>Ghi nhớ tài khoản</span>
               <a href="/forgot-password" className="forgot-link">
                 Quên mật khẩu?
               </a>
@@ -202,7 +202,7 @@ export default function LoginPage({ onLoginSuccess }) {
             <div className="mockup-dashboard">
               <div className="mockup-header">
                 <div>
-                  <div style={{ fontSize: 10, color: '#64748b', textTransform: 'uppercase' }}>Tổng quan bảng điều khiển</div>
+                  <div style={{ fontSize: 10, color: '#6B6F76', }}>Tổng quan bảng điều khiển</div>
                   <div className="mockup-title">Chỉ số Hoạt động Hệ thống</div>
                 </div>
                 <div className="badge-tag">Hoạt động</div>
@@ -239,11 +239,11 @@ export default function LoginPage({ onLoginSuccess }) {
 
             {/* Floating Bottom Widget */}
             <div className="float-card-bottom">
-              <div style={{ background: '#eff6ff', padding: 10, borderRadius: 10, color: '#0070f3' }}>
+              <div style={{ background: '#F4F5FB', padding: 10, borderRadius: 10, color: '#0070f3' }}>
                 <Award size={24} />
               </div>
               <div>
-                <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>DỰ ÁN ĐANG CHẠY</div>
+                <div style={{ fontSize: 11, color: '#6B6F76', fontWeight: 600 }}>DỰ ÁN ĐANG CHẠY</div>
                 <div className="float-val" style={{ fontSize: 18 }}>12 Hoàn thành tốt</div>
               </div>
             </div>

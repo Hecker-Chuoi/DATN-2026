@@ -44,7 +44,7 @@ export default function ResolveSubtasksModal({
           backgroundColor: '#FFFFFF',
           borderRadius: 16,
           boxShadow: 'none',
-          border: '1px solid #E2E8F0',
+          border: '1px solid #E6E6EA',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
@@ -59,7 +59,7 @@ export default function ResolveSubtasksModal({
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
-            borderBottom: '1px solid #F1F5F9',
+            borderBottom: '1px solid #F0F0F3',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -79,10 +79,10 @@ export default function ResolveSubtasksModal({
               <AlertTriangle size={22} />
             </div>
             <div>
-              <h2 style={{ fontSize: 17, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+              <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                 {isEpic ? 'Công việc trực thuộc Hạng mục lớn chưa hoàn thành' : 'Công việc con chưa hoàn thành'}
               </h2>
-              <div style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>
+              <div style={{ fontSize: 13, color: '#6B6F76', marginTop: 2 }}>
                 Công việc <strong style={{ color: '#0284C7' }}>[{parentCode}]</strong> còn{' '}
                 <strong style={{ color: '#D97706' }}>{incompleteSubtasks.length}</strong> {isEpic ? 'công việc trực thuộc' : 'công việc con'} chưa xong.
               </div>
@@ -94,7 +94,7 @@ export default function ResolveSubtasksModal({
             style={{
               background: 'none',
               border: 'none',
-              color: '#94A3B8',
+              color: '#6B6F76',
               cursor: 'pointer',
               padding: 4,
               borderRadius: 6,
@@ -157,8 +157,8 @@ export default function ResolveSubtasksModal({
                     justifyContent: 'space-between',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    backgroundColor: '#F8FAFC',
-                    border: '1px solid #E2E8F0',
+                    backgroundColor: '#FAFAFB',
+                    border: '1px solid #E6E6EA',
                     fontSize: 13,
                     gap: 10,
                   }}
@@ -170,7 +170,7 @@ export default function ResolveSubtasksModal({
                         padding: '1px 5px',
                         borderRadius: 4,
                         fontSize: 10,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         backgroundColor: `${typeColor}15`,
                         color: typeColor,
                         border: `1px solid ${typeColor}30`,
@@ -179,17 +179,17 @@ export default function ResolveSubtasksModal({
                     >
                       {typeLabel}
                     </span>
-                    <span style={{ fontWeight: 600, color: '#1E293B', flexShrink: 0 }}>
+                    <span style={{ fontWeight: 600, color: '#1B1B1F', flexShrink: 0 }}>
                       {st.code}
                     </span>
                     {st.parentCode && st.parentCode !== parentCode && (
-                      <span style={{ fontSize: 11, color: '#64748B', flexShrink: 0 }}>
+                      <span style={{ fontSize: 11, color: '#6B6F76', flexShrink: 0 }}>
                         (thuộc {st.parentCode})
                       </span>
                     )}
                     <span
                       style={{
-                        color: '#475569',
+                        color: '#3C3F45',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -204,8 +204,8 @@ export default function ResolveSubtasksModal({
                       borderRadius: 12,
                       fontSize: 11,
                       fontWeight: 600,
-                      backgroundColor: st.statusColorHex ? `${st.statusColorHex}20` : '#E2E8F0',
-                      color: st.statusColorHex || '#475569',
+                      backgroundColor: st.statusColorHex ? `${st.statusColorHex}20` : '#E6E6EA',
+                      color: st.statusColorHex || '#3C3F45',
                       flexShrink: 0,
                     }}
                   >
@@ -221,8 +221,8 @@ export default function ResolveSubtasksModal({
         <div
           style={{
             padding: '14px 24px',
-            backgroundColor: '#F8FAFC',
-            borderTop: '1px solid #F1F5F9',
+            backgroundColor: '#FAFAFB',
+            borderTop: '1px solid #F0F0F3',
             display: 'flex',
             justifyContent: 'flex-end',
             gap: 10,
@@ -235,9 +235,9 @@ export default function ResolveSubtasksModal({
             style={{
               padding: '8px 16px',
               borderRadius: 8,
-              border: '1px solid #CBD5E1',
+              border: '1px solid #DCDCE1',
               backgroundColor: '#FFFFFF',
-              color: '#475569',
+              color: '#3C3F45',
               fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',

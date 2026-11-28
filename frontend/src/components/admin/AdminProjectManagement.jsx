@@ -228,10 +228,10 @@ export default function AdminProjectManagement() {
               <FolderKanban size={22} />
             </div>
             <div>
-              <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0f172a', margin: 0 }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                 Quản Lý Dự Án & Template Hệ Thống
               </h1>
-              <p style={{ fontSize: 13, color: '#64748b', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: 13, color: '#6B6F76', margin: '2px 0 0 0' }}>
                 Bảng điều khiển quản trị toàn diện tất cả các dự án, quy trình mẫu, bộ lọc nâng cao và phân quyền.
               </p>
             </div>
@@ -252,15 +252,15 @@ export default function AdminProjectManagement() {
               gap: 6,
               padding: '9px 14px',
               backgroundColor: '#ffffff',
-              border: '1px solid #e2e8f0',
+              border: '1px solid #E6E6EA',
               borderRadius: 8,
               fontSize: 13,
               fontWeight: 500,
-              color: '#475569',
+              color: '#3C3F45',
               cursor: 'pointer',
               transition: 'all 0.15s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f8fafc')}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FAFAFB')}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
           >
             <RefreshCw size={15} className={loading ? 'spin' : ''} />
@@ -363,7 +363,7 @@ export default function AdminProjectManagement() {
         style={{
           backgroundColor: '#ffffff',
           borderRadius: 12,
-          border: '1px solid #e2e8f0',
+          border: '1px solid #E6E6EA',
           boxShadow: 'none',
           overflow: 'hidden',
         }}
@@ -372,7 +372,7 @@ export default function AdminProjectManagement() {
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: '1px solid #f1f5f9',
+            borderBottom: '1px solid #F0F0F3',
             backgroundColor: '#ffffff',
             display: 'flex',
             flexDirection: 'column',
@@ -391,8 +391,8 @@ export default function AdminProjectManagement() {
           >
             {/* 🌟 Special Template Filter Buttons Group */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#334155', display: 'flex', alignItems: 'center', gap: 5 }}>
-                <ListFilter size={15} color="#64748b" />
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45', display: 'flex', alignItems: 'center', gap: 5 }}>
+                <ListFilter size={15} color="#6B6F76" />
                 <span>Chế độ hiển thị:</span>
               </span>
 
@@ -404,8 +404,8 @@ export default function AdminProjectManagement() {
                   borderRadius: 20,
                   fontSize: 13,
                   fontWeight: templateFilter === 'ALL' ? 600 : 500,
-                  backgroundColor: templateFilter === 'ALL' ? '#0f172a' : '#f1f5f9',
-                  color: templateFilter === 'ALL' ? '#ffffff' : '#475569',
+                  backgroundColor: templateFilter === 'ALL' ? '#1B1B1F' : '#F0F0F3',
+                  color: templateFilter === 'ALL' ? '#ffffff' : '#3C3F45',
                   border: '1px solid transparent',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
@@ -425,7 +425,7 @@ export default function AdminProjectManagement() {
                   padding: '6px 16px',
                   borderRadius: 20,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                   backgroundColor:
@@ -457,7 +457,7 @@ export default function AdminProjectManagement() {
                     backgroundColor: templateFilter === 'TEMPLATE_ONLY' ? 'rgba(255,255,255,0.25)' : '#fef3c7',
                     color: templateFilter === 'TEMPLATE_ONLY' ? '#ffffff' : '#92400e',
                     fontSize: 11,
-                    fontWeight: 800,
+                    fontWeight: 600,
                     padding: '1px 7px',
                     borderRadius: 10,
                   }}
@@ -474,8 +474,8 @@ export default function AdminProjectManagement() {
                   borderRadius: 20,
                   fontSize: 13,
                   fontWeight: templateFilter === 'STANDARD_ONLY' ? 600 : 500,
-                  backgroundColor: templateFilter === 'STANDARD_ONLY' ? '#0284c7' : '#f1f5f9',
-                  color: templateFilter === 'STANDARD_ONLY' ? '#ffffff' : '#475569',
+                  backgroundColor: templateFilter === 'STANDARD_ONLY' ? '#0284c7' : '#F0F0F3',
+                  color: templateFilter === 'STANDARD_ONLY' ? '#ffffff' : '#3C3F45',
                   border: '1px solid transparent',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
@@ -486,8 +486,8 @@ export default function AdminProjectManagement() {
             </div>
 
             {/* Total Results Summary */}
-            <div style={{ fontSize: 13, color: '#64748b' }}>
-              Tìm thấy <strong style={{ color: '#0f172a' }}>{totalElements}</strong> kết quả phù hợp
+            <div style={{ fontSize: 13, color: '#6B6F76' }}>
+              Tìm thấy <strong style={{ color: '#1B1B1F' }}>{totalElements}</strong> kết quả phù hợp
             </div>
           </div>
 
@@ -515,7 +515,7 @@ export default function AdminProjectManagement() {
             >
               <Search
                 size={16}
-                color="#94a3b8"
+                color="#6B6F76"
                 style={{ position: 'absolute', left: 12, pointerEvents: 'none' }}
               />
               <input
@@ -528,10 +528,10 @@ export default function AdminProjectManagement() {
                   height: 38,
                   padding: '0 36px 0 38px',
                   borderRadius: 8,
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#f8fafc',
+                  border: '1px solid #DCDCE1',
+                  backgroundColor: '#FAFAFB',
                   fontSize: 13,
-                  color: '#0f172a',
+                  color: '#1B1B1F',
                   outline: 'none',
                   transition: 'all 0.15s ease',
                 }}
@@ -541,8 +541,8 @@ export default function AdminProjectManagement() {
                   e.target.style.boxShadow = '0 0 0 3px rgba(2, 132, 199, 0.1)';
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = '#cbd5e1';
-                  e.target.style.backgroundColor = '#f8fafc';
+                  e.target.style.borderColor = '#DCDCE1';
+                  e.target.style.backgroundColor = '#FAFAFB';
                   e.target.style.boxShadow = 'none';
                 }}
               />
@@ -559,7 +559,7 @@ export default function AdminProjectManagement() {
                     right: 10,
                     background: 'none',
                     border: 'none',
-                    color: '#94a3b8',
+                    color: '#6B6F76',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -574,7 +574,7 @@ export default function AdminProjectManagement() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               {/* Status Filter */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 12, color: '#64748b', fontWeight: 500 }}>Trạng thái:</span>
+                <span style={{ fontSize: 12, color: '#6B6F76', fontWeight: 500 }}>Trạng thái:</span>
                 <CustomSelect
                   value={statusFilter}
                   onChange={(val) => {
@@ -601,11 +601,11 @@ export default function AdminProjectManagement() {
                     height: 38,
                     padding: '0 12px',
                     borderRadius: 8,
-                    border: '1px solid #e2e8f0',
-                    backgroundColor: '#f1f5f9',
+                    border: '1px solid #E6E6EA',
+                    backgroundColor: '#F0F0F3',
                     fontSize: 12,
                     fontWeight: 500,
-                    color: '#64748b',
+                    color: '#6B6F76',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -623,17 +623,17 @@ export default function AdminProjectManagement() {
 
         {/* ─── Table Content ─── */}
         {loading ? (
-          <div style={{ padding: '80px 20px', textAlign: 'center', color: '#64748b' }}>
+          <div style={{ padding: '80px 20px', textAlign: 'center', color: '#6B6F76' }}>
             <RefreshCw size={28} className="spin" style={{ margin: '0 auto 12px auto', color: '#0284c7' }} />
             <div style={{ fontSize: 14, fontWeight: 500 }}>Đang tải danh sách dự án...</div>
           </div>
         ) : projects.length === 0 ? (
-          <div style={{ padding: '70px 20px', textAlign: 'center', color: '#64748b' }}>
-            <FolderKanban size={44} color="#94a3b8" style={{ margin: '0 auto 12px auto' }} />
-            <h3 style={{ fontSize: 16, fontWeight: 600, color: '#0f172a', marginBottom: 4 }}>
+          <div style={{ padding: '70px 20px', textAlign: 'center', color: '#6B6F76' }}>
+            <FolderKanban size={44} color="#6B6F76" style={{ margin: '0 auto 12px auto' }} />
+            <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', marginBottom: 4 }}>
               Không tìm thấy dự án nào
             </h3>
-            <p style={{ fontSize: 13, color: '#64748b', maxWidth: 400, margin: '0 auto 16px auto' }}>
+            <p style={{ fontSize: 13, color: '#6B6F76', maxWidth: 400, margin: '0 auto 16px auto' }}>
               {searchKeyword || templateFilter !== 'ALL' || statusFilter !== 'ALL'
                 ? 'Không có dự án nào thỏa mãn điều kiện lọc hiện tại. Thử xóa hoặc thay đổi bộ lọc.'
                 : 'Hệ thống chưa có dự án nào. Bạn có thể bắt đầu tạo dự án hoặc quy trình mẫu mới ngay.'}
@@ -645,7 +645,7 @@ export default function AdminProjectManagement() {
                   style={{
                     padding: '8px 16px',
                     borderRadius: 6,
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid #DCDCE1',
                     backgroundColor: '#ffffff',
                     fontSize: 13,
                     fontWeight: 500,
@@ -719,7 +719,7 @@ export default function AdminProjectManagement() {
                               <span
                                 style={{
                                   fontSize: 11,
-                                  fontWeight: 700,
+                                  fontWeight: 600,
                                   color: '#0284c7',
                                   backgroundColor: '#f0f9ff',
                                   border: '1px solid #e0f2fe',
@@ -735,12 +735,12 @@ export default function AdminProjectManagement() {
                                 style={{
                                   fontWeight: 600,
                                   fontSize: 14,
-                                  color: '#0f172a',
+                                  color: '#1B1B1F',
                                   cursor: 'pointer',
                                   textDecoration: 'none',
                                 }}
                                 onMouseEnter={(e) => (e.target.style.color = '#0284c7')}
-                                onMouseLeave={(e) => (e.target.style.color = '#0f172a')}
+                                onMouseLeave={(e) => (e.target.style.color = '#1B1B1F')}
                                 title="Bấm để xem bảng công việc"
                               >
                                 {project.name}
@@ -751,7 +751,7 @@ export default function AdminProjectManagement() {
                               <p
                                 style={{
                                   fontSize: 12,
-                                  color: '#64748b',
+                                  color: '#6B6F76',
                                   margin: '3px 0 0 0',
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis',
@@ -775,7 +775,7 @@ export default function AdminProjectManagement() {
                               alignItems: 'center',
                               gap: 4,
                               fontSize: 11,
-                              fontWeight: 700,
+                              fontWeight: 600,
                               padding: '3px 9px',
                               borderRadius: 12,
                               backgroundColor: '#fef3c7',
@@ -794,9 +794,9 @@ export default function AdminProjectManagement() {
                               fontWeight: 600,
                               padding: '3px 8px',
                               borderRadius: 12,
-                              backgroundColor: '#f1f5f9',
-                              color: '#475569',
-                              border: '1px solid #e2e8f0',
+                              backgroundColor: '#F0F0F3',
+                              color: '#3C3F45',
+                              border: '1px solid #E6E6EA',
                             }}
                           >
                             TIÊU CHUẨN
@@ -824,13 +824,13 @@ export default function AdminProjectManagement() {
                       {/* Workspace & Visibility */}
                       <td>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: '#334155' }}>
-                            <Users size={13} color="#64748b" />
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: '#3C3F45' }}>
+                            <Users size={13} color="#6B6F76" />
                             <span style={{ fontWeight: 500 }}>
                               {'Dự án Không gian'}
                             </span>
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#64748b' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#6B6F76' }}>
                             {project.isPublic ? (
                               <>
                                 <Globe size={11} color="#16a34a" />
@@ -838,7 +838,7 @@ export default function AdminProjectManagement() {
                               </>
                             ) : (
                               <>
-                                <Lock size={11} color="#94a3b8" />
+                                <Lock size={11} color="#6B6F76" />
                                 <span>Nội bộ</span>
                               </>
                             )}
@@ -855,11 +855,11 @@ export default function AdminProjectManagement() {
                             gap: 4,
                             fontSize: 12,
                             fontWeight: 600,
-                            color: '#334155',
-                            backgroundColor: '#f8fafc',
+                            color: '#3C3F45',
+                            backgroundColor: '#FAFAFB',
                             padding: '3px 8px',
                             borderRadius: 6,
-                            border: '1px solid #e2e8f0',
+                            border: '1px solid #E6E6EA',
                           }}
                         >
                           <Layers size={13} color="#0284c7" />
@@ -869,7 +869,7 @@ export default function AdminProjectManagement() {
 
                       {/* Created Date */}
                       <td>
-                        <span style={{ fontSize: 12, color: '#64748b' }}>
+                        <span style={{ fontSize: 12, color: '#6B6F76' }}>
                           {formatDate(project.createdAt)}
                         </span>
                       </td>
@@ -885,7 +885,7 @@ export default function AdminProjectManagement() {
                             style={{
                               padding: '5px 8px',
                               borderRadius: 6,
-                              border: '1px solid #e2e8f0',
+                              border: '1px solid #E6E6EA',
                               backgroundColor: '#ffffff',
                               color: '#0284c7',
                               cursor: 'pointer',
@@ -908,7 +908,7 @@ export default function AdminProjectManagement() {
                             style={{
                               padding: '5px 8px',
                               borderRadius: 6,
-                              border: '1px solid #e2e8f0',
+                              border: '1px solid #E6E6EA',
                               backgroundColor: '#ffffff',
                               color: '#d97706',
                               cursor: 'pointer',
@@ -931,16 +931,16 @@ export default function AdminProjectManagement() {
                             style={{
                               padding: '5px 8px',
                               borderRadius: 6,
-                              border: '1px solid #e2e8f0',
+                              border: '1px solid #E6E6EA',
                               backgroundColor: '#ffffff',
-                              color: '#475569',
+                              color: '#3C3F45',
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               gap: 4,
                               fontSize: 12,
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f1f5f9')}
+                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F0F0F3')}
                             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
                           >
                             <Edit3 size={13} />
@@ -954,16 +954,16 @@ export default function AdminProjectManagement() {
                             style={{
                               padding: '5px 8px',
                               borderRadius: 6,
-                              border: '1px solid #fecaca',
+                              border: '1px solid #F3D6D3',
                               backgroundColor: '#ffffff',
-                              color: '#dc2626',
+                              color: '#B42318',
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               gap: 4,
                               fontSize: 12,
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fef2f2')}
+                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FDF6F5')}
                             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
                           >
                             <Trash2 size={13} />
@@ -982,7 +982,7 @@ export default function AdminProjectManagement() {
         <div
           style={{
             padding: '14px 20px',
-            borderTop: '1px solid #f1f5f9',
+            borderTop: '1px solid #F0F0F3',
             backgroundColor: '#ffffff',
             display: 'flex',
             alignItems: 'center',
@@ -990,7 +990,7 @@ export default function AdminProjectManagement() {
             flexWrap: 'wrap',
             gap: 14,
             fontSize: 13,
-            color: '#64748b',
+            color: '#6B6F76',
           }}
         >
           {/* Page Info & Page Size Selector */}
@@ -1033,9 +1033,9 @@ export default function AdminProjectManagement() {
                 gap: 4,
                 padding: '6px 12px',
                 borderRadius: 6,
-                border: '1px solid #cbd5e1',
-                backgroundColor: page === 0 ? '#f8fafc' : '#ffffff',
-                color: page === 0 ? '#94a3b8' : '#334155',
+                border: '1px solid #DCDCE1',
+                backgroundColor: page === 0 ? '#FAFAFB' : '#ffffff',
+                color: page === 0 ? '#6B6F76' : '#3C3F45',
                 cursor: page === 0 ? 'not-allowed' : 'pointer',
                 fontWeight: 500,
               }}
@@ -1053,7 +1053,7 @@ export default function AdminProjectManagement() {
 
                 return (
                   <React.Fragment key={`page-${pIdx}`}>
-                    {showEllipsis && <span style={{ padding: '0 4px', color: '#94a3b8' }}>...</span>}
+                    {showEllipsis && <span style={{ padding: '0 4px', color: '#6B6F76' }}>...</span>}
                     <button
                       onClick={() => {
                         setPage(pIdx);
@@ -1063,9 +1063,9 @@ export default function AdminProjectManagement() {
                         minWidth: 32,
                         height: 32,
                         borderRadius: 6,
-                        border: pIdx === page ? '1px solid #0284c7' : '1px solid #cbd5e1',
+                        border: pIdx === page ? '1px solid #0284c7' : '1px solid #DCDCE1',
                         backgroundColor: pIdx === page ? '#0284c7' : '#ffffff',
-                        color: pIdx === page ? '#ffffff' : '#334155',
+                        color: pIdx === page ? '#ffffff' : '#3C3F45',
                         fontWeight: pIdx === page ? 700 : 500,
                         cursor: 'pointer',
                         fontSize: 12,
@@ -1091,9 +1091,9 @@ export default function AdminProjectManagement() {
                 gap: 4,
                 padding: '6px 12px',
                 borderRadius: 6,
-                border: '1px solid #cbd5e1',
-                backgroundColor: page >= totalPages - 1 ? '#f8fafc' : '#ffffff',
-                color: page >= totalPages - 1 ? '#94a3b8' : '#334155',
+                border: '1px solid #DCDCE1',
+                backgroundColor: page >= totalPages - 1 ? '#FAFAFB' : '#ffffff',
+                color: page >= totalPages - 1 ? '#6B6F76' : '#3C3F45',
                 cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer',
                 fontWeight: 500,
               }}
@@ -1150,7 +1150,7 @@ export default function AdminProjectManagement() {
             <div
               style={{
                 padding: '18px 24px',
-                borderBottom: '1px solid #f1f5f9',
+                borderBottom: '1px solid #F0F0F3',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -1158,13 +1158,13 @@ export default function AdminProjectManagement() {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Edit3 color="#0284c7" size={20} />
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0f172a' }}>
+                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#1B1B1F' }}>
                   Chỉnh Sửa Dự Án & Cấu Hình
                 </h3>
               </div>
               <button
                 onClick={() => setEditingProject(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B6F76' }}
               >
                 <X size={20} />
               </button>
@@ -1174,7 +1174,7 @@ export default function AdminProjectManagement() {
             <form onSubmit={handleUpdateProject} style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Project Key (Read-only) */}
               <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Mã dự án (Cố định)
                 </label>
                 <input
@@ -1186,9 +1186,9 @@ export default function AdminProjectManagement() {
                     height: 40,
                     padding: '0 12px',
                     borderRadius: 8,
-                    border: '1px solid #e2e8f0',
-                    backgroundColor: '#f8fafc',
-                    color: '#64748b',
+                    border: '1px solid #E6E6EA',
+                    backgroundColor: '#FAFAFB',
+                    color: '#6B6F76',
                     fontWeight: 600,
                     fontFamily: 'monospace',
                   }}
@@ -1197,8 +1197,8 @@ export default function AdminProjectManagement() {
 
               {/* Project Name */}
               <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
-                  Tên Dự Án <span style={{ color: '#dc2626' }}>*</span>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+                  Tên Dự Án <span style={{ color: '#B42318' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -1210,7 +1210,7 @@ export default function AdminProjectManagement() {
                     height: 40,
                     padding: '0 12px',
                     borderRadius: 8,
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid #DCDCE1',
                     fontSize: 14,
                     outline: 'none',
                   }}
@@ -1219,7 +1219,7 @@ export default function AdminProjectManagement() {
 
               {/* Description */}
               <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Mô Tả Dự Án
                 </label>
                 <textarea
@@ -1230,7 +1230,7 @@ export default function AdminProjectManagement() {
                     width: '100%',
                     padding: '10px 12px',
                     borderRadius: 8,
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid #DCDCE1',
                     fontSize: 13,
                     outline: 'none',
                     resize: 'vertical',
@@ -1241,7 +1241,7 @@ export default function AdminProjectManagement() {
               {/* Status */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                     Trạng Thái
                   </label>
                   <CustomSelect
@@ -1262,8 +1262,8 @@ export default function AdminProjectManagement() {
                 style={{
                   padding: 12,
                   borderRadius: 8,
-                  backgroundColor: editingProject.isTemplate ? '#fffbeb' : '#f8fafc',
-                  border: editingProject.isTemplate ? '1px solid #fde68a' : '1px solid #e2e8f0',
+                  backgroundColor: editingProject.isTemplate ? '#fffbeb' : '#FAFAFB',
+                  border: editingProject.isTemplate ? '1px solid #fde68a' : '1px solid #E6E6EA',
                   display: 'flex',
                   alignItems: 'flex-start',
                   gap: 10,
@@ -1279,11 +1279,11 @@ export default function AdminProjectManagement() {
                   style={{ marginTop: 2, cursor: 'pointer' }}
                 />
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#92400e', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: '#92400e', display: 'flex', alignItems: 'center', gap: 4 }}>
                     <Sparkles size={14} color="#d97706" />
                     <span>Đặt làm Dự án mẫu</span>
                   </div>
-                  <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 2 }}>
                     Dự án này sẽ xuất hiện trong danh mục Template để các thành viên khác nhân bản nhanh quy trình và cột mốc.
                   </div>
                 </div>
@@ -1294,8 +1294,8 @@ export default function AdminProjectManagement() {
                 style={{
                   padding: 12,
                   borderRadius: 8,
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  backgroundColor: '#FAFAFB',
+                  border: '1px solid #E6E6EA',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
@@ -1310,7 +1310,7 @@ export default function AdminProjectManagement() {
                   style={{ cursor: 'pointer' }}
                 />
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#334155', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45', display: 'flex', alignItems: 'center', gap: 4 }}>
                     <Globe size={14} color="#16a34a" />
                     <span>Dự án công khai</span>
                   </div>
@@ -1326,7 +1326,7 @@ export default function AdminProjectManagement() {
                   style={{
                     padding: '8px 16px',
                     borderRadius: 8,
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid #DCDCE1',
                     backgroundColor: '#ffffff',
                     fontSize: 13,
                     fontWeight: 500,
@@ -1404,22 +1404,22 @@ export default function AdminProjectManagement() {
                   width: 40,
                   height: 40,
                   borderRadius: 10,
-                  backgroundColor: '#fee2e2',
+                  backgroundColor: '#F3D6D3',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#dc2626',
+                  color: '#B42318',
                 }}
               >
                 <AlertTriangle size={22} />
               </div>
-              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0f172a' }}>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#1B1B1F' }}>
                 Xác Nhận Xóa Dự Án
               </h3>
             </div>
 
-            <p style={{ fontSize: 13, color: '#64748b', lineHeight: 1.5, marginBottom: 20 }}>
-              Bạn có chắc chắn muốn xóa dự án <strong style={{ color: '#0f172a' }}>"{deletingProject.name}"</strong> (Mã:{' '}
+            <p style={{ fontSize: 13, color: '#6B6F76', lineHeight: 1.5, marginBottom: 20 }}>
+              Bạn có chắc chắn muốn xóa dự án <strong style={{ color: '#1B1B1F' }}>"{deletingProject.name}"</strong> (Mã:{' '}
               {deletingProject.key}) không? Toàn bộ cột mốc, nhãn và tác vụ bên trong dự án này sẽ bị xóa vĩnh viễn khỏi hệ thống.
             </p>
 
@@ -1431,7 +1431,7 @@ export default function AdminProjectManagement() {
                 style={{
                   padding: '8px 16px',
                   borderRadius: 8,
-                  border: '1px solid #cbd5e1',
+                  border: '1px solid #DCDCE1',
                   backgroundColor: '#ffffff',
                   fontSize: 13,
                   fontWeight: 500,
@@ -1448,7 +1448,7 @@ export default function AdminProjectManagement() {
                   padding: '8px 18px',
                   borderRadius: 8,
                   border: 'none',
-                  backgroundColor: '#dc2626',
+                  backgroundColor: '#B42318',
                   color: '#ffffff',
                   fontSize: 13,
                   fontWeight: 600,
@@ -1485,12 +1485,12 @@ function StatCard({ label, value, icon, bgColor, borderColor, highlight, badgeTe
     >
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>{label}</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#3C3F45' }}>{label}</span>
           {badgeText && (
             <span
               style={{
                 fontSize: 10,
-                fontWeight: 700,
+                fontWeight: 600,
                 backgroundColor: '#fef3c7',
                 color: '#b45309',
                 padding: '1px 5px',
@@ -1501,7 +1501,7 @@ function StatCard({ label, value, icon, bgColor, borderColor, highlight, badgeTe
             </span>
           )}
         </div>
-        <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', fontFamily: 'var(--font-heading)' }}>
+        <div style={{ fontSize: 22, fontWeight: 600, color: '#1B1B1F', fontFamily: 'var(--font-heading)' }}>
           {value}
         </div>
       </div>
@@ -1536,7 +1536,7 @@ function getStatusBadgeStyle(status) {
     case 'ON_HOLD':
       return { bg: '#fffbeb', text: '#d97706', border: '#fde68a' };
     default:
-      return { bg: '#f1f5f9', text: '#64748b', border: '#e2e8f0' };
+      return { bg: '#F0F0F3', text: '#6B6F76', border: '#E6E6EA' };
   }
 }
 

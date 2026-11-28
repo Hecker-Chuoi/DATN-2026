@@ -105,14 +105,14 @@ export default function WorkspaceLayout({ currentUser, onLogout }) {
           gap: 12,
           height: '100vh',
           width: '100vw',
-          backgroundColor: '#F8FAFC',
+          backgroundColor: '#FAFAFB',
           fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         }}
       >
-        <h2 style={{ fontSize: 17, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
           Bạn không có quyền truy cập không gian làm việc này
         </h2>
-        <p style={{ fontSize: 13, color: '#64748B', margin: 0, textAlign: 'center', maxWidth: 420 }}>
+        <p style={{ fontSize: 13, color: '#6B6F76', margin: 0, textAlign: 'center', maxWidth: 420 }}>
           Không gian làm việc không tồn tại, hoặc bạn đã bị xóa khỏi danh sách thành viên. Hãy liên hệ chủ
           sở hữu để được thêm lại.
         </p>
@@ -145,8 +145,8 @@ export default function WorkspaceLayout({ currentUser, onLogout }) {
         height: '100vh',
         width: '100vw',
         overflow: 'hidden',
-        backgroundColor: '#F8FAFC',
-        color: '#0F172A',
+        backgroundColor: '#FAFAFB',
+        color: '#1B1B1F',
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >

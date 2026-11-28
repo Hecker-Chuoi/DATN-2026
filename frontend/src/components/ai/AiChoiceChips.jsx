@@ -47,9 +47,9 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
                 padding: '4px 10px',
                 fontSize: 12,
                 cursor: pending ? 'pointer' : 'default',
-                border: active ? '1px solid #2563EB' : '1px solid #CBD5E1',
+                border: active ? '1px solid #2563EB' : '1px solid #DCDCE1',
                 background: active ? '#DBEAFE' : '#FFFFFF',
-                color: '#0F172A',
+                color: '#1B1B1F',
               }}
             >
               {o.label || o.value}
@@ -65,7 +65,7 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           placeholder="Hoặc gõ câu trả lời…"
           disabled={disabled}
-          style={{ width: '100%', marginTop: 8, fontSize: 12, padding: '6px 8px', borderRadius: 6, border: '1px solid #CBD5E1' }}
+          style={{ width: '100%', marginTop: 8, fontSize: 12, padding: '6px 8px', borderRadius: 6, border: '1px solid #DCDCE1' }}
         />
       )}
       {pending && (multi || allowText) && (
@@ -79,7 +79,7 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
         </button>
       )}
       {!pending && (
-        <div style={{ marginTop: 6, fontSize: 12, color: '#64748B' }}>
+        <div style={{ marginTop: 6, fontSize: 12, color: '#6B6F76' }}>
           {interaction.status === 'ANSWERED'
             ? 'Đã trả lời' + (answered?.freeText ? ': ' + answered.freeText : '')
             : 'Đã bỏ qua'}

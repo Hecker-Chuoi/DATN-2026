@@ -211,7 +211,7 @@ export default function TemplatePreviewModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div style={{ padding: '18px 24px 0', borderBottom: '1px solid #E2E8F0' }}>
+        <div style={{ padding: '18px 24px 0', borderBottom: '1px solid #E6E6EA' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
             <div
               style={{
@@ -230,22 +230,22 @@ export default function TemplatePreviewModal({
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: 17, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+                <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                   {preview?.name || (loading ? 'Đang tải mẫu...' : 'Dự án mẫu')}
                 </h2>
                 {preview && (
                   <>
                     <span style={badge(cat.color, cat.bg)}>{cat.label}</span>
-                    <span style={badge('#475569', '#F1F5F9')}>
+                    <span style={badge('#3C3F45', '#F0F0F3')}>
                       {PROJECT_TYPE_LABELS[preview.projectType] || preview.projectType}
                     </span>
-                    <span style={{ fontSize: 12, color: '#64748B', display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <span style={{ fontSize: 12, color: '#6B6F76', display: 'flex', alignItems: 'center', gap: 4 }}>
                       <Users2 size={13} /> {preview.usageCount} dự án đã dùng
                     </span>
                   </>
                 )}
               </div>
-              <p style={{ fontSize: 12.5, color: '#64748B', margin: '4px 0 0' }}>
+              <p style={{ fontSize: 12.5, color: '#6B6F76', margin: '4px 0 0' }}>
                 {preview?.description || 'Xem trước và tinh chỉnh cấu hình sẽ được sao chép vào dự án mới.'}
               </p>
             </div>
@@ -265,7 +265,7 @@ export default function TemplatePreviewModal({
                   border: 'none',
                   borderBottom: `2px solid ${tab === t.id ? '#2563EB' : 'transparent'}`,
                   background: 'none',
-                  color: tab === t.id ? '#2563EB' : '#475569',
+                  color: tab === t.id ? '#2563EB' : '#3C3F45',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -282,7 +282,7 @@ export default function TemplatePreviewModal({
         {/* Body */}
         <div style={{ flex: 1, overflowY: 'auto', padding: 24, backgroundColor: '#FAFBFC' }}>
           {loading || !preview ? (
-            <div style={{ color: '#64748B', fontSize: 13 }}>Đang tải bản thiết kế của mẫu...</div>
+            <div style={{ color: '#6B6F76', fontSize: 13 }}>Đang tải bản thiết kế của mẫu...</div>
           ) : (
             <>
               {/* Banner hiển thị số lượng thay đổi tùy chỉnh */}
@@ -292,7 +292,7 @@ export default function TemplatePreviewModal({
                     marginBottom: 16,
                     padding: '10px 14px',
                     borderRadius: 8,
-                    backgroundColor: '#EFF6FF',
+                    backgroundColor: '#F4F5FB',
                     border: '1px solid #BFDBFE',
                     display: 'flex',
                     alignItems: 'center',
@@ -358,13 +358,13 @@ export default function TemplatePreviewModal({
         <div
           style={{
             padding: '14px 24px',
-            borderTop: '1px solid #E2E8F0',
+            borderTop: '1px solid #E6E6EA',
             display: 'flex',
             alignItems: 'center',
             gap: 10,
           }}
         >
-          <span style={{ fontSize: 12, color: '#64748B', flex: 1 }}>
+          <span style={{ fontSize: 12, color: '#6B6F76', flex: 1 }}>
             Thành viên, bình luận, tệp đính kèm và lịch sử của mẫu không được sao chép. Các chu kỳ được đặt lại thành
             “Dự kiến”, công việc về trạng thái khởi tạo.
           </span>
@@ -477,9 +477,9 @@ function EditableText({
           }}
           title="Hủy"
           style={{
-            border: '1px solid #CBD5E1',
-            background: '#F8FAFC',
-            color: '#64748B',
+            border: '1px solid #DCDCE1',
+            background: '#FAFAFB',
+            color: '#6B6F76',
             borderRadius: 4,
             padding: '3px 5px',
             cursor: 'pointer',
@@ -498,7 +498,7 @@ function EditableText({
       <span
         style={{
           ...textStyle,
-          color: isCustomized ? '#1D4ED8' : textStyle.color || '#0F172A',
+          color: isCustomized ? '#1D4ED8' : textStyle.color || '#1B1B1F',
           fontWeight: isCustomized ? 700 : textStyle.fontWeight,
         }}
       >
@@ -510,7 +510,7 @@ function EditableText({
           style={{
             fontSize: 10,
             color: '#1D4ED8',
-            backgroundColor: '#EFF6FF',
+            backgroundColor: '#F4F5FB',
             padding: '1px 5px',
             borderRadius: 3,
             fontWeight: 500,
@@ -530,7 +530,7 @@ function EditableText({
         style={{
           border: 'none',
           background: 'none',
-          color: isCustomized ? '#2563EB' : '#94A3B8',
+          color: isCustomized ? '#2563EB' : '#6B6F76',
           cursor: 'pointer',
           padding: 2,
           borderRadius: 4,
@@ -551,7 +551,7 @@ function EditableText({
           style={{
             border: 'none',
             background: 'none',
-            color: '#64748B',
+            color: '#6B6F76',
             cursor: 'pointer',
             padding: 2,
             display: 'inline-flex',
@@ -579,7 +579,7 @@ function IntegrityBanner({ errors, warnings }) {
   return (
     <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {errors.length > 0 && (
-        <div style={{ ...banner('#FEF2F2', '#FECACA', '#B91C1C'), alignItems: 'flex-start' }}>
+        <div style={{ ...banner('#FDF6F5', '#F3D6D3', '#B42318'), alignItems: 'flex-start' }}>
           <XCircle size={15} style={{ marginTop: 1, flexShrink: 0 }} />
           <div>
             <strong>Mẫu chưa thể sử dụng ({errors.length} lỗi):</strong>
@@ -645,8 +645,8 @@ function OverviewTab({ p }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
         {cards.map(([label, value]) => (
           <div key={label} style={card}>
-            <div style={{ fontSize: 11, color: '#64748B', fontWeight: 600, textTransform: 'uppercase' }}>{label}</div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>{value ?? 0}</div>
+            <div style={{ fontSize: 11, color: '#6B6F76', fontWeight: 600, }}>{label}</div>
+            <div style={{ fontSize: 22, fontWeight: 600, color: '#1B1B1F', marginTop: 2 }}>{value ?? 0}</div>
           </div>
         ))}
       </div>
@@ -685,22 +685,22 @@ function TimelineChart({ p }) {
   const span = p.timeline?.spanDays;
   const sprints = (p.sprints || []).filter((s) => s.startOffsetDays != null && s.durationDays != null);
   if (!span) {
-    return <div style={{ fontSize: 12.5, color: '#64748B' }}>Mẫu không có mốc thời gian - dự án mới sẽ dùng ngày bạn nhập.</div>;
+    return <div style={{ fontSize: 12.5, color: '#6B6F76' }}>Mẫu không có mốc thời gian - dự án mới sẽ dùng ngày bạn nhập.</div>;
   }
   return (
     <div>
-      <div style={{ fontSize: 12.5, color: '#475569', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ fontSize: 12.5, color: '#3C3F45', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
         <CalendarRange size={14} /> Tổng thời lượng <strong>{span} ngày</strong>. Khi tạo dự án, mọi mốc được dời theo
         ngày bắt đầu bạn chọn và giữ nguyên khoảng cách tương đối.
       </div>
       {sprints.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: '#94A3B8' }}>Mẫu không có chu kỳ nào được gắn mốc ngày.</div>
+        <div style={{ fontSize: 12.5, color: '#6B6F76' }}>Mẫu không có chu kỳ nào được gắn mốc ngày.</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {sprints.map((s) => (
             <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 110, fontSize: 12, color: '#334155', fontWeight: 600, flexShrink: 0 }}>{s.name}</div>
-              <div style={{ position: 'relative', flex: 1, height: 18, backgroundColor: '#F1F5F9', borderRadius: 4 }}>
+              <div style={{ width: 110, fontSize: 12, color: '#3C3F45', fontWeight: 600, flexShrink: 0 }}>{s.name}</div>
+              <div style={{ position: 'relative', flex: 1, height: 18, backgroundColor: '#F0F0F3', borderRadius: 4 }}>
                 <div
                   style={{
                     position: 'absolute',
@@ -714,7 +714,7 @@ function TimelineChart({ p }) {
                   title={`${formatOffset(s.startOffsetDays)} → ${formatOffset(s.startOffsetDays + s.durationDays)}`}
                 />
               </div>
-              <div style={{ width: 90, fontSize: 11, color: '#64748B', flexShrink: 0 }}>
+              <div style={{ width: 90, fontSize: 11, color: '#6B6F76', flexShrink: 0 }}>
                 {formatOffset(s.startOffsetDays)} · {s.durationDays}d
               </div>
             </div>
@@ -750,7 +750,7 @@ function WorkflowTab({ p, customizations, onRenameStatus, onRenameType }) {
                   backgroundColor: '#FFFFFF',
                   padding: '4px 8px',
                   borderRadius: 6,
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #E6E6EA',
                 }}
               >
                 <StatusPill name={currentName} category={s.category} />
@@ -776,17 +776,17 @@ function WorkflowTab({ p, customizations, onRenameStatus, onRenameType }) {
             const currentName = renamedTypes[t.id] || getTypeDisplayName(t.name || t.code);
             return (
               <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
-                <span style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: t.colorHex || '#94A3B8' }} />
+                <span style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: t.colorHex || '#6B6F76' }} />
                 <div style={{ paddingLeft: t.hierarchyLevel === 0 ? 14 : t.hierarchyLevel < 0 ? 28 : 0 }}>
                   <EditableText
                     value={currentName}
                     originalValue={getTypeDisplayName(t.name || t.code)}
                     onSave={(val) => onRenameType(t.id, t.name, val)}
                     onReset={() => onRenameType(t.id, t.name, getTypeDisplayName(t.name || t.code))}
-                    textStyle={{ fontWeight: 600, color: '#0F172A' }}
+                    textStyle={{ fontWeight: 600, color: '#1B1B1F' }}
                   />
                 </div>
-                <span style={{ fontSize: 11, color: '#94A3B8' }}>
+                <span style={{ fontSize: 11, color: '#6B6F76' }}>
                   Cấp {toDisplayHierarchyLevel(t.hierarchyLevel)}
                 </span>
               </div>
@@ -813,11 +813,11 @@ function WorkflowTab({ p, customizations, onRenameStatus, onRenameType }) {
                   {fromName ? (
                     <StatusPill name={fromName} category={from?.category} />
                   ) : (
-                    <span style={{ fontSize: 11, color: '#64748B', fontStyle: 'italic' }}>(Tạo mới)</span>
+                    <span style={{ fontSize: 11, color: '#6B6F76', fontStyle: 'italic' }}>(Tạo mới)</span>
                   )}
-                  <ArrowRight size={13} color="#94A3B8" />
+                  <ArrowRight size={13} color="#6B6F76" />
                   <StatusPill name={toName} category={to?.category} />
-                  <span style={{ color: '#64748B' }}>“{t.name}”</span>
+                  <span style={{ color: '#6B6F76' }}>“{t.name}”</span>
                 </div>
               );
             })}
@@ -889,7 +889,7 @@ function PlanTab({
         {p.sprints?.length ? (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
             <thead>
-              <tr style={{ color: '#64748B', textAlign: 'left' }}>
+              <tr style={{ color: '#6B6F76', textAlign: 'left' }}>
                 <th style={th}>Tên chu kỳ</th>
                 <th style={th}>Mục tiêu</th>
                 <th style={th}>Bắt đầu</th>
@@ -908,9 +908,9 @@ function PlanTab({
                   <tr
                     key={sp.id}
                     style={{
-                      borderTop: '1px solid #E2E8F0',
+                      borderTop: '1px solid #E6E6EA',
                       opacity: isExcluded ? 0.5 : 1,
-                      backgroundColor: isExcluded ? '#F8FAFC' : 'transparent',
+                      backgroundColor: isExcluded ? '#FAFAFB' : 'transparent',
                     }}
                   >
                     <td style={{ ...td, fontWeight: 600 }}>
@@ -921,16 +921,16 @@ function PlanTab({
                         onReset={() => onRenameSprint(sp.id, sp.name, sp.name)}
                         textStyle={{
                           textDecoration: isExcluded ? 'line-through' : 'none',
-                          color: isExcluded ? '#94A3B8' : '#0F172A',
+                          color: isExcluded ? '#6B6F76' : '#1B1B1F',
                         }}
                       />
                       {isExcluded && (
-                        <span style={{ marginLeft: 6, fontSize: 10, color: '#DC2626', fontWeight: 600 }}>
+                        <span style={{ marginLeft: 6, fontSize: 10, color: '#B42318', fontWeight: 600 }}>
                           (Bỏ qua)
                         </span>
                       )}
                     </td>
-                    <td style={{ ...td, color: '#64748B' }}>{sp.goal || '—'}</td>
+                    <td style={{ ...td, color: '#6B6F76' }}>{sp.goal || '—'}</td>
                     <td style={td}>{formatOffset(sp.startOffsetDays)}</td>
                     <td style={td}>{sp.durationDays != null ? `${sp.durationDays} ngày` : '—'}</td>
                     <td style={td}>{sp.itemCount}</td>
@@ -942,8 +942,8 @@ function PlanTab({
                         title={isExcluded ? 'Khôi phục chu kỳ này' : 'Bỏ qua chu kỳ này'}
                         style={{
                           border: 'none',
-                          background: isExcluded ? '#EFF6FF' : '#FEF2F2',
-                          color: isExcluded ? '#2563EB' : '#DC2626',
+                          background: isExcluded ? '#F4F5FB' : '#FDF6F5',
+                          color: isExcluded ? '#2563EB' : '#B42318',
                           cursor: 'pointer',
                           padding: '4px 8px',
                           borderRadius: 6,
@@ -971,7 +971,7 @@ function PlanTab({
             </tbody>
           </table>
         ) : (
-          <div style={{ fontSize: 12.5, color: '#94A3B8' }}>Mẫu không có chu kỳ làm việc.</div>
+          <div style={{ fontSize: 12.5, color: '#6B6F76' }}>Mẫu không có chu kỳ làm việc.</div>
         )}
       </Section>
 
@@ -994,7 +994,7 @@ function PlanTab({
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 12.5, color: '#94A3B8' }}>Mẫu không có công việc.</div>
+          <div style={{ fontSize: 12.5, color: '#6B6F76' }}>Mẫu không có công việc.</div>
         )}
       </Section>
     </div>
@@ -1032,10 +1032,10 @@ function TreeRow({
           gap: 8,
           padding: '6px 4px',
           paddingLeft: 4 + depth * 22,
-          borderBottom: '1px solid #F1F5F9',
+          borderBottom: '1px solid #F0F0F3',
           fontSize: 12.5,
           opacity: isExcluded ? 0.45 : 1,
-          backgroundColor: isExcluded ? '#F8FAFC' : 'transparent',
+          backgroundColor: isExcluded ? '#FAFAFB' : 'transparent',
           transition: 'opacity 0.15s',
         }}
       >
@@ -1046,8 +1046,8 @@ function TreeRow({
         >
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </button>
-        <span style={{ width: 9, height: 9, borderRadius: 2, backgroundColor: node.typeColor || '#94A3B8', flexShrink: 0 }} />
-        <span style={{ fontSize: 11, color: '#64748B', width: 85, flexShrink: 0 }}>{getTypeDisplayName(node.typeName || node.typeCode)}</span>
+        <span style={{ width: 9, height: 9, borderRadius: 2, backgroundColor: node.typeColor || '#6B6F76', flexShrink: 0 }} />
+        <span style={{ fontSize: 11, color: '#6B6F76', width: 85, flexShrink: 0 }}>{getTypeDisplayName(node.typeName || node.typeCode)}</span>
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <EditableText
@@ -1057,21 +1057,21 @@ function TreeRow({
             onReset={() => onRenameItem(node.id, node.summary, node.summary)}
             textStyle={{
               textDecoration: isExcluded ? 'line-through' : 'none',
-              color: isExcluded ? '#94A3B8' : '#0F172A',
+              color: isExcluded ? '#6B6F76' : '#1B1B1F',
             }}
           />
         </div>
 
         {isExcluded && (
-          <span style={{ fontSize: 10, color: '#DC2626', fontWeight: 600, flexShrink: 0 }}>
+          <span style={{ fontSize: 10, color: '#B42318', fontWeight: 600, flexShrink: 0 }}>
             {isExcludedByParent ? '(Bỏ qua theo cha)' : '(Bỏ qua)'}
           </span>
         )}
 
-        {node.sprintName && <span style={badge('#1D4ED8', '#EFF6FF')}>{node.sprintName}</span>}
+        {node.sprintName && <span style={badge('#1D4ED8', '#F4F5FB')}>{node.sprintName}</span>}
         {pr && <span style={{ fontSize: 11, color: pr.color, fontWeight: 600 }}>{pr.label}</span>}
         {node.storyPoints != null && (
-          <span style={{ fontSize: 11, backgroundColor: '#F1F5F9', borderRadius: 999, padding: '0 7px' }}>
+          <span style={{ fontSize: 11, backgroundColor: '#F0F0F3', borderRadius: 999, padding: '0 7px' }}>
             {node.storyPoints}
           </span>
         )}
@@ -1085,7 +1085,7 @@ function TreeRow({
             style={{
               border: 'none',
               background: 'none',
-              color: isExplicitlyExcluded ? '#2563EB' : '#94A3B8',
+              color: isExplicitlyExcluded ? '#2563EB' : '#6B6F76',
               cursor: 'pointer',
               padding: 4,
               borderRadius: 4,
@@ -1123,7 +1123,7 @@ function TreeRow({
 function RolesTab({ p }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ fontSize: 12.5, color: '#64748B' }}>
+      <div style={{ fontSize: 12.5, color: '#6B6F76' }}>
         Ma trận quyền được sao chép nguyên vẹn. Người tạo dự án và Project Lead trở thành ADMINISTRATOR; thành viên
         nhóm được đồng bộ theo vai trò trong nhóm.
       </div>
@@ -1141,8 +1141,8 @@ function RolesTab({ p }) {
 function Section({ title, subtitle, children }) {
   return (
     <div style={card}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>{title}</div>
-      {subtitle && <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>{subtitle}</div>}
+      <div style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F' }}>{title}</div>
+      {subtitle && <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 2 }}>{subtitle}</div>}
       <div style={{ marginTop: 10 }}>{children}</div>
     </div>
   );
@@ -1154,12 +1154,11 @@ function StatusPill({ name, category }) {
     <span
       style={{
         fontSize: 11,
-        fontWeight: 700,
+        fontWeight: 600,
         padding: '2px 8px',
         borderRadius: 4,
         color: tk.color,
         backgroundColor: tk.bg,
-        textTransform: 'uppercase',
         whiteSpace: 'nowrap',
       }}
     >
@@ -1169,7 +1168,7 @@ function StatusPill({ name, category }) {
 }
 
 function ChipList({ items, empty }) {
-  if (!items.length) return <div style={{ fontSize: 12.5, color: '#94A3B8' }}>{empty}</div>;
+  if (!items.length) return <div style={{ fontSize: 12.5, color: '#6B6F76' }}>{empty}</div>;
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
       {items.map((it, i) => (
@@ -1179,8 +1178,8 @@ function ChipList({ items, empty }) {
             fontSize: 11.5,
             padding: '2px 8px',
             borderRadius: 4,
-            backgroundColor: '#F1F5F9',
-            color: '#334155',
+            backgroundColor: '#F0F0F3',
+            color: '#3C3F45',
             borderLeft: it.color ? `3px solid ${it.color}` : undefined,
           }}
         >
@@ -1193,18 +1192,18 @@ function ChipList({ items, empty }) {
 
 const card = {
   backgroundColor: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  border: '1px solid #E6E6EA',
   borderRadius: 10,
   padding: 14,
 };
 
 const th = { padding: '6px 8px', fontWeight: 600, fontSize: 11.5 };
-const td = { padding: '7px 8px', color: '#0F172A' };
+const td = { padding: '7px 8px', color: '#1B1B1F' };
 
 const iconBtn = {
   background: 'none',
   border: 'none',
-  color: '#94A3B8',
+  color: '#6B6F76',
   cursor: 'pointer',
   padding: 6,
   borderRadius: 6,
@@ -1216,9 +1215,9 @@ const iconBtn = {
 const secondaryBtn = {
   padding: '8px 16px',
   borderRadius: 8,
-  border: '1px solid #CBD5E1',
+  border: '1px solid #DCDCE1',
   backgroundColor: '#FFFFFF',
-  color: '#475569',
+  color: '#3C3F45',
   fontSize: 13,
   fontWeight: 600,
   cursor: 'pointer',
@@ -1241,7 +1240,7 @@ const primaryBtn = {
 function badge(color, bg) {
   return {
     fontSize: 10.5,
-    fontWeight: 700,
+    fontWeight: 600,
     padding: '2px 7px',
     borderRadius: 4,
     color,

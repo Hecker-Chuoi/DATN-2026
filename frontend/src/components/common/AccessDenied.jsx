@@ -16,8 +16,8 @@ const PRESETS = {
   403: {
     Icon: ShieldAlert,
     label: '403 FORBIDDEN',
-    bg: '#FEE2E2',
-    color: '#DC2626',
+    bg: '#F3D6D3',
+    color: '#B42318',
     title: 'Bạn không có quyền truy cập dự án này',
     message: 'Bạn không phải thành viên của dự án. Hãy liên hệ Trưởng dự án hoặc Quản trị viên để được thêm vào.',
     backTo: '/projects',
@@ -82,8 +82,8 @@ export default function AccessDenied({ status = 403, title, message, backTo, bac
           textAlign: 'center',
           padding: '40px 32px',
           borderRadius: 12,
-          border: '1px solid #E2E8F0',
-          backgroundColor: '#F8FAFC',
+          border: '1px solid #E6E6EA',
+          backgroundColor: '#FAFAFB',
         }}
       >
         <div
@@ -101,11 +101,11 @@ export default function AccessDenied({ status = 403, title, message, backTo, bac
         >
           <Icon size={28} />
         </div>
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#94A3B8', letterSpacing: '0.08em', marginBottom: 6 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, color: '#6B6F76', letterSpacing: '0.08em', marginBottom: 6 }}>
           {preset.label}
         </div>
-        <h2 style={{ fontSize: 18, fontWeight: 700, color: '#0F172A', margin: '0 0 8px 0' }}>{resolvedTitle}</h2>
-        <p style={{ fontSize: 13, color: '#64748B', lineHeight: 1.6, margin: '0 0 20px 0' }}>{resolvedMessage}</p>
+        <h2 style={{ fontSize: 18, fontWeight: 600, color: '#1B1B1F', margin: '0 0 8px 0' }}>{resolvedTitle}</h2>
+        <p style={{ fontSize: 13, color: '#6B6F76', lineHeight: 1.6, margin: '0 0 20px 0' }}>{resolvedMessage}</p>
         <button
           onClick={() => navigate(resolvedBackTo)}
           style={{

@@ -65,8 +65,8 @@ const renderTypeIcon = (iconName, color = '#2563EB', size = 16) => {
 };
 
 const COLOR_PRESETS = [
-  '#9333EA', '#2563EB', '#10B981', '#EF4444', '#06B6D4',
-  '#D97706', '#EA580C', '#64748B', '#7C3AED', '#EC4899',
+  '#9333EA', '#2563EB', '#10B981', '#B42318', '#06B6D4',
+  '#D97706', '#EA580C', '#6B6F76', '#7C3AED', '#EC4899',
 ];
 
 // name = tên icon lucide lưu xuống BE (giữ nguyên); short = nhãn tiếng Việt hiển thị dưới icon
@@ -335,7 +335,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
     setEditingStatus(null);
     setNewStatusName('');
     setNewStatusCategory(defaultCategory);
-    setNewStatusColor(defaultCategory === 'TODO' ? '#64748B' : defaultCategory === 'DONE' ? '#10B981' : '#3B82F6');
+    setNewStatusColor(defaultCategory === 'TODO' ? '#6B6F76' : defaultCategory === 'DONE' ? '#10B981' : '#3B82F6');
     setNewStatusDesc('');
     setIsAddStatusOpen(true);
   };
@@ -561,8 +561,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
   if (loading && !workflowDetail) {
     return (
-      <div style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
-        <div style={{ display: 'inline-block', width: 24, height: 24, border: '3px solid #E2E8F0', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ padding: '40px', textAlign: 'center', color: '#6B6F76' }}>
+        <div style={{ display: 'inline-block', width: 24, height: 24, border: '3px solid #E6E6EA', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
         <div style={{ marginTop: 12, fontSize: 14, fontWeight: 500 }}>Đang tải quy trình và trạng thái dự án...</div>
       </div>
     );
@@ -577,7 +577,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
   return (
     <div style={{ padding: '24px', maxWidth: 1100, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
       {/* ─── Navigation Sub-Tabs ─── */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 20, borderBottom: '1px solid #E2E8F0', paddingBottom: 8 }}>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 20, borderBottom: '1px solid #E6E6EA', paddingBottom: 8 }}>
         <button
           type="button"
           onClick={() => handleSelectSubTab('diagram')}
@@ -585,8 +585,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             padding: '8px 16px',
             borderRadius: 6,
             border: 'none',
-            backgroundColor: activeSubTab === 'diagram' ? '#EFF6FF' : 'transparent',
-            color: activeSubTab === 'diagram' ? '#2563EB' : '#64748B',
+            backgroundColor: activeSubTab === 'diagram' ? '#F4F5FB' : 'transparent',
+            color: activeSubTab === 'diagram' ? '#2563EB' : '#6B6F76',
             fontWeight: activeSubTab === 'diagram' ? 700 : 500,
             fontSize: 13,
             cursor: 'pointer',
@@ -606,8 +606,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             padding: '8px 16px',
             borderRadius: 6,
             border: 'none',
-            backgroundColor: activeSubTab === 'scheme' ? '#EFF6FF' : 'transparent',
-            color: activeSubTab === 'scheme' ? '#2563EB' : '#64748B',
+            backgroundColor: activeSubTab === 'scheme' ? '#F4F5FB' : 'transparent',
+            color: activeSubTab === 'scheme' ? '#2563EB' : '#6B6F76',
             fontWeight: activeSubTab === 'scheme' ? 700 : 500,
             fontSize: 13,
             cursor: 'pointer',
@@ -627,7 +627,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
           style={{
             backgroundColor: '#FFFFFF',
             borderRadius: 10,
-            border: '1px solid #E2E8F0',
+            border: '1px solid #E6E6EA',
             padding: '20px',
             boxShadow: 'none',
           }}
@@ -646,7 +646,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <GitBranch size={18} color="#2563EB" />
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                   {workflowDetail?.name || 'Sơ đồ Quy trình & Quản lý Trạng thái'}
                 </h3>
                 {workflowDetail?.isDefault && (
@@ -665,7 +665,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   </span>
                 )}
               </div>
-              <p style={{ fontSize: 13, color: '#64748B', marginTop: 6, marginBottom: 0, maxWidth: 720, lineHeight: 1.5 }}>
+              <p style={{ fontSize: 13, color: '#6B6F76', marginTop: 6, marginBottom: 0, maxWidth: 720, lineHeight: 1.5 }}>
                 {workflowDetail?.description || 'Quy trình kiểm soát vòng đời và các bước chuyển trạng thái cho công việc trong dự án.'}
               </p>
             </div>
@@ -681,7 +681,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     gap: 6,
                     padding: '8px 14px',
                     borderRadius: 8,
-                    backgroundColor: '#EFF6FF',
+                    backgroundColor: '#F4F5FB',
                     color: '#2563EB',
                     border: '1px solid #BFDBFE',
                     fontSize: 13,
@@ -690,7 +690,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     transition: 'all 0.15s ease',
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#DBEAFE')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#EFF6FF')}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#F4F5FB')}
                 >
                   <Plus size={15} color="#2563EB" />
                   <span>Thêm Trạng Thái</span>
@@ -736,19 +736,19 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             {/* TODO Lane */}
             <div
               style={{
-                backgroundColor: '#F8FAFC',
+                backgroundColor: '#FAFAFB',
                 borderRadius: 10,
-                border: '1px solid #E2E8F0',
+                border: '1px solid #E6E6EA',
                 padding: '14px',
                 display: 'flex',
                 flexDirection: 'column',
                 minWidth: 0,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 12 }}>
-                <Clock size={15} color="#64748B" />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 12 }}>
+                <Clock size={15} color="#6B6F76" />
                 <span>1. CẦN LÀM</span>
-                <span style={{ fontSize: 11, backgroundColor: '#E2E8F0', padding: '1px 6px', borderRadius: 10, marginLeft: 'auto' }}>
+                <span style={{ fontSize: 11, backgroundColor: '#E6E6EA', padding: '1px 6px', borderRadius: 10, marginLeft: 'auto' }}>
                   {todoStatuses.length}
                 </span>
               </div>
@@ -762,8 +762,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                         padding: '10px 12px',
                         backgroundColor: '#FFFFFF',
                         borderRadius: 8,
-                        border: '1px solid #CBD5E1',
-                        borderLeft: `4px solid ${st.colorHex || '#94A3B8'}`,
+                        border: '1px solid #DCDCE1',
+                        borderLeft: `4px solid ${st.colorHex || '#6B6F76'}`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -773,13 +773,13 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div
-                          style={{ fontWeight: 600, fontSize: 13, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                          style={{ fontWeight: 600, fontSize: 13, color: '#1B1B1F', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                           title={st.name}
                         >
                           {st.name}
                         </div>
                         <div
-                          style={{ fontSize: 11, color: '#64748B', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                          style={{ fontSize: 11, color: '#6B6F76', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                           title={st.description || 'Trạng thái khởi tạo'}
                         >
                           {st.description || 'Trạng thái khởi tạo'}
@@ -797,13 +797,13 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               cursor: 'pointer',
                               padding: 4,
                               borderRadius: 4,
-                              color: '#64748B',
+                              color: '#6B6F76',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
-                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F1F5F9'; e.currentTarget.style.color = '#2563EB'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#64748B'; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F0F0F3'; e.currentTarget.style.color = '#2563EB'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#6B6F76'; }}
                           >
                             <Edit2 size={13} />
                           </button>
@@ -818,21 +818,21 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               cursor: canDelete ? 'pointer' : 'not-allowed',
                               padding: 4,
                               borderRadius: 4,
-                              color: canDelete ? '#64748B' : '#CBD5E1',
+                              color: canDelete ? '#6B6F76' : '#DCDCE1',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
                             onMouseEnter={(e) => {
                               if (canDelete) {
-                                e.currentTarget.style.backgroundColor = '#FEF2F2';
-                                e.currentTarget.style.color = '#EF4444';
+                                e.currentTarget.style.backgroundColor = '#FDF6F5';
+                                e.currentTarget.style.color = '#B42318';
                               }
                             }}
                             onMouseLeave={(e) => {
                               if (canDelete) {
                                 e.currentTarget.style.backgroundColor = 'transparent';
-                                e.currentTarget.style.color = '#64748B';
+                                e.currentTarget.style.color = '#6B6F76';
                               }
                             }}
                           >
@@ -852,9 +852,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     marginTop: 10,
                     padding: '8px',
                     borderRadius: 8,
-                    border: '1px dashed #CBD5E1',
+                    border: '1px dashed #DCDCE1',
                     backgroundColor: 'transparent',
-                    color: '#64748B',
+                    color: '#6B6F76',
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -865,14 +865,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     transition: 'all 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#F1F5F9';
-                    e.currentTarget.style.borderColor = '#94A3B8';
-                    e.currentTarget.style.color = '#1E293B';
+                    e.currentTarget.style.backgroundColor = '#F0F0F3';
+                    e.currentTarget.style.borderColor = '#6B6F76';
+                    e.currentTarget.style.color = '#1B1B1F';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.borderColor = '#CBD5E1';
-                    e.currentTarget.style.color = '#64748B';
+                    e.currentTarget.style.borderColor = '#DCDCE1';
+                    e.currentTarget.style.color = '#6B6F76';
                   }}
                 >
                   <Plus size={14} />
@@ -884,7 +884,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             {/* IN PROGRESS Lane */}
             <div
               style={{
-                backgroundColor: '#EFF6FF',
+                backgroundColor: '#F4F5FB',
                 borderRadius: 10,
                 border: '1px solid #BFDBFE',
                 padding: '14px',
@@ -893,7 +893,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 minWidth: 0,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#1D4ED8', marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#1D4ED8', marginBottom: 12 }}>
                 <Sparkles size={15} color="#2563EB" />
                 <span>2. ĐANG XỬ LÝ</span>
                 <span style={{ fontSize: 11, backgroundColor: '#DBEAFE', padding: '1px 6px', borderRadius: 10, marginLeft: 'auto' }}>
@@ -921,13 +921,13 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div
-                          style={{ fontWeight: 600, fontSize: 13, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                          style={{ fontWeight: 600, fontSize: 13, color: '#1B1B1F', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                           title={st.name}
                         >
                           {st.name}
                         </div>
                         <div
-                          style={{ fontSize: 11, color: '#64748B', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                          style={{ fontSize: 11, color: '#6B6F76', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                           title={st.description || 'Đang thực hiện'}
                         >
                           {st.description || 'Đang thực hiện'}
@@ -945,13 +945,13 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               cursor: 'pointer',
                               padding: 4,
                               borderRadius: 4,
-                              color: '#64748B',
+                              color: '#6B6F76',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
-                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#EFF6FF'; e.currentTarget.style.color = '#2563EB'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#64748B'; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F4F5FB'; e.currentTarget.style.color = '#2563EB'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#6B6F76'; }}
                           >
                             <Edit2 size={13} />
                           </button>
@@ -966,21 +966,21 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               cursor: canDelete ? 'pointer' : 'not-allowed',
                               padding: 4,
                               borderRadius: 4,
-                              color: canDelete ? '#64748B' : '#CBD5E1',
+                              color: canDelete ? '#6B6F76' : '#DCDCE1',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
                             onMouseEnter={(e) => {
                               if (canDelete) {
-                                e.currentTarget.style.backgroundColor = '#FEF2F2';
-                                e.currentTarget.style.color = '#EF4444';
+                                e.currentTarget.style.backgroundColor = '#FDF6F5';
+                                e.currentTarget.style.color = '#B42318';
                               }
                             }}
                             onMouseLeave={(e) => {
                               if (canDelete) {
                                 e.currentTarget.style.backgroundColor = 'transparent';
-                                e.currentTarget.style.color = '#64748B';
+                                e.currentTarget.style.color = '#6B6F76';
                               }
                             }}
                           >
@@ -1041,7 +1041,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 minWidth: 0,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#15803D', marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#15803D', marginBottom: 12 }}>
                 <CheckCircle2 size={15} color="#16A34A" />
                 <span>3. HOÀN THÀNH</span>
                 <span style={{ fontSize: 11, backgroundColor: '#DCFCE7', padding: '1px 6px', borderRadius: 10, marginLeft: 'auto' }}>
@@ -1084,13 +1084,13 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div
-                          style={{ fontWeight: 600, fontSize: 13, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                          style={{ fontWeight: 600, fontSize: 13, color: '#1B1B1F', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                           title={st.name}
                         >
                           {st.name}
                         </div>
                         <div
-                          style={{ fontSize: 11, color: '#64748B', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                          style={{ fontSize: 11, color: '#6B6F76', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                           title={st.description || 'Đã nghiệm thu'}
                         >
                           {st.description || 'Đã nghiệm thu'}
@@ -1108,13 +1108,13 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               cursor: 'pointer',
                               padding: 4,
                               borderRadius: 4,
-                              color: '#64748B',
+                              color: '#6B6F76',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
                             onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F0FDF4'; e.currentTarget.style.color = '#16A34A'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#64748B'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#6B6F76'; }}
                           >
                             <Edit2 size={13} />
                           </button>
@@ -1129,21 +1129,21 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               cursor: canDelete ? 'pointer' : 'not-allowed',
                               padding: 4,
                               borderRadius: 4,
-                              color: canDelete ? '#64748B' : '#CBD5E1',
+                              color: canDelete ? '#6B6F76' : '#DCDCE1',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
                             onMouseEnter={(e) => {
                               if (canDelete) {
-                                e.currentTarget.style.backgroundColor = '#FEF2F2';
-                                e.currentTarget.style.color = '#EF4444';
+                                e.currentTarget.style.backgroundColor = '#FDF6F5';
+                                e.currentTarget.style.color = '#B42318';
                               }
                             }}
                             onMouseLeave={(e) => {
                               if (canDelete) {
                                 e.currentTarget.style.backgroundColor = 'transparent';
-                                e.currentTarget.style.color = '#64748B';
+                                e.currentTarget.style.color = '#6B6F76';
                               }
                             }}
                           >
@@ -1197,7 +1197,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
           <div
             style={{
               borderRadius: 8,
-              border: '1px solid #E2E8F0',
+              border: '1px solid #E6E6EA',
               overflow: 'hidden',
               backgroundColor: '#FFFFFF',
             }}
@@ -1205,8 +1205,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             <div
               style={{
                 padding: '12px 16px',
-                borderBottom: '1px solid #E2E8F0',
-                backgroundColor: '#F8FAFC',
+                borderBottom: '1px solid #E6E6EA',
+                backgroundColor: '#FAFAFB',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -1214,10 +1214,10 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 gap: 8,
               }}
             >
-              <div style={{ fontWeight: 700, fontSize: 13, color: '#0F172A' }}>
+              <div style={{ fontWeight: 600, fontSize: 13, color: '#1B1B1F' }}>
                 Bảng Cấu hình Các Bước Chuyển Trạng thái ({transitions.length} bước chuyển)
               </div>
-              <span style={{ fontSize: 12, color: '#64748B' }}>
+              <span style={{ fontSize: 12, color: '#6B6F76' }}>
                 Kiểm soát luồng di chuyển của công việc từ trạng thái xuất phát tới trạng thái đích
               </span>
             </div>
@@ -1229,11 +1229,11 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     display: 'grid',
                     gridTemplateColumns: isAdmin ? '2fr 2fr 2fr 2.5fr 140px' : '2fr 2fr 2fr 3fr',
                     padding: '12px 16px',
-                    backgroundColor: '#F8FAFC',
-                    borderBottom: '1px solid #E2E8F0',
+                    backgroundColor: '#FAFAFB',
+                    borderBottom: '1px solid #E6E6EA',
                     fontSize: 12,
-                    fontWeight: 700,
-                    color: '#475569',
+                    fontWeight: 600,
+                    color: '#3C3F45',
                   }}
                 >
                   <span>Từ trạng thái xuất phát</span>
@@ -1244,7 +1244,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 </div>
 
                 {transitions.length === 0 ? (
-                  <div style={{ padding: '32px', textAlign: 'center', color: '#64748B', fontSize: 13 }}>
+                  <div style={{ padding: '32px', textAlign: 'center', color: '#6B6F76', fontSize: 13 }}>
                     Chưa có bước chuyển nào được thiết lập.
                   </div>
                 ) : (
@@ -1259,7 +1259,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           display: 'grid',
                           gridTemplateColumns: isAdmin ? '2fr 2fr 2fr 2.5fr 140px' : '2fr 2fr 2fr 3fr',
                           padding: '14px 16px',
-                          borderBottom: '1px solid #F1F5F9',
+                          borderBottom: '1px solid #F0F0F3',
                           alignItems: 'center',
                           fontSize: 13,
                         }}
@@ -1272,9 +1272,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               borderRadius: 4,
                               fontSize: 12,
                               fontWeight: 600,
-                              backgroundColor: '#F1F5F9',
-                              color: '#334155',
-                              border: '1px solid #CBD5E1',
+                              backgroundColor: '#F0F0F3',
+                              color: '#3C3F45',
+                              border: '1px solid #DCDCE1',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -1288,7 +1288,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
                         {/* Transition Name */}
                         <div style={{ fontWeight: 600, color: '#2563EB', display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                          <ArrowRight size={14} color="#64748B" style={{ flexShrink: 0 }} />
+                          <ArrowRight size={14} color="#6B6F76" style={{ flexShrink: 0 }} />
                           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={t.name}>
                             {t.name}
                           </span>
@@ -1303,9 +1303,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               borderRadius: 4,
                               fontSize: 12,
                               fontWeight: 600,
-                              backgroundColor: t.toStatusCategory === 'DONE' ? '#DCFCE7' : t.toStatusCategory === 'IN_PROGRESS' ? '#DBEAFE' : '#F1F5F9',
-                              color: t.toStatusCategory === 'DONE' ? '#15803D' : t.toStatusCategory === 'IN_PROGRESS' ? '#1D4ED8' : '#475569',
-                              border: `1px solid ${t.toStatusCategory === 'DONE' ? '#86EFAC' : t.toStatusCategory === 'IN_PROGRESS' ? '#93C5FD' : '#CBD5E1'}`,
+                              backgroundColor: t.toStatusCategory === 'DONE' ? '#DCFCE7' : t.toStatusCategory === 'IN_PROGRESS' ? '#DBEAFE' : '#F0F0F3',
+                              color: t.toStatusCategory === 'DONE' ? '#15803D' : t.toStatusCategory === 'IN_PROGRESS' ? '#1D4ED8' : '#3C3F45',
+                              border: `1px solid ${t.toStatusCategory === 'DONE' ? '#86EFAC' : t.toStatusCategory === 'IN_PROGRESS' ? '#93C5FD' : '#DCDCE1'}`,
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -1341,7 +1341,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                                 fontSize: 11,
                                 padding: '2px 6px',
                                 borderRadius: 4,
-                                backgroundColor: '#FEE2E2',
+                                backgroundColor: '#F3D6D3',
                                 color: '#991B1B',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1352,7 +1352,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                             </span>
                           )}
                           {!hasConditions && !hasValidators && (
-                            <span style={{ fontSize: 12, color: '#94A3B8' }}>Không ràng buộc</span>
+                            <span style={{ fontSize: 12, color: '#6B6F76' }}>Không ràng buộc</span>
                           )}
                         </div>
 
@@ -1363,9 +1363,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               type="button"
                               onClick={() => handleOpenEditTransition(t)}
                               style={{
-                                border: '1px solid #E2E8F0',
+                                border: '1px solid #E6E6EA',
                                 background: '#FFFFFF',
-                                color: '#64748B',
+                                color: '#6B6F76',
                                 cursor: 'pointer',
                                 padding: '5px 8px',
                                 borderRadius: 6,
@@ -1378,11 +1378,11 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               onMouseEnter={(e) => {
                                 e.currentTarget.style.color = '#2563EB';
                                 e.currentTarget.style.borderColor = '#BFDBFE';
-                                e.currentTarget.style.backgroundColor = '#EFF6FF';
+                                e.currentTarget.style.backgroundColor = '#F4F5FB';
                               }}
                               onMouseLeave={(e) => {
-                                e.currentTarget.style.color = '#64748B';
-                                e.currentTarget.style.borderColor = '#E2E8F0';
+                                e.currentTarget.style.color = '#6B6F76';
+                                e.currentTarget.style.borderColor = '#E6E6EA';
                                 e.currentTarget.style.backgroundColor = '#FFFFFF';
                               }}
                               title="Chỉnh sửa bước chuyển"
@@ -1394,9 +1394,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               type="button"
                               onClick={() => handleDeleteTransition(t.id)}
                               style={{
-                                border: '1px solid #E2E8F0',
+                                border: '1px solid #E6E6EA',
                                 background: '#FFFFFF',
-                                color: '#64748B',
+                                color: '#6B6F76',
                                 cursor: 'pointer',
                                 padding: '5px 8px',
                                 borderRadius: 6,
@@ -1407,13 +1407,13 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                                 fontWeight: 500,
                               }}
                               onMouseEnter={(e) => {
-                                e.currentTarget.style.color = '#EF4444';
-                                e.currentTarget.style.borderColor = '#FECACA';
-                                e.currentTarget.style.backgroundColor = '#FEF2F2';
+                                e.currentTarget.style.color = '#B42318';
+                                e.currentTarget.style.borderColor = '#F3D6D3';
+                                e.currentTarget.style.backgroundColor = '#FDF6F5';
                               }}
                               onMouseLeave={(e) => {
-                                e.currentTarget.style.color = '#64748B';
-                                e.currentTarget.style.borderColor = '#E2E8F0';
+                                e.currentTarget.style.color = '#6B6F76';
+                                e.currentTarget.style.borderColor = '#E6E6EA';
                                 e.currentTarget.style.backgroundColor = '#FFFFFF';
                               }}
                               title="Xóa bước chuyển"
@@ -1439,7 +1439,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
           style={{
             backgroundColor: '#FFFFFF',
             borderRadius: 10,
-            border: '1px solid #E2E8F0',
+            border: '1px solid #E6E6EA',
             padding: '20px',
             boxShadow: 'none',
           }}
@@ -1458,11 +1458,11 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Layers size={18} color="#2563EB" />
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                   Sơ đồ Phân bổ & Quản lý Loại Công việc
                 </h3>
               </div>
-              <p style={{ fontSize: 13, color: '#64748B', marginTop: 6, marginBottom: 0, maxWidth: 720, lineHeight: 1.5 }}>
+              <p style={{ fontSize: 13, color: '#6B6F76', marginTop: 6, marginBottom: 0, maxWidth: 720, lineHeight: 1.5 }}>
                 Tùy biến các loại công việc riêng của dự án này. <strong>Quy tắc hệ thống:</strong> Luôn duy trì tối thiểu 1 loại cho <strong>Cấp 3</strong> (Hạng mục lớn), 1 loại cho <strong>Cấp 2</strong> (Tiêu chuẩn) và 1 loại cho <strong>Cấp 1</strong> (Nhiệm vụ con).
               </p>
             </div>
@@ -1479,7 +1479,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       gap: 6,
                       padding: '8px 14px',
                       borderRadius: 8,
-                      backgroundColor: '#EFF6FF',
+                      backgroundColor: '#F4F5FB',
                       color: '#2563EB',
                       border: '1px solid #BFDBFE',
                       fontSize: 13,
@@ -1488,7 +1488,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       transition: 'all 0.15s ease',
                     }}
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#DBEAFE')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#EFF6FF')}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#F4F5FB')}
                   >
                     <Sparkles size={15} color="#2563EB" />
                     <span>Mẫu Cấu Hình Gợi Ý</span>
@@ -1529,21 +1529,21 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   gap: 6,
                   padding: '8px 14px',
                   borderRadius: 8,
-                  backgroundColor: '#F8FAFC',
-                  color: '#334155',
-                  border: '1px solid #CBD5E1',
+                  backgroundColor: '#FAFAFB',
+                  color: '#3C3F45',
+                  border: '1px solid #DCDCE1',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#F1F5F9';
-                  e.currentTarget.style.borderColor = '#94A3B8';
+                  e.currentTarget.style.backgroundColor = '#F0F0F3';
+                  e.currentTarget.style.borderColor = '#6B6F76';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#F8FAFC';
-                  e.currentTarget.style.borderColor = '#CBD5E1';
+                  e.currentTarget.style.backgroundColor = '#FAFAFB';
+                  e.currentTarget.style.borderColor = '#DCDCE1';
                 }}
               >
                 <HelpCircle size={15} color="#2563EB" />
@@ -1553,7 +1553,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
           </div>
 
           {/* Types Table */}
-          <div style={{ borderRadius: 8, border: '1px solid #E2E8F0', overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+          <div style={{ borderRadius: 8, border: '1px solid #E6E6EA', overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
             <div style={{ overflowX: 'auto', width: '100%' }}>
               <div style={{ minWidth: 680 }}>
                 <div
@@ -1561,11 +1561,11 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     display: 'grid',
                     gridTemplateColumns: isAdmin ? '3fr 1.2fr 2fr 100px' : '3.5fr 1.5fr 2.5fr',
                     padding: '12px 16px',
-                    backgroundColor: '#F8FAFC',
-                    borderBottom: '1px solid #E2E8F0',
+                    backgroundColor: '#FAFAFB',
+                    borderBottom: '1px solid #E6E6EA',
                     fontSize: 12,
-                    fontWeight: 700,
-                    color: '#475569',
+                    fontWeight: 600,
+                    color: '#3C3F45',
                   }}
                 >
                   <span>Loại công việc & Mô tả</span>
@@ -1575,7 +1575,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             </div>
 
             {projectTypes.length === 0 ? (
-              <div style={{ padding: '32px', textAlign: 'center', color: '#64748B', fontSize: 13 }}>
+              <div style={{ padding: '32px', textAlign: 'center', color: '#6B6F76', fontSize: 13 }}>
                 Chưa có loại công việc nào được định cấu hình.
               </div>
             ) : (
@@ -1592,7 +1592,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       display: 'grid',
                       gridTemplateColumns: isAdmin ? '3fr 1.2fr 2fr 100px' : '3.5fr 1.5fr 2.5fr',
                       padding: '14px 16px',
-                      borderBottom: '1px solid #F1F5F9',
+                      borderBottom: '1px solid #F0F0F3',
                       alignItems: 'center',
                       fontSize: 13,
                     }}
@@ -1605,7 +1605,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                             padding: '3px 8px',
                             borderRadius: 6,
                             fontSize: 12,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             backgroundColor: `${hex}15`,
                             color: hex,
                             border: `1px solid ${hex}40`,
@@ -1618,7 +1618,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           <span>{getTypeDisplayName(t.name || t.code)}</span>
                         </span>
                       </div>
-                      <div style={{ fontSize: 12, color: t.description ? '#475569' : '#94A3B8', fontStyle: t.description ? 'normal' : 'italic', marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: t.description ? '#3C3F45' : '#6B6F76', fontStyle: t.description ? 'normal' : 'italic', marginTop: 2 }}>
                         {t.description ? getTypeDescriptionDisplay(t.description) : 'Chưa thiết lập mô tả'}
                       </div>
                     </div>
@@ -1631,7 +1631,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                             padding: '3px 10px',
                             borderRadius: 12,
                             fontSize: 11,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             backgroundColor: '#F3E8FF',
                             color: '#9333EA',
                             border: '1px solid #D8B4FE',
@@ -1649,8 +1649,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                             padding: '3px 10px',
                             borderRadius: 12,
                             fontSize: 11,
-                            fontWeight: 700,
-                            backgroundColor: '#EFF6FF',
+                            fontWeight: 600,
+                            backgroundColor: '#F4F5FB',
                             color: '#2563EB',
                             border: '1px solid #BFDBFE',
                             display: 'inline-flex',
@@ -1667,7 +1667,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                             padding: '3px 10px',
                             borderRadius: 12,
                             fontSize: 11,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             backgroundColor: '#E0F2FE',
                             color: '#0284C7',
                             border: '1px solid #7DD3FC',
@@ -1682,7 +1682,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     </div>
 
                     {/* Workflow */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#0F172A', fontWeight: 600 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#1B1B1F', fontWeight: 600 }}>
                       <GitBranch size={14} color="#2563EB" />
                       <span>{workflowDetail?.name || 'Quy trình làm việc mặc định'}</span>
                     </div>
@@ -1694,9 +1694,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           type="button"
                           onClick={() => handleOpenEditTypeModal(t)}
                           style={{
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #E6E6EA',
                             background: '#FFFFFF',
-                            color: '#475569',
+                            color: '#3C3F45',
                             cursor: 'pointer',
                             padding: '5px 8px',
                             borderRadius: 6,
@@ -1709,11 +1709,11 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           onMouseEnter={(e) => {
                             e.currentTarget.style.color = '#2563EB';
                             e.currentTarget.style.borderColor = '#BFDBFE';
-                            e.currentTarget.style.backgroundColor = '#EFF6FF';
+                            e.currentTarget.style.backgroundColor = '#F4F5FB';
                           }}
                           onMouseLeave={(e) => {
-                            e.currentTarget.style.color = '#475569';
-                            e.currentTarget.style.borderColor = '#E2E8F0';
+                            e.currentTarget.style.color = '#3C3F45';
+                            e.currentTarget.style.borderColor = '#E6E6EA';
                             e.currentTarget.style.backgroundColor = '#FFFFFF';
                           }}
                           title="Chỉnh sửa loại công việc"
@@ -1726,9 +1726,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           type="button"
                           onClick={() => handleDeleteType(t)}
                           style={{
-                            border: '1px solid #E2E8F0',
+                            border: '1px solid #E6E6EA',
                             background: '#FFFFFF',
-                            color: canDelete ? '#64748B' : '#CBD5E1',
+                            color: canDelete ? '#6B6F76' : '#DCDCE1',
                             cursor: canDelete ? 'pointer' : 'not-allowed',
                             padding: '5px 8px',
                             borderRadius: 6,
@@ -1740,14 +1740,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           }}
                           onMouseEnter={(e) => {
                             if (canDelete) {
-                              e.currentTarget.style.color = '#EF4444';
-                              e.currentTarget.style.borderColor = '#FECACA';
-                              e.currentTarget.style.backgroundColor = '#FEF2F2';
+                              e.currentTarget.style.color = '#B42318';
+                              e.currentTarget.style.borderColor = '#F3D6D3';
+                              e.currentTarget.style.backgroundColor = '#FDF6F5';
                             }
                           }}
                           onMouseLeave={(e) => {
-                            e.currentTarget.style.color = canDelete ? '#64748B' : '#CBD5E1';
-                            e.currentTarget.style.borderColor = '#E2E8F0';
+                            e.currentTarget.style.color = canDelete ? '#6B6F76' : '#DCDCE1';
+                            e.currentTarget.style.borderColor = '#E6E6EA';
                             e.currentTarget.style.backgroundColor = '#FFFFFF';
                           }}
                           title={canDelete ? 'Xóa loại công việc' : 'Không thể xóa (Cần giữ tối thiểu 1 loại cho cấp bậc này)'}
@@ -1791,7 +1791,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 700, color: '#0F172A' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>
                 <GitBranch size={18} color="#2563EB" />
                 <span>{editingTransition ? 'Chỉnh Sửa Bước Chuyển Trạng Thái' : 'Thêm Bước Chuyển Trạng Thái'}</span>
               </div>
@@ -1801,7 +1801,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   setIsAddTransitionOpen(false);
                   setEditingTransition(null);
                 }}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#64748B' }}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6B6F76' }}
               >
                 <X size={18} />
               </button>
@@ -1809,7 +1809,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
             <form onSubmit={handleSaveTransition}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Trạng thái xuất phát
                 </label>
                 <CustomSelect
@@ -1828,7 +1828,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Trạng thái đích *
                 </label>
                 <CustomSelect
@@ -1847,7 +1847,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Tên nút bấm chuyển *
                 </label>
                 <input
@@ -1861,7 +1861,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 6,
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #DCDCE1',
                     fontSize: 13,
                     outline: 'none',
                     boxSizing: 'border-box',
@@ -1869,11 +1869,11 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 />
               </div>
 
-              <div style={{ marginBottom: 16, backgroundColor: '#F8FAFC', padding: 12, borderRadius: 8, border: '1px solid #E2E8F0' }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 8 }}>
+              <div style={{ marginBottom: 16, backgroundColor: '#FAFAFB', padding: 12, borderRadius: 8, border: '1px solid #E6E6EA' }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: '#3C3F45', marginBottom: 8 }}>
                   Ràng buộc & Điều kiện chuyển đổi
                 </div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#475569', marginBottom: 6, cursor: 'pointer' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#3C3F45', marginBottom: 6, cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={requireAssigneeOnly}
@@ -1881,7 +1881,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   />
                   <span>Chỉ người được giao việc mới được chuyển</span>
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#475569', marginBottom: 6, cursor: 'pointer' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#3C3F45', marginBottom: 6, cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={requireSubtasksDone}
@@ -1889,7 +1889,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   />
                   <span>Bắt buộc tất cả nhiệm vụ con phải hoàn thành trước</span>
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#475569', cursor: 'pointer' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#3C3F45', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={requireResolution}
@@ -1909,9 +1909,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   style={{
                     padding: '8px 14px',
                     borderRadius: 6,
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #DCDCE1',
                     backgroundColor: '#FFFFFF',
-                    color: '#475569',
+                    color: '#3C3F45',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -1965,7 +1965,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 700, color: '#0F172A' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>
                 <Sliders size={18} color="#2563EB" />
                 <span>{editingStatus ? 'Chỉnh Sửa Trạng Thái' : 'Tạo Trạng Thái Công Việc Mới'}</span>
               </div>
@@ -1975,7 +1975,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   setIsAddStatusOpen(false);
                   setEditingStatus(null);
                 }}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#64748B' }}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6B6F76' }}
               >
                 <X size={18} />
               </button>
@@ -1983,7 +1983,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
             <form onSubmit={handleSaveStatus}>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Tên Trạng Thái *
                 </label>
                 <input
@@ -1996,7 +1996,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 6,
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #DCDCE1',
                     fontSize: 13,
                     outline: 'none',
                     boxSizing: 'border-box',
@@ -2005,7 +2005,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Nhóm trạng thái chuẩn *
                 </label>
                 <CustomSelect
@@ -2020,7 +2020,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               </div>
 
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Mã màu hiển thị
                 </label>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -2038,7 +2038,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       flex: 1,
                       padding: '8px 12px',
                       borderRadius: 6,
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #DCDCE1',
                       fontSize: 13,
                     }}
                   />
@@ -2046,7 +2046,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               </div>
 
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Mô Tả
                 </label>
                 <textarea
@@ -2058,7 +2058,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 6,
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #DCDCE1',
                     fontSize: 13,
                     outline: 'none',
                     boxSizing: 'border-box',
@@ -2077,9 +2077,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   style={{
                     padding: '8px 14px',
                     borderRadius: 6,
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #DCDCE1',
                     backgroundColor: '#FFFFFF',
-                    color: '#475569',
+                    color: '#3C3F45',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -2141,7 +2141,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '16px 20px',
-                borderBottom: '1px solid #E2E8F0',
+                borderBottom: '1px solid #E6E6EA',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2158,14 +2158,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 >
                   {renderTypeIcon(typeFormData.iconName, typeFormData.colorHex, 18)}
                 </div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                   {editingType ? 'Chỉnh Sửa Loại Công Việc' : 'Thêm Loại Công Việc Mới'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsTypeModalOpen(false)}
-                style={{ border: 'none', background: 'transparent', color: '#94A3B8', cursor: 'pointer', padding: 4 }}
+                style={{ border: 'none', background: 'transparent', color: '#6B6F76', cursor: 'pointer', padding: 4 }}
               >
                 <X size={18} />
               </button>
@@ -2176,7 +2176,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               {/* Name (mã loại được tự sinh/giữ nguyên, không hiển thị) */}
               <div style={{ marginBottom: 14 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                     Tên Loại Công Việc *
                   </label>
                   <input
@@ -2189,7 +2189,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: 6,
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #DCDCE1',
                       fontSize: 13,
                       outline: 'none',
                       boxSizing: 'border-box',
@@ -2200,7 +2200,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
               {/* Hierarchy Level Selection */}
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Cấp bậc phân cấp *
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
@@ -2210,14 +2210,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     style={{
                       padding: '10px',
                       borderRadius: 8,
-                      border: `1.5px solid ${typeFormData.hierarchyLevel === 1 ? '#9333EA' : '#E2E8F0'}`,
-                      backgroundColor: typeFormData.hierarchyLevel === 1 ? '#F3E8FF' : '#F8FAFC',
+                      border: `1.5px solid ${typeFormData.hierarchyLevel === 1 ? '#9333EA' : '#E6E6EA'}`,
+                      backgroundColor: typeFormData.hierarchyLevel === 1 ? '#F3E8FF' : '#FAFAFB',
                       cursor: 'pointer',
                       textAlign: 'center',
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#9333EA', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: '#9333EA', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                       <Zap size={14} /> Cấp 3
                     </div>
                     <div style={{ fontSize: 11, fontWeight: 600, color: '#6B21A8', marginTop: 2 }}>Hạng mục lớn</div>
@@ -2230,14 +2230,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     style={{
                       padding: '10px',
                       borderRadius: 8,
-                      border: `1.5px solid ${typeFormData.hierarchyLevel === 0 ? '#2563EB' : '#E2E8F0'}`,
-                      backgroundColor: typeFormData.hierarchyLevel === 0 ? '#EFF6FF' : '#F8FAFC',
+                      border: `1.5px solid ${typeFormData.hierarchyLevel === 0 ? '#2563EB' : '#E6E6EA'}`,
+                      backgroundColor: typeFormData.hierarchyLevel === 0 ? '#F4F5FB' : '#FAFAFB',
                       cursor: 'pointer',
                       textAlign: 'center',
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                       <CheckSquare size={14} /> Cấp 2
                     </div>
                     <div style={{ fontSize: 11, fontWeight: 600, color: '#1D4ED8', marginTop: 2 }}>Tiêu chuẩn</div>
@@ -2250,14 +2250,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     style={{
                       padding: '10px',
                       borderRadius: 8,
-                      border: `1.5px solid ${typeFormData.hierarchyLevel === -1 ? '#0284C7' : '#E2E8F0'}`,
-                      backgroundColor: typeFormData.hierarchyLevel === -1 ? '#E0F2FE' : '#F8FAFC',
+                      border: `1.5px solid ${typeFormData.hierarchyLevel === -1 ? '#0284C7' : '#E6E6EA'}`,
+                      backgroundColor: typeFormData.hierarchyLevel === -1 ? '#E0F2FE' : '#FAFAFB',
                       cursor: 'pointer',
                       textAlign: 'center',
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                       <GitCommit size={14} /> Cấp 1
                     </div>
                     <div style={{ fontSize: 11, fontWeight: 600, color: '#0369A1', marginTop: 2 }}>Nhiệm vụ con</div>
@@ -2268,7 +2268,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
               {/* Description (Describe) */}
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Mô tả mục đích sử dụng
                 </label>
                 <textarea
@@ -2280,7 +2280,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 6,
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #DCDCE1',
                     fontSize: 13,
                     outline: 'none',
                     boxSizing: 'border-box',
@@ -2292,7 +2292,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
               {/* Color Hex & Presets */}
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Màu Sắc Nhận Diện
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
@@ -2306,7 +2306,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                         height: 26,
                         borderRadius: '50%',
                         backgroundColor: col,
-                        border: typeFormData.colorHex?.toUpperCase() === col ? '2.5px solid #0F172A' : '2px solid #FFFFFF',
+                        border: typeFormData.colorHex?.toUpperCase() === col ? '2.5px solid #1B1B1F' : '2px solid #FFFFFF',
                         cursor: 'pointer',
                         boxShadow: 'none',
                         display: 'flex',
@@ -2332,7 +2332,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                         width: 80,
                         padding: '6px 8px',
                         borderRadius: 6,
-                        border: '1px solid #CBD5E1',
+                        border: '1px solid #DCDCE1',
                         fontSize: 12,
                         textAlign: 'center',
                         fontWeight: 600,
@@ -2344,7 +2344,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
               {/* Icon Selector */}
               <div style={{ marginBottom: 18 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
                   Biểu tượng hiển thị
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
@@ -2363,14 +2363,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           gap: 4,
                           padding: '8px 4px',
                           borderRadius: 6,
-                          border: `1px solid ${isSelected ? typeFormData.colorHex : '#E2E8F0'}`,
-                          backgroundColor: isSelected ? `${typeFormData.colorHex}15` : '#F8FAFC',
+                          border: `1px solid ${isSelected ? typeFormData.colorHex : '#E6E6EA'}`,
+                          backgroundColor: isSelected ? `${typeFormData.colorHex}15` : '#FAFAFB',
                           cursor: 'pointer',
                           transition: 'all 0.1s ease',
                         }}
                       >
-                        {renderTypeIcon(ic.name, isSelected ? typeFormData.colorHex : '#64748B', 18)}
-                        <span style={{ fontSize: 10, color: isSelected ? typeFormData.colorHex : '#64748B', fontWeight: isSelected ? 700 : 500 }}>
+                        {renderTypeIcon(ic.name, isSelected ? typeFormData.colorHex : '#6B6F76', 18)}
+                        <span style={{ fontSize: 10, color: isSelected ? typeFormData.colorHex : '#6B6F76', fontWeight: isSelected ? 700 : 500 }}>
                           {ic.short}
                         </span>
                       </button>
@@ -2380,16 +2380,16 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               </div>
 
               {/* Form Actions */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 12, borderTop: '1px solid #E2E8F0' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 12, borderTop: '1px solid #E6E6EA' }}>
                 <button
                   type="button"
                   onClick={() => setIsTypeModalOpen(false)}
                   style={{
                     padding: '8px 14px',
                     borderRadius: 6,
-                    border: '1px solid #CBD5E1',
+                    border: '1px solid #DCDCE1',
                     backgroundColor: '#FFFFFF',
-                    color: '#475569',
+                    color: '#3C3F45',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -2450,17 +2450,17 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '16px 20px',
-                borderBottom: '1px solid #E2E8F0',
-                backgroundColor: '#F8FAFC',
+                borderBottom: '1px solid #E6E6EA',
+                backgroundColor: '#FAFAFB',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Sparkles size={20} color="#2563EB" />
                 <div>
-                  <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+                  <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                     Mẫu Cấu Hình Loại Công Việc Gợi Ý
                   </h3>
-                  <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 2 }}>
                     Chọn bộ cấu hình gợi ý chuyên nghiệp theo từng loại hình dự án
                   </div>
                 </div>
@@ -2468,7 +2468,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               <button
                 type="button"
                 onClick={() => setIsPresetModalOpen(false)}
-                style={{ border: 'none', background: 'transparent', color: '#94A3B8', cursor: 'pointer', padding: 4 }}
+                style={{ border: 'none', background: 'transparent', color: '#6B6F76', cursor: 'pointer', padding: 4 }}
               >
                 <X size={18} />
               </button>
@@ -2487,14 +2487,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       style={{
                         padding: '14px',
                         borderRadius: 10,
-                        border: `1.5px solid ${isSelected ? '#2563EB' : '#E2E8F0'}`,
-                        backgroundColor: isSelected ? '#EFF6FF' : '#FFFFFF',
+                        border: `1.5px solid ${isSelected ? '#2563EB' : '#E6E6EA'}`,
+                        backgroundColor: isSelected ? '#F4F5FB' : '#FFFFFF',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <span style={{ fontSize: 14, fontWeight: 700, color: isSelected ? '#1D4ED8' : '#0F172A' }}>
+                        <span style={{ fontSize: 14, fontWeight: 600, color: isSelected ? '#1D4ED8' : '#1B1B1F' }}>
                           {preset.name}
                         </span>
                         {isSelected && (
@@ -2503,10 +2503,10 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           </div>
                         )}
                       </div>
-                      <div style={{ fontSize: 12, color: '#64748B', lineHeight: 1.4 }}>
+                      <div style={{ fontSize: 12, color: '#6B6F76', lineHeight: 1.4 }}>
                         {preset.description}
                       </div>
-                      <div style={{ marginTop: 8, fontSize: 11, fontWeight: 600, color: isSelected ? '#2563EB' : '#94A3B8' }}>
+                      <div style={{ marginTop: 8, fontSize: 11, fontWeight: 600, color: isSelected ? '#2563EB' : '#6B6F76' }}>
                         Bao gồm {preset.types.length} loại công việc
                       </div>
                     </div>
@@ -2516,8 +2516,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
               {/* Selected Preset Details */}
               {selectedPreset && (
-                <div style={{ backgroundColor: '#F8FAFC', borderRadius: 8, border: '1px solid #E2E8F0', padding: 16, marginBottom: 16 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#334155', marginBottom: 10 }}>
+                <div style={{ backgroundColor: '#FAFAFB', borderRadius: 8, border: '1px solid #E6E6EA', padding: 16, marginBottom: 16 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 10 }}>
                     Chi tiết các loại công việc trong mẫu "{selectedPreset.name}":
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -2531,7 +2531,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                           padding: '8px 12px',
                           backgroundColor: '#FFFFFF',
                           borderRadius: 6,
-                          border: '1px solid #E2E8F0',
+                          border: '1px solid #E6E6EA',
                           fontSize: 12,
                         }}
                       >
@@ -2541,7 +2541,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                               padding: '2px 8px',
                               borderRadius: 4,
                               fontSize: 11,
-                              fontWeight: 700,
+                              fontWeight: 600,
                               backgroundColor: `${t.colorHex}15`,
                               color: t.colorHex,
                               border: `1px solid ${t.colorHex}40`,
@@ -2553,15 +2553,15 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                             {renderTypeIcon(t.iconName, t.colorHex, 13)}
                             <span>{getTypeDisplayName(t.name || t.code)}</span>
                           </span>
-                          <span style={{ color: '#64748B' }}>- {getTypeDescriptionDisplay(t.description)}</span>
+                          <span style={{ color: '#6B6F76' }}>- {getTypeDescriptionDisplay(t.description)}</span>
                         </div>
                         <span
                           style={{
                             fontSize: 11,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             padding: '2px 6px',
                             borderRadius: 4,
-                            backgroundColor: t.hierarchyLevel === 1 ? '#F3E8FF' : t.hierarchyLevel === 0 ? '#EFF6FF' : '#E0F2FE',
+                            backgroundColor: t.hierarchyLevel === 1 ? '#F3E8FF' : t.hierarchyLevel === 0 ? '#F4F5FB' : '#E0F2FE',
                             color: t.hierarchyLevel === 1 ? '#9333EA' : t.hierarchyLevel === 0 ? '#2563EB' : '#0284C7',
                           }}
                         >
@@ -2602,8 +2602,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 justifyContent: 'flex-end',
                 gap: 8,
                 padding: '14px 20px',
-                borderTop: '1px solid #E2E8F0',
-                backgroundColor: '#F8FAFC',
+                borderTop: '1px solid #E6E6EA',
+                backgroundColor: '#FAFAFB',
               }}
             >
               <button
@@ -2612,9 +2612,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 style={{
                   padding: '8px 16px',
                   borderRadius: 6,
-                  border: '1px solid #CBD5E1',
+                  border: '1px solid #DCDCE1',
                   backgroundColor: '#FFFFFF',
-                  color: '#475569',
+                  color: '#3C3F45',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -2678,7 +2678,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               flexDirection: 'column',
               overflow: 'hidden',
               boxShadow: 'none',
-              border: '1px solid #CBD5E1',
+              border: '1px solid #DCDCE1',
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -2689,8 +2689,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '18px 24px',
-                borderBottom: '1px solid #E2E8F0',
-                backgroundColor: '#F8FAFC',
+                borderBottom: '1px solid #E6E6EA',
+                backgroundColor: '#FAFAFB',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -2699,7 +2699,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     width: 40,
                     height: 40,
                     borderRadius: 10,
-                    backgroundColor: '#EFF6FF',
+                    backgroundColor: '#F4F5FB',
                     border: '1px solid #BFDBFE',
                     display: 'flex',
                     alignItems: 'center',
@@ -2710,10 +2710,10 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   <BookOpen size={20} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: 17, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+                  <h3 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
                     Kiến Trúc Quản Lý: Cấp Bậc, Quy Trình & Thời Gian
                   </h3>
-                  <p style={{ fontSize: 13, color: '#64748B', margin: '2px 0 0 0' }}>
+                  <p style={{ fontSize: 13, color: '#6B6F76', margin: '2px 0 0 0' }}>
                     Hiểu rõ cách phân cấp cây công việc, mối quan hệ trạng thái quy trình và cơ chế cộng dồn thời gian tự động.
                   </p>
                 </div>
@@ -2725,7 +2725,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#94A3B8',
+                  color: '#6B6F76',
                   cursor: 'pointer',
                   padding: 6,
                   borderRadius: 6,
@@ -2733,8 +2733,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#0F172A')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = '#94A3B8')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#1B1B1F')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#6B6F76')}
               >
                 <X size={20} />
               </button>
@@ -2744,7 +2744,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             <div
               style={{
                 display: 'flex',
-                borderBottom: '1px solid #E2E8F0',
+                borderBottom: '1px solid #E6E6EA',
                 backgroundColor: '#FFFFFF',
                 padding: '0 24px',
                 gap: 8,
@@ -2758,7 +2758,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   border: 'none',
                   borderBottom: explanationTab === 'hierarchy' ? '2px solid #2563EB' : '2px solid transparent',
                   backgroundColor: 'transparent',
-                  color: explanationTab === 'hierarchy' ? '#2563EB' : '#64748B',
+                  color: explanationTab === 'hierarchy' ? '#2563EB' : '#6B6F76',
                   fontWeight: explanationTab === 'hierarchy' ? 700 : 500,
                   fontSize: 13,
                   cursor: 'pointer',
@@ -2780,7 +2780,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   border: 'none',
                   borderBottom: explanationTab === 'workflow' ? '2px solid #2563EB' : '2px solid transparent',
                   backgroundColor: 'transparent',
-                  color: explanationTab === 'workflow' ? '#2563EB' : '#64748B',
+                  color: explanationTab === 'workflow' ? '#2563EB' : '#6B6F76',
                   fontWeight: explanationTab === 'workflow' ? 700 : 500,
                   fontSize: 13,
                   cursor: 'pointer',
@@ -2802,7 +2802,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   border: 'none',
                   borderBottom: explanationTab === 'time' ? '2px solid #2563EB' : '2px solid transparent',
                   backgroundColor: 'transparent',
-                  color: explanationTab === 'time' ? '#2563EB' : '#64748B',
+                  color: explanationTab === 'time' ? '#2563EB' : '#6B6F76',
                   fontWeight: explanationTab === 'time' ? 700 : 500,
                   fontSize: 13,
                   cursor: 'pointer',
@@ -2839,7 +2839,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       gap: 12,
                       padding: 14,
                       borderRadius: 8,
-                      backgroundColor: '#EFF6FF',
+                      backgroundColor: '#F4F5FB',
                       border: '1px solid #BFDBFE',
                       fontSize: 13,
                       color: '#1E40AF',
@@ -2859,30 +2859,30 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       alignItems: 'center',
                       justifyContent: 'center',
                       padding: '14px',
-                      backgroundColor: '#F8FAFC',
+                      backgroundColor: '#FAFAFB',
                       borderRadius: 10,
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #E6E6EA',
                       gap: 12,
                       flexWrap: 'wrap',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 8, backgroundColor: '#F3E8FF', border: '1px solid #E9D5FF' }}>
                       <Zap size={16} color="#9333EA" />
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#6B21A8' }}>Cấp 3: Hạng mục lớn</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#6B21A8' }}>Cấp 3: Hạng mục lớn</span>
                     </div>
 
-                    <ArrowRight size={18} color="#94A3B8" />
+                    <ArrowRight size={18} color="#6B6F76" />
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 8, backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 8, backgroundColor: '#F4F5FB', border: '1px solid #BFDBFE' }}>
                       <CheckSquare size={16} color="#2563EB" />
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8' }}>Cấp 2: Tiêu chuẩn (Nhiệm vụ / Yêu cầu / Sự cố)</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#1D4ED8' }}>Cấp 2: Tiêu chuẩn (Nhiệm vụ / Yêu cầu / Sự cố)</span>
                     </div>
 
-                    <ArrowRight size={18} color="#94A3B8" />
+                    <ArrowRight size={18} color="#6B6F76" />
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 8, backgroundColor: '#E0F2FE', border: '1px solid #BAE6FD' }}>
                       <GitCommit size={16} color="#0284C7" />
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#0369A1' }}>Cấp 1: Nhiệm vụ con</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#0369A1' }}>Cấp 1: Nhiệm vụ con</span>
                     </div>
                   </div>
 
@@ -2898,10 +2898,10 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                        <span style={{ padding: '3px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, backgroundColor: '#9333EA', color: '#FFFFFF' }}>
+                        <span style={{ padding: '3px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, backgroundColor: '#9333EA', color: '#FFFFFF' }}>
                           Cấp 3
                         </span>
-                        <h4 style={{ fontSize: 15, fontWeight: 700, color: '#581C87', margin: 0 }}>
+                        <h4 style={{ fontSize: 15, fontWeight: 600, color: '#581C87', margin: 0 }}>
                           Hạng Mục Lớn — Tầng Bao Quát & Chiến Lược
                         </h4>
                       </div>
@@ -2925,10 +2925,10 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                        <span style={{ padding: '3px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, backgroundColor: '#2563EB', color: '#FFFFFF' }}>
+                        <span style={{ padding: '3px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, backgroundColor: '#2563EB', color: '#FFFFFF' }}>
                           Cấp 2
                         </span>
-                        <h4 style={{ fontSize: 15, fontWeight: 700, color: '#1E3A8A', margin: 0 }}>
+                        <h4 style={{ fontSize: 15, fontWeight: 600, color: '#1E3A8A', margin: 0 }}>
                           Công Việc Tiêu Chuẩn (Công việc, Yêu cầu, Sự cố...) — Tầng Thực Thi Cốt Lõi
                         </h4>
                       </div>
@@ -2949,14 +2949,14 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                         padding: 16,
                         borderRadius: 10,
                         border: '1px solid #BAE6FD',
-                        backgroundColor: '#F8FAFC',
+                        backgroundColor: '#FAFAFB',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                        <span style={{ padding: '3px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, backgroundColor: '#0284C7', color: '#FFFFFF' }}>
+                        <span style={{ padding: '3px 10px', borderRadius: 6, fontSize: 12, fontWeight: 600, backgroundColor: '#0284C7', color: '#FFFFFF' }}>
                           Cấp 1
                         </span>
-                        <h4 style={{ fontSize: 15, fontWeight: 700, color: '#0369A1', margin: 0 }}>
+                        <h4 style={{ fontSize: 15, fontWeight: 600, color: '#0369A1', margin: 0 }}>
                           Công Việc Con — Tầng Tác Vụ Vi Mô Chi Tiết
                         </h4>
                       </div>
@@ -2981,16 +2981,16 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     style={{
                       padding: 16,
                       borderRadius: 10,
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
+                      backgroundColor: '#FAFAFB',
+                      border: '1px solid #E6E6EA',
                       lineHeight: 1.6,
                       fontSize: 13,
-                      color: '#334155',
+                      color: '#3C3F45',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                       <GitBranch size={18} color="#2563EB" />
-                      <strong style={{ fontSize: 14, color: '#0F172A' }}>Tại sao cần phân tách Sơ đồ Quy trình theo Loại Công việc?</strong>
+                      <strong style={{ fontSize: 14, color: '#1B1B1F' }}>Tại sao cần phân tách Sơ đồ Quy trình theo Loại Công việc?</strong>
                     </div>
                     Trong thực tế, mỗi loại hình công việc có một vòng đời và quy trình kiểm duyệt hoàn toàn khác nhau. Hệ thống cho phép gán mỗi <strong>Loại công việc</strong> với một sơ đồ trạng thái riêng biệt để phản ánh đúng thực tế vận hành.
                   </div>
@@ -2998,8 +2998,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   {/* Workflow Comparison Grid */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
                     {/* Bug Flow */}
-                    <div style={{ padding: 14, borderRadius: 8, border: '1px solid #FECACA', backgroundColor: '#FEF2F2' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, color: '#DC2626', fontWeight: 700, fontSize: 13 }}>
+                    <div style={{ padding: 14, borderRadius: 8, border: '1px solid #F3D6D3', backgroundColor: '#FDF6F5' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, color: '#B42318', fontWeight: 600, fontSize: 13 }}>
                         <AlertCircle size={16} />
                         <span>Quy trình Xử lý Lỗi</span>
                       </div>
@@ -3012,8 +3012,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     </div>
 
                     {/* Standard Flow */}
-                    <div style={{ padding: 14, borderRadius: 8, border: '1px solid #BFDBFE', backgroundColor: '#EFF6FF' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, color: '#2563EB', fontWeight: 700, fontSize: 13 }}>
+                    <div style={{ padding: 14, borderRadius: 8, border: '1px solid #BFDBFE', backgroundColor: '#F4F5FB' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, color: '#2563EB', fontWeight: 600, fontSize: 13 }}>
                         <CheckSquare size={16} />
                         <span>Quy trình Công việc / Yêu cầu</span>
                       </div>
@@ -3027,7 +3027,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
                     {/* Epic Flow */}
                     <div style={{ padding: 14, borderRadius: 8, border: '1px solid #E9D5FF', backgroundColor: '#FAF5FF' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, color: '#9333EA', fontWeight: 700, fontSize: 13 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, color: '#9333EA', fontWeight: 600, fontSize: 13 }}>
                         <Zap size={16} />
                         <span>Quy trình Hạng mục lớn Vĩ mô</span>
                       </div>
@@ -3041,12 +3041,12 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   </div>
 
                   {/* Guards & Validators */}
-                  <div style={{ padding: 16, borderRadius: 10, border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
-                    <h4 style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', margin: '0 0 10px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ padding: 16, borderRadius: 10, border: '1px solid #E6E6EA', backgroundColor: '#FFFFFF' }}>
+                    <h4 style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F', margin: '0 0 10px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Shield size={16} color="#059669" />
                       <span>Các Điều Kiện Chặn Chuyển Trạng Thái</span>
                     </h4>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, color: '#475569' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, color: '#3C3F45' }}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                         <CheckCircle2 size={16} color="#059669" style={{ marginTop: 2, flexShrink: 0 }} />
                         <div>
@@ -3069,7 +3069,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   </div>
 
                   {/* 3 Categories Note */}
-                  <div style={{ padding: 14, borderRadius: 8, backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: 12, color: '#64748B' }}>
+                  <div style={{ padding: 14, borderRadius: 8, backgroundColor: '#FAFAFB', border: '1px solid #E6E6EA', fontSize: 12, color: '#6B6F76' }}>
                     <strong>Chuẩn hóa 3 Nhóm Danh mục Trạng thái:</strong> Mọi trạng thái dù có tên gọi tùy biến thế nào cũng được phân về đúng 1 trong 3 nhóm chuẩn: <code>Cần làm</code>, <code>Đang thực hiện</code>, và <code>Hoàn thành</code> để hệ thống tự động tính toán báo cáo tiến độ và biểu đồ tiến độ chu kỳ.
                   </div>
                 </div>
@@ -3089,7 +3089,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, color: '#166534' }}>
                       <TrendingUp size={18} />
-                      <h4 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>
+                      <h4 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>
                         Cơ Chế Cộng Dồn Thời Gian Tự Động
                       </h4>
                     </div>
@@ -3117,13 +3117,13 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     style={{
                       padding: 16,
                       borderRadius: 10,
-                      backgroundColor: '#EFF6FF',
+                      backgroundColor: '#F4F5FB',
                       border: '1px solid #BFDBFE',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, color: '#1E40AF' }}>
                       <Calendar size={18} />
-                      <h4 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>
+                      <h4 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>
                         Ràng Buộc Thời Gian Cây Công Việc
                       </h4>
                     </div>
@@ -3145,7 +3145,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, color: '#6B21A8' }}>
                       <Clock size={18} />
-                      <h4 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>
+                      <h4 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>
                         Chốt Mốc Hoàn Tất & Chỉ Số Hiệu Suất
                       </h4>
                     </div>
@@ -3168,8 +3168,8 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                 alignItems: 'center',
                 justifyContent: 'flex-end',
                 padding: '14px 24px',
-                borderTop: '1px solid #E2E8F0',
-                backgroundColor: '#F8FAFC',
+                borderTop: '1px solid #E6E6EA',
+                backgroundColor: '#FAFAFB',
               }}
             >
               <button

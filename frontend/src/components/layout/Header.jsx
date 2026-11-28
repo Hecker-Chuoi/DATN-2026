@@ -18,19 +18,19 @@ export default function Header({ currentUser, onLogout, onOpenCreateProject }) {
   const getBreadcrumbs = () => {
     if (location.pathname.startsWith('/projects/')) {
       return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#64748B' }}>
-          <Link to="/projects" style={{ color: '#64748B', textDecoration: 'none', fontWeight: 500 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#6B6F76' }}>
+          <Link to="/projects" style={{ color: '#6B6F76', textDecoration: 'none', fontWeight: 500 }}>
             Dự án
           </Link>
           <ChevronRight size={14} />
-          <span style={{ color: '#0F172A', fontWeight: 600 }}>Chi tiết Dự án</span>
+          <span style={{ color: '#1B1B1F', fontWeight: 600 }}>Chi tiết Dự án</span>
         </div>
       );
     }
     if (location.pathname === '/projects') {
-      return <span style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>Dự án & Quy trình</span>;
+      return <span style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F' }}>Dự án & Quy trình</span>;
     }
-    return <span style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>Quản lý Công việc</span>;
+    return <span style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F' }}>Quản lý Công việc</span>;
   };
 
   const isAdmin = currentUser?.roles?.includes('ADMIN') || currentUser?.roles?.includes('ROLE_ADMIN');
@@ -41,7 +41,7 @@ export default function Header({ currentUser, onLogout, onOpenCreateProject }) {
         height: 54,
         minHeight: 54,
         backgroundColor: '#FFFFFF',
-        borderBottom: '1px solid #E2E8F0',
+        borderBottom: '1px solid #E6E6EA',
         padding: '0 24px',
         display: 'flex',
         alignItems: 'center',
@@ -62,17 +62,17 @@ export default function Header({ currentUser, onLogout, onOpenCreateProject }) {
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            backgroundColor: '#F8FAFC',
-            border: '1px solid #E2E8F0',
+            backgroundColor: '#FAFAFB',
+            border: '1px solid #E6E6EA',
             borderRadius: 8,
             padding: '5px 10px',
             fontSize: 12,
-            color: '#94A3B8',
+            color: '#6B6F76',
             cursor: 'pointer',
             minWidth: 180,
           }}
         >
-          <Search size={14} color="#64748B" />
+          <Search size={14} color="#6B6F76" />
           <span>Tìm kiếm... (Ctrl + K)</span>
         </div>
 
@@ -110,9 +110,9 @@ export default function Header({ currentUser, onLogout, onOpenCreateProject }) {
               display: 'flex',
               alignItems: 'center',
               gap: 4,
-              backgroundColor: '#FEF2F2',
-              color: '#DC2626',
-              border: '1px solid #FECACA',
+              backgroundColor: '#FDF6F5',
+              color: '#B42318',
+              border: '1px solid #F3D6D3',
               borderRadius: 6,
               padding: '5px 9px',
               fontSize: 12,
@@ -132,7 +132,7 @@ export default function Header({ currentUser, onLogout, onOpenCreateProject }) {
           style={{
             background: 'none',
             border: 'none',
-            color: '#64748B',
+            color: '#6B6F76',
             cursor: 'pointer',
             padding: 6,
             borderRadius: 6,
@@ -140,8 +140,8 @@ export default function Header({ currentUser, onLogout, onOpenCreateProject }) {
             alignItems: 'center',
             transition: 'all 0.15s ease',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#FEE2E2'; e.currentTarget.style.color = '#DC2626'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#64748B'; }}
+          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F3D6D3'; e.currentTarget.style.color = '#B42318'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#6B6F76'; }}
         >
           <LogOut size={16} />
         </button>

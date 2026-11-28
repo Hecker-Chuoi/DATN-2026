@@ -92,7 +92,7 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
           boxShadow: 'none',
         }}
       >
-        <div style={{ padding: '18px 22px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ padding: '18px 22px', borderBottom: '1px solid #E6E6EA', display: 'flex', alignItems: 'center', gap: 10 }}>
           <div
             style={{
               width: 34,
@@ -108,10 +108,10 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
             <BookmarkPlus size={18} />
           </div>
           <div style={{ flex: 1 }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0F172A' }}>Lưu thành dự án mẫu</h2>
-            <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748B' }}>Từ dự án {project.name} ({project.key})</p>
+            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>Lưu thành dự án mẫu</h2>
+            <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6B6F76' }}>Từ dự án {project.name} ({project.key})</p>
           </div>
-          <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}>
+          <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#6B6F76', cursor: 'pointer' }}>
             <X size={18} />
           </button>
         </div>
@@ -130,7 +130,7 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
                 value={form.key}
                 maxLength={10}
                 onChange={(e) => setForm({ ...form, key: sanitizeProjectKey(e.target.value) })}
-                style={{ ...input(errors.key), fontWeight: 700, color: '#2563EB' }}
+                style={{ ...input(errors.key), fontWeight: 600, color: '#2563EB' }}
               />
             </Field>
             <Field label="Phân loại">
@@ -153,8 +153,8 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
             />
           </Field>
 
-          <div style={{ padding: '10px 12px', backgroundColor: '#F8FAFC', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ fontSize: 12, color: '#64748B' }}>
+          <div style={{ padding: '10px 12px', backgroundColor: '#FAFAFB', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ fontSize: 12, color: '#6B6F76' }}>
               Cấu hình (trạng thái, quy trình làm việc, bảng làm việc, loại công việc, phân quyền) luôn được sao chép. Thành viên, bình
               luận, tệp đính kèm không được sao chép.
             </div>
@@ -163,7 +163,7 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
               ['includeWorkItems', 'Công việc (về trạng thái khởi tạo, bỏ người được giao)'],
               ['includeVersions', 'Phiên bản'],
             ].map(([k, label]) => (
-              <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#334155', cursor: 'pointer' }}>
+              <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#3C3F45', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
                   checked={options[k]}
@@ -199,7 +199,7 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
           )}
         </div>
 
-        <div style={{ padding: '14px 22px', borderTop: '1px solid #E2E8F0', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+        <div style={{ padding: '14px 22px', borderTop: '1px solid #E6E6EA', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
           <button
             type="button"
             onClick={onClose}
@@ -207,9 +207,9 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
             style={{
               padding: '8px 16px',
               borderRadius: 8,
-              border: '1px solid #CBD5E1',
+              border: '1px solid #DCDCE1',
               backgroundColor: '#FFFFFF',
-              color: '#475569',
+              color: '#3C3F45',
               fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',
@@ -242,10 +242,10 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
 function Field({ label, error, children }) {
   return (
     <div>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>{label}</label>
+      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>{label}</label>
       {children}
       {error && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 12, marginTop: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
           <AlertCircle size={13} /> {error}
         </div>
       )}
@@ -258,9 +258,9 @@ function input(error) {
     width: '100%',
     padding: '8px 12px',
     borderRadius: 8,
-    border: `1px solid ${error ? '#EF4444' : '#CBD5E1'}`,
+    border: `1px solid ${error ? '#B42318' : '#DCDCE1'}`,
     fontSize: 13,
-    color: '#0F172A',
+    color: '#1B1B1F',
     outline: 'none',
     boxSizing: 'border-box',
     backgroundColor: '#FFFFFF',
