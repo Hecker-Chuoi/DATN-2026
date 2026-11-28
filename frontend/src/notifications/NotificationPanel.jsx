@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { CheckCheck, Inbox, Loader2, WifiOff } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useNotifications } from './NotificationContext.jsx';
 import NotificationItem from './NotificationItem.jsx';
-import { ACTION_COLOR, FILTERS } from './notificationFormat.jsx';
+import { FILTERS } from './notificationFormat.jsx';
+import { C } from '../components/ui/tokens.js';
 
 /**
- * Danh sách thông báo kèm tab Tất cả / Chưa đọc / Cần xử lý.
+ * Danh sách thông báo kèm bộ lọc Tất cả / Chưa đọc / Cần xử lý.
  * Dùng cho popover ở chuông (compact) và trang /notifications.
  */
 export default function NotificationPanel({ compact = false, onNavigate, maxHeight }) {
@@ -29,59 +30,39 @@ export default function NotificationPanel({ compact = false, onNavigate, maxHeig
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: compact ? '0 10px 8px' : '0 14px 10px', borderBottom: '1px solid #E2E8F0', flexWrap: 'wrap' }}>
-        <div role="tablist" aria-label="Lọc thông báo" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+      <style>{`
+        .nt-item:hover{background:#F4F4F7}
+        .nt-item:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
+        .nt-ib{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:${C.muted};display:flex;align-items:center;justify-content:center;cursor:pointer}
+        .nt-ib:hover{background:#ECECEF;color:${C.text}}
+        .nt-ib.danger:hover{background:${C.dangerBg};color:${C.danger}}
+        .nt-ib:focus-visible,.nt-tab:focus-visible,.nt-text:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
+        .nt-tab{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:${C.muted};font:13px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .nt-tab:hover{background:#F4F4F7}
+        .nt-tab[aria-selected="true"]{background:#F0F0F3;color:${C.text};font-weight:500}
+        .nt-text{border:0;background:none;padding:4px 6px;border-radius:6px;font:13px Inter,system-ui,sans-serif;color:${C.accent};cursor:pointer}
+        .nt-text:disabled{color:${C.idle};cursor:default}
+      `}</style>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: compact ? '0 10px 8px' : '0 12px 10px', borderBottom: `1px solid ${C.divider}`, flexWrap: 'wrap' }}>
+        <div role="tablist" aria-label="Lọc thông báo" style={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           {FILTERS.map((f) => {
-            const active = filter === f.id;
-            const isAction = f.id === 'action';
             const count = f.id === 'unread' ? counts.total : f.id === 'action' ? counts.action : null;
-            const accent = isAction ? ACTION_COLOR : { soft: '#EFF6FF', ink: '#1D4ED8', color: '#2563EB' };
             return (
-              <button
-                key={f.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => load({ filter: f.id })}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 7,
-                  border: `1px solid ${active ? accent.color : 'transparent'}`,
-                  background: active ? accent.soft : 'transparent',
-                  color: active ? accent.ink : '#475569', fontSize: 12.5, fontWeight: active ? 600 : 500, cursor: 'pointer',
-                }}
-              >
+              <button key={f.id} type="button" role="tab" className="nt-tab" aria-selected={filter === f.id} onClick={() => load({ filter: f.id })}>
                 {f.label}
-                {count != null && (
-                  <span style={{
-                    fontSize: 11, fontWeight: 700, minWidth: 18, padding: '0 5px', borderRadius: 999, textAlign: 'center',
-                    background: active ? accent.color : '#F1F5F9', color: active ? '#FFFFFF' : '#64748B',
-                  }}
-                  >
-                    {count > 99 ? '99+' : count}
-                  </span>
-                )}
+                {count > 0 && <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{count > 99 ? '99+' : count}</span>}
               </button>
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={markAllRead}
-          disabled={!hasUnreadVisible}
-          title="Đánh dấu tất cả đã đọc"
-          style={{
-            marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, border: 'none', background: 'none',
-            color: hasUnreadVisible ? '#2563EB' : '#94A3B8', fontSize: 12.5, fontWeight: 600,
-            cursor: hasUnreadVisible ? 'pointer' : 'default', padding: '4px 6px', borderRadius: 6,
-          }}
-        >
-          <CheckCheck size={14} /> {compact ? 'Đọc tất cả' : 'Đánh dấu tất cả đã đọc'}
+        <button type="button" className="nt-text" onClick={markAllRead} disabled={!hasUnreadVisible} style={{ marginLeft: 'auto' }}>
+          {compact ? 'Đọc tất cả' : 'Đánh dấu tất cả đã đọc'}
         </button>
       </div>
 
       {!connected && loaded && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#92400E', background: '#FFFBEB', padding: '5px 12px' }}>
-          <WifiOff size={12} /> Đang kết nối lại để nhận thông báo tức thì…
+        <div role="status" style={{ fontSize: 12, color: C.muted, padding: '6px 14px', borderBottom: `1px solid ${C.divider}` }}>
+          Đang kết nối lại để nhận thông báo tức thì…
         </div>
       )}
 
@@ -97,26 +78,16 @@ export default function NotificationPanel({ compact = false, onNavigate, maxHeig
           />
         ))}
         {!loading && loaded && items.length === 0 && (
-          <div style={{ padding: '40px 16px', textAlign: 'center', color: '#94A3B8', fontSize: 13 }}>
-            <Inbox size={28} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.6 }} />
-            {emptyText}
-          </div>
+          <div role="status" style={{ padding: '32px 16px', color: C.muted, fontSize: 13 }}>{emptyText}</div>
         )}
         {loading && (
-          <div style={{ padding: 16, textAlign: 'center', color: '#94A3B8', fontSize: 12.5 }}>
-            <Loader2 size={16} style={{ verticalAlign: -3, marginRight: 6, animation: 'spin 1s linear infinite' }} />
-            Đang tải…
+          <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: 16, color: C.muted, fontSize: 13 }}>
+            <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> Đang tải…
           </div>
         )}
         {!loading && nextCursor && (
-          <div style={{ padding: 10, textAlign: 'center' }}>
-            <button
-              type="button"
-              onClick={loadMore}
-              style={{ border: '1px solid #E2E8F0', background: '#FFFFFF', borderRadius: 7, padding: '6px 14px', fontSize: 12.5, color: '#334155', cursor: 'pointer' }}
-            >
-              Tải thêm
-            </button>
+          <div style={{ padding: 10 }}>
+            <button type="button" className="nt-text" onClick={loadMore}>Tải thêm</button>
           </div>
         )}
       </div>
