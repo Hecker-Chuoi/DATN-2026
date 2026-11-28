@@ -140,9 +140,14 @@ export function ConfirmBar({ text, actionLabel, busy, onCancel, onConfirm }) {
         disabled={busy}
         style={{ ...buttonBase, padding: '0 12px', border: `1px solid ${C.danger}`, background: C.danger, color: '#FFFFFF', cursor: busy ? 'not-allowed' : 'pointer' }}
       >
-        {busy && <Loader2 size={14} className="animate-spin" />}
+        {busy && <Spinner />}
         {actionLabel}
       </button>
     </div>
   );
+}
+
+/** Vòng tải 14px (keyframes `spin` nằm ở index.css). */
+export function Spinner({ size = 14 }) {
+  return <Loader2 size={size} aria-hidden="true" style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }} />;
 }
