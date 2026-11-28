@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Mail, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { invitationApi } from '../../api.js';
 import { workspaceInvitationApi } from '../../api/workspaceServiceApi';
 import { getRoleDisplayName } from '../../constants/workConstants.js';
+import { C } from '../ui/tokens.js';
+import { Section, Card, Row } from '../ui/kit.jsx';
 
 /**
  * Danh sách lời mời đang chờ của một workspace (workspaceId) hoặc dự án (projectId), kèm nút hủy.
@@ -27,6 +28,7 @@ export default function PendingInvitations({ workspaceId, projectId, canManage =
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (canManage && (workspaceId || projectId)) load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId, projectId, canManage, refreshKey]);
@@ -47,30 +49,33 @@ export default function PendingInvitations({ workspaceId, projectId, canManage =
   if (!canManage || items.length === 0) return null;
 
   return (
-    <div style={{ margin: '12px 0 16px', padding: '12px 14px', border: '1px dashed #FCD34D', backgroundColor: '#FFFBEB', borderRadius: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#92400E', marginBottom: 8 }}>
-        <Mail size={14} /> Lời mời đang chờ ({items.length})
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {items.map((inv) => (
-          <div key={inv.id} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#1F2937' }}>
-            <span style={{ flex: 1 }}>
-              <b>{inv.inviteeName || inv.inviteeEmail || inv.inviteeUserId}</b>
-              {inv.inviteeEmail && inv.inviteeName ? ` (${inv.inviteeEmail})` : ''}
-              {' · '}vai trò <b>{inv.roleName || getRoleDisplayName(inv.role) || 'Thành viên'}</b>
-              {inv.inviterName ? ` · mời bởi ${inv.inviterName}` : ''}
-            </span>
-            <button
-              onClick={() => cancel(inv)}
-              disabled={busyId === inv.id}
-              title="Hủy lời mời"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: '1px solid #FCA5A5', backgroundColor: '#FFF', color: '#B91C1C', borderRadius: 6, padding: '3px 8px', fontSize: 12, cursor: 'pointer' }}
-            >
-              <X size={12} /> Hủy
-            </button>
+    <Section title={`Lời mời đang chờ (${items.length})`}>
+      <Card>
+        {items.map((inv, idx) => (
+          <div key={inv.id} style={{ borderTop: idx ? `1px solid ${C.divider}` : 0 }}>
+            <Row>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {inv.inviteeName || inv.inviteeEmail || inv.inviteeUserId}
+                </div>
+                <div style={{ fontSize: 12, color: C.muted }}>
+                  {inv.inviteeEmail && inv.inviteeName ? `${inv.inviteeEmail} · ` : ''}
+                  {inv.roleName || getRoleDisplayName(inv.role) || 'Thành viên'}
+                  {inv.inviterName ? ` · mời bởi ${inv.inviterName}` : ''}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => cancel(inv)}
+                disabled={busyId === inv.id}
+                style={{ border: 0, background: 'none', padding: '0 4px', height: 32, color: C.muted, font: '13px Inter,system-ui,sans-serif', cursor: busyId === inv.id ? 'not-allowed' : 'pointer' }}
+              >
+                Hủy lời mời
+              </button>
+            </Row>
           </div>
         ))}
-      </div>
-    </div>
+      </Card>
+    </Section>
   );
 }

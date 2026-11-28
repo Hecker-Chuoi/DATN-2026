@@ -23,9 +23,9 @@ export function Card({ children }) {
   );
 }
 
-export function Row({ children }) {
+export function Row({ children, wrap }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', minHeight: 44, boxSizing: 'border-box' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', minHeight: 44, boxSizing: 'border-box', flexWrap: wrap ? 'wrap' : undefined }}>
       {children}
     </div>
   );
