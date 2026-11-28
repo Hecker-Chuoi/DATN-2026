@@ -247,8 +247,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -261,7 +260,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
         style={{
           backgroundColor: '#FFFFFF',
           borderRadius: 12,
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          boxShadow: 'none',
           width: '100%',
           maxWidth: isTemplateMode ? 820 : 580,
           transition: 'max-width 0.2s ease',
@@ -735,7 +734,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
-                boxShadow: '0 2px 4px rgba(37,99,235,0.2)',
+                boxShadow: 'none',
               }}
             >
               {submitting ? (

@@ -55,12 +55,11 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 1100,
-        backdropFilter: 'blur(3px)',
         padding: '16px',
         boxSizing: 'border-box',
       }}
@@ -72,7 +71,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
           borderRadius: 12,
           width: '100%',
           maxWidth: 480,
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+          boxShadow: 'none',
           overflow: 'hidden',
         }}
       >

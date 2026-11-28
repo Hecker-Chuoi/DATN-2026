@@ -187,7 +187,7 @@ export default function TemplatePreviewModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.55)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -200,7 +200,7 @@ export default function TemplatePreviewModal({
         style={{
           backgroundColor: '#FFFFFF',
           borderRadius: 12,
-          boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)',
+          boxShadow: 'none',
           width: '100%',
           maxWidth: 960,
           height: '88vh',

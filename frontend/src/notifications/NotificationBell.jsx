@@ -89,7 +89,7 @@ export default function NotificationBell() {
           style={{
             position: 'fixed', top: pos.top, left: pos.left, width: PANEL_WIDTH, maxWidth: 'calc(100vw - 24px)',
             maxHeight: 'calc(100vh - 24px)', display: 'flex', flexDirection: 'column', background: '#FFFFFF',
-            border: '1px solid #E2E8F0', borderRadius: 12, boxShadow: '0 16px 40px rgba(15, 23, 42, 0.16)', zIndex: 10040,
+            border: '1px solid #E2E8F0', borderRadius: 12, boxShadow: 'none', zIndex: 10040,
             overflow: 'hidden', fontFamily: 'inherit',
           }}
         >

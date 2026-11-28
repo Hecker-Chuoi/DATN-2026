@@ -222,7 +222,7 @@ export default function AdminProjectManagement() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
+                boxShadow: 'none',
               }}
             >
               <FolderKanban size={22} />
@@ -281,7 +281,7 @@ export default function AdminProjectManagement() {
               fontWeight: 600,
               color: '#ffffff',
               cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(2, 132, 199, 0.3)',
+              boxShadow: 'none',
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#0369a1')}
@@ -364,7 +364,7 @@ export default function AdminProjectManagement() {
           backgroundColor: '#ffffff',
           borderRadius: 12,
           border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+          boxShadow: 'none',
           overflow: 'hidden',
         }}
       >
@@ -781,7 +781,7 @@ export default function AdminProjectManagement() {
                               backgroundColor: '#fef3c7',
                               color: '#b45309',
                               border: '1px solid #fde68a',
-                              boxShadow: '0 1px 2px rgba(245, 158, 11, 0.1)',
+                              boxShadow: 'none',
                             }}
                           >
                             <Sparkles size={12} color="#d97706" />
@@ -1125,7 +1125,7 @@ export default function AdminProjectManagement() {
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
+            backgroundColor: 'rgba(20, 20, 26, 0.32)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1143,7 +1143,7 @@ export default function AdminProjectManagement() {
               maxWidth: 540,
               maxHeight: '90vh',
               overflowY: 'auto',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+              boxShadow: 'none',
             }}
           >
             {/* Modal Header */}
@@ -1378,7 +1378,7 @@ export default function AdminProjectManagement() {
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
+            backgroundColor: 'rgba(20, 20, 26, 0.32)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1395,7 +1395,7 @@ export default function AdminProjectManagement() {
               width: '100%',
               maxWidth: 440,
               padding: 24,
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+              boxShadow: 'none',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
@@ -1515,7 +1515,7 @@ function StatCard({ label, value, icon, bgColor, borderColor, highlight, badgeTe
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+          boxShadow: 'none',
         }}
       >
         {icon}

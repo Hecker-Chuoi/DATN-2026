@@ -169,7 +169,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
             fontWeight: 700,
             fontSize: 11,
             flexShrink: 0,
-            boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+            boxShadow: 'none',
           }}
         >
           {initial}
@@ -217,7 +217,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
             backgroundColor: '#FFFFFF',
             border: '1px solid #E2E8F0',
             borderRadius: 10,
-            boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08)',
+            boxShadow: 'none',
             padding: 5,
           }}
         >
@@ -333,7 +333,7 @@ export default function WorkspaceSwitcher({ currentUser, onLogout }) {
                   backgroundColor: '#FFFFFF',
                   border: '1px solid #E2E8F0',
                   borderRadius: 10,
-                  boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.08)',
+                  boxShadow: 'none',
                   padding: 5,
                   zIndex: 1001,
                 }}

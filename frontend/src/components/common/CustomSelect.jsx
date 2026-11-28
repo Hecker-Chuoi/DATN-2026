@@ -176,7 +176,7 @@ export default function CustomSelect({
             backgroundColor: '#FFFFFF',
             borderRadius: 8,
             border: '1px solid #E2E8F0',
-            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05)',
+            boxShadow: 'none',
             zIndex: MENU_Z_INDEX,
             overflow: 'hidden',
             boxSizing: 'border-box',

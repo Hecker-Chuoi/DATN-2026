@@ -157,7 +157,7 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
             background: '#FFFFFF',
             border: '1px solid #E2E8F0',
             borderRadius: 8,
-            boxShadow: '0 10px 28px rgba(15, 23, 42, 0.16)',
+            boxShadow: 'none',
             padding: 4,
             maxHeight: MENU_HEIGHT,
             overflowY: 'auto',

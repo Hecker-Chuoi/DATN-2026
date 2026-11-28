@@ -70,7 +70,7 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -89,7 +89,7 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
           maxWidth: 520,
           maxHeight: '90vh',
           overflowY: 'auto',
-          boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
+          boxShadow: 'none',
         }}
       >
         <div style={{ padding: '18px 22px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: 10 }}>

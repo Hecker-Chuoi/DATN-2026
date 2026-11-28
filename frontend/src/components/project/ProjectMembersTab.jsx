@@ -382,7 +382,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
               fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',
-              boxShadow: '0 2px 4px rgba(37,99,235,0.2)',
+              boxShadow: 'none',
             }}
           >
             <UserPlus size={16} />
@@ -420,7 +420,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
           borderRadius: 10,
           border: '1px solid #E2E8F0',
           overflow: 'hidden',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          boxShadow: 'none',
         }}
       >
         <div style={{ padding: '0 18px' }}>
@@ -595,7 +595,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
           borderRadius: 10,
           backgroundColor: '#FFFFFF',
           border: '1px solid #E2E8F0',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+          boxShadow: 'none',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
@@ -786,8 +786,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
-            backdropFilter: 'blur(4px)',
+            backgroundColor: 'rgba(20, 20, 26, 0.32)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -800,7 +799,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
             style={{
               backgroundColor: '#FFFFFF',
               borderRadius: 12,
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              boxShadow: 'none',
               width: '100%',
               maxWidth: 520,
               overflow: 'hidden',
@@ -1233,7 +1232,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                             fontSize: 16,
                             flexShrink: 0,
                             marginTop: 2,
-                            boxShadow: '0 2px 4px rgba(37, 99, 235, 0.2)',
+                            boxShadow: 'none',
                           }}
                         >
                           {(foundUser.fullName || foundUser.username || foundUser.email || 'U')

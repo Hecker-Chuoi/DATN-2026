@@ -26,7 +26,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.5)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -44,7 +44,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
           maxHeight: '85vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          boxShadow: 'none',
           overflow: 'hidden',
         }}
         onClick={(e) => e.stopPropagation()}

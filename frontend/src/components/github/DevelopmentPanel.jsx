@@ -224,7 +224,7 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
             background: '#FFFFFF',
             border: `1px solid ${C.border}`,
             borderRadius: 10,
-            boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
+            boxShadow: 'none',
             zIndex: 2000,
             fontSize: 13,
             color: C.text,

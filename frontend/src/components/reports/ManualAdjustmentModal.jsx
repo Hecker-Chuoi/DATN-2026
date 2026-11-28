@@ -75,7 +75,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.5)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -89,7 +89,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
           borderRadius: 12,
           width: '100%',
           maxWidth: 520,
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+          boxShadow: 'none',
           overflow: 'hidden',
         }}
         onClick={(e) => e.stopPropagation()}

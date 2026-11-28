@@ -733,8 +733,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.55)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         zIndex: 50,
         display: 'flex',
         alignItems: 'center',
@@ -752,7 +751,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
           height: '92vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          boxShadow: 'none',
           overflow: 'hidden',
           position: 'relative',
         }}
@@ -1065,7 +1064,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         fontWeight: 700,
                         cursor: 'pointer',
                         whiteSpace: 'nowrap',
-                        boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                        boxShadow: 'none',
                       }}
                     >
                       Đồng bộ hạn theo công việc cha ({item.parent.dueDate})
@@ -2232,7 +2231,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         backgroundColor: '#FFFFFF',
                         borderRadius: 6,
                         border: '1px solid #E2E8F0',
-                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                        boxShadow: 'none',
                         zIndex: 20,
                         overflow: 'hidden',
                       }}
@@ -2356,7 +2355,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         backgroundColor: '#FFFFFF',
                         borderRadius: 8,
                         border: '1px solid #E2E8F0',
-                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                        boxShadow: 'none',
                         zIndex: 20,
                         overflow: 'hidden',
                       }}
@@ -2625,8 +2624,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             style={{
               position: 'absolute',
               inset: 0,
-              backgroundColor: 'rgba(15, 23, 42, 0.4)',
-              backdropFilter: 'blur(2px)',
+              backgroundColor: 'rgba(20, 20, 26, 0.32)',
               zIndex: 60,
               display: 'flex',
               alignItems: 'center',
@@ -2640,7 +2638,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 borderRadius: 10,
                 width: 480,
                 padding: 20,
-                boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
+                boxShadow: 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 16,
@@ -2764,7 +2762,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       border: '1px solid #E2E8F0',
                       borderRadius: 6,
                       backgroundColor: '#FFFFFF',
-                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                      boxShadow: 'none',
                     }}
                   >
                     {linkSearchResults.map((candidate) => {

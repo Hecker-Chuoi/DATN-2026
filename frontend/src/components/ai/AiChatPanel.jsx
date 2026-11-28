@@ -50,7 +50,7 @@ export function AiLaunchButton() {
         fontSize: 13,
         fontWeight: 600,
         cursor: 'pointer',
-        boxShadow: '0 10px 15px -3px rgba(37,99,235,.35)',
+        boxShadow: 'none',
       }}
     >
       <Sparkles size={16} /> Trợ lý AI

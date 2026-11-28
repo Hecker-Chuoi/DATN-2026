@@ -49,8 +49,7 @@ export default function ConfirmModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -76,7 +75,7 @@ export default function ConfirmModal({
           maxWidth: 420,
           backgroundColor: '#FFFFFF',
           borderRadius: 16,
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+          boxShadow: 'none',
           border: '1px solid #E2E8F0',
           overflow: 'hidden',
           animation: 'scaleUp 0.15s ease-out'

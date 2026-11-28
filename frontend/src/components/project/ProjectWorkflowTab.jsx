@@ -629,7 +629,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             borderRadius: 10,
             border: '1px solid #E2E8F0',
             padding: '20px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+            boxShadow: 'none',
           }}
         >
           {/* Header with Title & Action Buttons (matching Tab 2 layout) */}
@@ -711,7 +711,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
-                    boxShadow: '0 1px 2px rgba(37,99,235,0.2)',
+                    boxShadow: 'none',
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1D4ED8')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
@@ -1441,7 +1441,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             borderRadius: 10,
             border: '1px solid #E2E8F0',
             padding: '20px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+            boxShadow: 'none',
           }}
         >
           {/* Header with Title & Action Buttons */}
@@ -1509,7 +1509,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
-                      boxShadow: '0 1px 2px rgba(37,99,235,0.2)',
+                      boxShadow: 'none',
                     }}
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1D4ED8')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
@@ -1773,12 +1773,11 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
+            backgroundColor: 'rgba(20, 20, 26, 0.32)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 1000,
-            backdropFilter: 'blur(2px)',
           }}
         >
           <div
@@ -1788,7 +1787,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               width: '100%',
               maxWidth: 480,
               padding: '24px',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+              boxShadow: 'none',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -1948,12 +1947,11 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
+            backgroundColor: 'rgba(20, 20, 26, 0.32)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 1000,
-            backdropFilter: 'blur(2px)',
           }}
         >
           <div
@@ -1963,7 +1961,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               width: '100%',
               maxWidth: 440,
               padding: '24px',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+              boxShadow: 'none',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -2118,8 +2116,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
-            backdropFilter: 'blur(2px)',
+            backgroundColor: 'rgba(20, 20, 26, 0.32)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -2133,7 +2130,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               borderRadius: 12,
               width: '100%',
               maxWidth: 540,
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+              boxShadow: 'none',
               overflow: 'hidden',
             }}
           >
@@ -2311,7 +2308,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                         backgroundColor: col,
                         border: typeFormData.colorHex?.toUpperCase() === col ? '2.5px solid #0F172A' : '2px solid #FFFFFF',
                         cursor: 'pointer',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+                        boxShadow: 'none',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -2428,8 +2425,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.5)',
-            backdropFilter: 'blur(2px)',
+            backgroundColor: 'rgba(20, 20, 26, 0.32)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -2443,7 +2439,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               borderRadius: 12,
               width: '100%',
               maxWidth: 720,
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+              boxShadow: 'none',
               overflow: 'hidden',
             }}
           >
@@ -2642,7 +2638,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: applyingPreset ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 1px 2px rgba(37,99,235,0.2)',
+                  boxShadow: 'none',
                 }}
               >
                 <Sparkles size={15} />
@@ -2662,8 +2658,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
-            backdropFilter: 'blur(3px)',
+            backgroundColor: 'rgba(20, 20, 26, 0.32)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -2682,7 +2677,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              boxShadow: 'none',
               border: '1px solid #CBD5E1',
             }}
             onClick={(e) => e.stopPropagation()}
@@ -3189,7 +3184,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  boxShadow: '0 1px 2px rgba(37,99,235,0.2)',
+                  boxShadow: 'none',
                 }}
               >
                 Đã hiểu, Đóng hướng dẫn

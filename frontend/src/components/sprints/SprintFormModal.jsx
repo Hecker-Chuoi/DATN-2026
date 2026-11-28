@@ -209,13 +209,12 @@ function keepOrIso(dateStr, original) {
 }
 
 const overlay = {
-  position: 'fixed', inset: 0, backgroundColor: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)',
-  zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
+  position: 'fixed', inset: 0, backgroundColor: 'rgba(20, 20, 26, 0.32)',  zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
   fontFamily: FONT_STACK,
 };
 const panel = {
   width: '100%', maxWidth: 520, backgroundColor: '#FFFFFF', borderRadius: 12,
-  boxShadow: '0 20px 40px rgba(0,0,0,0.18)', overflow: 'hidden',
+  boxShadow: 'none', overflow: 'hidden',
 };
 const header = {
   display: 'flex', alignItems: 'center', justifyContent: 'space-between',

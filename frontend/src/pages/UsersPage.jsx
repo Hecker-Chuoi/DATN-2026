@@ -336,7 +336,6 @@ export default function UsersPage({ currentUser, onLogout }) {
           position: 'fixed',
           top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(0, 0, 0, 0.6)',
-          backdropFilter: 'blur(4px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -349,7 +348,7 @@ export default function UsersPage({ currentUser, onLogout }) {
             padding: '1.5rem',
             width: '100%',
             maxWidth: '400px',
-            boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)',
+            boxShadow: 'none',
           }}>
             <h3 style={{ margin: '0 0 1rem 0', color: '#fff', fontSize: '1.25rem', fontWeight: '600' }}>Thêm Người Dùng Mới</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
@@ -405,7 +404,6 @@ export default function UsersPage({ currentUser, onLogout }) {
           position: 'fixed',
           top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(0, 0, 0, 0.6)',
-          backdropFilter: 'blur(4px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -418,7 +416,7 @@ export default function UsersPage({ currentUser, onLogout }) {
             padding: '1.5rem',
             width: '100%',
             maxWidth: '400px',
-            boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)',
+            boxShadow: 'none',
           }}>
             <h3 style={{ margin: '0 0 0.5rem 0', color: '#fff', fontSize: '1.25rem', fontWeight: '600' }}>Đặt Lại Mật Khẩu</h3>
             <p style={{ margin: '0 0 1rem 0', fontSize: '0.875rem', color: '#a8a29e' }}>

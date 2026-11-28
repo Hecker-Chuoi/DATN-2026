@@ -28,8 +28,7 @@ export default function ResolveSubtasksModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(4px)',
+        backgroundColor: 'rgba(20, 20, 26, 0.32)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -44,7 +43,7 @@ export default function ResolveSubtasksModal({
           maxWidth: 560,
           backgroundColor: '#FFFFFF',
           borderRadius: 16,
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          boxShadow: 'none',
           border: '1px solid #E2E8F0',
           overflow: 'hidden',
           display: 'flex',
@@ -262,7 +261,7 @@ export default function ResolveSubtasksModal({
               fontSize: 13,
               fontWeight: 600,
               cursor: loading ? 'not-allowed' : 'pointer',
-              boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+              boxShadow: 'none',
             }}
           >
             <CheckCircle2 size={15} />

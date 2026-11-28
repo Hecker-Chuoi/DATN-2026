@@ -72,7 +72,7 @@ export default function StoryPointsHelpTooltip({
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     border: '1px solid #E2E8F0',
-    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.18), 0 8px 10px -6px rgba(15, 23, 42, 0.1)',
+    boxShadow: 'none',
     padding: '12px 14px',
     textAlign: 'left',
     cursor: 'default',

@@ -91,7 +91,7 @@ export default function Header({ currentUser, onLogout, onOpenCreateProject }) {
             fontSize: 13,
             fontWeight: 600,
             cursor: 'pointer',
-            boxShadow: '0 1px 2px rgba(37,99,235,0.2)',
+            boxShadow: 'none',
             transition: 'background-color 0.15s ease',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1D4ED8')}

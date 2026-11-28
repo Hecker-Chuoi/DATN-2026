@@ -62,7 +62,7 @@ export default function GitHubCallback() {
           padding: '36px 32px',
           maxWidth: 420,
           width: '100%',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.4)',
+          boxShadow: 'none',
           border: '1px solid #334155',
         }}
       >

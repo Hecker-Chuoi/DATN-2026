@@ -323,8 +323,7 @@ function Radio({ checked, onChange, label, hint }) {
 const overlay = {
   position: 'fixed',
   inset: 0,
-  backgroundColor: 'rgba(15,23,42,0.6)',
-  backdropFilter: 'blur(4px)',
+  backgroundColor: 'rgba(20, 20, 26, 0.32)',
   zIndex: 9999,
   display: 'flex',
   alignItems: 'center',
@@ -339,7 +338,7 @@ const panel = {
   maxWidth: 520,
   backgroundColor: '#FFFFFF',
   borderRadius: 12,
-  boxShadow: '0 20px 40px rgba(0,0,0,0.18)',
+  boxShadow: 'none',
   overflow: 'hidden',
   animation: 'modalScaleUp 0.15s ease-out',
 };
@@ -412,7 +411,7 @@ function actionBtn(disabled, isWarning) {
       display: 'inline-flex',
       alignItems: 'center',
       gap: 6,
-      boxShadow: '0 1px 2px rgba(217, 119, 6, 0.25)',
+      boxShadow: 'none',
     };
   }
 
@@ -428,6 +427,6 @@ function actionBtn(disabled, isWarning) {
     display: 'inline-flex',
     alignItems: 'center',
     gap: 6,
-    boxShadow: '0 1px 2px rgba(37, 99, 235, 0.25)',
+    boxShadow: 'none',
   };
 }
