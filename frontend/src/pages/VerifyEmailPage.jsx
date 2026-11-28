@@ -1,21 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { MailCheck, MailX, Loader2 } from 'lucide-react';
 import { authApi } from '../api.js';
-import { AuthLayout, Note } from '../components/ui/auth.jsx';
+import AuthCard from '../components/common/AuthCard.jsx';
 
 /** Trang đích của link "Xác thực email": /verify-email?token=... */
 export default function VerifyEmailPage() {
   const [params] = useSearchParams();
   const token = params.get('token');
-  const [state, setState] = useState(() =>
-    token ? { status: 'loading', message: '' } : { status: 'error', message: 'Liên kết thiếu mã xác thực.' });
+  const [state, setState] = useState({ status: 'loading', message: '' });
   const ran = useRef(false); // StrictMode gọi effect 2 lần; token chỉ dùng được 1 lần
 
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
-    if (!token) return;
+    if (!token) {
+      setState({ status: 'error', message: 'Liên kết thiếu token xác thực.' });
+      return;
+    }
     authApi
       .verifyEmail(token)
       .then((res) => setState({ status: 'ok', message: res?.message || 'Xác thực email thành công.' }))
@@ -24,28 +26,22 @@ export default function VerifyEmailPage() {
 
   if (state.status === 'loading') {
     return (
-      <AuthLayout title="Xác thực email">
-        <div className="au-status" role="status">
-          <Loader2 size={14} className="au-spin" aria-hidden="true" /> Đang xác thực…
-        </div>
-      </AuthLayout>
+      <AuthCard icon={<Loader2 size={28} className="spin" />} tone="info" title="Đang xác thực email..." message="Vui lòng đợi trong giây lát." />
     );
   }
   if (state.status === 'ok') {
     return (
-      <AuthLayout title="Đã xác thực email">
-        <Note tone="ok">{state.message}</Note>
-        <Link to="/login" className="au-btn p">Đăng nhập</Link>
-      </AuthLayout>
+      <AuthCard icon={<MailCheck size={28} />} tone="success" title="Email đã được xác thực" message={state.message}>
+        <Link to="/login" className="auth-card-btn">Đăng nhập ngay</Link>
+      </AuthCard>
     );
   }
   return (
-    <AuthLayout title="Không xác thực được">
-      <Note>{state.message}</Note>
-      <Link to="/login" className="au-btn p">Về trang đăng nhập</Link>
-      <div className="au-foot">
-        <small>Nếu liên kết đã hết hạn, nhập tài khoản ở trang đăng nhập rồi chọn "Gửi lại email xác thực".</small>
+    <AuthCard icon={<MailX size={28} />} tone="error" title="Không xác thực được" message={state.message}>
+      <Link to="/login" className="auth-card-btn">Về trang đăng nhập</Link>
+      <div style={{ fontSize: 12, color: '#64748B', marginTop: 10 }}>
+        Tại trang đăng nhập, nhập tài khoản rồi chọn "Gửi lại email xác thực" nếu liên kết đã hết hạn.
       </div>
-    </AuthLayout>
+    </AuthCard>
   );
 }

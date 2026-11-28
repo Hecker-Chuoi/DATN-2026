@@ -1,14 +1,39 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { Building2, Plus, Users, ArrowRight, Mail, Check, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { workspaceApi, workspaceInvitationApi } from '../api/workspaceServiceApi';
 import { wsPath } from '../utils/workspacePath';
-import { roleLabel } from '../utils/workspaceRole';
-import { C } from '../components/ui/tokens.js';
-import { Section, Card, Row, PrimaryButton, SecondaryButton, Spinner } from '../components/ui/kit.jsx';
+import RoleBadge from '../components/workspace/RoleBadge';
 import { getRoleDisplayName } from '../constants/workConstants.js';
+
+const primaryBtn = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  background: '#2563EB',
+  color: '#FFFFFF',
+  border: 'none',
+  padding: '9px 16px',
+  borderRadius: 8,
+  fontSize: 13,
+  fontWeight: 600,
+  cursor: 'pointer',
+  flexShrink: 0,
+};
+
+const cardStyle = {
+  textAlign: 'left',
+  background: '#FFFFFF',
+  border: '1px solid #E2E8F0',
+  borderRadius: 12,
+  padding: 16,
+  cursor: 'pointer',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 10,
+};
 
 /**
  * Route /workspaces - danh sách workspace của người dùng, kiêm luôn trạng thái
@@ -23,7 +48,7 @@ export default function WorkspaceListPage() {
 
   // Lời mời workspace đang chờ: trang này là nơi duy nhất người CHƯA có workspace nào nhìn thấy được
   // (WorkspaceRedirect đẩy họ về đây, không vào được /w/:id/invitations của workspace chưa thuộc).
-  const [invites, setInvites] = useState([]);
+    const [invites, setInvites] = useState([]);
   const [busyId, setBusyId] = useState(null);
   const [autoCreating, setAutoCreating] = useState(false);
 
@@ -37,7 +62,6 @@ export default function WorkspaceListPage() {
   // 2. Chốt chặn an toàn: Tự động khởi tạo workspace đầu tiên nếu chưa có
   useEffect(() => {
     if (!loading && !error && workspaces.length === 0 && invites.length === 0 && !autoCreating) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAutoCreating(true);
       workspaceApi
         .create({ name: 'Không gian làm việc của tôi' })
@@ -77,110 +101,205 @@ export default function WorkspaceListPage() {
     }
   };
 
-  const isEmpty = !loading && !error && workspaces.length === 0;
-
   return (
-    <div style={{ minHeight: '100vh', background: '#FFFFFF', color: C.text, fontSize: 14, lineHeight: 1.45 }}>
-      <div style={{ maxWidth: 640, margin: '0 auto', padding: '40px 16px 96px', display: 'flex', flexDirection: 'column', gap: 32 }}>
-        <header style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em' }}>Không gian làm việc</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 13, color: C.muted }}>Mỗi không gian chứa nhiều dự án.</p>
+    <div style={{ minHeight: '100vh', background: '#F8FAFC', padding: '48px 24px' }}>
+      <div style={{ maxWidth: 880, margin: '0 auto' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: 16,
+            marginBottom: 28,
+          }}
+        >
+          <div>
+            <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+              Không gian làm việc của bạn
+            </h1>
+            <p style={{ fontSize: 13, color: '#64748B', margin: '6px 0 0' }}>
+              Không gian làm việc là cấp cao nhất: mỗi không gian chứa nhiều nhóm, mỗi nhóm chứa nhiều dự án.
+            </p>
           </div>
-          <PrimaryButton onClick={openCreateWorkspace}>Tạo không gian</PrimaryButton>
-        </header>
+          <button type="button" onClick={openCreateWorkspace} style={primaryBtn}>
+            <Plus size={15} />
+            <span>Tạo không gian làm việc</span>
+          </button>
+        </div>
 
-        {loading && <StateLine><Spinner /> Đang tải…</StateLine>}
+        {loading && (
+          <div style={{ fontSize: 13, color: '#94A3B8' }}>Đang tải danh sách không gian làm việc...</div>
+        )}
 
         {!loading && error && (
-          <StateLine danger>
+          <div
+            style={{
+              padding: '12px 16px',
+              borderRadius: 8,
+              background: '#FEF2F2',
+              border: '1px solid #FEE2E2',
+              color: '#DC2626',
+              fontSize: 13,
+            }}
+          >
             {error}
-            <button type="button" onClick={refreshWorkspaces} style={linkBtn}>Thử lại</button>
-          </StateLine>
+          </div>
         )}
 
         {invites.length > 0 && (
-          <Section title={`Lời mời đang chờ (${invites.length})`}>
-            <Card>
-              {invites.map((inv, idx) => (
-                <div key={inv.id} style={{ borderTop: idx ? `1px solid ${C.divider}` : 0 }}>
-                  <Row>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {inv.workspaceName || '(không rõ tên)'}
-                      </div>
-                      <div style={{ fontSize: 12, color: C.muted }}>
-                        {inv.inviterName || 'Ai đó'} mời bạn làm {getRoleDisplayName(inv.role) || 'Thành viên'}
-                      </div>
-                    </div>
-                    <SecondaryButton onClick={() => respond(inv, false)} disabled={busyId === inv.id}>Từ chối</SecondaryButton>
-                    <PrimaryButton onClick={() => respond(inv, true)} disabled={busyId === inv.id}>Chấp nhận</PrimaryButton>
-                  </Row>
+          <div style={{ marginBottom: 24, padding: '14px 16px', border: '1px dashed #FCD34D', background: '#FFFBEB', borderRadius: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#92400E', marginBottom: 10 }}>
+              <Mail size={14} /> Lời mời không gian làm việc đang chờ ({invites.length})
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {invites.map((inv) => (
+                <div key={inv.id} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#1F2937' }}>
+                  <span style={{ flex: 1 }}>
+                    <b>{inv.workspaceName || '(không rõ tên)'}</b>
+                    {' · '}{inv.inviterName || 'Ai đó'} mời bạn với vai trò <b>{getRoleDisplayName(inv.role) || 'Thành viên'}</b>
+                  </span>
+                  <button type="button" onClick={() => respond(inv, true)} disabled={busyId === inv.id} style={{ ...primaryBtn, padding: '6px 12px' }}>
+                    <Check size={13} /> Chấp nhận
+                  </button>
+                  <button type="button" onClick={() => respond(inv, false)} disabled={busyId === inv.id} style={{ ...primaryBtn, padding: '6px 12px', background: '#FFF', color: '#475569', border: '1px solid #CBD5E1' }}>
+                    <X size={13} /> Từ chối
+                  </button>
                 </div>
               ))}
-            </Card>
-          </Section>
+            </div>
+          </div>
         )}
 
-        {isEmpty && (
-          <StateLine>
-            {autoCreating ? (
-              <><Spinner /> Đang tạo không gian đầu tiên…</>
-            ) : (
-              'Bạn chưa thuộc không gian nào. Tạo mới hoặc chờ được mời.'
-            )}
-          </StateLine>
+        {!loading && !error && workspaces.length === 0 && (
+          <div
+            style={{
+              padding: '48px 24px',
+              textAlign: 'center',
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: 12,
+            }}
+          >
+            <div
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 14,
+                background: '#EFF6FF',
+                color: '#2563EB',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 16px',
+              }}
+            >
+              <Building2 size={28} />
+            </div>
+            <h2 style={{ fontSize: 17, fontWeight: 700, color: '#0F172A', margin: '0 0 6px' }}>
+              Bạn chưa thuộc không gian làm việc nào
+            </h2>
+            <p style={{ fontSize: 13, color: '#64748B', margin: '0 auto 20px', maxWidth: 420 }}>
+              Tạo không gian làm việc đầu tiên để bắt đầu tổ chức nhóm và dự án, hoặc chờ được người khác mời
+              tham gia.
+            </p>
+            <button
+              type="button"
+              onClick={openCreateWorkspace}
+              style={{ ...primaryBtn, padding: '10px 20px' }}
+            >
+              <Plus size={15} />
+              <span>Tạo không gian làm việc đầu tiên</span>
+            </button>
+          </div>
         )}
 
         {!loading && workspaces.length > 0 && (
-          <Section title="Của bạn">
-            <Card>
-              {workspaces.map((w, idx) => (
-                <button
-                  key={w.id}
-                  type="button"
-                  onClick={() => navigate(wsPath(w.id, '/projects'))}
-                  className="ws-row"
-                  style={{ borderTop: idx ? `1px solid ${C.divider}` : 0 }}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+              gap: 16,
+            }}
+          >
+            {workspaces.map((w) => (
+              <button
+                key={w.id}
+                type="button"
+                onClick={() => navigate(wsPath(w.id, '/projects'))}
+                style={cardStyle}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 9,
+                      background: '#2563EB',
+                      color: '#FFFFFF',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 700,
+                      fontSize: 15,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {(w.name || '?').trim().charAt(0).toUpperCase()}
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: '#0F172A',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {w.name}
+                    </div>
+                    <div style={{ fontSize: 11, color: '#94A3B8' }}>/{w.slug}</div>
+                  </div>
+                </div>
+
+                {w.description && (
+                  <p style={{ fontSize: 12, color: '#64748B', margin: 0 }}>{w.description}</p>
+                )}
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    marginTop: 'auto',
+                    paddingTop: 8,
+                    borderTop: '1px solid #F1F5F9',
+                  }}
                 >
-                  <span aria-hidden="true" style={avatar}>{(w.name || '?').trim().charAt(0).toUpperCase()}</span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.name}</span>
-                    <span style={{ display: 'block', fontSize: 12, color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {w.description || `/${w.slug}`}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <RoleBadge role={w.myRole} />
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        fontSize: 11,
+                        color: '#94A3B8',
+                      }}
+                    >
+                      <Users size={12} />
+                      {w.memberCount}
                     </span>
-                  </span>
-                  <span style={{ fontSize: 12, color: C.muted, whiteSpace: 'nowrap' }}>
-                    {roleLabel(w.myRole)} · {w.memberCount} thành viên
-                  </span>
-                  <ChevronRight size={14} color={C.muted} aria-hidden="true" />
-                </button>
-              ))}
-            </Card>
-          </Section>
+                  </div>
+                  <ArrowRight size={14} color="#94A3B8" />
+                </div>
+              </button>
+            ))}
+          </div>
         )}
       </div>
-      <style>{`
-        .ws-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
-        .ws-row:first-child{border-radius:8px 8px 0 0}.ws-row:last-child{border-radius:0 0 8px 8px}
-        .ws-row:hover{background:#F4F4F7}
-        .ws-row:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
-      `}</style>
-    </div>
-  );
-}
-
-const avatar = {
-  width: 28, height: 28, borderRadius: 6, background: '#F0F0F3', color: C.textSoft,
-  fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-};
-
-const linkBtn = { marginLeft: 8, border: 0, background: 'none', padding: 0, color: C.accent, font: 'inherit', cursor: 'pointer' };
-
-function StateLine({ danger, children }) {
-  return (
-    <div role={danger ? 'alert' : 'status'} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: danger ? C.danger : C.muted }}>
-      {children}
     </div>
   );
 }

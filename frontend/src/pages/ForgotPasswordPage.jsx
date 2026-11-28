@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { KeyRound, MailCheck } from 'lucide-react';
 import { authApi } from '../api.js';
-import { AuthLayout, Field, Note } from '../components/ui/auth.jsx';
+import AuthCard from '../components/common/AuthCard.jsx';
 
 /** Nhập email để nhận link đặt lại mật khẩu. */
 export default function ForgotPasswordPage() {
@@ -25,33 +26,31 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <AuthLayout title="Đã gửi hướng dẫn">
-        <Note tone="ok">{sent}</Note>
-        <Link to="/login" className="au-btn p">Về trang đăng nhập</Link>
-      </AuthLayout>
+      <AuthCard icon={<MailCheck size={28} />} tone="success" title="Đã gửi hướng dẫn" message={sent}>
+        <Link to="/login" className="auth-card-btn">Về trang đăng nhập</Link>
+      </AuthCard>
     );
   }
 
   return (
-    <AuthLayout title="Quên mật khẩu" subtitle="Nhập email đã đăng ký. Liên kết đặt lại có hiệu lực 30 phút.">
-      <form className="au-form" onSubmit={submit}>
-        <Field
-          label="Email"
+    <AuthCard icon={<KeyRound size={28} />} tone="info" title="Quên mật khẩu" message="Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu (hiệu lực 30 phút).">
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'left' }}>
+        <input
           type="email"
           required
           autoFocus
-          autoComplete="email"
-          placeholder="ban@congty.com"
+          placeholder="email_cua_ban@congty.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid #CBD5E1', fontSize: 14 }}
         />
-        <button type="submit" className="au-btn p" disabled={loading}>
-          {loading ? 'Đang gửi…' : 'Gửi liên kết đặt lại'}
+        <button type="submit" disabled={loading} className="auth-card-btn" style={{ border: 'none', cursor: loading ? 'not-allowed' : 'pointer' }}>
+          {loading ? 'Đang gửi...' : 'Gửi liên kết đặt lại'}
         </button>
       </form>
-      <div className="au-foot">
-        <Link className="au-link m" to="/login">Quay lại đăng nhập</Link>
+      <div style={{ fontSize: 12, color: '#64748B', marginTop: 12 }}>
+        <Link to="/login" style={{ color: '#2563EB' }}>Quay lại đăng nhập</Link>
       </div>
-    </AuthLayout>
+    </AuthCard>
   );
 }
