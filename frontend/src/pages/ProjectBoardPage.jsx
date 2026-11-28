@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Search, Layers, CalendarClock, X, Kanban, ListTree, Zap, CheckSquare } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, X, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { useProjectContext } from '../context/ProjectContext.jsx';
 import { useBoardData } from '../hooks/useBoardData.js';
 import { boardApi, sprintApi } from '../api.js';
-import { SURFACE } from '../constants/jiraTokens.js';
+import { C } from '../components/ui/tokens.js';
+import { Spinner } from '../components/ui/kit.jsx';
 import { getTypeDisplayName } from '../constants/workConstants.js';
 import { boardTypeOf, isBusinessProject } from '../utils/projectType.js';
 import InteractiveBoard from '../components/boards/InteractiveBoard.jsx';
@@ -31,6 +32,8 @@ export default function ProjectBoardPage() {
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [completeOpen, setCompleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [typeMenuOpen, setTypeMenuOpen] = useState(false);
+  const typeMenuRef = useRef(null);
   const [futureSprints, setFutureSprints] = useState([]);
 
   // Lưu chế độ hiển thị (board / list) vào localStorage
@@ -46,8 +49,24 @@ export default function ProjectBoardPage() {
     setViewMode(mode);
     try {
       localStorage.setItem('board_view_mode', mode);
-    } catch {}
+    } catch {
+      // localStorage không khả dụng: bỏ qua
+    }
   };
+
+  useEffect(() => {
+    if (!typeMenuOpen) return undefined;
+    const onDoc = (e) => {
+      if (typeMenuRef.current && !typeMenuRef.current.contains(e.target)) setTypeMenuOpen(false);
+    };
+    const onKey = (e) => e.key === 'Escape' && setTypeMenuOpen(false);
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [typeMenuOpen]);
 
   // Dự án hiện chỉ có một bảng (do seed tự động khi tạo dự án).
   useEffect(() => {
@@ -145,13 +164,19 @@ export default function ProjectBoardPage() {
     setCompleteOpen(true);
   };
 
-  if (boardsLoading || loading) return <div style={centered}>Đang tải bảng công việc...</div>;
+  if (boardsLoading || loading) {
+    return (
+      <div role="status" style={{ ...centered, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <Spinner /> Đang tải bảng…
+      </div>
+    );
+  }
   if (!boardId) return <div style={centered}>Dự án chưa có bảng công việc nào.</div>;
   if (error) {
     return (
-      <div style={centered}>
-        Không tải được bảng.{' '}
-        <button onClick={() => reload()} style={linkBtn}>Thử lại</button>
+      <div role="alert" style={{ ...centered, color: C.danger }}>
+        Không tải được bảng.
+        <button type="button" onClick={() => reload()} style={linkBtn}>Thử lại</button>
       </div>
     );
   }
@@ -161,270 +186,139 @@ export default function ProjectBoardPage() {
   const isScrum = boardTypeOf(project, data) === 'SCRUM' || data?.boardType === 'SCRUM';
   const sprint = data?.activeSprint;
 
+  const filterGroups = [
+    { id: 'LEVEL_1', title: 'Cấp 3', hint: isBusiness ? 'Giai đoạn' : 'Hạng mục lớn', types: groupedTypes.level1 },
+    { id: 'LEVEL_0', title: 'Cấp 2', hint: 'Tiêu chuẩn', types: groupedTypes.level0 },
+    { id: 'LEVEL_-1', title: 'Cấp 1', hint: 'Công việc con', types: groupedTypes.levelMinus1 },
+  ].filter((g) => g.types.length > 0);
+
+  const activeFilterLabel = (() => {
+    if (typeFilter === 'ALL') return 'Tất cả';
+    const group = filterGroups.find((g) => g.id === typeFilter);
+    if (group) return `${group.title} · ${group.hint}`;
+    for (const g of filterGroups) {
+      const t = g.types.find((x) => x.key === typeFilter);
+      if (t) return t.label;
+    }
+    return 'Tất cả';
+  })();
+
+  const pickFilter = (value) => {
+    setTypeFilter(value);
+    setTypeMenuOpen(false);
+  };
+
+  const sprintLabel = sprint?.name?.toLowerCase()?.includes('giai đoạn') ? 'giai đoạn' : 'chu kỳ';
+
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '14px 24px 32px 24px' }}>
-      {/* ─── Thanh Sprint (chỉ với bảng Scrum) ─── */}
+    <div style={{ flex: 1, overflowY: 'auto', padding: '8px 24px 32px 24px', color: C.text }}>
+      <style>{`
+        .bd-in{height:32px;width:100%;padding:0 10px 0 28px;border:1px solid #DCDCE1;border-radius:6px;font:13px Inter,system-ui,sans-serif;color:${C.text};box-sizing:border-box}
+        .bd-btn{height:32px;padding:0 12px;border:1px solid #DCDCE1;border-radius:6px;background:#FFFFFF;color:${C.text};font:500 13px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+        .bd-btn:hover{background:#F4F4F7}
+        .bd-btn.p{background:${C.accent};border-color:${C.accent};color:#FFFFFF}.bd-btn.p:hover{background:#1D4ED8}
+        .bd-btn:disabled{opacity:.55;cursor:not-allowed}
+        .bd-seg{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:${C.muted};font:13px Inter,system-ui,sans-serif;cursor:pointer}
+        .bd-seg[aria-pressed="true"]{background:#F0F0F3;color:${C.text};font-weight:500}
+        .bd-mi{width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;font:13px Inter,system-ui,sans-serif;color:${C.text};text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px}
+        .bd-mi:hover{background:#F4F4F7}.bd-mi[aria-checked="true"]{background:#F4F5FB;font-weight:500}
+        .bd-gh{padding:8px 10px 2px;font-size:12px;color:${C.muted}}
+        .bd-in:focus-visible,.bd-btn:focus-visible,.bd-seg:focus-visible,.bd-mi:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
+        .bd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+      `}</style>
+
+      {/* ─── Thanh chu kỳ (chỉ với bảng Scrum) ─── */}
       {isScrum && (
         sprint ? (
           <div style={sprintBar}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: SURFACE.text }}>{sprint.name}</span>
+            <span style={{ fontSize: 14, fontWeight: 600 }}>{sprint.name}</span>
             <SprintStateBadge state={sprint.state} />
             {sprint.goal && (
-              <span style={{ fontSize: 12, color: SURFACE.textMuted, maxWidth: 380, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 12, color: C.muted, maxWidth: 380, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={sprint.goal}>
                 {sprint.goal}
               </span>
             )}
             {sprint.daysRemaining != null && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: sprint.isOverdue ? '#DC2626' : SURFACE.textMuted }}>
-                <CalendarClock size={13} />
+              <span style={{ fontSize: 12, color: sprint.isOverdue ? C.danger : C.muted }}>
                 {sprint.daysRemaining >= 0 ? `Còn ${sprint.daysRemaining} ngày` : `Quá hạn ${-sprint.daysRemaining} ngày`}
               </span>
             )}
             {(canManageSprint || isAdmin) && (
-              <button onClick={openComplete} disabled={busy} style={primaryBtn(busy)}>
-                {sprint?.name?.toLowerCase()?.includes('giai đoạn') ? 'Hoàn tất giai đoạn' : 'Hoàn tất chu kỳ'}
+              <button type="button" className="bd-btn" onClick={openComplete} disabled={busy} style={{ marginLeft: 'auto' }}>
+                Hoàn tất {sprintLabel}
               </button>
             )}
           </div>
         ) : (
           <div style={emptyHint}>
-            Chưa có chu kỳ nào đang chạy. Hãy sang tab <b>Kho việc & Kế hoạch</b> để bắt đầu một chu kỳ.
+            Chưa có chu kỳ nào đang chạy. Sang tab <b style={{ fontWeight: 500 }}>Kho việc & Kế hoạch</b> để bắt đầu một chu kỳ.
           </div>
         )
       )}
 
-      {/* ─── Thanh Bộ Lọc & Switcher Chế độ hiển thị ─── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', width: 200 }}>
-          <Search size={14} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: SURFACE.textLight }} />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Tìm trên bảng..."
-            style={{ width: '100%', padding: '6px 10px 6px 28px', borderRadius: 6, border: `1px solid ${SURFACE.border}`, fontSize: 13, outline: 'none', color: SURFACE.text }}
-          />
-        </div>
+      {/* ─── Bộ lọc và chế độ hiển thị ─── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+        <label style={{ position: 'relative', width: 220, maxWidth: '100%' }}>
+          <span className="bd-sr">Tìm trên bảng</span>
+          <Search size={13} aria-hidden="true" style={{ position: 'absolute', left: 9, top: 9, color: C.muted }} />
+          <input type="search" className="bd-in" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo mã hoặc tên…" />
+        </label>
 
-        {/* Nút Tất cả */}
-        <button
-          type="button"
-          onClick={() => setTypeFilter('ALL')}
-          style={{
-            padding: '5px 12px',
-            borderRadius: 6,
-            fontSize: 12,
-            fontWeight: typeFilter === 'ALL' ? 700 : 500,
-            cursor: 'pointer',
-            border: `1px solid ${typeFilter === 'ALL' ? '#93C5FD' : SURFACE.border}`,
-            backgroundColor: typeFilter === 'ALL' ? '#EFF6FF' : '#FFFFFF',
-            color: typeFilter === 'ALL' ? '#1D4ED8' : SURFACE.text,
-            transition: 'all 0.15s ease',
-          }}
-        >
-          Tất cả
-        </button>
-
-        {/* ── Nhóm Cấp 1 (Hạng mục lớn: Epic, CTF...) ── */}
-        {groupedTypes.level1.length > 0 && (
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              backgroundColor: '#FAF5FF',
-              border: `1px solid ${typeFilter === 'LEVEL_1' || groupedTypes.level1.some((t) => typeFilter === t.key) ? '#C084FC' : '#E9D5FF'}`,
-              borderRadius: 8,
-              padding: '2px 4px',
-              gap: 4,
-            }}
-          >
+        {filterGroups.length > 0 && (
+          <div ref={typeMenuRef} style={{ position: 'relative' }}>
             <button
               type="button"
-              onClick={() => setTypeFilter(typeFilter === 'LEVEL_1' ? 'ALL' : 'LEVEL_1')}
-              title={isBusiness ? "Lọc tất cả công việc Cấp 3 (Giai đoạn)" : "Lọc tất cả công việc Cấp 3 (Hạng mục lớn)"}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '3px 8px',
-                borderRadius: 5,
-                border: 'none',
-                backgroundColor: typeFilter === 'LEVEL_1' ? '#7E22CE' : 'transparent',
-                color: typeFilter === 'LEVEL_1' ? '#FFFFFF' : '#7E22CE',
-                fontSize: 11,
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
+              className="bd-btn"
+              aria-haspopup="menu"
+              aria-expanded={typeMenuOpen}
+              onClick={() => setTypeMenuOpen((v) => !v)}
+              style={typeFilter !== 'ALL' ? { background: '#F4F5FB', borderColor: C.accent } : undefined}
             >
-              <Zap size={11} /> Cấp 3
+              <span style={{ color: C.muted, fontWeight: 400 }}>Loại:</span> {activeFilterLabel}
+              <ChevronDown size={12} color={C.muted} aria-hidden="true" />
             </button>
-
-            {groupedTypes.level1.map((t) => {
-              const active = typeFilter === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => setTypeFilter(active ? 'ALL' : t.key)}
-                  style={{
-                    padding: '3px 9px',
-                    borderRadius: 5,
-                    fontSize: 12,
-                    fontWeight: active ? 700 : 500,
-                    cursor: 'pointer',
-                    border: active ? '1px solid #7E22CE' : '1px solid transparent',
-                    backgroundColor: active ? '#7E22CE' : '#FFFFFF',
-                    color: active ? '#FFFFFF' : '#581C87',
-                    boxShadow: active ? '0 1px 2px rgba(126,34,206,0.2)' : '0 1px 1px rgba(0,0,0,0.04)',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {t.label}
+            {typeMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Lọc theo loại công việc"
+                style={{ position: 'absolute', left: 0, top: 36, zIndex: 30, width: 240, maxHeight: 360, overflowY: 'auto', background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 8, padding: 4 }}
+              >
+                <button type="button" role="menuitemradio" aria-checked={typeFilter === 'ALL'} className="bd-mi" onClick={() => pickFilter('ALL')}>
+                  Tất cả
                 </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* ── Nhóm Cấp 0 (Tiêu chuẩn: Task, Story, Bug...) ── */}
-        {groupedTypes.level0.length > 0 && (
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              backgroundColor: '#EFF6FF',
-              border: `1px solid ${typeFilter === 'LEVEL_0' || groupedTypes.level0.some((t) => typeFilter === t.key) ? '#93C5FD' : '#BFDBFE'}`,
-              borderRadius: 8,
-              padding: '2px 4px',
-              gap: 4,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setTypeFilter(typeFilter === 'LEVEL_0' ? 'ALL' : 'LEVEL_0')}
-              title="Lọc tất cả công việc Cấp 2 (Tiêu chuẩn)"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '3px 8px',
-                borderRadius: 5,
-                border: 'none',
-                backgroundColor: typeFilter === 'LEVEL_0' ? '#2563EB' : 'transparent',
-                color: typeFilter === 'LEVEL_0' ? '#FFFFFF' : '#1D4ED8',
-                fontSize: 11,
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <CheckSquare size={11} /> Cấp 2
-            </button>
-
-            {groupedTypes.level0.map((t) => {
-              const active = typeFilter === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => setTypeFilter(active ? 'ALL' : t.key)}
-                  style={{
-                    padding: '3px 9px',
-                    borderRadius: 5,
-                    fontSize: 12,
-                    fontWeight: active ? 700 : 500,
-                    cursor: 'pointer',
-                    border: active ? '1px solid #2563EB' : '1px solid transparent',
-                    backgroundColor: active ? '#2563EB' : '#FFFFFF',
-                    color: active ? '#FFFFFF' : '#1E40AF',
-                    boxShadow: active ? '0 1px 2px rgba(37,99,235,0.2)' : '0 1px 1px rgba(0,0,0,0.04)',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* ── Nhóm Cấp -1 (Công việc con: Subtasks...) ── */}
-        {groupedTypes.levelMinus1.length > 0 && (
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              backgroundColor: '#ECFEFF',
-              border: `1px solid ${typeFilter === 'LEVEL_-1' || groupedTypes.levelMinus1.some((t) => typeFilter === t.key) ? '#67E8F9' : '#A5F3FC'}`,
-              borderRadius: 8,
-              padding: '2px 4px',
-              gap: 4,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setTypeFilter(typeFilter === 'LEVEL_-1' ? 'ALL' : 'LEVEL_-1')}
-              title="Lọc tất cả công việc Cấp 1 (Công việc con)"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '3px 8px',
-                borderRadius: 5,
-                border: 'none',
-                backgroundColor: typeFilter === 'LEVEL_-1' ? '#0891B2' : 'transparent',
-                color: typeFilter === 'LEVEL_-1' ? '#FFFFFF' : '#0E7490',
-                fontSize: 11,
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <Layers size={11} /> Cấp 1
-            </button>
-
-            {groupedTypes.levelMinus1.map((t) => {
-              const active = typeFilter === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => setTypeFilter(active ? 'ALL' : t.key)}
-                  style={{
-                    padding: '3px 9px',
-                    borderRadius: 5,
-                    fontSize: 12,
-                    fontWeight: active ? 700 : 500,
-                    cursor: 'pointer',
-                    border: active ? '1px solid #0891B2' : '1px solid transparent',
-                    backgroundColor: active ? '#0891B2' : '#FFFFFF',
-                    color: active ? '#FFFFFF' : '#155E75',
-                    boxShadow: active ? '0 1px 2px rgba(8,145,178,0.2)' : '0 1px 1px rgba(0,0,0,0.04)',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
+                {filterGroups.map((g) => (
+                  <div key={g.id}>
+                    <div className="bd-gh">{g.title} · {g.hint}</div>
+                    <button type="button" role="menuitemradio" aria-checked={typeFilter === g.id} className="bd-mi" onClick={() => pickFilter(typeFilter === g.id ? 'ALL' : g.id)}>
+                      Mọi loại {g.title}
+                    </button>
+                    {g.types.map((t) => (
+                      <button key={t.key} type="button" role="menuitemradio" aria-checked={typeFilter === t.key} className="bd-mi" style={{ paddingLeft: 20 }} onClick={() => pickFilter(typeFilter === t.key ? 'ALL' : t.key)}>
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {hasFilter && (
           <button
-            onClick={() => { setQ(''); setTypeFilter('ALL'); }}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 4,
-              padding: '5px 10px', borderRadius: 6, border: `1px solid ${SURFACE.border}`,
-              backgroundColor: '#FFFFFF', color: SURFACE.textMuted, fontSize: 12, cursor: 'pointer',
+            type="button"
+            className="bd-btn"
+            style={{ border: 0, color: C.muted, fontWeight: 400 }}
+            onClick={() => {
+              setQ('');
+              setTypeFilter('ALL');
             }}
           >
-            <X size={12} /> Xoá lọc
+            <X size={12} aria-hidden="true" /> Xoá lọc
           </button>
         )}
 
-        {/* ─── Switcher: Chuyển đổi Bảng (Board) / Danh sách (List) ─── */}
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <PendingCompletionsButton
             projectId={projectId}
             refreshKey={`${refreshKey || 0}-${data?.generatedAt || ''}`}
@@ -432,66 +326,22 @@ export default function ProjectBoardPage() {
             onOpenItem={openItemDetail}
           />
           {data?.swimlaneStrategy && viewMode === 'board' && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: SURFACE.textMuted }}>
-              <Layers size={13} /> Phân làn: {data.swimlaneStrategy === 'BY_EPIC' ? (isBusiness ? 'Theo Giai đoạn' : 'Theo Hạng mục lớn') : data.swimlaneStrategy === 'BY_ASSIGNEE' ? 'Theo Người thực hiện' : data.swimlaneStrategy === 'BY_PRIORITY' ? 'Theo Mức độ ưu tiên' : data.swimlaneStrategy === 'NONE' ? 'Không phân làn' : data.swimlaneStrategy}
+            <span style={{ fontSize: 12, color: C.muted }}>
+              Phân làn: {swimlaneLabel(data.swimlaneStrategy, isBusiness)}
             </span>
           )}
-
-          <div
-            style={{
-              display: 'flex',
-              backgroundColor: '#F1F5F9',
-              padding: 2,
-              borderRadius: 6,
-              border: '1px solid #E2E8F0',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('board')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '4px 10px',
-                borderRadius: 5,
-                border: 'none',
-                backgroundColor: viewMode === 'board' ? '#FFFFFF' : 'transparent',
-                color: viewMode === 'board' ? '#1D4ED8' : '#64748B',
-                fontWeight: viewMode === 'board' ? 700 : 500,
-                fontSize: 12,
-                cursor: 'pointer',
-                boxShadow: viewMode === 'board' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
-                transition: 'all 0.15s ease',
-              }}
-              title="Xem dạng Bảng Kanban"
-            >
-              <Kanban size={13} />
-              <span>Bảng</span>
+          <div role="group" aria-label="Chế độ hiển thị" style={{ display: 'flex', gap: 2 }}>
+            <button type="button" className="bd-seg" aria-pressed={viewMode === 'board'} onClick={() => handleViewModeChange('board')} title="Xem dạng bảng cột">
+              Bảng
             </button>
-
             <button
               type="button"
+              className="bd-seg"
+              aria-pressed={viewMode === 'list'}
               onClick={() => handleViewModeChange('list')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '4px 10px',
-                borderRadius: 5,
-                border: 'none',
-                backgroundColor: viewMode === 'list' ? '#FFFFFF' : 'transparent',
-                color: viewMode === 'list' ? '#1D4ED8' : '#64748B',
-                fontWeight: viewMode === 'list' ? 700 : 500,
-                fontSize: 12,
-                cursor: 'pointer',
-                boxShadow: viewMode === 'list' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
-                transition: 'all 0.15s ease',
-              }}
-              title={isBusiness ? "Xem dạng Danh sách phân cấp (Giai đoạn -> Công việc -> Việc con)" : "Xem dạng Danh sách phân cấp (Hạng mục lớn -> Công việc -> Công việc con)"}
+              title={isBusiness ? 'Danh sách phân cấp: Giai đoạn → Công việc → Việc con' : 'Danh sách phân cấp: Hạng mục lớn → Công việc → Việc con'}
             >
-              <ListTree size={13} />
-              <span>Danh sách</span>
+              Danh sách
             </button>
           </div>
         </div>
@@ -572,21 +422,22 @@ function matches(item, q, typeFilter) {
   return true;
 }
 
-const centered = { padding: 48, textAlign: 'center', color: SURFACE.textMuted, fontSize: 13 };
-const linkBtn = { border: 'none', background: 'transparent', color: '#2563EB', cursor: 'pointer', fontSize: 13 };
+const centered = { padding: '32px 24px', color: C.muted, fontSize: 13 };
+const linkBtn = { marginLeft: 8, border: 0, background: 'transparent', color: C.accent, cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' };
 const sprintBar = {
-  display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-  padding: '10px 14px', borderRadius: 8, backgroundColor: SURFACE.subtle,
-  border: `1px solid ${SURFACE.border}`, marginBottom: 12,
+  display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+  padding: '8px 14px', minHeight: 44, borderRadius: 8, border: `1px solid ${C.border}`, marginBottom: 12,
 };
 const emptyHint = {
-  padding: '10px 14px', borderRadius: 8, backgroundColor: '#EFF6FF',
-  color: '#1D4ED8', fontSize: 13, marginBottom: 12,
+  padding: '10px 14px', borderRadius: 8, border: `1px solid ${C.border}`, color: C.muted, fontSize: 13, marginBottom: 12,
 };
-function primaryBtn(disabled) {
-  return {
-    marginLeft: 'auto', padding: '6px 14px', borderRadius: 6, border: 'none',
-    fontSize: 12, fontWeight: 600, cursor: disabled ? 'not-allowed' : 'pointer',
-    backgroundColor: disabled ? '#E2E8F0' : '#2563EB', color: disabled ? '#94A3B8' : '#FFFFFF',
-  };
+
+function swimlaneLabel(strategy, isBusiness) {
+  switch (strategy) {
+    case 'BY_EPIC': return isBusiness ? 'Theo Giai đoạn' : 'Theo Hạng mục lớn';
+    case 'BY_ASSIGNEE': return 'Theo Người thực hiện';
+    case 'BY_PRIORITY': return 'Theo Mức độ ưu tiên';
+    case 'NONE': return 'Không phân làn';
+    default: return strategy;
+  }
 }
