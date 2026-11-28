@@ -1,56 +1,25 @@
-import { SURFACE } from '../../constants/jiraTokens.js';
+import { C } from '../ui/tokens.js';
 
 /**
- * Bo chuyen che do xem dang "segmented control": nen xam, muc dang chon noi len mau trang.
- * Dung cho cap dieu huong thu 2 ben trong mot tab (vd. Danh sach / Bieu do, hoac chon loai bieu do),
- * de phan biet voi thanh tab chinh cua trang.
+ * Bộ chuyển chế độ xem: các nút phẳng, mục đang chọn nền xám nhạt.
+ * Dùng cho cấp điều hướng thứ 2 bên trong một tab (vd. Danh sách / Biểu đồ, hoặc chọn loại biểu đồ).
  *
- * items: [{ id, label, icon? }]
+ * items: [{ id, label }]  (icon bị bỏ qua để giao diện gọn hơn)
  */
 export default function SegmentedTabs({ items, value, onChange }) {
   return (
-    <div
-      role="tablist"
-      style={{
-        display: 'flex',
-        gap: 4,
-        backgroundColor: SURFACE.border,
-        padding: 3,
-        borderRadius: 8,
-        width: 'fit-content',
-        flexWrap: 'wrap',
-      }}
-    >
-      {items.map(({ id, label, icon: Icon }) => {
-        const active = value === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => onChange(id)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '6px 14px',
-              borderRadius: 6,
-              fontSize: 13,
-              fontWeight: active ? 700 : 500,
-              color: active ? SURFACE.text : SURFACE.textMuted,
-              backgroundColor: active ? '#FFFFFF' : 'transparent',
-              border: 'none',
-              boxShadow: active ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            {Icon && <Icon size={15} />}
-            <span>{label}</span>
-          </button>
-        );
-      })}
+    <div role="tablist" style={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+      <style>{`
+        .sg-tab{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:${C.muted};font:13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+        .sg-tab:hover{background:#F4F4F7}
+        .sg-tab[aria-selected="true"]{background:#F0F0F3;color:${C.text};font-weight:500}
+        .sg-tab:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
+      `}</style>
+      {items.map(({ id, label }) => (
+        <button key={id} type="button" role="tab" className="sg-tab" aria-selected={value === id} onClick={() => onChange(id)}>
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Award, TrendingUp, TrendingDown, Layers, BarChart3 } from 'lucide-react';
 import { useProjectContext } from '../context/ProjectContext.jsx';
 import { sprintApi } from '../api.js';
-import { SURFACE } from '../constants/jiraTokens.js';
+import { C } from '../components/ui/tokens.js';
+import { Spinner } from '../components/ui/kit.jsx';
 import { toBurndownRows, toVelocityRows, toCfdRows, scopeChangeOf } from '../utils/reportAdapters.js';
 import ReportMetricCard from '../components/reports/ReportMetricCard.jsx';
 import BurndownChart from '../components/reports/BurndownChart.jsx';
@@ -21,15 +21,15 @@ import SegmentedTabs from '../components/common/SegmentedTabs.jsx';
  * Tab va bieu do dang xem nam tren URL (?tab=...&view=...) de deep-link duoc.
  */
 const REPORT_TABS = [
-  { id: 'contributions', label: 'Quản lý đóng góp', icon: Award },
-  { id: 'progress', label: 'Quản lý tiến độ', icon: TrendingUp },
+  { id: 'contributions', label: 'Quản lý đóng góp' },
+  { id: 'progress', label: 'Quản lý tiến độ' },
 ];
 
 // Hai bieu do dau xem theo MOT chu ky; Nang suat tinh tren moi chu ky da hoan tat nen dat cuoi.
 const PROGRESS_VIEWS = [
-  { id: 'burndown', label: 'Tiến độ chu kỳ', icon: TrendingDown },
-  { id: 'cfd', label: 'Phân bổ luồng trạng thái', icon: Layers },
-  { id: 'velocity', label: 'Năng suất làm việc', icon: BarChart3 },
+  { id: 'burndown', label: 'Tiến độ chu kỳ' },
+  { id: 'cfd', label: 'Phân bổ luồng trạng thái' },
+  { id: 'velocity', label: 'Năng suất làm việc' },
 ];
 const PROGRESS_VIEW_IDS = PROGRESS_VIEWS.map((v) => v.id);
 
@@ -81,11 +81,15 @@ export default function ProjectReportsPage() {
   const openTab = (id) => goTo(id === 'progress' ? { tab: id, view } : { tab: id });
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '4px 24px 40px 24px' }}>
-      <ReportTabBar value={tab} onChange={openTab} />
+    <div style={{ flex: 1, overflowY: 'auto', padding: '8px 24px 40px 24px', color: C.text }}>
+      <div style={{ marginBottom: 16 }}>
+        <ReportTabBar value={tab} onChange={openTab} />
+      </div>
 
       {loading ? (
-        <div style={centered}>Đang tải báo cáo...</div>
+        <div role="status" style={{ ...centered, display: 'flex', gap: 6, alignItems: 'center' }}>
+          <Spinner /> Đang tải…
+        </div>
       ) : tab === 'contributions' ? (
         <ContributionReportTab
           projectId={projectId}
@@ -107,50 +111,9 @@ export default function ProjectReportsPage() {
   );
 }
 
-/** Thanh tab chinh (gach chan) - khac kieu "pill" cua thanh dieu huong du an phia tren. */
+/** Thanh tab chính của Báo cáo: nút phẳng, mục đang chọn nền xám nhạt (cùng kiểu thanh tab dự án). */
 function ReportTabBar({ value, onChange }) {
-  return (
-    <div
-      role="tablist"
-      style={{
-        display: 'flex',
-        gap: 24,
-        borderBottom: `1px solid ${SURFACE.border}`,
-        marginBottom: 16,
-      }}
-    >
-      {REPORT_TABS.map(({ id, label, icon: Icon }) => {
-        const active = value === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => onChange(id)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '10px 2px',
-              marginBottom: -1,
-              background: 'transparent',
-              border: 'none',
-              borderBottom: `2px solid ${active ? SURFACE.primary : 'transparent'}`,
-              color: active ? SURFACE.primary : SURFACE.textMuted,
-              fontSize: 14,
-              fontWeight: active ? 600 : 500,
-              cursor: 'pointer',
-              transition: 'color 0.15s ease, border-color 0.15s ease',
-            }}
-          >
-            <Icon size={15} />
-            <span>{label}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
+  return <SegmentedTabs items={REPORT_TABS} value={value} onChange={onChange} />;
 }
 
 /** Tab "Quan ly tien do": chon chu ky + chon bieu do -> the so lieu -> bieu do. */
@@ -218,7 +181,7 @@ function ProgressReport({ projectId, sprints, defaultSprintId, view, onViewChang
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 34 }}>
           {sprintScoped ? (
             <>
-              <span style={{ fontSize: 13, color: SURFACE.textMuted }}>Xem theo:</span>
+              <span style={{ fontSize: 13, color: C.muted }}>Xem theo:</span>
               <CustomSelect
                 value={sprintId || ''}
                 onChange={(val) => setSprintId(val)}
@@ -229,7 +192,7 @@ function ProgressReport({ projectId, sprints, defaultSprintId, view, onViewChang
               {selected && <SprintStateBadge state={selected.state} />}
             </>
           ) : (
-            <span style={{ fontSize: 13, color: SURFACE.textMuted }}>
+            <span style={{ fontSize: 13, color: C.muted }}>
               Tính trên tất cả chu kỳ đã hoàn tất
             </span>
           )}
@@ -301,18 +264,9 @@ function ProgressReport({ projectId, sprints, defaultSprintId, view, onViewChang
 
 function ChartTitle({ title, note }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-      <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: SURFACE.text }}>{title}</h3>
-      {note && (
-        <span
-          style={{
-            fontSize: 11, color: SURFACE.textMuted, backgroundColor: SURFACE.track,
-            padding: '2px 8px', borderRadius: 999,
-          }}
-        >
-          {note}
-        </span>
-      )}
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+      <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: C.text }}>{title}</h3>
+      {note && <span style={{ fontSize: 12, color: C.muted }}>{note}</span>}
     </div>
   );
 }
@@ -328,10 +282,10 @@ function sourceNote(source) {
 }
 
 const num = (v) => (v == null ? 0 : Number(v));
-const centered = { padding: 48, textAlign: 'center', color: SURFACE.textMuted, fontSize: 13, lineHeight: 1.7 };
+const centered = { padding: '24px 0', color: C.muted, fontSize: 13, lineHeight: 1.7 };
 const metricRow = { display: 'flex', gap: 10, flexWrap: 'wrap' };
 const chartBox = {
-  border: `1px solid ${SURFACE.border}`,
+  border: `1px solid ${C.border}`,
   borderRadius: 10,
   padding: '14px 16px',
   backgroundColor: '#FFFFFF',
@@ -340,8 +294,7 @@ const linkButton = {
   background: 'none',
   border: 'none',
   padding: 0,
-  color: SURFACE.primary,
-  fontWeight: 600,
+  color: C.accent,
   fontSize: 'inherit',
   cursor: 'pointer',
   textDecoration: 'underline',
