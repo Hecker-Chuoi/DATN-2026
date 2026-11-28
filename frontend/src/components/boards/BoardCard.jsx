@@ -1,16 +1,22 @@
-import { Bookmark, Lock, AlertTriangle, Clock, MoreHorizontal, Hourglass } from 'lucide-react';
-import { typeToken, priorityToken, SURFACE } from '../../constants/jiraTokens.js';
+import { Clock } from 'lucide-react';
+import { typeToken, priorityToken } from '../../constants/jiraTokens.js';
 import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
+import { C } from '../ui/tokens.js';
 
 /**
- * The cong viec tren Board - THUAN TRINH BAY, khong biet gi ve keo tha.
- * Giu nguyen bo cuc va cac huy hieu cua ProjectBoardView cu (BLOCKED, lech han,
- * thanh tien do Sub-task, chip han chot) theo 5_WORK_FRONTEND_UI_JIRA_SPEC.
+ * Thẻ công việc trên bảng - THUẦN TRÌNH BÀY, không biết gì về kéo thả.
+ * Mỗi dòng một ý: mã + loại, tiêu đề (tối đa 2 dòng), cảnh báo (chấm + chữ), tiến độ việc con, hạn + điểm + người làm.
+ * Không đổ bóng; màu chỉ dùng để báo trạng thái cần chú ý (bị chặn, quá hạn, chờ duyệt).
  */
 export default function BoardCard({ item, isOverlay = false, onSelect, dragHandleProps = {} }) {
   const type = typeToken(item.typeCode, item.typeName);
   const prio = priorityToken(item.priority);
   const progress = subtaskProgress(item.subtaskCount, item.subtaskDoneCount);
+  const flags = [
+    item.completionPending && { key: 'pending', color: '#D97706', text: 'Chờ duyệt hoàn thành', title: 'Tạm hoàn thành: đã báo xong, chờ Admin dự án xác nhận' },
+    item.isBlocked && { key: 'blocked', color: C.danger, text: 'Bị chặn', title: 'Bị công việc tiền đề cản trở' },
+    item.isOverdue && { key: 'overdue', color: '#D97706', text: 'Quá hạn', title: 'Đã quá hạn' },
+  ].filter(Boolean);
 
   return (
     <div
@@ -19,160 +25,97 @@ export default function BoardCard({ item, isOverlay = false, onSelect, dragHandl
       {...dragHandleProps}
       style={{
         backgroundColor: '#FFFFFF',
-        border: `1px solid ${SURFACE.border}`,
+        border: `1px solid ${C.border}`,
         borderRadius: 8,
-        padding: 10,
+        padding: '10px 12px',
         cursor: 'pointer',
-        boxShadow: isOverlay ? '0 12px 24px rgba(0,0,0,0.18)' : '0 1px 2px rgba(0,0,0,0.04)',
+        boxShadow: isOverlay ? '0 0 0 2px rgba(37,99,235,0.35)' : 'none',
         display: 'flex',
         flexDirection: 'column',
-        gap: 7,
+        gap: 6,
       }}
     >
-      {/* Hang tren: loai + ma ... uu tien + menu */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <span
-          title={type.label}
-          style={{
-            width: 15, height: 15, borderRadius: 3,
-            backgroundColor: item.typeColor || type.color, flexShrink: 0,
-          }}
-        />
-        <span style={{ fontSize: 11, fontWeight: 700, color: SURFACE.textMuted }}>{item.code}</span>
-        <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 5 }}>
-          <span title={prio.label} style={{ color: prio.color, fontSize: 14, lineHeight: 1 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: C.muted }}>
+        <span title={type.label} style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: item.typeColor || type.color, flexShrink: 0 }} />
+        <span style={{ fontWeight: 500 }}>{item.code}</span>
+        {item.parentCode && <span title="Hạng mục cha" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {item.parentCode}</span>}
+        {item.priority && item.priority !== 'MEDIUM' && (
+          <span title={prio.label} style={{ marginLeft: 'auto', color: prio.color, fontSize: 13, lineHeight: 1 }}>
             {priorityGlyph(item.priority)}
           </span>
-          <span className="bd-actions" style={{ color: SURFACE.textLight, display: 'flex' }}>
-            <MoreHorizontal size={14} />
-          </span>
-        </span>
+        )}
       </div>
 
-      {/* Tieu de - toi da 2 dong */}
       <div
         style={{
           fontSize: 13,
-          lineHeight: 1.35,
-          color: SURFACE.text,
+          lineHeight: 1.4,
+          color: C.text,
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
+          overflowWrap: 'anywhere',
         }}
       >
         {item.summary}
       </div>
 
-      {/* Nhan Epic cha + cac canh bao */}
-      {(item.parentCode || item.isBlocked || item.isOverdue || item.completionPending) && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-          {item.completionPending && (
-            <span
-              title="Tạm hoàn thành – đã báo xong, chờ Admin dự án xác nhận"
-              style={badge('#B45309', '#FFFBEB', '#FCD34D')}
-            >
-              <Hourglass size={10} /> Chờ duyệt HT
+      {flags.length > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '2px 10px', flexWrap: 'wrap', fontSize: 12, color: C.muted }}>
+          {flags.map((f) => (
+            <span key={f.key} title={f.title} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: f.color }} /> {f.text}
             </span>
-          )}
-          {item.parentCode && (
-            <span style={badge('#6554C0', '#F3F0FF', '#DDD6FE')}>
-              <Bookmark size={10} /> {item.parentCode}
-            </span>
-          )}
-          {item.isBlocked && (
-            <span title="Bị công việc tiền đề cản trở" style={badge('#DC2626', '#FEF2F2', '#FECACA')}>
-              <Lock size={10} /> Bị chặn
-            </span>
-          )}
-          {item.isOverdue && (
-            <span title="Đã quá hạn" style={badge('#D97706', '#FFFBEB', '#FCD34D')}>
-              <AlertTriangle size={10} /> Quá hạn
-            </span>
-          )}
+          ))}
         </div>
       )}
 
-      {/* Tien do Sub-task */}
       {progress && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ flex: 1, height: 4, borderRadius: 999, backgroundColor: progress.trackBg }}>
-            <div style={{ width: `${progress.percent}%`, height: '100%', borderRadius: 999, backgroundColor: progress.barColor }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }} title={`${progress.done}/${progress.total} việc con đã xong`}>
+          <div style={{ flex: 1, height: 3, borderRadius: 999, backgroundColor: '#ECECEF' }}>
+            <div style={{ width: `${progress.percent}%`, height: '100%', borderRadius: 999, backgroundColor: progress.percent === 100 ? C.ok : C.accent }} />
           </div>
-          <span style={{ fontSize: 10, fontWeight: 700, color: progress.textColor }}>
+          <span style={{ fontSize: 12, color: C.muted }}>
             {progress.done}/{progress.total}
           </span>
         </div>
       )}
 
-      {/* Hang duoi: han chot + diem + avatar */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        {item.dueDate && (
-          <span
-            title="Hạn chót"
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10, fontWeight: 600,
-              color: item.isOverdue ? '#DC2626' : SURFACE.textMuted,
-            }}
-          >
-            <Clock size={10} /> {formatDate(item.dueDate)}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 22, fontSize: 12, color: C.muted }}>
+          {item.dueDate && (
+            <span title="Hạn chót" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: item.isOverdue ? C.danger : C.muted }}>
+              <Clock size={11} aria-hidden="true" /> {formatDate(item.dueDate)}
+            </span>
+          )}
+          <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+            {item.storyPoints != null && <span title="Điểm ước lượng">{Number(item.storyPoints)} điểm</span>}
+            {item.assigneeId ? (
+              <span
+                title={item.assigneeName || 'Đã phân công'}
+                style={{
+                  width: 22, height: 22, borderRadius: '50%',
+                  backgroundColor: getAvatarColor(item.assigneeName || item.assigneeId),
+                  color: '#FFFFFF', fontSize: 10, fontWeight: 600,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}
+              >
+                {getInitials(item.assigneeName || '?')}
+              </span>
+            ) : (
+              <span title="Chưa phân công" style={{ width: 22, height: 22, borderRadius: '50%', border: '1px dashed #C9CAD1' }} />
+            )}
           </span>
-        )}
-        <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
-          {item.storyPoints != null && (
-            <span
-              title="Điểm ước lượng"
-              style={{
-                minWidth: 20, textAlign: 'center', padding: '1px 6px', borderRadius: 999,
-                backgroundColor: SURFACE.track, color: SURFACE.textMuted, fontSize: 10, fontWeight: 700,
-              }}
-            >
-              {Number(item.storyPoints)}
-            </span>
-          )}
-          {item.assigneeId ? (
-            <span
-              title={item.assigneeName || 'Đã phân công'}
-              style={{
-                width: 22, height: 22, borderRadius: '50%',
-                backgroundColor: getAvatarColor(item.assigneeName || item.assigneeId),
-                color: '#FFFFFF', fontSize: 9, fontWeight: 700,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}
-            >
-              {getInitials(item.assigneeName || '?')}
-            </span>
-          ) : (
-            <span
-              title="Chưa phân công"
-              style={{ width: 22, height: 22, borderRadius: '50%', border: `1px dashed ${SURFACE.borderStrong}` }}
-            />
-          )}
-        </span>
-      </div>
+        </div>
     </div>
   );
 }
 
-function badge(color, bg, border) {
-  return {
-    display: 'inline-flex', alignItems: 'center', gap: 3,
-    fontSize: 10, fontWeight: 700, color, backgroundColor: bg,
-    border: `1px solid ${border}`, padding: '1px 5px', borderRadius: 4,
-  };
-}
-
-/** Mau thanh tien do theo moc hoan thanh - giu nguyen quy uoc cua bang cu. */
 function subtaskProgress(total, done) {
   const t = Number(total) || 0;
   if (t <= 0) return null;
   const d = Math.max(0, Number(done) || 0);
-  const percent = Math.min(100, Math.round((d / t) * 100));
-  if (percent === 100) return { total: t, done: d, percent, barColor: '#10B981', textColor: '#059669', trackBg: '#DCFCE7' };
-  if (percent >= 70) return { total: t, done: d, percent, barColor: '#2563EB', textColor: '#1D4ED8', trackBg: '#DBEAFE' };
-  if (percent >= 40) return { total: t, done: d, percent, barColor: '#F59E0B', textColor: '#B45309', trackBg: '#FEF3C7' };
-  if (percent >= 1) return { total: t, done: d, percent, barColor: '#EA580C', textColor: '#C2410C', trackBg: '#FFEDD5' };
-  return { total: t, done: d, percent, barColor: '#94A3B8', textColor: '#64748B', trackBg: '#F1F5F9' };
+  return { total: t, done: d, percent: Math.min(100, Math.round((d / t) * 100)) };
 }
 
 function priorityGlyph(priority) {
