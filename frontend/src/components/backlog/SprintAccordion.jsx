@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
-import { ChevronDown, ChevronRight, Plus, Calendar, Bookmark, Pencil, Trash2, CheckCircle2, BarChart3 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import SprintStateBadge from '../sprints/SprintStateBadge.jsx';
 import BacklogIssueRow from './BacklogIssueRow.jsx';
 import InlineCreateIssueRow from './InlineCreateIssueRow.jsx';
-import { SURFACE } from '../../constants/jiraTokens.js';
+import { C } from '../ui/tokens.js';
+import { Menu } from '../ui/kit.jsx';
 
 /**
  * Một khối gập/mở trên màn hình Backlog (Sprint hoặc Backlog chung).
@@ -38,6 +39,7 @@ export default function SprintAccordion({
   const [open, setOpen] = useState(defaultOpen);
   const [creating, setCreating] = useState(false);
   const [collapsedEpics, setCollapsedEpics] = useState({});
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Gom nhóm các công việc theo Hạng mục cha (Epic)
   const groupedSections = useMemo(() => {
@@ -78,131 +80,99 @@ export default function SprintAccordion({
 
   const hasEpics = groupedSections.some((s) => s.epic != null);
 
+  const startLabel = term === 'giai đoạn' ? 'Bắt đầu giai đoạn' : 'Bắt đầu chu kỳ';
+  const completeLabel = term === 'giai đoạn' ? 'Hoàn tất giai đoạn' : 'Hoàn tất chu kỳ';
+  const canEditFuture = !isBacklog && canManageSprint && group.state === 'FUTURE';
+  const totalItems = groupedSections.reduce((acc, s) => acc + s.items.length, 0);
+  const points = [
+    ['Cần làm', group.todoStoryPoints],
+    ['Đang làm', group.inProgressStoryPoints],
+    ['Xong', group.doneStoryPoints],
+  ];
+
   return (
     <div
       {...droppableProps}
       style={{
-        border: `1px solid ${isOver ? '#93C5FD' : SURFACE.border}`,
+        border: `1px solid ${isOver ? C.accent : C.border}`,
         borderRadius: 8,
         marginBottom: 14,
-        backgroundColor: isOver ? '#F0F7FF' : '#FFFFFF',
-        overflow: 'hidden',
+        backgroundColor: isOver ? '#F4F5FB' : '#FFFFFF',
         transition: 'border-color .15s ease, background-color .15s ease',
       }}
     >
-      {/* ─── Header ─── */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          padding: '10px 12px',
-          backgroundColor: SURFACE.subtle,
-          borderBottom: open ? `1px solid ${SURFACE.border}` : 'none',
-          flexWrap: 'wrap',
-        }}
-      >
-        <button
-          onClick={() => setOpen((o) => !o)}
-          title={open ? 'Thu gọn' : 'Mở rộng'}
-          style={{
-            border: 'none',
-            background: 'transparent',
-            cursor: 'pointer',
-            color: SURFACE.textMuted,
-            display: 'flex',
-            padding: 0,
-          }}
-        >
+      <style>{`
+        .sa-btn{height:32px;padding:0 12px;border:1px solid #DCDCE1;border-radius:6px;background:#FFFFFF;color:${C.text};font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+        .sa-btn:hover{background:#F4F4F7}.sa-btn.p{background:${C.accent};border-color:${C.accent};color:#FFFFFF}.sa-btn.p:hover{background:#1D4ED8}
+        .sa-btn:disabled{opacity:.55;cursor:not-allowed}
+        .sa-tg{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:${C.muted};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+        .sa-tg:hover{background:#F1F1F4}
+        .sa-eh{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 14px;background:#FAFAFB;border-top:1px solid ${C.divider}}
+        .sa-link{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .sa-link:hover{text-decoration:underline}
+        .sa-add{width:100%;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-top:1px solid ${C.divider};background:transparent;color:${C.muted};font:13px Inter,system-ui,sans-serif;cursor:pointer;text-align:left;border-radius:0 0 8px 8px}
+        .sa-add:hover{background:#F4F4F7}
+        .sa-btn:focus-visible,.sa-tg:focus-visible,.sa-link:focus-visible,.sa-add:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
+      `}</style>
+
+      {/* ─── Đầu khối: tên, trạng thái, số liệu, thao tác ─── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', minHeight: 48, flexWrap: 'wrap' }}>
+        <button type="button" className="sa-tg" aria-expanded={open} aria-label={open ? `Thu gọn ${group.name}` : `Mở ${group.name}`} onClick={() => setOpen((o) => !o)}>
           {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         </button>
 
-        <span style={{ fontWeight: 700, fontSize: 14, color: SURFACE.text }}>{group.name}</span>
-
+        <span style={{ fontWeight: 600, fontSize: 14 }}>{group.name}</span>
         {!isBacklog && <SprintStateBadge state={group.state} />}
-
-        <span style={{ fontSize: 12, color: SURFACE.textMuted }}>
-          ({groupedSections.reduce((acc, s) => acc + s.items.length, 0)} công việc)
-        </span>
+        <span style={{ fontSize: 12, color: C.muted }}>{totalItems} công việc</span>
 
         {!isBacklog && (group.startDate || group.endDate) && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: SURFACE.textMuted }}>
-            <Calendar size={12} />
-            {formatRange(group.startDate, group.endDate)}
-          </span>
+          <span style={{ fontSize: 12, color: C.muted }}>{formatRange(group.startDate, group.endDate)}</span>
         )}
-
         {isClosed && group.completedDate && (
-          <span
-            title="Ngày bấm hoàn tất"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#00875A', fontWeight: 600 }}
-          >
-            <CheckCircle2 size={12} />
-            Hoàn tất {formatDate(group.completedDate)}
-          </span>
+          <span title="Ngày bấm hoàn tất" style={{ fontSize: 12, color: C.muted }}>Hoàn tất {formatDate(group.completedDate)}</span>
         )}
-
         {isClosed && group.itemsAtClose != null && (
-          <span
-            title="Số liệu chốt lúc hoàn tất — trùng với Báo cáo tiến độ và Năng suất"
-            style={{ fontSize: 12, color: SURFACE.textMuted }}
-          >
-            · Xong {group.completedItemsAtClose ?? 0}/{group.itemsAtClose} việc
-            {Number(group.storyPointsAtClose) > 0 &&
-              ` · ${num(group.completedStoryPointsAtClose)}/${num(group.storyPointsAtClose)} điểm`}
+          <span title="Số liệu chốt lúc hoàn tất, trùng với Báo cáo tiến độ" style={{ fontSize: 12, color: C.muted }}>
+            Xong {group.completedItemsAtClose ?? 0}/{group.itemsAtClose} việc
+            {Number(group.storyPointsAtClose) > 0 && ` · ${num(group.completedStoryPointsAtClose)}/${num(group.storyPointsAtClose)} điểm`}
           </span>
         )}
 
-        {/* Phân bổ điểm theo 3 nhóm trạng thái */}
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginLeft: 'auto' }}>
-          <PointChip value={group.todoStoryPoints} bg="#DFE1E6" color="#42526E" title="Cần làm" />
-          <PointChip value={group.inProgressStoryPoints} bg="#DEEBFF" color="#0052CC" title="Đang làm" />
-          <PointChip value={group.doneStoryPoints} bg="#E3FCEF" color="#00875A" title="Hoàn thành" />
+        <span title="Điểm ước lượng theo trạng thái" style={{ marginLeft: 'auto', fontSize: 12, color: C.muted, whiteSpace: 'nowrap' }}>
+          {points.map(([label, v]) => `${label} ${num(v)}`).join(' · ')} điểm
         </span>
 
         {!isBacklog && canManageSprint && group.state === 'FUTURE' && (
           <button
-            onClick={() => onEdit?.(group)}
-            disabled={busy}
-            title="Sửa tên, mục tiêu, ngày dự kiến (ngày bắt đầu quyết định thứ tự bắt đầu)"
-            style={iconBtn(busy)}
-          >
-            <Pencil size={13} />
-          </button>
-        )}
-        {!isBacklog && canManageSprint && group.state === 'FUTURE' && (
-          <button
-            onClick={() => onDelete?.(group)}
-            disabled={busy}
-            title="Xóa (công việc bên trong trở về Kho việc, không bị xóa)"
-            style={{ ...iconBtn(busy), color: '#DC2626' }}
-          >
-            <Trash2 size={13} />
-          </button>
-        )}
-        {!isBacklog && canManageSprint && group.state === 'FUTURE' && (
-          <button
+            type="button"
+            className="sa-btn p"
             disabled={busy || !group.canStart}
-            title={group.canStart ? (group.name?.toLowerCase()?.includes('giai đoạn') ? 'Bắt đầu giai đoạn' : 'Bắt đầu chu kỳ') : startBlockedReason || 'Chưa thể bắt đầu lúc này'}
+            title={group.canStart ? startLabel : startBlockedReason}
             onClick={() => onStart?.(group)}
-            style={primaryBtn(busy || !group.canStart)}
           >
-            {group.name?.toLowerCase()?.includes('giai đoạn') ? 'Bắt đầu giai đoạn' : 'Bắt đầu chu kỳ'}
+            {startLabel}
           </button>
         )}
         {!isBacklog && canManageSprint && group.state === 'ACTIVE' && (
-          <button disabled={busy} onClick={() => onComplete?.(group)} style={primaryBtn(busy)}>
-            {group.name?.toLowerCase()?.includes('giai đoạn') ? 'Hoàn tất giai đoạn' : 'Hoàn tất chu kỳ'}
+          <button type="button" className="sa-btn" disabled={busy} onClick={() => onComplete?.(group)}>
+            {completeLabel}
           </button>
         )}
         {isClosed && onOpenReport && (
-          <button
-            onClick={() => onOpenReport(group)}
-            title={`Mở báo cáo tiến độ của ${term} này`}
-            style={secondaryBtn}
-          >
-            <BarChart3 size={13} /> Xem báo cáo
+          <button type="button" className="sa-btn" onClick={() => onOpenReport(group)} title={`Mở báo cáo tiến độ của ${term} này`}>
+            Xem báo cáo
           </button>
+        )}
+        {canEditFuture && (
+          <Menu
+            label={`Tùy chọn ${group.name}`}
+            open={menuOpen}
+            onToggle={() => setMenuOpen((v) => !v)}
+            items={[
+              { label: 'Sửa tên, mục tiêu, ngày', onClick: () => { setMenuOpen(false); onEdit?.(group); } },
+              { label: 'Xóa (việc bên trong về Kho việc)', danger: true, onClick: () => { setMenuOpen(false); onDelete?.(group); } },
+            ]}
+          />
         )}
       </div>
 
@@ -211,159 +181,61 @@ export default function SprintAccordion({
         <div>
           {groupedSections.length ? (
             groupedSections.map((section) => {
-              // Nhóm phẳng không có Epic
               if (!section.epic) {
                 return (
                   <div key={section.key}>
                     {hasEpics && (
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          padding: '6px 14px',
-                          backgroundColor: '#F8FAFC',
-                          borderTop: `1px solid ${SURFACE.border}`,
-                          borderBottom: `1px solid ${SURFACE.border}`,
-                          fontSize: 11.5,
-                          fontWeight: 600,
-                          color: '#64748B',
-                        }}
-                      >
-                        <span>Công việc chưa gán Hạng mục lớn</span>
-                        <span style={{ fontSize: 11, color: '#94A3B8', marginLeft: 'auto' }}>
-                          {section.items.length} việc
-                        </span>
+                      <div className="sa-eh" style={{ fontSize: 12, color: C.muted }}>
+                        <span>Chưa thuộc hạng mục lớn nào</span>
+                        <span style={{ marginLeft: 'auto' }}>{section.items.length} việc</span>
                       </div>
                     )}
                     {section.items.map((item) =>
-                      renderRow ? (
-                        renderRow(item, group, false)
-                      ) : (
-                        <BacklogIssueRow key={item.id} item={item} onSelect={onSelectItem} isChild={false} />
-                      )
+                      renderRow ? renderRow(item, group, false) : <BacklogIssueRow key={item.id} item={item} onSelect={onSelectItem} isChild={false} />
                     )}
                   </div>
                 );
               }
 
-              // Nhóm có Hạng mục cha (Epic)
               const isCollapsed = Boolean(collapsedEpics[section.key]);
               return (
-                <div key={section.key} style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
-                  {/* Epic Header */}
-                  <div
-                    onClick={() => toggleEpicCollapse(section.key)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '7px 12px 7px 14px',
-                      backgroundColor: '#FAF5FF',
-                      borderTop: `1px solid #F3E8FF`,
-                      borderBottom: `1px solid #F3E8FF`,
-                      cursor: 'pointer',
-                      userSelect: 'none',
-                    }}
-                  >
+                <div key={section.key}>
+                  <div className="sa-eh">
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleEpicCollapse(section.key);
-                      }}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        cursor: 'pointer',
-                        color: '#7C3AED',
-                        display: 'flex',
-                        padding: 0,
-                      }}
+                      type="button"
+                      className="sa-tg"
+                      style={{ width: 24, height: 24 }}
+                      aria-expanded={!isCollapsed}
+                      aria-label={`${isCollapsed ? 'Mở' : 'Thu gọn'} ${section.epic.code || 'hạng mục lớn'}`}
+                      onClick={() => toggleEpicCollapse(section.key)}
                     >
                       {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
                     </button>
-
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectItem?.(section.epic.id);
-                      }}
-                      title="Bấm để mở chi tiết Hạng mục lớn"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        padding: '2px 7px',
-                        borderRadius: 4,
-                        backgroundColor: section.epic.color || '#7C3AED',
-                        color: '#FFFFFF',
-                        fontSize: 10.5,
-                        fontWeight: 700,
-                        letterSpacing: 0.3,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <Bookmark size={10} /> {section.epic.code || 'HẠNG MỤC'}
-                    </span>
-
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectItem?.(section.epic.id);
-                      }}
-                      title="Bấm để mở chi tiết Hạng mục lớn"
-                      style={{
-                        fontWeight: 700,
-                        fontSize: 12.5,
-                        color: '#581C87',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        cursor: 'pointer',
-                      }}
-                    >
+                    <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: section.epic.color || '#7C3AED', flexShrink: 0 }} />
+                    <span style={{ fontSize: 12, color: C.muted, flexShrink: 0 }}>{section.epic.code || 'Hạng mục'}</span>
+                    <button type="button" className="sa-link" style={{ fontWeight: 500, fontSize: 13 }} title="Mở chi tiết hạng mục lớn" onClick={() => onSelectItem?.(section.epic.id)}>
                       {section.epic.summary || 'Hạng mục lớn'}
-                    </span>
-
-                    <span style={{ fontSize: 11, fontWeight: 600, color: '#9333EA', marginLeft: 'auto' }}>
-                      {section.items.length} việc
-                    </span>
+                    </button>
+                    <span style={{ fontSize: 12, color: C.muted, marginLeft: 'auto', flexShrink: 0 }}>{section.items.length} việc</span>
                   </div>
 
-                  {/* Danh sách công việc con thụt lề */}
-                  {!isCollapsed && (
-                    <div style={{ paddingLeft: 18, borderLeft: '3px solid #DDD6FE', marginLeft: 12 }}>
-                      {section.items.map((item) =>
-                        renderRow ? (
-                          renderRow(item, group, true)
-                        ) : (
-                          <BacklogIssueRow key={item.id} item={item} onSelect={onSelectItem} isChild={true} />
-                        )
-                      )}
-                    </div>
-                  )}
+                  {!isCollapsed &&
+                    section.items.map((item) =>
+                      renderRow ? renderRow(item, group, true) : <BacklogIssueRow key={item.id} item={item} onSelect={onSelectItem} isChild />
+                    )}
                 </div>
               );
             })
           ) : (
-            <div
-              style={{
-                padding: '18px 12px',
-                textAlign: 'center',
-                fontSize: 12,
-                fontStyle: 'italic',
-                color: SURFACE.textLight,
-              }}
-            >
+            <div style={{ padding: '14px 14px', fontSize: 13, color: C.muted, borderTop: `1px solid ${C.divider}` }}>
               {isBacklog
-                ? 'Kho công việc hiện đang trống. Hãy tạo công việc mới.'
+                ? 'Kho việc đang trống. Tạo công việc mới bên dưới.'
                 : isClosed
                   ? `Không còn công việc nào trong ${term} này (việc chưa xong đã được chuyển đi khi hoàn tất).`
-                  : 'Kéo công việc từ kho việc vào chu kỳ này.'}
+                  : 'Kéo công việc từ Kho việc vào đây.'}
             </div>
           )}
 
-          {/* Tạo nhanh inline - khối đã hoàn tất chỉ để xem lại */}
           {readOnly ? null : creating ? (
             <InlineCreateIssueRow
               types={types}
@@ -374,25 +246,8 @@ export default function SprintAccordion({
               }}
             />
           ) : (
-            <button
-              onClick={() => setCreating(true)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '8px 12px',
-                border: 'none',
-                background: 'transparent',
-                color: SURFACE.textMuted,
-                fontSize: 13,
-                cursor: 'pointer',
-                textAlign: 'left',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = SURFACE.subtle)}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-            >
-              <Plus size={14} /> Tạo công việc
+            <button type="button" className="sa-add" onClick={() => setCreating(true)}>
+              <Plus size={14} aria-hidden="true" /> Tạo công việc
             </button>
           )}
         </div>
@@ -400,70 +255,6 @@ export default function SprintAccordion({
     </div>
   );
 }
-
-function PointChip({ value, bg, color, title }) {
-  const n = Number(value || 0);
-  return (
-    <span
-      title={title}
-      style={{
-        minWidth: 22,
-        textAlign: 'center',
-        padding: '1px 7px',
-        borderRadius: 999,
-        backgroundColor: bg,
-        color,
-        fontSize: 11,
-        fontWeight: 700,
-      }}
-    >
-      {n}
-    </span>
-  );
-}
-
-function primaryBtn(disabled) {
-  return {
-    padding: '5px 12px',
-    borderRadius: 6,
-    border: 'none',
-    fontSize: 12,
-    fontWeight: 600,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    backgroundColor: disabled ? '#E2E8F0' : '#2563EB',
-    color: disabled ? '#94A3B8' : '#FFFFFF',
-  };
-}
-
-function iconBtn(disabled) {
-  return {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 26,
-    height: 26,
-    borderRadius: 6,
-    border: `1px solid ${SURFACE.border}`,
-    backgroundColor: '#FFFFFF',
-    color: SURFACE.textMuted,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    padding: 0,
-  };
-}
-
-const secondaryBtn = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 5,
-  padding: '4px 10px',
-  borderRadius: 6,
-  border: `1px solid ${SURFACE.border}`,
-  backgroundColor: '#FFFFFF',
-  color: '#2563EB',
-  fontSize: 12,
-  fontWeight: 600,
-  cursor: 'pointer',
-};
 
 function num(v) {
   const n = Number(v || 0);

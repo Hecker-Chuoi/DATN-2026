@@ -1,73 +1,48 @@
 import { Search, X } from 'lucide-react';
-import { SURFACE } from '../../constants/jiraTokens.js';
 import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
 import CustomSelect from '../common/CustomSelect.jsx';
+import { C } from '../ui/tokens.js';
 
 /**
- * Thanh cong cu Backlog: tim kiem, loc theo Epic, loc theo nguoi thuc hien (bam avatar),
- * va cac bo loc nhanh. Toan bo loc chay o phia client tren du lieu da nap.
+ * Thanh công cụ Kho việc: tìm kiếm, lọc theo hạng mục lớn, lọc theo người thực hiện (bấm avatar),
+ * và các bộ lọc nhanh. Toàn bộ lọc chạy ở phía client trên dữ liệu đã nạp.
  */
-export default function BacklogToolbar({
-  filters,
-  onChange,
-  epics = [],
-  members = [],
-  currentUserId,
-}) {
+export default function BacklogToolbar({ filters, onChange, epics = [], members = [], currentUserId }) {
   const set = (patch) => onChange({ ...filters, ...patch });
-  const hasAny =
-    filters.q || filters.epicId || filters.assigneeIds?.length || filters.onlyMine || filters.recentlyUpdated;
+  const hasAny = filters.q || filters.epicId || filters.assigneeIds?.length || filters.onlyMine || filters.recentlyUpdated;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        padding: '10px 0 14px 0',
-        flexWrap: 'wrap',
-      }}
-    >
-      {/* Tim kiem */}
-      <div style={{ position: 'relative', width: 230 }}>
-        <Search
-          size={14}
-          style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: SURFACE.textLight }}
-        />
-        <input
-          value={filters.q || ''}
-          onChange={(e) => set({ q: e.target.value })}
-          placeholder="Tìm theo mã hoặc tiêu đề..."
-          style={{
-            width: '100%',
-            padding: '6px 10px 6px 28px',
-            borderRadius: 6,
-            border: `1px solid ${SURFACE.border}`,
-            fontSize: 13,
-            outline: 'none',
-            color: SURFACE.text,
-          }}
-        />
-      </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0 14px 0', flexWrap: 'wrap' }}>
+      <style>{`
+        .bt-in{height:32px;width:100%;padding:0 10px 0 28px;border:1px solid #DCDCE1;border-radius:6px;font:13px Inter,system-ui,sans-serif;color:${C.text};box-sizing:border-box}
+        .bt-chip{height:28px;padding:0 10px;border:1px solid ${C.border};border-radius:6px;background:#FFFFFF;color:${C.muted};font:13px Inter,system-ui,sans-serif;cursor:pointer}
+        .bt-chip:hover:not(:disabled){background:#F4F4F7}
+        .bt-chip[aria-pressed="true"]{background:#F0F0F3;color:${C.text};font-weight:500;border-color:#DCDCE1}
+        .bt-chip:disabled{opacity:.5;cursor:not-allowed}
+        .bt-av{width:28px;height:28px;border-radius:50%;border:0;color:#FFFFFF;font:600 11px Inter,system-ui,sans-serif;cursor:pointer}
+        .bt-in:focus-visible,.bt-chip:focus-visible,.bt-av:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}
+        .bt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+      `}</style>
 
-      {/* Loc theo Epic */}
+      <label style={{ position: 'relative', width: 230, maxWidth: '100%' }}>
+        <span className="bt-sr">Tìm công việc</span>
+        <Search size={13} aria-hidden="true" style={{ position: 'absolute', left: 9, top: 9, color: C.muted }} />
+        <input type="search" className="bt-in" value={filters.q || ''} onChange={(e) => set({ q: e.target.value })} placeholder="Tìm theo mã hoặc tiêu đề…" />
+      </label>
+
       <CustomSelect
         value={filters.epicId || ''}
         onChange={(val) => set({ epicId: val || null })}
         options={[
           { value: '', label: 'Tất cả hạng mục lớn' },
-          ...epics.map((e) => ({
-            value: e.id,
-            label: `${e.code} — ${e.summary}`,
-          })),
+          ...epics.map((e) => ({ value: e.id, label: `${e.code} — ${e.summary}` })),
         ]}
         width={220}
         placeholder="Tất cả hạng mục lớn"
       />
 
-      {/* Nhom avatar thanh vien */}
       {members.length > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div role="group" aria-label="Lọc theo người thực hiện" style={{ display: 'flex', alignItems: 'center' }}>
           {members.slice(0, 6).map((m, i) => {
             const uid = m.userId || m.id;
             const name = m.fullName || m.username || m.name || '';
@@ -75,24 +50,20 @@ export default function BacklogToolbar({
             return (
               <button
                 key={uid}
+                type="button"
+                className="bt-av"
                 title={name}
+                aria-label={`Lọc theo ${name || 'thành viên'}`}
+                aria-pressed={!!selected}
                 onClick={() => {
                   const cur = filters.assigneeIds || [];
                   set({ assigneeIds: selected ? cur.filter((x) => x !== uid) : [...cur, uid] });
                 }}
                 style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: '50%',
                   marginLeft: i === 0 ? 0 : -6,
                   zIndex: 10 - i,
                   backgroundColor: getAvatarColor(name || uid),
-                  color: '#FFFFFF',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  border: 'none',
-                  boxShadow: selected ? '0 0 0 2px #2563EB' : '0 0 0 2px #FFFFFF',
+                  boxShadow: selected ? `0 0 0 2px ${C.accent}` : '0 0 0 2px #FFFFFF',
                 }}
               >
                 {getInitials(name || '?')}
@@ -102,63 +73,23 @@ export default function BacklogToolbar({
         </div>
       )}
 
-      {/* Bo loc nhanh */}
-      <QuickFilter
-        active={filters.onlyMine}
-        onClick={() => set({ onlyMine: !filters.onlyMine })}
-        disabled={!currentUserId}
-      >
+      <button type="button" className="bt-chip" aria-pressed={!!filters.onlyMine} disabled={!currentUserId} onClick={() => set({ onlyMine: !filters.onlyMine })}>
         Chỉ việc của tôi
-      </QuickFilter>
-      <QuickFilter
-        active={filters.recentlyUpdated}
-        onClick={() => set({ recentlyUpdated: !filters.recentlyUpdated })}
-      >
+      </button>
+      <button type="button" className="bt-chip" aria-pressed={!!filters.recentlyUpdated} onClick={() => set({ recentlyUpdated: !filters.recentlyUpdated })}>
         Mới cập nhật
-      </QuickFilter>
+      </button>
 
       {hasAny && (
         <button
-          onClick={() =>
-            onChange({ q: '', epicId: null, assigneeIds: [], onlyMine: false, recentlyUpdated: false })
-          }
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            padding: '5px 10px',
-            borderRadius: 6,
-            border: `1px solid ${SURFACE.border}`,
-            backgroundColor: '#FFFFFF',
-            color: SURFACE.textMuted,
-            fontSize: 12,
-            cursor: 'pointer',
-          }}
+          type="button"
+          className="bt-chip"
+          style={{ border: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+          onClick={() => onChange({ q: '', epicId: null, assigneeIds: [], onlyMine: false, recentlyUpdated: false })}
         >
-          <X size={12} /> Xoá bộ lọc
+          <X size={12} aria-hidden="true" /> Xoá bộ lọc
         </button>
       )}
     </div>
-  );
-}
-
-function QuickFilter({ active, onClick, disabled, children }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        padding: '5px 12px',
-        borderRadius: 999,
-        fontSize: 12,
-        fontWeight: active ? 600 : 500,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        border: `1px solid ${active ? '#93C5FD' : SURFACE.border}`,
-        backgroundColor: active ? '#EFF6FF' : '#FFFFFF',
-        color: disabled ? SURFACE.textLight : active ? '#1D4ED8' : SURFACE.textMuted,
-      }}
-    >
-      {children}
-    </button>
   );
 }

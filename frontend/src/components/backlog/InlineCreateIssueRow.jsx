@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { SURFACE } from '../../constants/jiraTokens.js';
+import { C } from '../ui/tokens.js';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import { getTypeDisplayName } from '../../constants/workConstants.js';
 import CustomSelect from '../common/CustomSelect.jsx';
 
@@ -36,77 +37,28 @@ export default function InlineCreateIssueRow({ types = [], defaultTypeId, onSubm
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        padding: '8px 12px',
-        backgroundColor: '#F8FAFC',
-        borderTop: `1px solid ${SURFACE.border}`,
-      }}
-    >
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: '#FAFAFB', borderTop: `1px solid ${C.divider}`, flexWrap: 'wrap', borderRadius: '0 0 8px 8px' }}>
       <CustomSelect
         value={typeId}
         onChange={(val) => setTypeId(val)}
-        options={usable.map((t) => ({
-          value: t.id,
-          label: getTypeDisplayName(t.name || t.code),
-        }))}
+        options={usable.map((t) => ({ value: t.id, label: getTypeDisplayName(t.name || t.code) }))}
         width={130}
       />
-
       <input
         ref={inputRef}
         value={summary}
+        aria-label="Tiêu đề công việc"
         onChange={(e) => setSummary(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') { e.preventDefault(); submit(); }
           if (e.key === 'Escape') { e.preventDefault(); onCancel?.(); }
         }}
-        placeholder="Nhập tiêu đề công việc rồi nhấn Enter..."
+        placeholder="Nhập tiêu đề rồi nhấn Enter, Esc để hủy"
         disabled={submitting}
-        style={{
-          flex: 1,
-          padding: '6px 10px',
-          borderRadius: 6,
-          border: `1px solid ${SURFACE.border}`,
-          fontSize: 13,
-          outline: 'none',
-          color: SURFACE.text,
-        }}
+        style={{ flex: '1 1 200px', height: 32, padding: '0 10px', borderRadius: 6, border: '1px solid #DCDCE1', fontSize: 13, color: C.text, fontFamily: 'inherit', boxSizing: 'border-box' }}
       />
-
-      <button
-        onClick={submit}
-        disabled={submitting || !summary.trim()}
-        style={{
-          padding: '5px 12px',
-          borderRadius: 6,
-          border: 'none',
-          fontSize: 12,
-          fontWeight: 600,
-          cursor: submitting || !summary.trim() ? 'not-allowed' : 'pointer',
-          backgroundColor: submitting || !summary.trim() ? '#E2E8F0' : '#2563EB',
-          color: submitting || !summary.trim() ? '#94A3B8' : '#FFFFFF',
-        }}
-      >
-        Tạo
-      </button>
-      <button
-        onClick={onCancel}
-        style={{
-          padding: '5px 10px',
-          borderRadius: 6,
-          border: `1px solid ${SURFACE.border}`,
-          fontSize: 12,
-          cursor: 'pointer',
-          backgroundColor: '#FFFFFF',
-          color: SURFACE.textMuted,
-        }}
-      >
-        Hủy
-      </button>
+      <PrimaryButton onClick={submit} disabled={submitting || !summary.trim()}>Tạo</PrimaryButton>
+      <SecondaryButton onClick={onCancel}>Hủy</SecondaryButton>
     </div>
   );
 }

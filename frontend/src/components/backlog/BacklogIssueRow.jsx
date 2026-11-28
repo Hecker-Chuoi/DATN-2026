@@ -1,23 +1,24 @@
-import { AlertTriangle, Lock, MoreHorizontal, Hourglass } from 'lucide-react';
-import { typeToken, priorityToken, statusToken, SURFACE } from '../../constants/jiraTokens.js';
+import { typeToken, priorityToken } from '../../constants/jiraTokens.js';
 import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
+import { getStatusDisplayName } from '../../constants/workConstants.js';
+import { C } from '../ui/tokens.js';
+
+const STATUS_DOT = { TODO: C.idle, IN_PROGRESS: C.accent, DONE: C.ok };
 
 /**
- * Một hàng công việc trên màn hình Backlog (thuần trình bày, không biết gì về kéo thả).
- * Hỗ trợ hiển thị dạng cây phân cấp:
- * isChild: hiển thị ký hiệu nhánh '↳' thụt vào dưới Hạng mục lớn.
+ * Một hàng công việc trên màn hình Kho việc & Kế hoạch (thuần trình bày, không biết gì về kéo thả).
+ * isChild: thụt vào dưới dòng Hạng mục lớn.
+ * Mỗi hàng: loại · mã · tiêu đề ... cảnh báo (chấm + chữ) · ưu tiên · điểm · trạng thái · người làm.
  */
-export default function BacklogIssueRow({
-  item,
-  onSelect,
-  isDragging = false,
-  dragHandleProps = {},
-  isChild = false,
-}) {
+export default function BacklogIssueRow({ item, onSelect, isDragging = false, dragHandleProps = {}, isChild = false }) {
   const type = typeToken(item.typeCode, item.typeName);
   const prio = priorityToken(item.priority);
-  const status = statusToken(item.statusCategory);
   const isDone = item.statusCategory === 'DONE';
+  const flags = [
+    item.isBlocked && { key: 'b', color: C.danger, text: 'Bị chặn', title: 'Đang bị công việc khác cản trở' },
+    item.isOverdue && { key: 'o', color: '#D97706', text: 'Quá hạn', title: 'Đã quá hạn' },
+    item.completionPending && { key: 'p', color: '#D97706', text: 'Chờ duyệt', title: 'Tạm hoàn thành: đã báo xong, chờ Admin dự án xác nhận' },
+  ].filter(Boolean);
 
   return (
     <div
@@ -28,59 +29,19 @@ export default function BacklogIssueRow({
         display: 'flex',
         alignItems: 'center',
         gap: 10,
-        padding: '7px 12px',
-        backgroundColor: isDragging ? '#EFF6FF' : '#FFFFFF',
-        borderBottom: `1px solid ${SURFACE.border}`,
+        minHeight: 40,
+        padding: `4px 12px 4px ${isChild ? 40 : 14}px`,
+        backgroundColor: isDragging ? '#F4F5FB' : '#FFFFFF',
+        borderTop: `1px solid ${C.divider}`,
         cursor: 'pointer',
         fontSize: 13,
         opacity: isDragging ? 0.6 : 1,
       }}
     >
-      {/* Ký hiệu nhánh cây phân cấp con */}
-      {isChild && (
-        <span
-          style={{
-            flexShrink: 0,
-            color: '#8B5CF6',
-            fontSize: 14,
-            fontWeight: 700,
-            lineHeight: 1,
-            userSelect: 'none',
-          }}
-          title="Công việc thuộc Hạng mục lớn"
-        >
-          ↳
-        </span>
-      )}
+      <span title={type.label} aria-hidden="true" style={{ flexShrink: 0, width: 8, height: 8, borderRadius: 2, backgroundColor: item.typeColor || type.color }} />
 
-      {/* Loại công việc */}
-      <span
-        title={type.label}
-        style={{
-          flexShrink: 0,
-          width: 18,
-          height: 18,
-          borderRadius: 4,
-          backgroundColor: item.typeColor || type.color,
-          display: 'inline-block',
-        }}
-      />
+      <span style={{ flexShrink: 0, color: C.muted, fontSize: 12, minWidth: 64, textDecoration: isDone ? 'line-through' : 'none' }}>{item.code}</span>
 
-      {/* Mã */}
-      <span
-        style={{
-          flexShrink: 0,
-          fontWeight: 600,
-          color: SURFACE.textMuted,
-          fontSize: 12,
-          minWidth: 68,
-          textDecoration: isDone ? 'line-through' : 'none',
-        }}
-      >
-        {item.code}
-      </span>
-
-      {/* Tiêu đề */}
       <span
         style={{
           flex: 1,
@@ -88,138 +49,58 @@ export default function BacklogIssueRow({
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
-          color: SURFACE.text,
+          color: isDone ? C.muted : C.text,
           textDecoration: isDone ? 'line-through' : 'none',
         }}
       >
         {item.summary}
       </span>
 
-      {/* Nhãn Epic (Lozenge) nếu có */}
-      {(item.epicCode || item.parentCode) && (
-        <span
-          title={`Hạng mục lớn: ${item.epicSummary || item.parentSummary || ''}`}
-          style={{
-            flexShrink: 0,
-            padding: '1px 6px',
-            borderRadius: 3,
-            backgroundColor: '#F3F0FF',
-            color: '#6554C0',
-            fontSize: 10,
-            fontWeight: 700,
-            letterSpacing: 0.2,
-            border: '1px solid #DDD6FE',
-          }}
-        >
+      {!isChild && (item.epicCode || item.parentCode) && (
+        <span title={`Hạng mục lớn: ${item.epicSummary || item.parentSummary || ''}`} style={{ flexShrink: 0, fontSize: 12, color: C.muted }}>
           {item.epicCode || item.parentCode}
         </span>
       )}
 
-      {/* Cảnh báo */}
-      {item.isBlocked && (
-        <span
-          title="Đang bị công việc khác cản trở"
-          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 3, color: '#DE350B', fontSize: 11, fontWeight: 600 }}
-        >
-          <Lock size={12} /> Bị chặn
+      {flags.map((f) => (
+        <span key={f.key} title={f.title} style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: C.muted }}>
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: f.color }} /> {f.text}
         </span>
-      )}
-      {item.isOverdue && (
-        <span title="Đã quá hạn" style={{ flexShrink: 0, color: '#EA580C', display: 'inline-flex' }}>
-          <AlertTriangle size={13} />
-        </span>
-      )}
-      {item.completionPending && (
-        <span
-          title="Tạm hoàn thành – đã báo xong, chờ Admin dự án xác nhận"
-          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 3, color: '#B45309', fontSize: 11, fontWeight: 600 }}
-        >
-          <Hourglass size={12} /> Chờ duyệt HT
+      ))}
+
+      {item.priority && item.priority !== 'MEDIUM' && (
+        <span title={prio.label} style={{ flexShrink: 0, color: prio.color, fontSize: 14, lineHeight: 1 }}>
+          {priorityGlyph(item.priority)}
         </span>
       )}
 
-      {/* Độ ưu tiên */}
-      <span title={prio.label} style={{ flexShrink: 0, color: prio.color, fontSize: 15, lineHeight: 1 }}>
-        {priorityGlyph(item.priority)}
-      </span>
-
-      {/* Điểm */}
       {item.storyPoints != null && (
-        <span
-          title="Điểm ước lượng"
-          style={{
-            flexShrink: 0,
-            minWidth: 22,
-            textAlign: 'center',
-            padding: '1px 7px',
-            borderRadius: 999,
-            backgroundColor: SURFACE.track,
-            color: SURFACE.textMuted,
-            fontSize: 11,
-            fontWeight: 700,
-          }}
-        >
+        <span title="Điểm ước lượng" style={{ flexShrink: 0, minWidth: 28, textAlign: 'right', fontSize: 12, color: C.muted }}>
           {Number(item.storyPoints)}
         </span>
       )}
 
-      {/* Trạng thái */}
-      <span
-        style={{
-          flexShrink: 0,
-          padding: '2px 8px',
-          borderRadius: 4,
-          fontSize: 10,
-          fontWeight: 700,
-          letterSpacing: 0.3,
-          color: status.color,
-          backgroundColor: status.bg,
-          textTransform: 'uppercase',
-          maxWidth: 110,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {item.statusName || status.label}
+      <span style={{ flexShrink: 0, width: 110, display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: C.textSoft, overflow: 'hidden' }}>
+        <span style={{ width: 6, height: 6, borderRadius: '50%', background: STATUS_DOT[item.statusCategory] || C.idle, flexShrink: 0 }} />
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{getStatusDisplayName(item.statusName) || item.statusName}</span>
       </span>
 
-      {/* Người thực hiện */}
       <span style={{ flexShrink: 0, width: 24, height: 24 }}>
         {item.assigneeId ? (
           <span
             title={item.assigneeName || 'Đã phân công'}
             style={{
-              width: 24,
-              height: 24,
-              borderRadius: '50%',
+              width: 24, height: 24, borderRadius: '50%',
               backgroundColor: getAvatarColor(item.assigneeName || item.assigneeId),
-              color: '#FFFFFF',
-              fontSize: 10,
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              color: '#FFFFFF', fontSize: 10, fontWeight: 600,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
           >
             {getInitials(item.assigneeName || '?')}
           </span>
         ) : (
-          <span
-            title="Chưa phân công"
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: '50%',
-              border: `1px dashed ${SURFACE.borderStrong}`,
-              display: 'block',
-            }}
-          />
+          <span title="Chưa phân công" style={{ width: 24, height: 24, borderRadius: '50%', border: '1px dashed #C9CAD1', display: 'block', boxSizing: 'border-box' }} />
         )}
-      </span>
-
-      <span className="blg-actions" style={{ flexShrink: 0, color: SURFACE.textLight, display: 'flex' }}>
-        <MoreHorizontal size={15} />
       </span>
     </div>
   );
