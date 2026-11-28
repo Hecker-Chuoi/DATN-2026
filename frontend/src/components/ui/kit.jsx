@@ -54,12 +54,12 @@ export function PrimaryButton({ disabled, children, ...rest }) {
   );
 }
 
-export function SecondaryButton({ disabled, children, ...rest }) {
+export function SecondaryButton({ disabled, danger, children, ...rest }) {
   return (
     <button
       type="button"
       disabled={disabled}
-      style={{ ...buttonBase, padding: '0 12px', border: '1px solid #DCDCE1', background: '#FFFFFF', color: C.text, cursor: disabled ? 'not-allowed' : 'pointer' }}
+      style={{ ...buttonBase, padding: '0 12px', border: '1px solid #DCDCE1', background: '#FFFFFF', color: danger ? C.danger : C.text, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.55 : 1 }}
       {...rest}
     >
       {children}
