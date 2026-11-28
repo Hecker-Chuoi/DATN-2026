@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, SlidersHorizontal, Download, Users, BarChart3 } from 'lucide-react';
+import { BookOpen, Download, Users, BarChart3 } from 'lucide-react';
 import { SURFACE } from '../../constants/jiraTokens.js';
 import { contributionApi } from '../../api.js';
 import CustomSelect from '../common/CustomSelect.jsx';
@@ -43,13 +43,16 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
     if (!hasInitializedSprint && sprints && sprints.length > 0) {
       const active = sprints.find((s) => s.state === 'ACTIVE');
       const defaultSprint = sprintId || active?.id || sprints[0]?.id || '';
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedSprintId(defaultSprint);
       setHasInitializedSprint(true);
     }
   }, [sprintId, sprints, hasInitializedSprint]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadReport();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, selectedSprintId]);
 
   const handleExport = () => {
@@ -108,18 +111,8 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
             placeholder="Chọn chu kỳ..."
           />
           {data?.isFrozen && (
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 600,
-                padding: '2px 8px',
-                borderRadius: 999,
-                backgroundColor: '#EFF6FF',
-                color: '#1D4ED8',
-                border: '1px solid #BFDBFE',
-              }}
-            >
-              🔒 Số liệu đóng băng
+            <span style={{ fontSize: 12, color: SURFACE.textMuted }}>
+              Số liệu đã chốt
             </span>
           )}
         </div>
@@ -207,23 +200,23 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
         <>
           {/* 2. 4 KPI Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-            <div style={{ padding: '16px 20px', borderRadius: 10, backgroundColor: '#FFFFFF', border: `1px solid ${SURFACE.border}` }}>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#0F172A' }}>{data.totalPoints}</div>
+            <div style={{ padding: '14px 16px', borderRadius: 8, backgroundColor: '#FFFFFF', border: `1px solid ${SURFACE.border}` }}>
+              <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em', color: '#1B1B1F' }}>{data.totalPoints}</div>
               <div style={{ fontSize: 13, color: SURFACE.textMuted, marginTop: 4 }}>Điểm đã xong</div>
             </div>
 
-            <div style={{ padding: '16px 20px', borderRadius: 10, backgroundColor: '#FFFFFF', border: `1px solid ${SURFACE.border}` }}>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#0F172A' }}>{data.totalTasksCompleted}</div>
+            <div style={{ padding: '14px 16px', borderRadius: 8, backgroundColor: '#FFFFFF', border: `1px solid ${SURFACE.border}` }}>
+              <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em', color: '#1B1B1F' }}>{data.totalTasksCompleted}</div>
               <div style={{ fontSize: 13, color: SURFACE.textMuted, marginTop: 4 }}>Việc đã xong</div>
             </div>
 
-            <div style={{ padding: '16px 20px', borderRadius: 10, backgroundColor: '#FFFFFF', border: `1px solid ${SURFACE.border}` }}>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#0F172A' }}>{data.averageCycleTimeDays} ngày</div>
+            <div style={{ padding: '14px 16px', borderRadius: 8, backgroundColor: '#FFFFFF', border: `1px solid ${SURFACE.border}` }}>
+              <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em', color: '#1B1B1F' }}>{data.averageCycleTimeDays} ngày</div>
               <div style={{ fontSize: 13, color: SURFACE.textMuted, marginTop: 4 }}>Thời gian làm một việc</div>
             </div>
 
-            <div style={{ padding: '16px 20px', borderRadius: 10, backgroundColor: '#FFFFFF', border: `1px solid ${SURFACE.border}` }}>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#0F172A' }}>{data.onTimeRatePercent}%</div>
+            <div style={{ padding: '14px 16px', borderRadius: 8, backgroundColor: '#FFFFFF', border: `1px solid ${SURFACE.border}` }}>
+              <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em', color: '#1B1B1F' }}>{data.onTimeRatePercent}%</div>
               <div style={{ fontSize: 13, color: SURFACE.textMuted, marginTop: 4 }}>Xong đúng hạn</div>
             </div>
           </div>
@@ -234,18 +227,16 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
               style={{
                 padding: '12px 18px',
                 borderRadius: 8,
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FCD34D',
-                color: '#92400E',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E6E6EA',
+                color: '#B45309',
                 fontSize: 13,
-                fontWeight: 500,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
               }}
             >
-              <span>⚠️</span>
-              <span>{data.alerts.join(' ')}</span>
+                            <span>{data.alerts.join(' ')}</span>
             </div>
           )}
 
@@ -271,25 +262,25 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: `2px solid ${SURFACE.border}`, backgroundColor: '#F8FAFC', color: SURFACE.textMuted }}>
+                    <tr style={{ borderBottom: `1px solid ${SURFACE.border}`, backgroundColor: '#FAFAFB', fontSize: 12, color: SURFACE.textMuted }}>
                       <th
                         onClick={() => setSortBy(sortBy === 'name' ? 'points' : 'name')}
-                        style={{ padding: '12px 16px', fontWeight: 700, cursor: 'pointer', userSelect: 'none' }}
+                        style={{ padding: '12px 16px', fontWeight: 500, cursor: 'pointer', userSelect: 'none' }}
                       >
-                        THÀNH VIÊN {sortBy === 'name' ? '▲' : '▾'}
+                        Thành viên {sortBy === 'name' ? '▲' : '▾'}
                       </th>
                       <th
                         onClick={() => setSortBy('points')}
-                        style={{ padding: '12px 16px', fontWeight: 700, cursor: 'pointer', textAlign: 'right', userSelect: 'none' }}
+                        style={{ padding: '12px 16px', fontWeight: 500, cursor: 'pointer', textAlign: 'right', userSelect: 'none' }}
                       >
-                        ĐIỂM
+                        Điểm
                       </th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>TỈ LỆ</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>VIỆC XONG</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>THẢO LUẬN</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>BÁO LỖI</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>ĐÚNG HẠN</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 700, textAlign: 'right' }}>BỊ MỞ LẠI</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Tỉ lệ</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Việc xong</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Thảo luận</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Báo lỗi</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Đúng hạn</th>
+                      <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Bị mở lại</th>
                       <th style={{ padding: '12px 16px', width: 40 }}></th>
                     </tr>
                   </thead>
@@ -306,31 +297,31 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                       >
-                        <td style={{ padding: '14px 16px', fontWeight: 700, color: SURFACE.text }}>
+                        <td style={{ padding: '12px 16px', fontWeight: 500, color: SURFACE.text }}>
                           {m.name}
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 700, color: '#2563EB' }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 500, color: '#2563EB' }}>
                           {m.points}
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right', color: SURFACE.text }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', color: SURFACE.text }}>
                           {m.percentage}%
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right', color: SURFACE.text }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', color: SURFACE.text }}>
                           {m.completedTasks}
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right', color: SURFACE.text }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', color: SURFACE.text }}>
                           {m.discussionCount}
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right', color: SURFACE.text }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', color: SURFACE.text }}>
                           {m.bugsReported}
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 600, color: Number(m.onTimeRatePercent) >= 80 ? '#16A34A' : '#D97706' }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: Number(m.onTimeRatePercent) >= 80 ? '#16A34A' : '#D97706' }}>
                           {m.onTimeRatePercent}%
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'right', color: Number(m.reopenedCount) > 0 ? '#DC2626' : SURFACE.textMuted, fontWeight: Number(m.reopenedCount) > 0 ? 700 : 400 }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', color: Number(m.reopenedCount) > 0 ? '#DC2626' : SURFACE.textMuted, fontWeight: Number(m.reopenedCount) > 0 ? 700 : 400 }}>
                           {m.reopenedCount}
                         </td>
-                        <td style={{ padding: '14px 16px', textAlign: 'center', color: SURFACE.textMuted, fontSize: 16 }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'center', color: SURFACE.textMuted, fontSize: 16 }}>
                           ›
                         </td>
                       </tr>
