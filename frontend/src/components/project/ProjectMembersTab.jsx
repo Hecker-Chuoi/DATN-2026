@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import {
-  Users,
   UserPlus,
   Shield,
   Trash2,
@@ -9,7 +8,6 @@ import {
   X,
   AlertCircle,
   Sparkles,
-  Info,
   ChevronDown,
   ChevronUp,
   Mail,
@@ -25,11 +23,6 @@ import PendingInvitations from '../common/PendingInvitations.jsx';
 import CustomSelect from '../common/CustomSelect.jsx';
 import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
 
-const ROLE_COLORS = {
-  ADMINISTRATOR: { bg: '#FAF5FF', text: '#7E22CE', border: '#E9D5FF' },
-  MEMBER: { bg: '#F4F5FB', text: '#1D4ED8', border: '#BFDBFE' },
-  VIEWER: { bg: '#FAFAFB', text: '#3C3F45', border: '#E6E6EA' },
-};
 
 const PERMISSION_DEFINITIONS = [
   {
@@ -292,6 +285,8 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
     }
   };
 
+  const [confirmRemove, setConfirmRemove] = useState(null);
+
   const handleRoleChange = async (userId, newRoleId) => {
     try {
       await projectApi.updateMemberRole(projectId, userId, newRoleId);
@@ -302,19 +297,16 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
     }
   };
 
-  const handleRemoveMember = async (userId, memberName) => {
+  const handleRemoveMember = async (userId) => {
     if (userId === project?.leadUserId) {
       toast.error('Không thể xóa Trưởng dự án khỏi dự án');
-      return;
-    }
-
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa thành viên "${memberName || 'này'}" khỏi dự án?`)) {
       return;
     }
 
     try {
       await projectApi.removeMember(projectId, userId);
       toast.success('Đã xóa thành viên khỏi dự án');
+      setConfirmRemove(null);
       fetchMembersAndRoles();
       if (onMembersUpdated) onMembersUpdated();
     } catch (err) {
@@ -430,13 +422,12 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
           style={{
             display: 'grid',
             gridTemplateColumns: '2fr 1.5fr 1.5fr 80px',
-            padding: '12px 18px',
+            padding: '8px 18px',
             backgroundColor: '#FAFAFB',
             borderBottom: '1px solid #E6E6EA',
             fontSize: 12,
-            fontWeight: 600,
-            color: '#3C3F45',
-            letterSpacing: '0.05em',
+            fontWeight: 400,
+            color: '#6B6F76',
           }}
         >
           <span>Thành viên</span>
@@ -457,11 +448,10 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {filteredMembers.map((m) => {
               const isLead = m.userId === project?.leadUserId;
-              const roleStyle = ROLE_COLORS[m.roleName] || ROLE_COLORS.MEMBER;
-
+              
               return (
+                <Fragment key={m.id || m.userId}>
                 <div
-                  key={m.id || m.userId}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '2fr 1.5fr 1.5fr 80px',
@@ -479,8 +469,8 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         width: 32,
                         height: 32,
                         borderRadius: '50%',
-                        backgroundColor: '#F4F5FB',
-                        color: '#2563EB',
+                        backgroundColor: '#E8E9EE',
+                        color: '#3C3F45',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -495,18 +485,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                       <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span>{m.fullName || m.username || 'Thành viên'}</span>
                         {isLead && (
-                          <span
-                            style={{
-                              padding: '1px 6px',
-                              borderRadius: 4,
-                              fontSize: 10,
-                              fontWeight: 600,
-                              backgroundColor: '#FEF3C7',
-                              color: '#B45309',
-                            }}
-                          >
-                            TRƯỞNG DỰ ÁN
-                          </span>
+                          <span style={{ fontSize: 12, fontWeight: 400, color: '#6B6F76' }}>Trưởng dự án</span>
                         )}
                       </div>
                       <div style={{ fontSize: 11, color: '#6B6F76' }}>@{m.username || 'user'}</div>
@@ -531,20 +510,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         width={130}
                       />
                     ) : (
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          padding: '3px 9px',
-                          borderRadius: 12,
-                          fontSize: 12,
-                          fontWeight: 600,
-                          backgroundColor: roleStyle.bg,
-                          color: roleStyle.text,
-                          border: `1px solid ${roleStyle.border}`,
-                        }}
-                      >
-                        {m.roleName}
-                      </span>
+                      <span style={{ fontSize: 12, color: '#6B6F76' }}>{m.roleName}</span>
                     )}
                   </div>
 
@@ -552,7 +518,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                   <div style={{ textAlign: 'right' }}>
                     {isAdmin && !isLead && (
                       <button
-                        onClick={() => handleRemoveMember(m.userId, m.fullName || m.username)}
+                        onClick={() => setConfirmRemove({ userId: m.userId, name: m.fullName || m.username || 'thành viên này' })}
                         title="Xóa thành viên"
                         style={{
                           background: 'none',
@@ -580,6 +546,14 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                     )}
                   </div>
                 </div>
+                {confirmRemove?.userId === m.userId && (
+                  <div style={{ padding: '10px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, background: '#FDF6F5', borderBottom: '1px solid #ECECEF' }}>
+                    <span style={{ flex: '1 1 260px', fontSize: 13, color: '#3C3F45' }}>Xóa {confirmRemove.name} khỏi dự án?</span>
+                    <button type="button" onClick={() => setConfirmRemove(null)} style={{ height: 32, padding: '0 12px', border: '1px solid #E6E6EA', borderRadius: 6, background: '#FFFFFF', color: '#1B1B1F', font: '500 13px Inter,system-ui,sans-serif', cursor: 'pointer' }}>Huỷ</button>
+                    <button type="button" onClick={() => handleRemoveMember(m.userId)} style={{ height: 32, padding: '0 12px', border: '1px solid #B42318', borderRadius: 6, background: '#B42318', color: '#FFFFFF', font: '500 13px Inter,system-ui,sans-serif', cursor: 'pointer' }}>Xóa</button>
+                  </div>
+                )}
+                </Fragment>
               );
             })}
           </div>
