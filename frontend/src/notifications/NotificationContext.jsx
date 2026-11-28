@@ -127,8 +127,8 @@ export function NotificationProvider({ children }) {
           toast(plainTitle(n.title), {
             id: `notif-${n.id}`,
             duration: 6000,
-            icon: urgent ? '⛔' : '📌',
-            style: { borderLeft: `4px solid ${urgent ? SEVERITY_META.URGENT.color : ACTION_COLOR.color}`, fontSize: 13 },
+            icon: null,
+            style: { borderLeft: `3px solid ${urgent ? SEVERITY_META.URGENT.color : ACTION_COLOR.color}`, fontSize: 13 },
           });
         }
         break;

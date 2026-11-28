@@ -2272,13 +2272,13 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             >
                               {t.requiresApproval ? (
                                 <>
-                                  <div>{t.name} (➔ Tạm hoàn thành)</div>
+                                  <div>{t.name} (→ Tạm hoàn thành)</div>
                                   <div style={{ fontSize: 11, fontWeight: 500, color: '#B45309', marginTop: 2 }}>
                                     Gửi yêu cầu – chờ Admin dự án xác nhận
                                   </div>
                                 </>
                               ) : (
-                                <>{t.name} (➔ {getStatusDisplayName(t.toStatusName)})</>
+                                <>{t.name} (→ {getStatusDisplayName(t.toStatusName)})</>
                               )}
                             </div>
                           );

@@ -341,7 +341,7 @@ export default function StoryPointsHelpTooltip({
               lineHeight: 1.35,
             }}
           >
-            💡 <strong>Mẹo:</strong> Giúp đo lường <strong>tốc độ hoàn thành</strong> của đội ngũ qua từng chu kỳ làm việc.
+            <strong>Mẹo:</strong> Giúp đo lường <strong>tốc độ hoàn thành</strong> của đội ngũ qua từng chu kỳ làm việc.
           </div>
         </div>
       )}

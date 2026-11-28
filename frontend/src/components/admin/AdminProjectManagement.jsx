@@ -322,7 +322,7 @@ export default function AdminProjectManagement() {
           bgColor="#fffbeb"
           borderColor="#fde68a"
           highlight
-          badgeText="🌟 Nổi bật"
+          badgeText="Nổi bật"
           onClick={() => setTemplateFilter(templateFilter === 'TEMPLATE_ONLY' ? 'ALL' : 'TEMPLATE_ONLY')}
           active={templateFilter === 'TEMPLATE_ONLY'}
         />

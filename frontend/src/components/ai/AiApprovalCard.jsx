@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { ShieldCheck } from 'lucide-react';
 
 const STATUS_LABEL = {
-  APPROVED: '✓ Đã duyệt và thực hiện',
+  APPROVED: 'Đã duyệt và thực hiện',
   REJECTED: 'Đã bỏ qua',
   EXPIRED: 'Đã bỏ qua (bạn gửi tin khác)',
 };

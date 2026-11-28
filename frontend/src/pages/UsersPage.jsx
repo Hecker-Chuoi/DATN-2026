@@ -213,7 +213,7 @@ export default function UsersPage({ currentUser, onLogout }) {
       {/* ── Error ── */}
       {error && (
         <div className="alert alert-error" style={{ marginBottom: '1rem' }}>
-          <span>⚠</span> {error}
+          {error}
         </div>
       )}
 
@@ -241,7 +241,7 @@ export default function UsersPage({ currentUser, onLogout }) {
           </div>
         ) : !error && filtered.length === 0 ? (
           <div className="state-box">
-            <div className="icon">🔍</div>
+            
             <p>{search ? 'Không tìm thấy người dùng phù hợp.' : 'Chưa có người dùng nào.'}</p>
           </div>
         ) : (

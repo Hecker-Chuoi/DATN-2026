@@ -822,7 +822,7 @@ function SelectedTemplateBanner({ template, customizations, onPreview, onChange 
                 border: '1px solid #BFDBFE',
               }}
             >
-              ✨ Đã tùy chỉnh ({customCount})
+              Đã tùy chỉnh ({customCount})
             </span>
           )}
         </div>
