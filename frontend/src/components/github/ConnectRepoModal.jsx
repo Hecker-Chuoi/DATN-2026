@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { X, Search, Lock, Loader2, GitBranch, ArrowLeft, Check } from 'lucide-react';
+import { X, Search, Lock, GitBranch, ArrowLeft, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { githubIntegrationApi } from '../../api.js';
+import { Spinner } from '../ui/kit.jsx';
 
 const C = {
   accent: '#2563EB',
@@ -346,7 +347,7 @@ function BranchStep({ projectId, repo, branchOnly, currentBranch, submitting, on
           disabled={!selected || loading || !!error || submitting || unchanged}
           style={{ ...smallButton(true), opacity: !selected || loading || error || unchanged ? 0.5 : 1, display: 'inline-flex', alignItems: 'center', gap: 6 }}
         >
-          {submitting && <Loader2 size={14} className="animate-spin" />}
+          {submitting && <Spinner />}
           {branchOnly ? 'Lưu' : 'Kết nối'}
         </button>
       </div>
@@ -453,7 +454,7 @@ function Tag({ children }) {
 function Loading() {
   return (
     <div style={{ padding: '28px 10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 13, color: C.muted }}>
-      <Loader2 size={14} className="animate-spin" />
+      <Spinner />
       Đang tải…
     </div>
   );
