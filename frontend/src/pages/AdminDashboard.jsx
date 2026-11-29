@@ -2,18 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { userApi, authApi, adminTokenStore } from '../api';
 import toast from 'react-hot-toast';
-import {
-  Users, ShieldCheck, Search, RefreshCw, LogOut, UserCheck,
-  Shield, Edit3, X, Check, Server, KeyRound, AlertCircle, LayoutDashboard,
-  FolderKanban, Sparkles, Key, Trash2, UserPlus
-} from 'lucide-react';
+import { Users, ShieldCheck, Search, RefreshCw, LogOut, Edit3, Server, KeyRound, AlertCircle, FolderKanban, Key, Trash2, UserPlus } from 'lucide-react';
 import AdminProjectManagement from '../components/admin/AdminProjectManagement.jsx';
 import ConfirmModal from '../components/modals/ConfirmModal.jsx';
+import ModalShell, { ModalFooter, Field } from '../components/ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../components/ui/kit.jsx';
 import CustomSelect from '../components/common/CustomSelect.jsx';
-import { useModalBackdrop } from '../hooks/useModalBackdrop.js';
 
 export default function AdminDashboard({ onLogout }) {
-  const { handleBackdropClick } = useModalBackdrop();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('projects'); // 'projects' | 'users'
   const [currentUser, setCurrentUser] = useState(null);
@@ -737,202 +733,99 @@ export default function AdminDashboard({ onLogout }) {
         </div>
       </main>
 
-      {/* UPDATE ROLE MODAL */}
+      {/* Phân quyền người dùng */}
       {selectedUser && (
-        <div className="modal-overlay" {...handleBackdropClick(() => setSelectedUser(null))}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Shield color="#2563EB" size={22} />
-                <h3 className="modal-title">Phân Quyền Người Dùng</h3>
-              </div>
-              <button className="close-btn" onClick={() => setSelectedUser(null)}>
-                <X size={20} />
-              </button>
-            </div>
-
-            <div style={{ fontSize: 14, color: '#6B6F76', marginBottom: 12 }}>
-              Đang chỉnh sửa quyền hạn cho tài khoản: <strong style={{ color: '#1B1B1F' }}>{selectedUser.username}</strong>
-            </div>
-
-            {modalError && (
-              <div style={{ background: '#FDF6F5', color: '#B42318', padding: 10, borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
-                {modalError}
-              </div>
-            )}
-
-            {modalSuccess && (
-              <div style={{ background: '#F4F4F7', color: '#2E9E5B', padding: 10, borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
-                {modalSuccess}
-              </div>
-            )}
-
-            <div className="role-checkbox-group">
-              {availableRoles.map((role) => {
-                const isSelected = selectedRoles.includes(role);
-                return (
-                  <div
-                    key={role}
-                    className={`role-option ${isSelected ? 'selected' : ''}`}
-                    onClick={() => handleToggleRole(role)}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => { }} // Handled by div click
-                      style={{ cursor: 'pointer', width: 18, height: 18 }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: 14 }}>
-                        {role === 'ADMIN' ? 'Quản trị viên' : role === 'MANAGER' ? 'Quản lý' : 'Thành viên'}
-                      </div>
-                      <div style={{ fontSize: 12, color: '#6B6F76' }}>
-                        {role === 'ADMIN' && 'Quyền quản trị cao nhất hệ thống'}
-                        {role === 'USER' && 'Quyền người dùng tiêu chuẩn'}
-                        {role === 'MANAGER' && 'Quyền quản lý danh mục và tài nguyên'}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <button
-                className="action-btn"
-                onClick={() => setSelectedUser(null)}
-                disabled={updatingRole}
-              >
-                Hủy bỏ
-              </button>
-
-              <button
-                className="btn-primary"
-                style={{ padding: '0 20px', height: 40, fontSize: 14 }}
-                onClick={handleSaveRoles}
-                disabled={updatingRole}
-              >
-                {updatingRole ? 'Đang lưu...' : 'Lưu Thay Đổi'}
-              </button>
-            </div>
+        <ModalShell
+          title="Phân quyền người dùng"
+          onClose={() => setSelectedUser(null)}
+          busy={updatingRole}
+          footer={
+            <ModalFooter start={selectedUser.username}>
+              <SecondaryButton onClick={() => setSelectedUser(null)} disabled={updatingRole}>Hủy bỏ</SecondaryButton>
+              <PrimaryButton onClick={handleSaveRoles} disabled={updatingRole}>
+                {updatingRole ? 'Đang lưu…' : 'Lưu thay đổi'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
+        >
+          {modalError && <div role="alert" style={{ fontSize: 12, color: '#B42318', marginBottom: 10 }}>{modalError}</div>}
+          {modalSuccess && <div role="status" style={{ fontSize: 12, color: '#2E9E5B', marginBottom: 10 }}>{modalSuccess}</div>}
+          <div role="group" aria-label="Vai trò" style={{ border: '1px solid #E6E6EA', borderRadius: 8 }}>
+            {availableRoles.map((role, i) => {
+              const isSelected = selectedRoles.includes(role);
+              return (
+                <label
+                  key={role}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '6px 12px', borderTop: i === 0 ? 0 : '1px solid #ECECEF', cursor: 'pointer', background: isSelected ? '#F4F5FB' : '#FFFFFF' }}
+                >
+                  <input type="checkbox" checked={isSelected} onChange={() => handleToggleRole(role)} style={{ accentColor: '#2563EB', width: 14, height: 14 }} />
+                  <span style={{ flex: 1 }}>
+                    <span style={{ display: 'block', fontSize: 13, color: '#1B1B1F' }}>
+                      {role === 'ADMIN' ? 'Quản trị viên' : role === 'MANAGER' ? 'Quản lý' : 'Thành viên'}
+                    </span>
+                    <span style={{ display: 'block', fontSize: 12, color: '#6B6F76' }}>
+                      {role === 'ADMIN' && 'Quyền quản trị cao nhất hệ thống'}
+                      {role === 'USER' && 'Quyền người dùng tiêu chuẩn'}
+                      {role === 'MANAGER' && 'Quyền quản lý danh mục và tài nguyên'}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
           </div>
-        </div>
+        </ModalShell>
       )}
 
-      {/* ADD USER MODAL */}
+      {/* Thêm người dùng */}
       {showCreateModal && (
-        <div className="modal-overlay" {...handleBackdropClick(() => setShowCreateModal(false))}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <UserPlus color="#B45309" size={22} />
-                <h3 className="modal-title">Thêm Người Dùng Mới</h3>
-              </div>
-              <button className="close-btn" onClick={() => setShowCreateModal(false)}>
-                <X size={20} />
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>Tên đăng nhập</label>
-                <input
-                  type="text"
-                  placeholder="Nhập tên tài khoản..."
-                  value={createUsername}
-                  onChange={(e) => setCreateUsername(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #DCDCE1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
-                  disabled={creatingUser}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>Mật Khẩu</label>
-                <input
-                  type="password"
-                  placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)..."
-                  value={createPassword}
-                  onChange={(e) => setCreatePassword(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #DCDCE1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
-                  disabled={creatingUser}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <button
-                className="action-btn"
+        <ModalShell
+          title="Thêm người dùng mới"
+          onClose={() => setShowCreateModal(false)}
+          busy={creatingUser}
+          footer={
+            <ModalFooter>
+              <SecondaryButton
                 onClick={() => { setShowCreateModal(false); setCreateUsername(''); setCreatePassword(''); }}
                 disabled={creatingUser}
               >
                 Hủy bỏ
-              </button>
-
-              <button
-                className="btn-primary"
-                style={{ padding: '0 20px', height: 40, fontSize: 14, background: 'var(--accent, #B45309)', border: 'none', color: '#fff', cursor: 'pointer', borderRadius: 8, fontWeight: 600 }}
-                onClick={handleCreateUser}
-                disabled={creatingUser}
-              >
-                {creatingUser ? 'Đang tạo...' : 'Tạo Tài Khoản'}
-              </button>
-            </div>
+              </SecondaryButton>
+              <PrimaryButton onClick={handleCreateUser} disabled={creatingUser}>
+                {creatingUser ? 'Đang tạo…' : 'Tạo tài khoản'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <Field label="Tên đăng nhập" htmlFor="au-username">
+              <input id="au-username" className="ms-in" type="text" data-autofocus placeholder="Tên tài khoản" value={createUsername} onChange={(e) => setCreateUsername(e.target.value)} disabled={creatingUser} />
+            </Field>
+            <Field label="Mật khẩu" htmlFor="au-password" hint="Tối thiểu 6 ký tự">
+              <input id="au-password" className="ms-in" type="password" autoComplete="new-password" value={createPassword} onChange={(e) => setCreatePassword(e.target.value)} disabled={creatingUser} />
+            </Field>
           </div>
-        </div>
+        </ModalShell>
       )}
 
-      {/* RESET PASSWORD MODAL */}
+      {/* Đặt lại mật khẩu */}
       {resetUser && (
-        <div className="modal-overlay" {...handleBackdropClick(() => setResetUser(null))}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Key color="#2563EB" size={22} />
-                <h3 className="modal-title">Đặt Lại Mật Khẩu</h3>
-              </div>
-              <button className="close-btn" onClick={() => setResetUser(null)}>
-                <X size={20} />
-              </button>
-            </div>
-
-            <div style={{ fontSize: 14, color: '#6B6F76', marginBottom: 16 }}>
-              Nhập mật khẩu mới cho tài khoản: <strong style={{ color: '#1B1B1F' }}>{resetUser.username}</strong>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>Mật Khẩu Mới</label>
-                <input
-                  type="password"
-                  placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)..."
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', border: '1px solid #DCDCE1', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' }}
-                  disabled={resettingPassword}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <button
-                className="action-btn"
-                onClick={() => { setResetUser(null); setNewPassword(''); }}
-                disabled={resettingPassword}
-              >
-                Hủy bỏ
-              </button>
-
-              <button
-                className="btn-primary"
-                style={{ padding: '0 20px', height: 40, fontSize: 14, background: '#2563EB', border: 'none', color: '#fff', cursor: 'pointer', borderRadius: 8, fontWeight: 600 }}
-                onClick={handleResetPassword}
-                disabled={resettingPassword}
-              >
-                {resettingPassword ? 'Đang cập nhật...' : 'Cập Nhật Mật Khẩu'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ModalShell
+          title="Đặt lại mật khẩu"
+          onClose={() => setResetUser(null)}
+          busy={resettingPassword}
+          footer={
+            <ModalFooter start={resetUser.username}>
+              <SecondaryButton onClick={() => { setResetUser(null); setNewPassword(''); }} disabled={resettingPassword}>Hủy bỏ</SecondaryButton>
+              <PrimaryButton onClick={handleResetPassword} disabled={resettingPassword}>
+                {resettingPassword ? 'Đang cập nhật…' : 'Cập nhật mật khẩu'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
+        >
+          <Field label="Mật khẩu mới" htmlFor="au-newpass" hint="Tối thiểu 6 ký tự">
+            <input id="au-newpass" className="ms-in" type="password" autoComplete="new-password" data-autofocus value={newPassword} onChange={(e) => setNewPassword(e.target.value)} disabled={resettingPassword} />
+          </Field>
+        </ModalShell>
       )}
 
       {/* CONFIRMATION DIALOG */}
