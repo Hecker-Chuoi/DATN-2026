@@ -3,25 +3,20 @@ import {
   GitBranch,
   ArrowRight,
   Plus,
-  Trash2,
   Shield,
   Layers,
   CheckCircle2,
   AlertCircle,
   Clock,
   Sparkles,
-  Info,
   Sliders,
   Check,
   FileCheck,
-  Edit2,
   Zap,
   CheckSquare,
   GitCommit,
   Bookmark,
   AlertTriangle,
-  RotateCcw,
-  Palette,
   HelpCircle,
   Calendar,
   TrendingUp,
@@ -604,803 +599,137 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
         />
       </div>
 
-      {/* ─── TAB 1: Visual FSM Diagram & Transitions Table ─── */}
+      {/* ─── Tab Quy trình & Trạng thái ─── */}
       {activeSubTab === 'diagram' && (
-        <div
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: 10,
-            border: '1px solid #E6E6EA',
-            padding: '20px',
-            boxShadow: 'none',
-          }}
-        >
-          {/* Header with Title & Action Buttons (matching Tab 2 layout) */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              justifyContent: 'space-between',
-              marginBottom: 20,
-              gap: 16,
-              flexWrap: 'wrap',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <GitBranch size={18} color="#2563EB" />
-                <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
-                  {workflowDetail?.name || 'Sơ đồ Quy trình & Quản lý Trạng thái'}
-                </h3>
-                {workflowDetail?.isDefault && (
-                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Mặc định</span>
-                )}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 500, color: '#1B1B1F' }}>
+                {workflowDetail?.name || 'Quy trình làm việc'}
+                {workflowDetail?.isDefault && <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 400, color: '#6B6F76' }}>Mặc định</span>}
               </div>
-              <p style={{ fontSize: 13, color: '#6B6F76', marginTop: 6, marginBottom: 0, maxWidth: 720, lineHeight: 1.5 }}>
-                {workflowDetail?.description || 'Quy trình kiểm soát vòng đời và các bước chuyển trạng thái cho công việc trong dự án.'}
+              <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6B6F76', lineHeight: 1.5 }}>
+                {workflowDetail?.description || 'Kiểm soát vòng đời và các bước chuyển trạng thái của công việc trong dự án.'}
               </p>
             </div>
-
             {isAdmin && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={() => handleOpenCreateStatus()}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '8px 14px',
-                    borderRadius: 8,
-                    backgroundColor: '#FFFFFF',
-                    color: '#1B1B1F',
-                    border: '1px solid #DCDCE1',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F4F4F7')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
-                >
-                  <Plus size={15} color="#2563EB" />
-                  <span>Thêm Trạng Thái</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleOpenCreateTransition()}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '8px 16px',
-                    borderRadius: 8,
-                    backgroundColor: '#2563EB',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    boxShadow: 'none',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
-                >
-                  <Plus size={15} />
-                  <span>Thêm Bước Chuyển</span>
-                </button>
-              </div>
+              <>
+                <SecondaryButton onClick={() => handleOpenCreateStatus()}>
+                  <Plus size={14} color="#6B6F76" aria-hidden="true" /> Thêm trạng thái
+                </SecondaryButton>
+                <PrimaryButton onClick={() => handleOpenCreateTransition()}>
+                  <Plus size={14} aria-hidden="true" /> Thêm bước chuyển
+                </PrimaryButton>
+              </>
             )}
           </div>
 
-          {/* Visual FSM Lanes */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-              gap: 16,
-              marginBottom: 24,
-              width: '100%',
-            }}
-          >
-            {/* TODO Lane */}
-            <div
-              style={{
-                backgroundColor: '#FAFAFB',
-                borderRadius: 10,
-                border: '1px solid #E6E6EA',
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                minWidth: 0,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 12 }}>
-                <Clock size={15} color="#6B6F76" />
-                <span>1. CẦN LÀM</span>
-                <span style={{ fontSize: 11, backgroundColor: '#E6E6EA', padding: '1px 6px', borderRadius: 10, marginLeft: 'auto' }}>
-                  {todoStatuses.length}
-                </span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minWidth: 0 }}>
-                {todoStatuses.map((st) => {
-                  const canDelete = todoStatuses.length > 1;
-                  return (
-                    <div
-                      key={st.id}
-                      style={{
-                        padding: '10px 12px',
-                        backgroundColor: '#FFFFFF',
-                        borderRadius: 8,
-                        border: '1px solid #DCDCE1',
-                        borderLeft: `4px solid ${st.colorHex || '#6B6F76'}`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        minWidth: 0,
-                      }}
-                    >
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div
-                          style={{ fontWeight: 600, fontSize: 13, color: '#1B1B1F', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                          title={st.name}
-                        >
-                          {st.name}
-                        </div>
-                        <div
-                          style={{ fontSize: 11, color: '#6B6F76', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                          title={st.description || 'Trạng thái khởi tạo'}
-                        >
-                          {st.description || 'Trạng thái khởi tạo'}
-                        </div>
-                      </div>
-                      {isAdmin && (
-                        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditStatus(st)}
-                            title="Chỉnh sửa trạng thái"
-                            style={{
-                              border: 'none',
-                              background: 'transparent',
-                              cursor: 'pointer',
-                              padding: 4,
-                              borderRadius: 4,
-                              color: '#6B6F76',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F0F0F3'; e.currentTarget.style.color = '#2563EB'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#6B6F76'; }}
-                          >
-                            <Edit2 size={13} />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!canDelete}
-                            onClick={() => canDelete && handleDeleteStatus(st)}
-                            title={canDelete ? "Xóa trạng thái" : "Không thể xóa (Cần giữ tối thiểu 1 trạng thái cho danh mục này)"}
-                            style={{
-                              border: 'none',
-                              background: 'transparent',
-                              cursor: canDelete ? 'pointer' : 'not-allowed',
-                              padding: 4,
-                              borderRadius: 4,
-                              color: canDelete ? '#6B6F76' : '#DCDCE1',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                            onMouseEnter={(e) => {
-                              if (canDelete) {
-                                e.currentTarget.style.backgroundColor = '#FDF6F5';
-                                e.currentTarget.style.color = '#B42318';
-                              }
-                            }}
-                            onMouseLeave={(e) => {
-                              if (canDelete) {
-                                e.currentTarget.style.backgroundColor = 'transparent';
-                                e.currentTarget.style.color = '#6B6F76';
-                              }
-                            }}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenCreateStatus('TODO')}
-                  style={{
-                    marginTop: 10,
-                    padding: '8px',
-                    borderRadius: 8,
-                    border: '1px dashed #DCDCE1',
-                    backgroundColor: 'transparent',
-                    color: '#6B6F76',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 6,
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#F0F0F3';
-                    e.currentTarget.style.borderColor = '#6B6F76';
-                    e.currentTarget.style.color = '#1B1B1F';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.borderColor = '#DCDCE1';
-                    e.currentTarget.style.color = '#6B6F76';
-                  }}
-                >
-                  <Plus size={14} />
-                  <span>Thêm trạng thái</span>
-                </button>
-              )}
-            </div>
-
-            {/* IN PROGRESS Lane */}
-            <div
-              style={{
-                backgroundColor: '#F4F4F7',
-                borderRadius: 10,
-                border: '1px solid #DCDCE1',
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                minWidth: 0,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#2563EB', marginBottom: 12 }}>
-                <Sparkles size={15} color="#2563EB" />
-                <span>2. ĐANG XỬ LÝ</span>
-                <span style={{ fontSize: 11, backgroundColor: '#F4F4F7', padding: '1px 6px', borderRadius: 10, marginLeft: 'auto' }}>
-                  {inProgressStatuses.length}
-                </span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minWidth: 0 }}>
-                {inProgressStatuses.map((st) => {
-                  const canDelete = inProgressStatuses.length > 1;
-                  return (
-                    <div
-                      key={st.id}
-                      style={{
-                        padding: '10px 12px',
-                        backgroundColor: '#FFFFFF',
-                        borderRadius: 8,
-                        border: '1px solid #DCDCE1',
-                        borderLeft: `4px solid ${st.colorHex || '#3B82F6'}`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        minWidth: 0,
-                      }}
-                    >
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div
-                          style={{ fontWeight: 600, fontSize: 13, color: '#1B1B1F', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                          title={st.name}
-                        >
-                          {st.name}
-                        </div>
-                        <div
-                          style={{ fontSize: 11, color: '#6B6F76', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                          title={st.description || 'Đang thực hiện'}
-                        >
-                          {st.description || 'Đang thực hiện'}
-                        </div>
-                      </div>
-                      {isAdmin && (
-                        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditStatus(st)}
-                            title="Chỉnh sửa trạng thái"
-                            style={{
-                              border: 'none',
-                              background: 'transparent',
-                              cursor: 'pointer',
-                              padding: 4,
-                              borderRadius: 4,
-                              color: '#6B6F76',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F4F4F7'; e.currentTarget.style.color = '#2563EB'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#6B6F76'; }}
-                          >
-                            <Edit2 size={13} />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!canDelete}
-                            onClick={() => canDelete && handleDeleteStatus(st)}
-                            title={canDelete ? "Xóa trạng thái" : "Không thể xóa (Cần giữ tối thiểu 1 trạng thái cho danh mục này)"}
-                            style={{
-                              border: 'none',
-                              background: 'transparent',
-                              cursor: canDelete ? 'pointer' : 'not-allowed',
-                              padding: 4,
-                              borderRadius: 4,
-                              color: canDelete ? '#6B6F76' : '#DCDCE1',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                            onMouseEnter={(e) => {
-                              if (canDelete) {
-                                e.currentTarget.style.backgroundColor = '#FDF6F5';
-                                e.currentTarget.style.color = '#B42318';
-                              }
-                            }}
-                            onMouseLeave={(e) => {
-                              if (canDelete) {
-                                e.currentTarget.style.backgroundColor = 'transparent';
-                                e.currentTarget.style.color = '#6B6F76';
-                              }
-                            }}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenCreateStatus('IN_PROGRESS')}
-                  style={{
-                    marginTop: 10,
-                    padding: '8px',
-                    borderRadius: 8,
-                    border: '1px dashed #DCDCE1',
-                    backgroundColor: 'transparent',
-                    color: '#2563EB',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 6,
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#F4F4F7';
-                    e.currentTarget.style.borderColor = '#3B82F6';
-                    e.currentTarget.style.color = '#2563EB';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.borderColor = '#DCDCE1';
-                    e.currentTarget.style.color = '#2563EB';
-                  }}
-                >
-                  <Plus size={14} />
-                  <span>Thêm trạng thái</span>
-                </button>
-              )}
-            </div>
-
-            {/* DONE Lane */}
-            <div
-              style={{
-                backgroundColor: '#F4F4F7',
-                borderRadius: 10,
-                border: '1px solid #DCDCE1',
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                minWidth: 0,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 12 }}>
-                <CheckCircle2 size={15} color="#16A34A" />
-                <span>3. HOÀN THÀNH</span>
-                <span style={{ fontSize: 11, backgroundColor: '#F4F4F7', padding: '1px 6px', borderRadius: 10, marginLeft: 'auto' }}>
-                  {doneStatuses.length}
-                </span>
-              </div>
-              <div
-                style={{
-                  fontSize: 11,
-                  lineHeight: 1.45,
-                  color: '#3C3F45',
-                  backgroundColor: '#F4F4F7',
-                  border: '1px solid #DCDCE1',
-                  borderRadius: 6,
-                  padding: '6px 8px',
-                  marginBottom: 10,
-                }}
-              >
-                Chỉ <strong>Admin dự án</strong> mới xác nhận Hoàn thành. Thành viên chuyển công việc vào đây sẽ tạo
-                yêu cầu <strong>Tạm hoàn thành</strong>, chờ Admin duyệt (điểm đóng góp chỉ ghi khi được xác nhận).
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minWidth: 0 }}>
-                {doneStatuses.map((st) => {
-                  const canDelete = doneStatuses.length > 1;
-                  return (
-                    <div
-                      key={st.id}
-                      style={{
-                        padding: '10px 12px',
-                        backgroundColor: '#FFFFFF',
-                        borderRadius: 8,
-                        border: '1px solid #DCDCE1',
-                        borderLeft: `4px solid ${st.colorHex || '#10B981'}`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        minWidth: 0,
-                      }}
-                    >
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div
-                          style={{ fontWeight: 600, fontSize: 13, color: '#1B1B1F', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                          title={st.name}
-                        >
-                          {st.name}
-                        </div>
-                        <div
-                          style={{ fontSize: 11, color: '#6B6F76', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                          title={st.description || 'Đã nghiệm thu'}
-                        >
-                          {st.description || 'Đã nghiệm thu'}
-                        </div>
-                      </div>
-                      {isAdmin && (
-                        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditStatus(st)}
-                            title="Chỉnh sửa trạng thái"
-                            style={{
-                              border: 'none',
-                              background: 'transparent',
-                              cursor: 'pointer',
-                              padding: 4,
-                              borderRadius: 4,
-                              color: '#6B6F76',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F4F4F7'; e.currentTarget.style.color = '#16A34A'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#6B6F76'; }}
-                          >
-                            <Edit2 size={13} />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!canDelete}
-                            onClick={() => canDelete && handleDeleteStatus(st)}
-                            title={canDelete ? "Xóa trạng thái" : "Không thể xóa (Cần giữ tối thiểu 1 trạng thái cho danh mục này)"}
-                            style={{
-                              border: 'none',
-                              background: 'transparent',
-                              cursor: canDelete ? 'pointer' : 'not-allowed',
-                              padding: 4,
-                              borderRadius: 4,
-                              color: canDelete ? '#6B6F76' : '#DCDCE1',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                            onMouseEnter={(e) => {
-                              if (canDelete) {
-                                e.currentTarget.style.backgroundColor = '#FDF6F5';
-                                e.currentTarget.style.color = '#B42318';
-                              }
-                            }}
-                            onMouseLeave={(e) => {
-                              if (canDelete) {
-                                e.currentTarget.style.backgroundColor = 'transparent';
-                                e.currentTarget.style.color = '#6B6F76';
-                              }
-                            }}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenCreateStatus('DONE')}
-                  style={{
-                    marginTop: 10,
-                    padding: '8px',
-                    borderRadius: 8,
-                    border: '1px dashed #DCDCE1',
-                    backgroundColor: 'transparent',
-                    color: '#16A34A',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 6,
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#F4F4F7';
-                    e.currentTarget.style.borderColor = '#16A34A';
-                    e.currentTarget.style.color = '#3C3F45';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.borderColor = '#DCDCE1';
-                    e.currentTarget.style.color = '#16A34A';
-                  }}
-                >
-                  <Plus size={14} />
-                  <span>Thêm trạng thái</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Transitions Table */}
-          <div
-            style={{
-              borderRadius: 8,
-              border: '1px solid #E6E6EA',
-              overflow: 'hidden',
-              backgroundColor: '#FFFFFF',
-            }}
-          >
-            <div
-              style={{
-                padding: '12px 16px',
-                borderBottom: '1px solid #E6E6EA',
-                backgroundColor: '#FAFAFB',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: 8,
-              }}
-            >
-              <div style={{ fontWeight: 600, fontSize: 13, color: '#1B1B1F' }}>
-                Bảng Cấu hình Các Bước Chuyển Trạng thái ({transitions.length} bước chuyển)
-              </div>
-              <span style={{ fontSize: 12, color: '#6B6F76' }}>
-                Kiểm soát luồng di chuyển của công việc từ trạng thái xuất phát tới trạng thái đích
-              </span>
-            </div>
-
-            <div style={{ overflowX: 'auto', width: '100%' }}>
-              <div style={{ minWidth: 720 }}>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: isAdmin ? '2fr 2fr 2fr 2.5fr 140px' : '2fr 2fr 2fr 3fr',
-                    padding: '12px 16px',
-                    backgroundColor: '#FAFAFB',
-                    borderBottom: '1px solid #E6E6EA',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: '#3C3F45',
-                  }}
-                >
-                  <span>Từ trạng thái xuất phát</span>
-                  <span>Tên nút thao tác</span>
-                  <span>Đến trạng thái đích</span>
-                  <span>Điều kiện & Ràng buộc</span>
-                  {isAdmin && <span style={{ textAlign: 'right' }}>Thao tác</span>}
-                </div>
-
-                {transitions.length === 0 ? (
-                  <div style={{ padding: '32px', textAlign: 'center', color: '#6B6F76', fontSize: 13 }}>
-                    Chưa có bước chuyển nào được thiết lập.
-                  </div>
-                ) : (
-                  transitions.map((t) => {
-                    const hasConditions = t.conditionsConfig && Array.isArray(t.conditionsConfig) && t.conditionsConfig.length > 0;
-                    const hasValidators = t.validatorsConfig && Array.isArray(t.validatorsConfig) && t.validatorsConfig.length > 0;
-
-                    return (
-                      <div
-                        key={t.id}
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: isAdmin ? '2fr 2fr 2fr 2.5fr 140px' : '2fr 2fr 2fr 3fr',
-                          padding: '14px 16px',
-                          borderBottom: '1px solid #F0F0F3',
-                          alignItems: 'center',
-                          fontSize: 13,
-                        }}
+          <Section title="Trạng thái" aside={<span style={{ fontSize: 12, color: '#6B6F76' }}>{allStatuses.length} trạng thái</span>}>
+            <Card>
+              {[
+                ['TODO', 'Cần làm', todoStatuses],
+                ['IN_PROGRESS', 'Đang thực hiện', inProgressStatuses],
+                ['DONE', 'Hoàn thành', doneStatuses],
+              ].map(([cat, label, list], gi) => (
+                <div key={cat} style={{ borderTop: gi === 0 ? 0 : '1px solid #ECECEF' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', background: '#FAFAFB', borderRadius: gi === 0 ? '8px 8px 0 0' : 0 }}>
+                    <span style={{ flex: 1, fontSize: 12, color: '#6B6F76' }}>{label} · {list.length}</span>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCreateStatus(cat)}
+                        style={{ border: 0, background: 'none', padding: 0, color: '#2563EB', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}
                       >
-                        {/* From Status */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                          <span
-                            style={{
-                              padding: '3px 8px',
-                              borderRadius: 4,
-                              fontSize: 12,
-                              fontWeight: 600,
-                              backgroundColor: '#F0F0F3',
-                              color: '#3C3F45',
-                              border: '1px solid #DCDCE1',
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              maxWidth: '100%',
-                            }}
-                            title={getStatusDisplayName(t.fromStatusName)}
-                          >
-                            {getStatusDisplayName(t.fromStatusName)}
-                          </span>
-                        </div>
-
-                        {/* Transition Name */}
-                        <div style={{ fontWeight: 600, color: '#2563EB', display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                          <ArrowRight size={14} color="#6B6F76" style={{ flexShrink: 0 }} />
-                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={t.name}>
-                            {t.name}
-                          </span>
-                        </div>
-
-                        {/* To Status */}
-                        <div style={{ minWidth: 0 }}>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '3px 8px',
-                              borderRadius: 4,
-                              fontSize: 12,
-                              fontWeight: 600,
-                              backgroundColor: t.toStatusCategory === 'DONE' ? '#F4F4F7' : t.toStatusCategory === 'IN_PROGRESS' ? '#F4F4F7' : '#F0F0F3',
-                              color: t.toStatusCategory === 'DONE' ? '#3C3F45' : t.toStatusCategory === 'IN_PROGRESS' ? '#2563EB' : '#3C3F45',
-                              border: `1px solid ${t.toStatusCategory === 'DONE' ? '#DCDCE1' : t.toStatusCategory === 'IN_PROGRESS' ? '#DCDCE1' : '#DCDCE1'}`,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              maxWidth: '100%',
-                            }}
-                            title={getStatusDisplayName(t.toStatusName)}
-                          >
-                            {getStatusDisplayName(t.toStatusName)}
-                          </span>
-                        </div>
-
-                        {/* Rules */}
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                          {hasConditions && (
-                            <span
-                              style={{
-                                fontSize: 11,
-                                padding: '2px 6px',
-                                borderRadius: 4,
-                                backgroundColor: '#F4F4F7',
-                                color: '#3C3F45',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 3,
-                              }}
-                            >
-                              <Shield size={11} /> Điều kiện
+                        Thêm
+                      </button>
+                    )}
+                  </div>
+                  {list.length === 0 ? (
+                    <Row><span style={{ fontSize: 12, color: '#6B6F76' }}>Chưa có trạng thái nào.</span></Row>
+                  ) : (
+                    list.map((st) => {
+                      const canDelete = list.length > 1;
+                      const key = `s-${st.id}`;
+                      const menuOpen = openTypeMenuId === key;
+                      return (
+                        <div key={st.id} style={{ borderTop: '1px solid #ECECEF' }}>
+                          <Row>
+                            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: st.colorHex || '#A0A3AA', flexShrink: 0 }} />
+                            <span style={{ flex: '0 1 200px', minWidth: 0, fontSize: 14, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={st.name}>
+                              {getStatusDisplayName(st.name)}
                             </span>
-                          )}
-                          {hasValidators && (
-                            <span
-                              style={{
-                                fontSize: 11,
-                                padding: '2px 6px',
-                                borderRadius: 4,
-                                backgroundColor: '#DCDCE1',
-                                color: '#B42318',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 3,
-                              }}
-                            >
-                              <FileCheck size={11} /> Kiểm tra hợp lệ
+                            <span style={{ flex: 1, minWidth: 0, fontSize: 12, color: '#6B6F76', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={st.description || ''}>
+                              {st.description || (cat === 'TODO' ? 'Trạng thái khởi tạo' : '')}
                             </span>
-                          )}
-                          {!hasConditions && !hasValidators && (
-                            <span style={{ fontSize: 12, color: '#6B6F76' }}>Không ràng buộc</span>
-                          )}
+                            {isAdmin && (
+                              <Menu
+                                label={`Thao tác với trạng thái ${st.name}`}
+                                open={menuOpen}
+                                onToggle={() => setOpenTypeMenuId(menuOpen ? null : key)}
+                                items={[
+                                  { label: 'Sửa', onClick: () => { setOpenTypeMenuId(null); handleOpenEditStatus(st); } },
+                                  {
+                                    label: canDelete ? 'Xóa' : 'Xóa (cần giữ tối thiểu 1 trạng thái cho nhóm này)',
+                                    danger: canDelete,
+                                    onClick: () => { setOpenTypeMenuId(null); handleDeleteStatus(st); },
+                                  },
+                                ]}
+                              />
+                            )}
+                          </Row>
                         </div>
+                      );
+                    })
+                  )}
+                </div>
+              ))}
+            </Card>
+          </Section>
 
-                        {/* Actions */}
+          <Section title="Bước chuyển" aside={<span style={{ fontSize: 12, color: '#6B6F76' }}>{transitions.length} bước</span>}>
+            <Card>
+              {transitions.length === 0 ? (
+                <Row><span style={{ fontSize: 12, color: '#6B6F76' }}>Chưa có bước chuyển nào được thiết lập.</span></Row>
+              ) : (
+                transitions.map((t, i) => {
+                  const hasConditions = Array.isArray(t.conditionsConfig) && t.conditionsConfig.length > 0;
+                  const hasValidators = Array.isArray(t.validatorsConfig) && t.validatorsConfig.length > 0;
+                  const colorOf = (name) => allStatuses.find((x) => x.name === name)?.colorHex || '#A0A3AA';
+                  const rules = [hasConditions && 'Có điều kiện', hasValidators && 'Có kiểm tra hợp lệ'].filter(Boolean).join(' · ') || 'Không ràng buộc';
+                  const key = `t-${t.id}`;
+                  const menuOpen = openTypeMenuId === key;
+                  return (
+                    <div key={t.id} style={{ borderTop: i === 0 ? 0 : '1px solid #ECECEF' }}>
+                      <Row wrap>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, minWidth: 0 }}>
+                          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: colorOf(t.fromStatusName), flexShrink: 0 }} />
+                          <span style={{ whiteSpace: 'nowrap' }}>{t.fromStatusName ? getStatusDisplayName(t.fromStatusName) : 'Bất kỳ'}</span>
+                          <ArrowRight size={13} color="#A0A3AA" aria-hidden="true" />
+                          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: colorOf(t.toStatusName), flexShrink: 0 }} />
+                          <span style={{ whiteSpace: 'nowrap' }}>{getStatusDisplayName(t.toStatusName)}</span>
+                        </span>
+                        <span style={{ flex: '1 1 160px', minWidth: 0, fontSize: 13, fontWeight: 500, color: '#2563EB', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={t.name}>
+                          {t.name}
+                        </span>
+                        <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap' }}>{rules}</span>
                         {isAdmin && (
-                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, flexShrink: 0 }}>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenEditTransition(t)}
-                              style={{
-                                border: '1px solid #E6E6EA',
-                                background: '#FFFFFF',
-                                color: '#6B6F76',
-                                cursor: 'pointer',
-                                padding: '5px 8px',
-                                borderRadius: 6,
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                fontSize: 12,
-                                fontWeight: 500,
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.color = '#2563EB';
-                                e.currentTarget.style.borderColor = '#DCDCE1';
-                                e.currentTarget.style.backgroundColor = '#F4F4F7';
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.color = '#6B6F76';
-                                e.currentTarget.style.borderColor = '#E6E6EA';
-                                e.currentTarget.style.backgroundColor = '#FFFFFF';
-                              }}
-                              title="Chỉnh sửa bước chuyển"
-                            >
-                              <Edit2 size={13} />
-                              <span>Sửa</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTransition(t.id)}
-                              style={{
-                                border: '1px solid #E6E6EA',
-                                background: '#FFFFFF',
-                                color: '#6B6F76',
-                                cursor: 'pointer',
-                                padding: '5px 8px',
-                                borderRadius: 6,
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                fontSize: 12,
-                                fontWeight: 500,
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.color = '#B42318';
-                                e.currentTarget.style.borderColor = '#DCDCE1';
-                                e.currentTarget.style.backgroundColor = '#FDF6F5';
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.color = '#6B6F76';
-                                e.currentTarget.style.borderColor = '#E6E6EA';
-                                e.currentTarget.style.backgroundColor = '#FFFFFF';
-                              }}
-                              title="Xóa bước chuyển"
-                            >
-                              <Trash2 size={13} />
-                              <span>Xóa</span>
-                            </button>
-                          </div>
+                          <Menu
+                            label={`Thao tác với bước chuyển ${t.name}`}
+                            open={menuOpen}
+                            onToggle={() => setOpenTypeMenuId(menuOpen ? null : key)}
+                            items={[
+                              { label: 'Sửa', onClick: () => { setOpenTypeMenuId(null); handleOpenEditTransition(t); } },
+                              { label: 'Xóa', danger: true, onClick: () => { setOpenTypeMenuId(null); handleDeleteTransition(t.id); } },
+                            ]}
+                          />
                         )}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-          </div>
+                      </Row>
+                    </div>
+                  );
+                })
+              )}
+            </Card>
+          </Section>
         </div>
       )}
 
