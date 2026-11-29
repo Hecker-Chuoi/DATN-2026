@@ -17,7 +17,7 @@ import {
   GitCommit,
   FileCheck,
   Sliders,
-  AlertTriangle
+  AlertTriangle,
   Sparkles,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
