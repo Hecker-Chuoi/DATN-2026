@@ -44,8 +44,8 @@
       KC_HOSTNAME_STRICT_HTTPS: false
       KC_HTTP_ENABLED: true
     command: start-dev --import-realm
-    #volumes:
-    # - ./keycloak/realm-export_08082026.json:/opt/keycloak/data/import/realm.json
+    volumes:
+      - ./keycloak/realm-export_08082026.json:/opt/keycloak/data/import/realm.json
     ports:
       - "8088:8080"
     depends_on:

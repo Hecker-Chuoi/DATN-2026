@@ -849,6 +849,13 @@ public class TemplateDataSeeder {
 
     private UUID resolveCreatorId() {
         try {
+            // Bảng workspaces thuộc workspace-service: có thể chưa tồn tại nếu work-service khởi động trước.
+            // Truy vấn thẳng sẽ làm hỏng cả transaction Postgres (25P02), nên kiểm tra trước.
+            Boolean hasWorkspaces = jdbcTemplate.queryForObject(
+                    "SELECT to_regclass('public.workspaces') IS NOT NULL", Boolean.class);
+            if (!Boolean.TRUE.equals(hasWorkspaces)) {
+                return DEFAULT_CREATOR_ID;
+            }
             List<UUID> userIds = jdbcTemplate.query(
                     "SELECT created_by FROM workspaces WHERE id = ? LIMIT 1",
                     (rs, rowNum) -> (UUID) rs.getObject("created_by"),
