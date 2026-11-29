@@ -1,4 +1,4 @@
-import ModalShell, { ModalFooter } from '../ui/modal.jsx';
+import ModalShell, { ModalFooter, ToneButton } from '../ui/modal.jsx';
 import { C } from '../ui/tokens.js';
 import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 
@@ -24,25 +24,21 @@ export default function ConfirmModal({
     <ModalShell
       title={title}
       size="sm"
+      tone={type === 'info' ? undefined : danger ? 'danger' : 'warning'}
       onClose={onCancel}
       busy={loading}
       zIndex={10000}
       footer={
         <ModalFooter>
           <SecondaryButton onClick={onCancel} disabled={loading}>{cancelText}</SecondaryButton>
-          {danger ? (
-            <button
-              type="button"
-              onClick={onConfirm}
-              disabled={loading}
-              style={{ height: 32, padding: '0 14px', borderRadius: 6, border: `1px solid ${C.danger}`, background: C.danger, color: '#FFFFFF', fontSize: 13, fontWeight: 500, fontFamily: 'inherit', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}
-            >
-              {loading ? 'Đang xử lý…' : confirmText}
-            </button>
-          ) : (
+          {type === 'info' ? (
             <PrimaryButton onClick={onConfirm} disabled={loading} data-autofocus>
               {loading ? 'Đang xử lý…' : confirmText}
             </PrimaryButton>
+          ) : (
+            <ToneButton tone={danger ? 'danger' : 'warning'} onClick={onConfirm} disabled={loading}>
+              {loading ? 'Đang xử lý…' : confirmText}
+            </ToneButton>
           )}
         </ModalFooter>
       }

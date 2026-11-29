@@ -7,6 +7,10 @@ export const C = {
   divider: '#ECECEF',
   danger: '#B42318',
   dangerBg: '#FDF6F5',
+  dangerBorder: '#F3D6D3',
+  warn: '#B45309',
+  warnBg: '#FDF8F0',
+  warnBorder: '#F0DDC0',
   ok: '#2E9E5B',
   idle: '#A0A3AA',
 };

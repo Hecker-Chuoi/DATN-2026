@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { X } from 'lucide-react';
+import { X, AlertTriangle, AlertCircle } from 'lucide-react';
 import { C } from './tokens.js';
 import { Spinner, PrimaryButton, SecondaryButton } from './kit.jsx';
 
@@ -21,6 +21,13 @@ function unlockScroll() {
   if (lockCount === 0) document.body.style.overflow = prevOverflow;
 }
 
+
+/** Màu theo mức nghiêm trọng của modal: danger (không hoàn tác được), warning (ảnh hưởng nhiều dữ liệu). */
+const TONES = {
+  danger: { color: C.danger, bg: C.dangerBg, border: C.dangerBorder, Icon: AlertTriangle },
+  warning: { color: C.warn, bg: C.warnBg, border: C.warnBorder, Icon: AlertCircle },
+};
+
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 const MODAL_WIDTH = { sm: 420, md: 480, lg: 640, xl: 960, xxl: 1160 };
@@ -31,6 +38,7 @@ const MODAL_WIDTH = { sm: 420, md: 480, lg: 640, xl: 960, xxl: 1160 };
  * và trả focus về phần tử đã mở.
  *
  * header     : thay header mặc định bằng nút tự dựng (vd. header + tab), nằm ngoài vùng cuộn.
+ * tone       : 'danger' | 'warning': header có icon và nền theo mức nghiêm trọng (dùng cho thao tác nguy hiểm).
  * title      : tiêu đề header 14px/600 kèm nút đóng. Bỏ trống nếu nội dung tự vẽ header (dùng `ModalHeader`).
  * size       : 'sm' | 'md' (mặc định) | 'lg' | 'xl' | 'xxl', hoặc số px.
  * bodyStyle  : ghi đè style vùng thân (vd. flex để nội dung tự chia cột và cuộn riêng).
@@ -56,6 +64,7 @@ export default function ModalShell({
   bodyStyle,
   zIndex = 1000,
   labelledBy,
+  tone,
 }) {
   const panelRef = useRef(null);
   const titleId = useId();
@@ -177,7 +186,7 @@ export default function ModalShell({
           .ms-in[aria-invalid="true"]{border-color:${C.danger}}
         `}</style>
         {header}
-        {!header && title && <ModalHeader id={titleId} title={title} onClose={onClose} disabled={busy} />}
+        {!header && title && <ModalHeader id={titleId} title={title} onClose={onClose} disabled={busy} tone={tone} />}
         <div style={{ padding: padded ? 16 : 0, overflowY: 'auto', flex: 1, minHeight: 0, ...bodyStyle }}>{children}</div>
         {footer}
       </div>
@@ -186,12 +195,15 @@ export default function ModalShell({
 }
 
 /** Header 14px/600, nút đóng bên phải, đường kẻ dưới. `sub` là một dòng gợi ý 12px. */
-export function ModalHeader({ id, title, sub, onClose, disabled, leading }) {
+export function ModalHeader({ id, title, sub, onClose, disabled, leading, tone }) {
+  const t = tone ? TONES[tone] : null;
+  const Icon = t?.Icon;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px 8px 16px', minHeight: 48, borderBottom: `1px solid ${C.divider}`, flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px 8px 16px', minHeight: 48, borderBottom: `1px solid ${t ? t.border : C.divider}`, background: t ? t.bg : undefined, flexShrink: 0 }}>
       {leading}
+      {Icon && <Icon size={16} color={t.color} aria-hidden="true" style={{ flexShrink: 0 }} />}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div id={id} style={{ fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
+        <div id={id} style={{ fontSize: 14, fontWeight: 600, color: t ? t.color : undefined, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
         {sub && <div style={{ fontSize: 12, color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div>}
       </div>
       {onClose && (
@@ -200,6 +212,32 @@ export function ModalHeader({ id, title, sub, onClose, disabled, leading }) {
         </button>
       )}
     </div>
+  );
+}
+
+/** Dải cảnh báo trong thân modal: nói rõ hậu quả. tone mặc định 'danger'. */
+export function ModalNotice({ tone = 'danger', children }) {
+  const t = TONES[tone];
+  return (
+    <div role={tone === 'danger' ? 'alert' : 'note'} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderRadius: 8, background: t.bg, border: `1px solid ${t.border}`, fontSize: 13, lineHeight: 1.5, color: C.textSoft }}>
+      <t.Icon size={16} color={t.color} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+      <div style={{ minWidth: 0 }}>{children}</div>
+    </div>
+  );
+}
+
+/** Nút hành động theo mức nghiêm trọng: nền đặc màu danger / warning, chữ trắng. */
+export function ToneButton({ tone = 'danger', disabled, children, ...rest }) {
+  const t = TONES[tone];
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      style={{ height: 32, padding: '0 14px', borderRadius: 6, border: `1px solid ${t.color}`, background: t.color, color: '#FFFFFF', fontSize: 13, fontWeight: 500, fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.55 : 1 }}
+      {...rest}
+    >
+      {children}
+    </button>
   );
 }
 

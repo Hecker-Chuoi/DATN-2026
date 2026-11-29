@@ -1,7 +1,7 @@
 import { getStatusDisplayName, getTypeDisplayName } from '../../constants/workConstants.js';
-import ModalShell, { ModalFooter } from '../ui/modal.jsx';
+import ModalShell, { ModalFooter, ModalNotice, ToneButton } from '../ui/modal.jsx';
 import { C } from '../ui/tokens.js';
-import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
+import { SecondaryButton } from '../ui/kit.jsx';
 
 /** Hỏi người dùng có muốn đóng đồng loạt các công việc con / trực thuộc chưa xong trước khi hoàn thành công việc cha. */
 export default function ResolveSubtasksModal({
@@ -23,23 +23,26 @@ export default function ResolveSubtasksModal({
     <ModalShell
       title={isEpic ? 'Công việc trực thuộc chưa hoàn thành' : 'Công việc con chưa hoàn thành'}
       size="lg"
+      tone="warning"
       onClose={onCancel}
       busy={loading}
       zIndex={10001}
       footer={
         <ModalFooter start={`${parentCode} còn ${incomplete.length} ${noun} chưa xong`}>
           <SecondaryButton onClick={onCancel} disabled={loading}>Hủy bỏ</SecondaryButton>
-          <PrimaryButton onClick={onConfirm} disabled={loading}>
+          <ToneButton tone="warning" onClick={onConfirm} disabled={loading}>
             {loading ? 'Đang cập nhật…' : `Hoàn thành tất cả ${noun}`}
-          </PrimaryButton>
+          </ToneButton>
         </ModalFooter>
       }
     >
-      <p style={{ margin: '0 0 12px', fontSize: 13, color: C.textSoft, lineHeight: 1.5 }}>
-        {isEpic
-          ? 'Hạng mục lớn chỉ hoàn thành được khi mọi công việc trực thuộc đã xong. Bạn có thể đóng đồng loạt các công việc bên dưới.'
-          : 'Công việc cha chỉ hoàn thành được khi mọi công việc con đã xong. Bạn có thể đóng đồng loạt các công việc bên dưới.'}
-      </p>
+      <div style={{ marginBottom: 12 }}>
+        <ModalNotice tone="warning">
+          {isEpic
+            ? <>Hạng mục lớn chỉ hoàn thành được khi mọi công việc trực thuộc đã xong. Nếu tiếp tục, <strong style={{ fontWeight: 600 }}>tất cả {incomplete.length} công việc bên dưới sẽ bị đóng đồng loạt</strong>.</>
+            : <>Công việc cha chỉ hoàn thành được khi mọi công việc con đã xong. Nếu tiếp tục, <strong style={{ fontWeight: 600 }}>tất cả {incomplete.length} công việc bên dưới sẽ bị đóng đồng loạt</strong>.</>}
+        </ModalNotice>
+      </div>
 
       <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, maxHeight: 280, overflowY: 'auto' }}>
         {incomplete.map((st, i) => {
