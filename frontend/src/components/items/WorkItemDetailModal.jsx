@@ -55,6 +55,7 @@ import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
 import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import MentionTextarea from '../common/MentionTextarea.jsx';
 import ConfirmModal from '../modals/ConfirmModal.jsx';
+import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import { renderMentions } from '../../utils/mentions.jsx';
 
 const TYPE_ICONS = {
@@ -1253,7 +1254,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {Object.entries(groupedLinks).map(([groupTitle, groupItems]) => (
                       <div key={groupTitle} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>
+                        <span style={{ fontSize: 12, color: '#6B6F76' }}>
                           {groupTitle} ({groupItems.length})
                         </span>
                         {groupItems.map((lnk) => {
@@ -1568,53 +1569,17 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* ─── Activity Tabs (Comments, Attachments, History) ─── */}
               <div style={{ marginTop: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 20, borderBottom: '1px solid #E6E6EA', paddingBottom: 8, marginBottom: 16 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>Hoạt động:</span>
-                  <button
-                    onClick={() => setActiveTab('comments')}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: activeTab === 'comments' ? '#2563EB' : '#6B6F76',
-                      cursor: 'pointer',
-                      borderBottom: activeTab === 'comments' ? '2px solid #2563EB' : 'none',
-                      paddingBottom: 4,
-                    }}
-                  >
-                    Bình luận ({comments.length})
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('attachments')}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: activeTab === 'attachments' ? '#2563EB' : '#6B6F76',
-                      cursor: 'pointer',
-                      borderBottom: activeTab === 'attachments' ? '2px solid #2563EB' : 'none',
-                      paddingBottom: 4,
-                    }}
-                  >
-                    Tệp đính kèm ({attachments.length})
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('history')}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: activeTab === 'history' ? '#2563EB' : '#6B6F76',
-                      cursor: 'pointer',
-                      borderBottom: activeTab === 'history' ? '2px solid #2563EB' : 'none',
-                      paddingBottom: 4,
-                    }}
-                  >
-                    Lịch sử ({changelogs.length})
-                  </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #ECECEF', paddingBottom: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Hoạt động</span>
+                  <SegmentedTabs
+                    items={[
+                      { id: 'comments', label: `Bình luận (${comments.length})` },
+                      { id: 'attachments', label: `Tệp đính kèm (${attachments.length})` },
+                      { id: 'history', label: `Lịch sử (${changelogs.length})` },
+                    ]}
+                    value={activeTab}
+                    onChange={setActiveTab}
+                  />
                 </div>
 
                 {/* TAB 1: Threaded Comments (Step 5.4) */}
@@ -2146,7 +2111,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             >
               {/* Status Section */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>Trạng thái</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Trạng thái</span>
                 <div style={{ position: 'relative', marginTop: 6 }}>
                   <button
                     onClick={() => canTransition && setShowStatusDropdown(!showStatusDropdown)}
@@ -2266,7 +2231,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Priority Section */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>Độ ưu tiên</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Độ ưu tiên</span>
                 <div style={{ position: 'relative', marginTop: 6 }}>
                   <button
                     onClick={() => canEdit && setShowPriorityDropdown(!showPriorityDropdown)}
@@ -2275,24 +2240,23 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: 8,
-                      border: `1.5px solid ${priorityInfo.borderColor}`,
-                      backgroundColor: priorityInfo.bgColor,
+                      border: '1px solid #DCDCE1',
+                      backgroundColor: '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       fontSize: 13,
-                      fontWeight: 600,
-                      color: priorityInfo.color,
-                      transition: 'all 0.15s ease',
+                      fontWeight: 400,
+                      color: '#1B1B1F',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <PriorityIcon size={16} color={priorityInfo.color} />
                       <span>{priorityInfo.label}</span>
-                      <span style={{ fontSize: 11, opacity: 0.75, fontWeight: 500 }}>({priorityInfo.subLabel})</span>
+                      <span style={{ fontSize: 12, color: '#6B6F76' }}>{priorityInfo.subLabel}</span>
                     </div>
-                    <ChevronDown size={14} color={priorityInfo.color} />
+                    <ChevronDown size={14} color="#6B6F76" />
                   </button>
 
                   {showPriorityDropdown && (
@@ -2322,13 +2286,13 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             style={{
                               padding: '9px 12px',
                               fontSize: 13,
-                              fontWeight: isCurrent ? 700 : 500,
+                              fontWeight: isCurrent ? 500 : 400,
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              backgroundColor: isCurrent ? pConf.bgColor : 'transparent',
-                              color: isCurrent ? pConf.color : '#1B1B1F',
+                              backgroundColor: isCurrent ? '#F4F5FB' : 'transparent',
+                              color: '#1B1B1F',
                               borderBottom: '1px solid #F0F0F3',
                               transition: 'background-color 0.1s ease',
                             }}
@@ -2344,7 +2308,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                               <span>{pConf.label}</span>
                               <span style={{ fontSize: 11, color: '#6B6F76' }}>- {pConf.subLabel}</span>
                             </div>
-                            {isCurrent && <Check size={14} color={pConf.color} />}
+                            {isCurrent && <Check size={14} color="#2563EB" />}
                           </div>
                         );
                       })}
@@ -2355,7 +2319,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Assignee Section */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>Người thực hiện</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Người thực hiện</span>
                 <div style={{ marginTop: 6 }}>
                   <MemberSelect
                     members={members}
@@ -2374,27 +2338,22 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   itemId={item.id}
                   githubLinks={item.githubLinks || []}
                   canEdit={can('ISSUE_EDIT')}
-                  labelStyle={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}
+                  labelStyle={{ fontSize: 12, color: '#6B6F76' }}
                 />
               )}
 
               {/* Due Date Section */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>Hạn chót</span>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Hạn chót</span>
                   {isOverdue && (
                     <span
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 3,
-                        fontSize: 10,
-                        fontWeight: 600,
+                        fontSize: 12,
                         color: '#B42318',
-                        backgroundColor: '#FDF6F5',
-                        border: '1px solid #DCDCE1',
-                        padding: '1px 6px',
-                        borderRadius: 4,
                       }}
                     >
                       <AlertCircle size={10} /> Quá hạn
@@ -2414,7 +2373,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     border: `1px solid ${isOverdue ? '#B42318' : '#DCDCE1'}`,
                     backgroundColor: isOverdue ? '#FDF6F5' : '#FFFFFF',
                     fontSize: 13,
-                    fontWeight: 600,
+                    fontWeight: 400,
                     color: isOverdue ? '#B42318' : '#1B1B1F',
                     outline: 'none',
                     boxSizing: 'border-box',
@@ -2425,7 +2384,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               {/* Story Points */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>Điểm ước lượng</span>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Điểm ước lượng</span>
                   <StoryPointsHelpTooltip size={12} align="sidebar" />
                 </div>
                 {item?.hierarchyLevel === 1 || item?.typeCode === 'EPIC' ? (
@@ -2442,14 +2401,14 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         borderRadius: 6,
                         border: '1px solid #E6E6EA',
                         fontSize: 13,
-                        fontWeight: 600,
-                        color: '#6554C0',
+                        fontWeight: 400,
+                        color: '#6B6F76',
                         backgroundColor: '#F4F4F7',
                         cursor: 'not-allowed',
                         boxSizing: 'border-box',
                       }}
                     />
-                    <div style={{ fontSize: 11, color: '#6554C0', marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 4 }}>
                       Tự động tính từ các công việc con
                     </div>
                   </div>
@@ -2467,11 +2426,11 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Time Tracking Section (Step 5.5 Roll-up) */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>Theo dõi thời gian</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Theo dõi thời gian</span>
                 <div style={{ marginTop: 6, padding: '10px 12px', backgroundColor: '#FAFAFB', borderRadius: 6, border: '1px solid #E6E6EA', fontSize: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                     <span style={{ color: '#6B6F76' }}>Đã thực hiện:</span>
-                    <strong style={{ color: '#1B1B1F' }}>
+                    <strong style={{ color: '#1B1B1F', fontWeight: 500 }}>
                       {Math.round(((item?.timeSpentSeconds || 0) / 3600) * 10) / 10} giờ
                     </strong>
                   </div>
@@ -2494,7 +2453,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Sprint info */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>Chu kỳ làm việc</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Chu kỳ làm việc</span>
                 {/* Sub-task di theo Sprint cua cong viec cha nen khong cho doi rieng */}
                 {item?.hierarchyLevel === -1 || !canManageSprint || sprints.length === 0 ? (
                   <div
@@ -2510,8 +2469,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       borderRadius: 6,
                       border: '1px solid #DCDCE1',
                       fontSize: 13,
-                      fontWeight: 600,
-                      color: '#2563EB',
+                      fontWeight: 400,
+                      color: '#1B1B1F',
                     }}
                   >
                     {item?.sprintName || 'Kho việc chờ phân bổ'}
@@ -2528,20 +2487,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           .map((sp) => ({
                             value: sp.id,
                             label: sp.name,
-                            badge: (
-                              <span
-                                style={{
-                                  fontSize: 10,
-                                  fontWeight: 600,
-                                  padding: '1px 6px',
-                                  borderRadius: 999,
-                                  backgroundColor: sp.state === 'ACTIVE' ? '#F4F4F7' : '#F4F4F7',
-                                  color: sp.state === 'ACTIVE' ? '#3C3F45' : '#B45309',
-                                }}
-                              >
-                                {sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}
-                              </span>
-                            ),
+                            badge: <span style={{ fontSize: 12, color: '#6B6F76' }}>{sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}</span>,
                           })),
                       ]}
                       placeholder="Kho việc chờ phân bổ"
@@ -2553,15 +2499,15 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               {/* Component & Version */}
               {item?.componentName && (
                 <div>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#6B6F76', }}>Thành phần</span>
-                  <div style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Thành phần</span>
+                  <div style={{ marginTop: 4, fontSize: 13, color: '#3C3F45' }}>
                     {item.componentName}
                   </div>
                 </div>
               )}
 
               {/* Dates */}
-              <div style={{ borderTop: '1px solid #E6E6EA', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 11, color: '#6B6F76' }}>
+              <div style={{ borderTop: '1px solid #E6E6EA', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, color: '#6B6F76' }}>
                 <div>Ngày tạo: {item?.createdAt?.substring(0, 10)}</div>
                 <div>Cập nhật: {item?.updatedAt?.substring(0, 10)}</div>
               </div>
