@@ -137,7 +137,7 @@ export default function CustomSelect({
               <span
                 style={{
                   fontSize: 13,
-                  fontWeight: 600,
+                  fontWeight: 400,
                   color: '#1B1B1F',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
@@ -270,7 +270,7 @@ export default function CustomSelect({
                       {opt.icon && <span>{opt.icon}</span>}
                       <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ fontWeight: isSelected ? 700 : 500, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                          <span style={{ fontWeight: isSelected ? 500 : 400, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                             {opt.label}
                           </span>
                           {opt.badge}

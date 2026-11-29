@@ -812,39 +812,12 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             {(() => {
               const displayColor = item?.typeColor || typeInfo.color || '#2563EB';
               const lvl = item?.hierarchyLevel;
-              const lvlLabel = lvl === 1 ? 'Cấp 3 • Hạng mục lớn' : lvl === 0 ? 'Cấp 2 • Tiêu chuẩn' : lvl === -1 ? 'Cấp 1 • Công việc con' : null;
+              const lvlLabel = lvl === 1 ? 'Cấp 3' : lvl === 0 ? 'Cấp 2' : lvl === -1 ? 'Cấp 1' : null;
               return (
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '3px 8px',
-                    borderRadius: 6,
-                    backgroundColor: `${displayColor}15`,
-                    border: `1px solid ${displayColor}40`,
-                    color: displayColor,
-                    fontSize: 12,
-                    fontWeight: 600,
-                  }}
-                >
-                  <TypeIcon size={14} color={displayColor} />
-                  <span>{getTypeDisplayName(item?.typeName || typeInfo.label)}</span>
-                  {lvlLabel && (
-                    <span
-                      style={{
-                        fontSize: 10,
-                        fontWeight: 600,
-                        backgroundColor: `${displayColor}25`,
-                        padding: '1px 5px',
-                        borderRadius: 4,
-                        letterSpacing: '0.02em',
-                      }}
-                    >
-                      {lvlLabel}
-                    </span>
-                  )}
-                </div>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#6B6F76' }}>
+                  <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: displayColor, flexShrink: 0 }} />
+                  <span>{getTypeDisplayName(item?.typeName || typeInfo.label)}{lvlLabel ? ` · ${lvlLabel}` : ''}</span>
+                </span>
               );
             })()}
 
@@ -1127,7 +1100,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               {/* Description */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>Mô tả chi tiết</span>
+                  <span style={{ fontSize: 13, fontWeight: 500, color: '#3C3F45' }}>Mô tả chi tiết</span>
                   {!isEditingDescription && canEdit && (
                     <button
                       onClick={() => canEdit && setIsEditingDescription(true)}
@@ -1226,7 +1199,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Link2 size={16} color="#2563EB" />
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>Công việc liên kết</span>
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#3C3F45' }}>Công việc liên kết</span>
                       <span style={{ fontSize: 11, backgroundColor: '#F4F4F7', color: '#2563EB', padding: '1px 6px', borderRadius: 10, fontWeight: 600 }}>
                         {links.length}
                       </span>
@@ -1346,7 +1319,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <div style={{ borderTop: '1px solid #F0F0F3', paddingTop: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>Công việc con</span>
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#3C3F45' }}>Công việc con</span>
                       {subtaskTotal > 0 && (
                         <span style={{ fontSize: 12, color: '#6B6F76' }}>
                           {subtaskDone}/{subtaskTotal} hoàn thành ({Math.round(progressPercent)}%)
@@ -1485,8 +1458,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <div style={{ border: '1px solid #E6E6EA', backgroundColor: '#FAFAFB', borderRadius: 8, padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Bookmark size={16} color="#7C3AED" />
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F' }}>
+                      <Bookmark size={15} color="#6B6F76" aria-hidden="true" />
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>
                         Công việc trực thuộc Hạng mục lớn ({item?.childStories?.length || 0})
                       </span>
                     </div>
@@ -1613,20 +1586,23 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         type="submit"
                         disabled={!commentDraft.trim()}
                         style={{
-                          backgroundColor: commentDraft.trim() ? '#2563EB' : '#6B6F76',
+                          backgroundColor: '#2563EB',
                           color: '#FFFFFF',
-                          border: 'none',
-                          padding: '6px 14px',
+                          border: '1px solid #2563EB',
+                          height: 32,
+                          padding: '0 14px',
                           borderRadius: 6,
-                          fontSize: 12,
-                          fontWeight: 600,
+                          fontSize: 13,
+                          fontWeight: 500,
+                          fontFamily: 'inherit',
+                          opacity: commentDraft.trim() ? 1 : 0.55,
                           cursor: commentDraft.trim() ? 'pointer' : 'not-allowed',
-                          display: 'flex',
+                          display: 'inline-flex',
                           alignItems: 'center',
                           gap: 6,
                         }}
                       >
-                        <Send size={12} />
+                        <Send size={13} aria-hidden="true" />
                         <span>Gửi bình luận</span>
                       </button>
                     </form>
@@ -1668,7 +1644,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                 >
                                   {c.authorName ? c.authorName.charAt(0).toUpperCase() : 'U'}
                                 </div>
-                                <span style={{ fontWeight: 600, color: '#1B1B1F' }}>{c.authorName || 'Người dùng'}</span>
+                                <span style={{ fontWeight: 500, color: '#1B1B1F' }}>{c.authorName || 'Người dùng'}</span>
                                 {c.isEdited && (
                                   <span style={{ fontSize: 10, color: '#6B6F76', fontStyle: 'italic' }}>(đã sửa)</span>
                                 )}
@@ -1731,7 +1707,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             )}
 
                             {/* Comment Actions */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, fontSize: 11, color: '#6B6F76' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, fontSize: 12, color: '#6B6F76' }}>
                               {canComment && (
                               <button
                                 onClick={() => {
@@ -1742,7 +1718,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                   border: 'none',
                                   background: 'transparent',
                                   color: '#2563EB',
-                                  fontWeight: 600,
+                                  fontWeight: 500,
+                                  fontSize: 12,
+                                  fontFamily: 'inherit',
                                   cursor: 'pointer',
                                   display: 'flex',
                                   alignItems: 'center',
@@ -2128,11 +2106,14 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       fontSize: 13,
-                      fontWeight: 600,
-                      color: item?.statusColorHex || '#2563EB',
+                      fontWeight: 400,
+                      color: '#1B1B1F',
                     }}
                   >
-                    <span>{getStatusDisplayName(item?.statusName || 'Cần làm')}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: item?.statusColorHex || '#A0A3AA' }} />
+                      {getStatusDisplayName(item?.statusName || 'Cần làm')}
+                    </span>
                     <ChevronDown size={14} color="#6B6F76" />
                   </button>
 

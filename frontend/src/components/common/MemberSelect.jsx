@@ -83,14 +83,14 @@ export default function MemberSelect({
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: 11,
-                fontWeight: 600,
+                fontWeight: 400,
                 flexShrink: 0,
               }}
             >
               {(selectedMember.fullName || selectedMember.username || 'U').charAt(0).toUpperCase()}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', overflow: 'hidden', textAlign: 'left' }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+              <span style={{ fontSize: 13, fontWeight: 400, color: '#1B1B1F', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                 {selectedMember.fullName || selectedMember.username || selectedMember.email}
               </span>
               {selectedMember.username && (
@@ -264,7 +264,7 @@ export default function MemberSelect({
                       {initial}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                      <span style={{ fontSize: 13, fontWeight: 400, color: '#1B1B1F', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                         {m.fullName || m.username || m.email}
                       </span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#6B6F76' }}>
