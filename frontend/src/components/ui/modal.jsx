@@ -24,8 +24,8 @@ function unlockScroll() {
 
 /** Màu theo mức nghiêm trọng của modal: danger (không hoàn tác được), warning (ảnh hưởng nhiều dữ liệu). */
 const TONES = {
-  danger: { color: C.danger, bg: C.dangerBg, border: C.dangerBorder, Icon: AlertTriangle },
-  warning: { color: C.warn, bg: C.warnBg, border: C.warnBorder, Icon: AlertCircle },
+  danger: { color: C.danger, bg: C.dangerBg, headBg: '#FBEAE8', border: C.dangerBorder, Icon: AlertTriangle },
+  warning: { color: C.warn, bg: C.warnBg, headBg: '#FBF1E0', border: C.warnBorder, Icon: AlertCircle },
 };
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -165,7 +165,8 @@ export default function ModalShell({
           maxHeight: `calc(100vh - ${top} - 16px)`,
           height: fill ? `calc(100vh - ${top} - 16px)` : undefined,
           background: '#FFFFFF',
-          border: `1px solid ${C.border}`,
+          border: `1px solid ${tone && TONES[tone] ? TONES[tone].border : C.border}`,
+          borderTop: tone && TONES[tone] ? `3px solid ${TONES[tone].color}` : undefined,
           borderRadius: 10,
           display: 'flex',
           flexDirection: 'column',
@@ -199,7 +200,7 @@ export function ModalHeader({ id, title, sub, onClose, disabled, leading, tone }
   const t = tone ? TONES[tone] : null;
   const Icon = t?.Icon;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px 8px 16px', minHeight: 48, borderBottom: `1px solid ${t ? t.border : C.divider}`, background: t ? t.bg : undefined, flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px 8px 16px', minHeight: 48, borderBottom: `1px solid ${t ? t.border : C.divider}`, background: t ? t.headBg : undefined, flexShrink: 0 }}>
       {leading}
       {Icon && <Icon size={16} color={t.color} aria-hidden="true" style={{ flexShrink: 0 }} />}
       <div style={{ flex: 1, minWidth: 0 }}>
