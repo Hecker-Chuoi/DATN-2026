@@ -33,6 +33,8 @@ import { workflowApi, workItemTypeApi } from '../../api.js';
 import CustomSelect from '../common/CustomSelect.jsx';
 import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import ConfirmModal from '../modals/ConfirmModal.jsx';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
 import {
   STATUS_CATEGORY_CONFIG,
@@ -1731,349 +1733,170 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
         </div>
       )}
 
-      {/* ─── MODAL: Add Transition ─── */}
+      {/* ─── Thêm / sửa bước chuyển ─── */}
       {isAddTransitionOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(20, 20, 26, 0.32)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
+        <ModalShell
+          title={editingTransition ? 'Sửa bước chuyển' : 'Thêm bước chuyển'}
+          onClose={() => {
+            setIsAddTransitionOpen(false);
+            setEditingTransition(null);
           }}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: 12,
-              width: '100%',
-              maxWidth: 480,
-              padding: '24px',
-              boxShadow: 'none',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>
-                <GitBranch size={18} color="#2563EB" />
-                <span>{editingTransition ? 'Chỉnh Sửa Bước Chuyển Trạng Thái' : 'Thêm Bước Chuyển Trạng Thái'}</span>
-              </div>
-              <button
-                type="button"
+          busy={submittingTransition}
+          footer={
+            <ModalFooter>
+              <SecondaryButton
                 onClick={() => {
                   setIsAddTransitionOpen(false);
                   setEditingTransition(null);
                 }}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6B6F76' }}
+                disabled={submittingTransition}
               >
-                <X size={18} />
-              </button>
-            </div>
+                Hủy
+              </SecondaryButton>
+              <PrimaryButton type="submit" form="transition-form" disabled={submittingTransition}>
+                {submittingTransition ? 'Đang lưu…' : editingTransition ? 'Lưu thay đổi' : 'Thêm'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
+        >
+          <form id="transition-form" onSubmit={handleSaveTransition} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <Field label="Trạng thái xuất phát">
+              <CustomSelect
+                value={fromStatusId}
+                onChange={(val) => setFromStatusId(val)}
+                options={[
+                  { value: '', label: 'Bất kỳ trạng thái nào' },
+                  ...allStatuses.map((st) => ({
+                    value: st.id,
+                    label: `${getStatusDisplayName(st.name)} (${getStatusCategoryDisplayName(st.category)})${toStatusId && st.id === toStatusId ? ' (trùng trạng thái đích)' : ''}`,
+                    disabled: toStatusId && st.id === toStatusId,
+                  })),
+                ]}
+                placeholder="Bất kỳ trạng thái nào"
+              />
+            </Field>
 
-            <form onSubmit={handleSaveTransition}>
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Trạng thái xuất phát
-                </label>
-                <CustomSelect
-                  value={fromStatusId}
-                  onChange={(val) => setFromStatusId(val)}
-                  options={[
-                    { value: '', label: '-- Bất kỳ trạng thái nào (Khởi tạo / Tự do) --' },
-                    ...allStatuses.map((st) => ({
-                      value: st.id,
-                      label: `${getStatusDisplayName(st.name)} (${getStatusCategoryDisplayName(st.category)})${toStatusId && st.id === toStatusId ? ' (Trùng trạng thái đích)' : ''}`,
-                      disabled: toStatusId && st.id === toStatusId,
-                    })),
-                  ]}
-                  placeholder="-- Bất kỳ trạng thái nào --"
-                />
-              </div>
+            <Field label="Trạng thái đích" required>
+              <CustomSelect
+                value={toStatusId}
+                onChange={(val) => setToStatusId(val)}
+                options={[
+                  { value: '', label: 'Chọn trạng thái đích' },
+                  ...allStatuses.map((st) => ({
+                    value: st.id,
+                    label: `${getStatusDisplayName(st.name)} (${getStatusCategoryDisplayName(st.category)})${fromStatusId && st.id === fromStatusId ? ' (trùng trạng thái bắt đầu)' : ''}`,
+                    disabled: fromStatusId && st.id === fromStatusId,
+                  })),
+                ]}
+                placeholder="Chọn trạng thái đích"
+              />
+            </Field>
 
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Trạng thái đích *
-                </label>
-                <CustomSelect
-                  value={toStatusId}
-                  onChange={(val) => setToStatusId(val)}
-                  options={[
-                    { value: '', label: '-- Chọn trạng thái đích --' },
-                    ...allStatuses.map((st) => ({
-                      value: st.id,
-                      label: `${getStatusDisplayName(st.name)} (${getStatusCategoryDisplayName(st.category)})${fromStatusId && st.id === fromStatusId ? ' (Trùng trạng thái bắt đầu)' : ''}`,
-                      disabled: fromStatusId && st.id === fromStatusId,
-                    })),
-                  ]}
-                  placeholder="-- Chọn trạng thái đích --"
-                />
-              </div>
+            <Field label="Tên nút chuyển" htmlFor="tr-name" required>
+              <input
+                id="tr-name"
+                className="ms-in"
+                type="text"
+                data-autofocus
+                placeholder="Ví dụ: Bắt đầu làm, Gửi xét duyệt"
+                value={transitionName}
+                onChange={(e) => setTransitionName(e.target.value)}
+                maxLength={150}
+                required
+              />
+            </Field>
 
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Tên nút bấm chuyển *
-                </label>
-                <input
-                  type="text"
-                  placeholder="VD: Bắt đầu làm, Gửi xét duyệt, Phê duyệt & Hoàn tất"
-                  value={transitionName}
-                  onChange={(e) => setTransitionName(e.target.value)}
-                  maxLength={150}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: 6,
-                    border: '1px solid #DCDCE1',
-                    fontSize: 13,
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
-                />
+            <fieldset style={{ margin: 0, padding: 0, border: 0 }}>
+              <legend style={{ fontSize: 12, color: '#6B6F76', padding: 0, marginBottom: 6 }}>Điều kiện chuyển</legend>
+              <div style={{ border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                {[
+                  [requireAssigneeOnly, setRequireAssigneeOnly, 'Chỉ người được giao việc mới được chuyển'],
+                  [requireSubtasksDone, setRequireSubtasksDone, 'Bắt buộc mọi công việc con hoàn thành trước'],
+                  [requireResolution, setRequireResolution, 'Bắt buộc chọn lý do giải quyết'],
+                ].map(([checked, setter, label], i) => (
+                  <label key={label} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 40, padding: '6px 12px', borderTop: i === 0 ? 0 : '1px solid #ECECEF', fontSize: 13, cursor: 'pointer' }}>
+                    <input type="checkbox" checked={checked} onChange={(e) => setter(e.target.checked)} style={{ accentColor: '#2563EB', width: 14, height: 14 }} />
+                    <span>{label}</span>
+                  </label>
+                ))}
               </div>
-
-              <div style={{ marginBottom: 16, backgroundColor: '#FAFAFB', padding: 12, borderRadius: 8, border: '1px solid #E6E6EA' }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#3C3F45', marginBottom: 8 }}>
-                  Ràng buộc & Điều kiện chuyển đổi
-                </div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#3C3F45', marginBottom: 6, cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={requireAssigneeOnly}
-                    onChange={(e) => setRequireAssigneeOnly(e.target.checked)}
-                  />
-                  <span>Chỉ người được giao việc mới được chuyển</span>
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#3C3F45', marginBottom: 6, cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={requireSubtasksDone}
-                    onChange={(e) => setRequireSubtasksDone(e.target.checked)}
-                  />
-                  <span>Bắt buộc tất cả nhiệm vụ con phải hoàn thành trước</span>
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#3C3F45', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={requireResolution}
-                    onChange={(e) => setRequireResolution(e.target.checked)}
-                  />
-                  <span>Bắt buộc chọn lý do giải quyết</span>
-                </label>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAddTransitionOpen(false);
-                    setEditingTransition(null);
-                  }}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: 6,
-                    border: '1px solid #DCDCE1',
-                    backgroundColor: '#FFFFFF',
-                    color: '#3C3F45',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingTransition}
-                  style={{
-                    padding: '8px 18px',
-                    borderRadius: 6,
-                    border: 'none',
-                    backgroundColor: '#2563EB',
-                    color: '#FFFFFF',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: submittingTransition ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  {submittingTransition ? 'Đang lưu...' : editingTransition ? 'Lưu Thay Đổi' : 'Thêm Bước Chuyển'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            </fieldset>
+          </form>
+        </ModalShell>
       )}
 
-      {/* ─── MODAL: Add Status ─── */}
+      {/* ─── Thêm / sửa trạng thái ─── */}
       {isAddStatusOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(20, 20, 26, 0.32)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
+        <ModalShell
+          title={editingStatus ? 'Sửa trạng thái' : 'Tạo trạng thái mới'}
+          onClose={() => {
+            setIsAddStatusOpen(false);
+            setEditingStatus(null);
           }}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: 12,
-              width: '100%',
-              maxWidth: 440,
-              padding: '24px',
-              boxShadow: 'none',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>
-                <Sliders size={18} color="#2563EB" />
-                <span>{editingStatus ? 'Chỉnh Sửa Trạng Thái' : 'Tạo Trạng Thái Công Việc Mới'}</span>
-              </div>
-              <button
-                type="button"
+          busy={submittingStatus}
+          footer={
+            <ModalFooter>
+              <SecondaryButton
                 onClick={() => {
                   setIsAddStatusOpen(false);
                   setEditingStatus(null);
                 }}
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6B6F76' }}
+                disabled={submittingStatus}
               >
-                <X size={18} />
-              </button>
-            </div>
+                Hủy
+              </SecondaryButton>
+              <PrimaryButton type="submit" form="status-form" disabled={submittingStatus}>
+                {submittingStatus ? 'Đang lưu…' : editingStatus ? 'Cập nhật' : 'Tạo'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
+        >
+          <form id="status-form" onSubmit={handleSaveStatus} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <Field label="Tên trạng thái" htmlFor="st-name" required>
+              <input
+                id="st-name"
+                className="ms-in"
+                type="text"
+                data-autofocus
+                placeholder="Ví dụ: Đang duyệt mã, Đang kiểm thử"
+                value={newStatusName}
+                onChange={(e) => setNewStatusName(e.target.value)}
+                required
+              />
+            </Field>
 
-            <form onSubmit={handleSaveStatus}>
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Tên Trạng Thái *
-                </label>
+            <Field label="Nhóm trạng thái chuẩn" required>
+              <CustomSelect
+                value={newStatusCategory}
+                onChange={(val) => setNewStatusCategory(val)}
+                options={[
+                  { value: 'TODO', label: 'Cần làm' },
+                  { value: 'IN_PROGRESS', label: 'Đang thực hiện' },
+                  { value: 'DONE', label: 'Hoàn thành' },
+                ]}
+              />
+            </Field>
+
+            <Field label="Màu hiển thị" htmlFor="st-color">
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input
-                  type="text"
-                  placeholder="VD: Đang duyệt mã, Đang kiểm thử, Sẵn sàng nghiệm thu"
-                  value={newStatusName}
-                  onChange={(e) => setNewStatusName(e.target.value)}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: 6,
-                    border: '1px solid #DCDCE1',
-                    fontSize: 13,
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                  }}
+                  type="color"
+                  aria-label="Chọn màu"
+                  value={newStatusColor}
+                  onChange={(e) => setNewStatusColor(e.target.value)}
+                  style={{ width: 32, height: 32, padding: 0, border: '1px solid #DCDCE1', borderRadius: 6, background: '#FFFFFF', cursor: 'pointer' }}
                 />
+                <input id="st-color" className="ms-in" type="text" value={newStatusColor} onChange={(e) => setNewStatusColor(e.target.value)} style={{ flex: 1 }} />
               </div>
+            </Field>
 
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Nhóm trạng thái chuẩn *
-                </label>
-                <CustomSelect
-                  value={newStatusCategory}
-                  onChange={(val) => setNewStatusCategory(val)}
-                  options={[
-                    { value: 'TODO', label: 'Cần làm' },
-                    { value: 'IN_PROGRESS', label: 'Đang thực hiện' },
-                    { value: 'DONE', label: 'Hoàn thành' },
-                  ]}
-                />
-              </div>
-
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Mã màu hiển thị
-                </label>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <input
-                    type="color"
-                    value={newStatusColor}
-                    onChange={(e) => setNewStatusColor(e.target.value)}
-                    style={{ width: 36, height: 36, border: 'none', borderRadius: 4, cursor: 'pointer' }}
-                  />
-                  <input
-                    type="text"
-                    value={newStatusColor}
-                    onChange={(e) => setNewStatusColor(e.target.value)}
-                    style={{
-                      flex: 1,
-                      padding: '8px 12px',
-                      borderRadius: 6,
-                      border: '1px solid #DCDCE1',
-                      fontSize: 13,
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: 16 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Mô Tả
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Mô tả ý nghĩa của trạng thái..."
-                  value={newStatusDesc}
-                  onChange={(e) => setNewStatusDesc(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: 6,
-                    border: '1px solid #DCDCE1',
-                    fontSize: 13,
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                    resize: 'none',
-                  }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAddStatusOpen(false);
-                    setEditingStatus(null);
-                  }}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: 6,
-                    border: '1px solid #DCDCE1',
-                    backgroundColor: '#FFFFFF',
-                    color: '#3C3F45',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingStatus}
-                  style={{
-                    padding: '8px 18px',
-                    borderRadius: 6,
-                    border: 'none',
-                    backgroundColor: '#2563EB',
-                    color: '#FFFFFF',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: submittingStatus ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  {submittingStatus
-                    ? (editingStatus ? 'Đang cập nhật...' : 'Đang tạo...')
-                    : (editingStatus ? 'Cập Nhật Trạng Thái' : 'Tạo Trạng Thái')}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <Field label="Mô tả" htmlFor="st-desc">
+              <textarea id="st-desc" className="ms-in" rows={2} placeholder="Ý nghĩa của trạng thái" value={newStatusDesc} onChange={(e) => setNewStatusDesc(e.target.value)} />
+            </Field>
+          </form>
+        </ModalShell>
       )}
+
       {/* ─── MODAL 3: Create / Edit Work Item Type ─── */}
       {isTypeModalOpen && (
         <div
