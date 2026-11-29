@@ -172,7 +172,7 @@ export default function ProjectListPage() {
               return (
                 <div key={project.id} className="pl-row" style={{ borderTop: idx ? `1px solid ${C.divider}` : 0 }}>
                   <button type="button" className="pl-main" onClick={() => navigate(wsPath(workspaceId, `/projects/${project.id}`))}>
-                    <span style={{ width: 56, flexShrink: 0, fontSize: 12, color: C.muted, fontWeight: 500 }}>{project.key}</span>
+                    <span title={project.key} style={{ width: 96, flexShrink: 0, fontSize: 12, color: C.muted, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.key}</span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span className="pl-ell" style={{ fontWeight: 500 }}>{project.name}</span>
                       <span className="pl-ell" style={{ fontSize: 12, color: C.muted }}>{project.description || 'Chưa có mô tả'}</span>
