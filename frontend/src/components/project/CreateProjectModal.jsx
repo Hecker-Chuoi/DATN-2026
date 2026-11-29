@@ -1,17 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  X,
-  Sparkles,
-  Calendar,
-  Layers,
-  Users,
-  Info,
-  AlertCircle,
-  LayoutTemplate,
-  Eye,
-  RefreshCw
-} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { projectApi, templateApi } from '../../api.js';
 import TemplateGallery from '../template/TemplateGallery.jsx';
@@ -21,16 +9,17 @@ import {
   generateProjectKey,
   sanitizeProjectKey,
   validateProjectForm,
-  PROJECT_KEY_REGEX
 } from '../../utils/projectValidation.js';
 import { useWorkspace } from '../../context/WorkspaceContext.jsx';
 import { wsPath } from '../../utils/workspacePath.js';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
+import SegmentedTabs from '../common/SegmentedTabs.jsx';
+import { C } from '../ui/tokens.js';
 
 export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }) {
   const navigate = useNavigate();
   const { currentWorkspaceId, currentWorkspace } = useWorkspace();
-  const backdropProps = useModalBackdrop(onClose);
 
   // workspaceId KHÔNG nằm trong formData: form không bao giờ cho sửa nó, nên nó
   // không phải state của form. Trước đây nó là hằng số hardcode
@@ -236,480 +225,211 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
     }
   };
 
+  const onSelectedTemplate = isTemplateMode && selectedTemplate;
+  const submitLabel = submitting
+    ? (isTemplateMode ? 'Đang sao chép từ mẫu…' : 'Đang tạo…')
+    : (isTemplateMode ? 'Tạo dự án từ mẫu' : 'Tạo dự án');
+
+  const MODELS = [
+    { id: 'SOFTWARE_SCRUM', title: 'Theo chu kỳ, giai đoạn', hint: 'Chia dự án thành các giai đoạn hoặc chu kỳ thực thi; lập kế hoạch và theo dõi từng chặng.' },
+    { id: 'SOFTWARE_KANBAN', title: 'Bảng công việc liên tục', hint: 'Công việc phát sinh liên tục, không chia giai đoạn; quản lý theo cột trạng thái.' },
+  ];
+
   return (
     <>
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(20, 20, 26, 0.32)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-        padding: 16,
-      }}
-      {...backdropProps}
-    >
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 10,
-          border: '1px solid #E6E6EA',
-          width: '100%',
-          maxWidth: isTemplateMode ? 820 : 480,
-          transition: 'max-width 0.2s ease',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          animation: 'modalSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-        onClick={(e) => e.stopPropagation()}
+      <ModalShell
+        title="Tạo dự án mới"
+        width={isTemplateMode ? 820 : 480}
+        top="8vh"
+        onClose={onClose}
+        busy={submitting}
+        zIndex={9999}
+        footer={
+          showGallery ? (
+            <ModalFooter>
+              <SecondaryButton onClick={onClose}>Hủy</SecondaryButton>
+            </ModalFooter>
+          ) : (
+            <ModalFooter start={currentWorkspace?.name ? `Trong ${currentWorkspace.name}` : undefined}>
+              {onSelectedTemplate ? (
+                <SecondaryButton onClick={() => setPreviewTemplateId(selectedTemplate.id)} disabled={submitting}>← Xem lại mẫu</SecondaryButton>
+              ) : (
+                <SecondaryButton onClick={onClose} disabled={submitting}>Hủy</SecondaryButton>
+              )}
+              <PrimaryButton type="submit" form="create-project-form" disabled={submitting}>{submitLabel}</PrimaryButton>
+            </ModalFooter>
+          )
+        }
       >
-        {/* ─── Header ─── */}
-        <div
-          style={{
-            padding: '12px 16px',
-            borderBottom: '1px solid #ECECEF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div>
-              <h2 style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>Tạo dự án mới</h2>
-              <p style={{ fontSize: 12, color: '#6B6F76', margin: '2px 0 0 0' }}>
-                {currentWorkspace?.name
-                  ? `Trong không gian làm việc ${currentWorkspace.name}`
-                  : 'Khởi tạo không gian quản lý tiến độ cho nhóm của bạn'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Đóng"
-            onClick={onClose}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#6B6F76',
-              cursor: 'pointer',
-              padding: 6,
-              borderRadius: 6,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+        <div style={{ margin: '-4px 0 14px' }}>
+          <SegmentedTabs
+            items={[
+              { id: 'BLANK', label: 'Dự án trống' },
+              { id: 'TEMPLATE', label: 'Từ mẫu có sẵn' },
+            ]}
+            value={mode}
+            onChange={(id) => {
+              setMode(id);
+              setErrors({});
             }}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* ─── Tabs: Dự án trống / Chọn mẫu dự án ─── */}
-        <div style={{ display: 'flex', gap: 4, padding: '8px 16px', borderBottom: '1px solid #ECECEF' }}>
-          {[
-            { id: 'BLANK', label: 'Dự án trống' },
-            { id: 'TEMPLATE', label: 'Chọn mẫu dự án' },
-          ].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => {
-                setMode(t.id);
-                setErrors({});
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                height: 28,
-                padding: '0 10px',
-                border: 'none',
-                borderRadius: 6,
-                background: mode === t.id ? '#F0F0F3' : 'transparent',
-                color: mode === t.id ? '#1B1B1F' : '#6B6F76',
-                fontSize: 13,
-                fontWeight: mode === t.id ? 500 : 400,
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
+          />
         </div>
 
         {showGallery ? (
-          <div style={{ overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ fontSize: 13, color: '#3C3F45' }}>
-              Chọn một mẫu để xem trước. Dự án mới sẽ kế thừa trạng thái, workflow, board, phân quyền và (tùy chọn)
-              sprint, công việc của mẫu - mọi mốc thời gian được dời theo ngày bắt đầu bạn chọn.
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>
+              Chọn một mẫu để xem trước. Dự án mới kế thừa trạng thái, quy trình, bảng và phân quyền của mẫu; mốc thời gian được dời theo ngày bắt đầu bạn chọn.
             </div>
             <TemplateGallery
               workspaceId={currentWorkspaceId}
               selectedId={selectedTemplate?.id}
               onPreview={(t) => setPreviewTemplateId(t.id)}
             />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 12, borderTop: '1px solid #E6E6EA' }}>
-              <button
-                type="button"
-                onClick={onClose}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  border: '1px solid #DCDCE1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#3C3F45',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Hủy
-              </button>
-            </div>
           </div>
         ) : (
-        /* ─── Form Body ─── */
-        <form onSubmit={handleSubmit} style={{ overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {isTemplateMode && selectedTemplate && (
-            <SelectedTemplateBanner
-              template={selectedTemplate}
-              customizations={templateCustomizations}
-              onPreview={() => setPreviewTemplateId(selectedTemplate.id)}
-              onChange={() => {
-                setSelectedTemplate(null);
-                setTemplateCustomizations(null);
-              }}
-            />
-          )}
-
-          {/* Project Name */}
-          <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-              Tên dự án <span style={{ color: '#B42318' }}>*</span>
-            </label>
-            <input
-              type="text"
-              placeholder="VD: Chiến dịch Marketing 2026, Xây dựng Văn phòng..."
-              value={formData.name}
-              onChange={handleNameChange}
-              style={{
-                width: '100%',
-                padding: '9px 12px',
-                borderRadius: 8,
-                border: `1px solid ${errors.name ? '#B42318' : '#DCDCE1'}`,
-                fontSize: 14,
-                color: '#1B1B1F',
-                outline: 'none',
-                boxSizing: 'border-box',
-                transition: 'border-color 0.15s ease',
-              }}
-              autoFocus
-            />
-            {errors.name && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
-                <AlertCircle size={13} />
-                <span>{errors.name}</span>
-              </div>
+          <form id="create-project-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {onSelectedTemplate && (
+              <SelectedTemplateBanner
+                template={selectedTemplate}
+                customizations={templateCustomizations}
+                onPreview={() => setPreviewTemplateId(selectedTemplate.id)}
+                onChange={() => {
+                  setSelectedTemplate(null);
+                  setTemplateCustomizations(null);
+                }}
+              />
             )}
-          </div>
 
-          {/* Project Key */}
-          <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-              Mã dự án (Tiền tố viết tắt) <span style={{ color: '#B42318' }}>*</span>
-            </label>
-            <div style={{ position: 'relative' }}>
+            <Field label="Tên dự án" htmlFor="cp-name" required error={errors.name}>
               <input
+                id="cp-name"
+                className="ms-in"
                 type="text"
-                placeholder="VD: MKT, XD, KH"
+                data-autofocus
+                placeholder="Ví dụ: Chiến dịch Marketing 2026"
+                value={formData.name}
+                onChange={handleNameChange}
+                aria-invalid={!!errors.name}
+              />
+            </Field>
+
+            <Field
+              label="Mã dự án"
+              htmlFor="cp-key"
+              required
+              error={errors.key}
+              hint={`Tiền tố cho mã công việc, ví dụ ${formData.key || 'PRJ'}-101`}
+            >
+              <input
+                id="cp-key"
+                className="ms-in"
+                type="text"
+                placeholder="MKT"
                 value={formData.key}
                 onChange={handleKeyChange}
                 maxLength={10}
-                style={{
-                  width: '100%',
-                  padding: '9px 12px',
-                  borderRadius: 8,
-                  border: `1px solid ${errors.key ? '#B42318' : '#DCDCE1'}`,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: '#2563EB',
-                  letterSpacing: '0.05em',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
+                aria-invalid={!!errors.key}
+                style={{ fontWeight: 500, letterSpacing: '0.04em' }}
               />
-            </div>
-            <div style={{ fontSize: 11, color: '#6B6F76', marginTop: 4 }}>
-              Tiền tố cho mã thẻ công việc (VD: <strong>{formData.key || 'PRJ'}-101</strong>)
-            </div>
-            {errors.key && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
-                <AlertCircle size={13} />
-                <span>{errors.key}</span>
-              </div>
+            </Field>
+
+            {!isTemplateMode && (
+              <Field label="Mô hình quản lý công việc">
+                <div role="radiogroup" aria-label="Mô hình quản lý công việc" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  {MODELS.map((m) => {
+                    const on = formData.projectType === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        className="cp-model"
+                        onClick={() => setFormData({ ...formData, projectType: m.id })}
+                      >
+                        <span style={{ fontSize: 13, fontWeight: 500, color: C.text }}>{m.title}</span>
+                        <span style={{ fontSize: 12, color: C.muted, lineHeight: 1.4 }}>{m.hint}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <style>{`
+                  .cp-model{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border:1px solid ${C.border};border-radius:8px;background:#FFFFFF;cursor:pointer;font-family:inherit}
+                  .cp-model:hover{background:#F4F4F7}
+                  .cp-model[aria-checked="true"]{border-color:${C.accent};background:#F4F5FB}
+                  .cp-model:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}
+                `}</style>
+              </Field>
             )}
-          </div>
 
-          {/* Project Type Card Selector (dự án từ mẫu kế thừa mô hình của mẫu) */}
-          {!isTemplateMode && (
-          <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 8 }}>
-              Mô hình quản lý công việc
-            </label>
-            <div role="radiogroup" aria-label="Mô hình quản lý công việc" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              {/* Theo chu kỳ, giai đoạn */}
-              <div
-                role="radio"
-                aria-checked={formData.projectType === 'SOFTWARE_SCRUM'}
-                tabIndex={0}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFormData({ ...formData, projectType: 'SOFTWARE_SCRUM' }))}
-                onClick={() => setFormData({ ...formData, projectType: 'SOFTWARE_SCRUM' })}
-                style={{
-                  padding: '14px 16px',
-                  borderRadius: 8,
-                  border: `1px solid ${formData.projectType === 'SOFTWARE_SCRUM' ? '#2563EB' : '#E6E6EA'}`,
-                  backgroundColor: formData.projectType === 'SOFTWARE_SCRUM' ? '#F4F4F7' : '#FFFFFF',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  position: 'relative',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1B1B1F', fontWeight: 500, fontSize: 14, marginBottom: 4 }}>
-                  <span>Theo chu kỳ, giai đoạn</span>
-                </div>
-                <p style={{ fontSize: 12, color: '#3C3F45', margin: 0, lineHeight: 1.4 }}>
-                  Chia dự án thành các giai đoạn hoặc chu kỳ thực thi (mở quán cafe, phần mềm, thi công...). Lập kế hoạch và theo dõi tiến độ từng chặng.
-                </p>
-              </div>
-
-              {/* Bảng công việc liên tục */}
-              <div
-                role="radio"
-                aria-checked={formData.projectType === 'SOFTWARE_KANBAN'}
-                tabIndex={0}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFormData({ ...formData, projectType: 'SOFTWARE_KANBAN' }))}
-                onClick={() => setFormData({ ...formData, projectType: 'SOFTWARE_KANBAN' })}
-                style={{
-                  padding: '14px 16px',
-                  borderRadius: 8,
-                  border: `1px solid ${formData.projectType === 'SOFTWARE_KANBAN' ? '#2563EB' : '#E6E6EA'}`,
-                  backgroundColor: formData.projectType === 'SOFTWARE_KANBAN' ? '#F4F4F7' : '#FFFFFF',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  position: 'relative',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1B1B1F', fontWeight: 500, fontSize: 14, marginBottom: 4 }}>
-                  <span>Bảng công việc liên tục</span>
-                </div>
-                <p style={{ fontSize: 12, color: '#3C3F45', margin: 0, lineHeight: 1.4 }}>
-                  Luồng công việc phát sinh liên tục, không chia giai đoạn (vận hành hàng ngày, hỗ trợ, bảo trì...). Quản lý trực quan theo cột trạng thái.
-                </p>
-              </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <Field label="Ngày bắt đầu" htmlFor="cp-start">
+                <input id="cp-start" className="ms-in" type="date" value={formData.startDate} onChange={handleStartDateChange} />
+              </Field>
+              <Field label="Hạn chót dự kiến" htmlFor="cp-end" error={errors.endDate}>
+                <input
+                  id="cp-end"
+                  className="ms-in"
+                  type="date"
+                  value={formData.endDate}
+                  onChange={(e) => {
+                    setIsEndDateManuallyEdited(true);
+                    setFormData({ ...formData, endDate: e.target.value });
+                  }}
+                  aria-invalid={!!errors.endDate}
+                />
+              </Field>
             </div>
-          </div>
-          )}
 
-          {/* Timeline Dates */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-                Ngày bắt đầu
-              </label>
-              <input
-                type="date"
-                value={formData.startDate}
-                onChange={handleStartDateChange}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: 8,
-                  border: '1px solid #DCDCE1',
-                  fontSize: 13,
-                  color: '#1B1B1F',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
+            <Field label="Mô tả" htmlFor="cp-desc">
+              <textarea
+                id="cp-desc"
+                className="ms-in"
+                rows={3}
+                placeholder="Mục tiêu và phạm vi của dự án"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               />
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-                Hạn chót dự kiến
-              </label>
-              <input
-                type="date"
-                value={formData.endDate}
-                onChange={(e) => {
-                  setIsEndDateManuallyEdited(true);
-                  setFormData({ ...formData, endDate: e.target.value });
-                }}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: 8,
-                  border: `1px solid ${errors.endDate ? '#B42318' : '#DCDCE1'}`,
-                  fontSize: 13,
-                  color: '#1B1B1F',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
-              />
-              {errors.endDate && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
-                  <AlertCircle size={13} />
-                  <span>{errors.endDate}</span>
+            </Field>
+
+            {onSelectedTemplate && (
+              <fieldset style={{ margin: 0, padding: 0, border: 0 }}>
+                <legend style={{ fontSize: 12, color: C.muted, padding: 0, marginBottom: 6 }}>Sao chép từ mẫu</legend>
+                <div style={{ border: `1px solid ${C.border}`, borderRadius: 8 }}>
+                  {[
+                    ['includeSprints', 'Chu kỳ làm việc', selectedTemplate.stats?.sprintCount || 0, 'Bỏ chọn: công việc nằm trong Kho việc'],
+                    ['includeWorkItems', 'Công việc', selectedTemplate.stats?.workItemCount || 0, 'Kèm liên kết và nhãn'],
+                    ['includeVersions', 'Phiên bản', selectedTemplate.versions?.length || 0, 'Ngày phát hành dời theo lịch mới'],
+                  ].map(([key, label, count, hint], idx) => (
+                    <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 40, padding: '6px 12px', borderTop: idx === 0 ? 0 : `1px solid ${C.divider}`, fontSize: 13, cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={cloneOptions[key]}
+                        onChange={(e) => setCloneOptions((prev) => ({ ...prev, [key]: e.target.checked }))}
+                        style={{ width: 14, height: 14, accentColor: C.accent }}
+                      />
+                      <span style={{ flex: 1 }}>{label} ({count})</span>
+                      <span style={{ fontSize: 12, color: C.muted }}>{hint}</span>
+                    </label>
+                  ))}
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-              Mô tả dự án
-            </label>
-            <textarea
-              rows={3}
-              placeholder="Tóm tắt mục tiêu, phạm vi và công nghệ của dự án..."
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              style={{
-                width: '100%',
-                padding: '9px 12px',
-                borderRadius: 8,
-                border: '1px solid #DCDCE1',
-                fontSize: 13,
-                color: '#1B1B1F',
-                outline: 'none',
-                resize: 'vertical',
-                boxSizing: 'border-box',
-                fontFamily: 'inherit',
-              }}
-            />
-          </div>
-
-          {/* Tùy chọn sao chép từ mẫu */}
-          {isTemplateMode && selectedTemplate && (
-            <div style={{ padding: '12px 14px', backgroundColor: '#FAFAFB', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>Sao chép từ mẫu</div>
-              <div style={{ fontSize: 12, color: '#6B6F76' }}>
-                Trạng thái, quy trình làm việc, bảng làm việc, loại công việc, phân quyền, nhãn, hợp phần luôn được sao chép.
-              </div>
-              {[
-                ['includeSprints', `Chu kỳ làm việc (${selectedTemplate.stats?.sprintCount || 0})`, 'Bỏ chọn: công việc nằm hết trong Kho việc chờ phân bổ'],
-                ['includeWorkItems', `Công việc (${selectedTemplate.stats?.workItemCount || 0})`, 'Hạng mục lớn, yêu cầu, nhiệm vụ, nhiệm vụ con kèm liên kết & nhãn'],
-                ['includeVersions', `Phiên bản (${selectedTemplate.versions?.length || 0})`, 'Ngày phát hành được dời theo lịch mới'],
-              ].map(([key, label, hint]) => (
-                <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#3C3F45', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={cloneOptions[key]}
-                    onChange={(e) => setCloneOptions((prev) => ({ ...prev, [key]: e.target.checked }))}
-                    style={{ width: 15, height: 15, accentColor: '#2563EB' }}
-                  />
-                  <span style={{ fontWeight: 600 }}>{label}</span>
-                  <span style={{ fontSize: 12, color: '#6B6F76' }}>{hint}</span>
-                </label>
-              ))}
-            </div>
-          )}
-
-          {/* ─── Footer Buttons ─── */}
-          <div
-            style={{
-              paddingTop: 12,
-              borderTop: '1px solid #E6E6EA',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              gap: 10,
-            }}
-          >
-            {isTemplateMode && selectedTemplate ? (
-              <button
-                type="button"
-                onClick={() => setPreviewTemplateId(selectedTemplate.id)}
-                disabled={submitting}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  border: '1px solid #DCDCE1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#3C3F45',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                }}
-              >
-                ← Quay lại xem mẫu
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={submitting}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  border: '1px solid #DCDCE1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#3C3F45',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Hủy
-              </button>
+                <div style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>
+                  Trạng thái, quy trình, bảng, loại công việc, phân quyền, nhãn và hợp phần luôn được sao chép.
+                </div>
+              </fieldset>
             )}
-            <button
-              type="submit"
-              disabled={submitting}
-              style={{
-                padding: '8px 20px',
-                borderRadius: 8,
-                border: 'none',
-                backgroundColor: submitting ? '#DCDCE1' : '#2563EB',
-                color: '#FFFFFF',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: submitting ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                boxShadow: 'none',
-              }}
-            >
-              {submitting ? (
-                <span>{isTemplateMode ? 'Đang sao chép từ mẫu...' : 'Đang khởi tạo hệ sinh thái...'}</span>
-              ) : (
-                <>
-                  <Sparkles size={15} />
-                  <span>{isTemplateMode ? 'Tạo dự án từ mẫu' : 'Tạo dự án'}</span>
-                </>
-              )}
-            </button>
-          </div>
-        </form>
+          </form>
         )}
-      </div>
-    </div>
+      </ModalShell>
 
-    {/* Anh em với overlay (không lồng bên trong) để click trong modal preview không nổi bọt làm đóng form */}
-    <TemplatePreviewModal
-      isOpen={!!previewTemplateId}
-      templateId={previewTemplateId}
-      onClose={() => setPreviewTemplateId(null)}
-      onUse={handleUseTemplate}
-      initialCustomizations={templateCustomizations}
-    />
+      {/* Anh em với ModalShell (không lồng bên trong) để thao tác trong modal xem mẫu không đóng form */}
+      <TemplatePreviewModal
+        isOpen={!!previewTemplateId}
+        templateId={previewTemplateId}
+        onClose={() => setPreviewTemplateId(null)}
+        onUse={handleUseTemplate}
+        initialCustomizations={templateCustomizations}
+      />
     </>
   );
 }
@@ -729,81 +449,20 @@ function SelectedTemplateBanner({ template, customizations, onPreview, onChange 
     : 0;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '12px 14px',
-        borderRadius: 10,
-        border: '1px solid #DCDCE1',
-        backgroundColor: '#F4F4F7',
-      }}
-    >
-      <div
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: 8,
-          backgroundColor: cat.bg,
-          color: cat.color,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
-      >
-        <LayoutTemplate size={18} />
-      </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 8, border: `1px solid ${C.border}`, background: '#FAFAFB' }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11, color: '#6B6F76', fontWeight: 600 }}>
-            MẪU · {cat.label} · {PROJECT_TYPE_LABELS[template.projectType] || template.projectType}
-          </span>
-          {customCount > 0 && (
-            <span
-              style={{
-                fontSize: 10.5,
-                fontWeight: 600,
-                color: '#2563EB',
-                backgroundColor: '#F4F4F7',
-                padding: '1px 6px',
-                borderRadius: 4,
-                border: '1px solid #DCDCE1',
-              }}
-            >
-              Đã tùy chỉnh ({customCount})
-            </span>
-          )}
+        <div style={{ fontSize: 12, color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          Mẫu · {cat.label} · {PROJECT_TYPE_LABELS[template.projectType] || template.projectType}
+          {customCount > 0 && ` · Đã tùy chỉnh (${customCount})`}
         </div>
-        <div style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F', marginTop: 1 }}>{template.name}</div>
-        <div style={{ fontSize: 12, color: '#3C3F45', marginTop: 1 }}>
-          {s.statusCount || 0} trạng thái · {s.workflowCount || 0} workflow · {s.sprintCount || 0} sprint ·{' '}
-          {s.workItemCount || 0} công việc
+        <div style={{ fontSize: 14, fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{template.name}</div>
+        <div style={{ fontSize: 12, color: C.muted }}>
+          {s.statusCount || 0} trạng thái · {s.workflowCount || 0} quy trình · {s.sprintCount || 0} chu kỳ · {s.workItemCount || 0} công việc
           {template.timeline?.spanDays != null && <> · {template.timeline.spanDays} ngày</>}
         </div>
       </div>
-      <button type="button" onClick={onPreview} style={bannerBtn} title="Xem trước và tùy chỉnh chi tiết">
-        <Eye size={13} /> {customCount > 0 ? 'Tùy chỉnh' : 'Xem trước'}
-      </button>
-      <button type="button" onClick={onChange} style={bannerBtn} title="Chọn mẫu khác">
-        <RefreshCw size={13} /> Đổi mẫu
-      </button>
+      <SecondaryButton onClick={onPreview} title="Xem trước và tùy chỉnh chi tiết">{customCount > 0 ? 'Tùy chỉnh' : 'Xem trước'}</SecondaryButton>
+      <SecondaryButton onClick={onChange} title="Chọn mẫu khác">Đổi mẫu</SecondaryButton>
     </div>
   );
 }
-
-const bannerBtn = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 4,
-  padding: '6px 10px',
-  borderRadius: 6,
-  border: '1px solid #DCDCE1',
-  backgroundColor: '#FFFFFF',
-  color: '#3C3F45',
-  fontSize: 12,
-  fontWeight: 600,
-  cursor: 'pointer',
-  whiteSpace: 'nowrap',
-};
