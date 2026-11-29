@@ -2,18 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   X,
-  FolderKanban,
-  Kanban,
-  Zap,
   Sparkles,
   Calendar,
   Layers,
   Users,
   Info,
-  Check,
   AlertCircle,
   LayoutTemplate,
-  FilePlus2,
   Eye,
   RefreshCw
 } from 'lucide-react';
@@ -259,10 +254,10 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: 12,
-          boxShadow: 'none',
+          borderRadius: 10,
+          border: '1px solid #E6E6EA',
           width: '100%',
-          maxWidth: isTemplateMode ? 820 : 580,
+          maxWidth: isTemplateMode ? 820 : 480,
           transition: 'max-width 0.2s ease',
           maxHeight: '90vh',
           display: 'flex',
@@ -275,31 +270,16 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
         {/* ─── Header ─── */}
         <div
           style={{
-            padding: '20px 24px',
-            borderBottom: '1px solid #E6E6EA',
+            padding: '12px 16px',
+            borderBottom: '1px solid #ECECEF',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#FAFAFC',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 8,
-                backgroundColor: '#F4F5FB',
-                color: '#2563EB',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <FolderKanban size={20} />
-            </div>
             <div>
-              <h2 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>Tạo Dự án Mới</h2>
+              <h2 style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>Tạo dự án mới</h2>
               <p style={{ fontSize: 12, color: '#6B6F76', margin: '2px 0 0 0' }}>
                 {currentWorkspace?.name
                   ? `Trong không gian làm việc ${currentWorkspace.name}`
@@ -308,6 +288,8 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
             </div>
           </div>
           <button
+            type="button"
+            aria-label="Đóng"
             onClick={onClose}
             style={{
               background: 'none',
@@ -326,10 +308,10 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
         </div>
 
         {/* ─── Tabs: Dự án trống / Chọn mẫu dự án ─── */}
-        <div style={{ display: 'flex', gap: 4, padding: '0 24px', borderBottom: '1px solid #E6E6EA', backgroundColor: '#FAFAFC' }}>
+        <div style={{ display: 'flex', gap: 4, padding: '8px 16px', borderBottom: '1px solid #ECECEF' }}>
           {[
-            { id: 'BLANK', label: 'Dự án trống', icon: <FilePlus2 size={14} /> },
-            { id: 'TEMPLATE', label: 'Chọn mẫu dự án', icon: <LayoutTemplate size={14} /> },
+            { id: 'BLANK', label: 'Dự án trống' },
+            { id: 'TEMPLATE', label: 'Chọn mẫu dự án' },
           ].map((t) => (
             <button
               key={t.id}
@@ -342,18 +324,18 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
-                padding: '10px 14px',
+                height: 28,
+                padding: '0 10px',
                 border: 'none',
-                borderBottom: `2px solid ${mode === t.id ? '#2563EB' : 'transparent'}`,
-                background: 'none',
-                color: mode === t.id ? '#2563EB' : '#6B6F76',
+                borderRadius: 6,
+                background: mode === t.id ? '#F0F0F3' : 'transparent',
+                color: mode === t.id ? '#1B1B1F' : '#6B6F76',
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: mode === t.id ? 500 : 400,
                 cursor: 'pointer',
                 fontFamily: 'inherit',
               }}
             >
-              {t.icon}
               {t.label}
             </button>
           ))}
@@ -391,7 +373,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
           </div>
         ) : (
         /* ─── Form Body ─── */
-        <form onSubmit={handleSubmit} style={{ overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <form onSubmit={handleSubmit} style={{ overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: 18 }}>
           {isTemplateMode && selectedTemplate && (
             <SelectedTemplateBanner
               template={selectedTemplate}
@@ -406,7 +388,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
           {/* Project Name */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
               Tên dự án <span style={{ color: '#B42318' }}>*</span>
             </label>
             <input
@@ -437,7 +419,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
           {/* Project Key */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
               Mã dự án (Tiền tố viết tắt) <span style={{ color: '#B42318' }}>*</span>
             </label>
             <div style={{ position: 'relative' }}>
@@ -475,44 +457,28 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
           {/* Project Type Card Selector (dự án từ mẫu kế thừa mô hình của mẫu) */}
           {!isTemplateMode && (
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 8 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 8 }}>
               Mô hình quản lý công việc
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div role="radiogroup" aria-label="Mô hình quản lý công việc" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               {/* Theo chu kỳ, giai đoạn */}
               <div
+                role="radio"
+                aria-checked={formData.projectType === 'SOFTWARE_SCRUM'}
+                tabIndex={0}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFormData({ ...formData, projectType: 'SOFTWARE_SCRUM' }))}
                 onClick={() => setFormData({ ...formData, projectType: 'SOFTWARE_SCRUM' })}
                 style={{
                   padding: '14px 16px',
                   borderRadius: 8,
-                  border: `2px solid ${formData.projectType === 'SOFTWARE_SCRUM' ? '#2563EB' : '#E6E6EA'}`,
+                  border: `1px solid ${formData.projectType === 'SOFTWARE_SCRUM' ? '#2563EB' : '#E6E6EA'}`,
                   backgroundColor: formData.projectType === 'SOFTWARE_SCRUM' ? '#F4F5FB' : '#FFFFFF',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                   position: 'relative',
                 }}
               >
-                {formData.projectType === 'SOFTWARE_SCRUM' && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 10,
-                      right: 10,
-                      width: 18,
-                      height: 18,
-                      borderRadius: '50%',
-                      backgroundColor: '#2563EB',
-                      color: '#FFFFFF',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Check size={12} strokeWidth={3} />
-                  </div>
-                )}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1D4ED8', fontWeight: 600, fontSize: 14, marginBottom: 4 }}>
-                  <Zap size={16} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1B1B1F', fontWeight: 500, fontSize: 14, marginBottom: 4 }}>
                   <span>Theo chu kỳ, giai đoạn</span>
                 </div>
                 <p style={{ fontSize: 12, color: '#3C3F45', margin: 0, lineHeight: 1.4 }}>
@@ -522,38 +488,22 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
               {/* Bảng công việc liên tục */}
               <div
+                role="radio"
+                aria-checked={formData.projectType === 'SOFTWARE_KANBAN'}
+                tabIndex={0}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFormData({ ...formData, projectType: 'SOFTWARE_KANBAN' }))}
                 onClick={() => setFormData({ ...formData, projectType: 'SOFTWARE_KANBAN' })}
                 style={{
                   padding: '14px 16px',
                   borderRadius: 8,
-                  border: `2px solid ${formData.projectType === 'SOFTWARE_KANBAN' ? '#2563EB' : '#E6E6EA'}`,
+                  border: `1px solid ${formData.projectType === 'SOFTWARE_KANBAN' ? '#2563EB' : '#E6E6EA'}`,
                   backgroundColor: formData.projectType === 'SOFTWARE_KANBAN' ? '#F4F5FB' : '#FFFFFF',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                   position: 'relative',
                 }}
               >
-                {formData.projectType === 'SOFTWARE_KANBAN' && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 10,
-                      right: 10,
-                      width: 18,
-                      height: 18,
-                      borderRadius: '50%',
-                      backgroundColor: '#2563EB',
-                      color: '#FFFFFF',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Check size={12} strokeWidth={3} />
-                  </div>
-                )}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1D4ED8', fontWeight: 600, fontSize: 14, marginBottom: 4 }}>
-                  <Kanban size={16} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#1B1B1F', fontWeight: 500, fontSize: 14, marginBottom: 4 }}>
                   <span>Bảng công việc liên tục</span>
                 </div>
                 <p style={{ fontSize: 12, color: '#3C3F45', margin: 0, lineHeight: 1.4 }}>
@@ -567,7 +517,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
           {/* Timeline Dates */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
                 Ngày bắt đầu
               </label>
               <input
@@ -587,7 +537,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
                 Hạn chót dự kiến
               </label>
               <input
@@ -619,7 +569,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
           {/* Description */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
               Mô tả dự án
             </label>
             <textarea
@@ -645,7 +595,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
           {/* Tùy chọn sao chép từ mẫu */}
           {isTemplateMode && selectedTemplate && (
             <div style={{ padding: '12px 14px', backgroundColor: '#FAFAFB', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>Sao chép từ mẫu</div>
+              <div style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>Sao chép từ mẫu</div>
               <div style={{ fontSize: 12, color: '#6B6F76' }}>
                 Trạng thái, quy trình làm việc, bảng làm việc, loại công việc, phân quyền, nhãn, hợp phần luôn được sao chép.
               </div>
