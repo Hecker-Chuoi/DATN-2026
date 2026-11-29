@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { SURFACE } from '../../constants/jiraTokens.js';
 import { contributionApi } from '../../api.js';
 import CustomSelect from '../common/CustomSelect.jsx';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
+import { C } from '../ui/tokens.js';
 
+const POINT_STEPS = [1, 2, 3, 5, 8];
+
+/** Điều chỉnh điểm đóng góp thủ công: cộng / trừ tối đa ±8 điểm, bắt buộc có lý do. */
 export default function ManualAdjustmentModal({ projectId, sprintId, members, onClose, onSuccess }) {
   const [userId, setUserId] = useState(members[0]?.userId || '');
-  const [type, setType] = useState('add'); // 'add' or 'subtract'
+  const [type, setType] = useState('add'); // 'add' | 'subtract'
   const [points, setPoints] = useState(3);
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,7 +28,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
     }
     const finalPoints = type === 'add' ? Math.abs(points) : -Math.abs(points);
     if (finalPoints < -8 || finalPoints > 8) {
-      setError('Biên độ điều chỉnh điểm tối đa là +/- 8 điểm.');
+      setError('Biên độ điều chỉnh điểm tối đa là ±8 điểm.');
       return;
     }
 
@@ -51,208 +56,62 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
     sublabel: m.email || '',
     icon: (
       <div
-        style={{
-          width: 24,
-          height: 24,
-          borderRadius: '50%',
-          backgroundColor: '#2563EB',
-          color: '#FFFFFF',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 11,
-          fontWeight: 600,
-          flexShrink: 0,
-        }}
+        style={{ width: 24, height: 24, borderRadius: '50%', backgroundColor: C.accent, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 600, flexShrink: 0 }}
       >
         {(m.name || 'U').charAt(0).toUpperCase()}
       </div>
     ),
   }));
 
+  const sign = type === 'add' ? '+' : '−';
+
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(20, 20, 26, 0.32)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1050,
-      }}
-      onClick={onClose}
+    <ModalShell
+      title="Điều chỉnh điểm đóng góp"
+      onClose={onClose}
+      busy={loading}
+      zIndex={1050}
+      footer={
+        <ModalFooter start="Mỗi lần điều chỉnh được ghi vào sổ cái">
+          <SecondaryButton onClick={onClose} disabled={loading}>Hủy bỏ</SecondaryButton>
+          <PrimaryButton type="submit" form="manual-adjust-form" disabled={loading}>
+            {loading ? 'Đang lưu…' : 'Ghi vào sổ'}
+          </PrimaryButton>
+        </ModalFooter>
+      }
     >
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 12,
-          width: '100%',
-          maxWidth: 520,
-          boxShadow: 'none',
-          overflow: 'hidden',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div style={{ padding: '16px 20px', borderBottom: `1px solid ${SURFACE.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: SURFACE.text }}>
-            Điều Chỉnh Điểm Đóng Góp
-          </h3>
-          <button
-            onClick={onClose}
-            style={{ border: 'none', background: 'transparent', fontSize: 18, cursor: 'pointer', color: SURFACE.textMuted }}
-          >
-            ✕
-          </button>
-        </div>
+      <style>{`
+        .ma-chip{flex:1;height:30px;padding:0 6px;border:1px solid ${C.border};border-radius:6px;background:#FFFFFF;color:${C.textSoft};font:13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+        .ma-chip:hover{background:#F4F4F7}
+        .ma-chip[aria-checked="true"]{border-color:${C.accent};background:#F4F5FB;color:${C.text};font-weight:500}
+        .ma-chip:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}
+      `}</style>
+      <form id="manual-adjust-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <Field label="Thành viên" required>
+          <CustomSelect value={userId} onChange={(val) => setUserId(val)} options={memberOptions} placeholder="Chọn thành viên" />
+        </Field>
 
-        <form onSubmit={handleSubmit} style={{ padding: '20px' }}>
-          {error && (
-            <div style={{ padding: '8px 12px', borderRadius: 6, backgroundColor: '#DCDCE1', color: '#B42318', fontSize: 13, marginBottom: 14 }}>
-              {error}
-            </div>
-          )}
-
-          {/* 1. Thanh vien */}
-          <div style={{ marginBottom: 14 }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>
-              Thành viên thụ hưởng <span style={{ color: '#B42318' }}>*</span>
-            </label>
-            <CustomSelect
-              value={userId}
-              onChange={(val) => setUserId(val)}
-              options={memberOptions}
-              placeholder="Chọn thành viên..."
-            />
+        <Field label="Loại điều chỉnh" required>
+          <div role="radiogroup" aria-label="Loại điều chỉnh" style={{ display: 'flex', gap: 6 }}>
+            <button type="button" role="radio" aria-checked={type === 'add'} className="ma-chip" onClick={() => setType('add')}>Cộng điểm</button>
+            <button type="button" role="radio" aria-checked={type === 'subtract'} className="ma-chip" onClick={() => setType('subtract')}>Trừ điểm</button>
           </div>
+        </Field>
 
-          {/* 2. Loai dieu chinh */}
-          <div style={{ marginBottom: 14 }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>
-              Loại điều chỉnh <span style={{ color: '#B42318' }}>*</span>
-            </label>
-            <div style={{ display: 'flex', gap: 12 }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
-                <input
-                  type="radio"
-                  name="adjustType"
-                  value="add"
-                  checked={type === 'add'}
-                  onChange={() => setType('add')}
-                />
-                <span style={{ color: '#2E9E5B', fontWeight: 600 }}>Cộng điểm thưởng (+)</span>
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
-                <input
-                  type="radio"
-                  name="adjustType"
-                  value="subtract"
-                  checked={type === 'subtract'}
-                  onChange={() => setType('subtract')}
-                />
-                <span style={{ color: '#B42318', fontWeight: 600 }}>Trừ điểm phạt (-)</span>
-              </label>
-            </div>
+        <Field label="Số điểm thay đổi (tối đa ±8)" required>
+          <div role="radiogroup" aria-label="Số điểm" style={{ display: 'flex', gap: 6 }}>
+            {POINT_STEPS.map((val) => (
+              <button key={val} type="button" role="radio" aria-checked={points === val} className="ma-chip" onClick={() => setPoints(val)}>
+                {sign}{val}
+              </button>
+            ))}
           </div>
+        </Field>
 
-          {/* 3. So diem */}
-          <div style={{ marginBottom: 14 }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>
-              Số điểm thay đổi (tối đa ±8) <span style={{ color: '#B42318' }}>*</span>
-            </label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {[1, 2, 3, 5, 8].map((val) => {
-                const isSelected = points === val;
-                const sign = type === 'add' ? '+' : '-';
-                const activeBg = type === 'add' ? '#F4F4F7' : '#FDF6F5';
-                const activeBorder = type === 'add' ? '#DCDCE1' : '#DCDCE1';
-                const activeColor = type === 'add' ? '#2563EB' : '#B42318';
-
-                return (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => setPoints(val)}
-                    style={{
-                      flex: 1,
-                      padding: '8px 4px',
-                      borderRadius: 8,
-                      border: `1.5px solid ${isSelected ? activeBorder : SURFACE.border}`,
-                      backgroundColor: isSelected ? activeBg : '#FFFFFF',
-                      color: isSelected ? activeColor : SURFACE.text,
-                      fontWeight: isSelected ? 700 : 500,
-                      fontSize: 13,
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    {sign}{val} điểm
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 4. Ly do */}
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>
-              Lý do điều chỉnh  <span style={{ color: '#B42318' }}>*</span>
-            </label>
-            <textarea
-              rows={3}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: 6,
-                border: `1px solid ${SURFACE.border}`,
-                fontSize: 13,
-                resize: 'vertical',
-                boxSizing: 'border-box',
-              }}
-            />
-          </div>
-
-
-
-          {/* Actions */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={loading}
-              style={{
-                padding: '8px 16px',
-                borderRadius: 6,
-                border: `1px solid ${SURFACE.border}`,
-                backgroundColor: '#FFFFFF',
-                color: SURFACE.text,
-                fontSize: 13,
-                cursor: 'pointer',
-              }}
-            >
-              Hủy bỏ
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                padding: '8px 16px',
-                borderRadius: 6,
-                border: 'none',
-                backgroundColor: '#2563EB',
-                color: '#FFFFFF',
-                fontWeight: 600,
-                fontSize: 13,
-                cursor: 'pointer',
-              }}
-            >
-              {loading ? 'Đang lưu...' : 'Xác nhận ghi vào sổ'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Field label="Lý do điều chỉnh" htmlFor="ma-reason" required hint="Tối thiểu 15 ký tự" error={error}>
+          <textarea id="ma-reason" className="ms-in" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={!!error} />
+        </Field>
+      </form>
+    </ModalShell>
   );
 }
