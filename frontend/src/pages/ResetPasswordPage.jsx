@@ -47,7 +47,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Đặt mật khẩu mới" subtitle="Tối thiểu 6 ký tự.">
+    <AuthLayout hero title="Đặt mật khẩu mới" subtitle="Tối thiểu 6 ký tự.">
       <form className="au-form" onSubmit={submit}>
         {error && <Note>{error}</Note>}
         <Field

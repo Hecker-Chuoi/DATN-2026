@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { projectApi } from '../../api.js';
-import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import ModalShell, { ModalFooter, Field, ModalNotice } from '../ui/modal.jsx';
 import { C } from '../ui/tokens.js';
 import { SecondaryButton } from '../ui/kit.jsx';
 
@@ -51,6 +51,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
   return (
     <ModalShell
       title="Xóa dự án"
+      tone="danger"
       onClose={onClose}
       busy={isDeleting}
       zIndex={1100}
@@ -69,9 +70,9 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
       }
     >
       <form id="delete-project-form" onSubmit={handleDelete} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ padding: '10px 12px', background: C.dangerBg, border: '1px solid #F3D6D3', borderRadius: 6, fontSize: 13, color: C.textSoft, lineHeight: 1.5 }}>
+        <ModalNotice tone="danger">
           Dự án <strong style={{ fontWeight: 600 }}>{project.name}</strong> ({project.key}) sẽ bị ẩn cùng toàn bộ công việc, bảng, chu kỳ và lịch sử liên quan.
-        </div>
+        </ModalNotice>
         <Field
           label={`Nhập mã dự án ${project.key} để xác nhận`}
           htmlFor="delete-project-input"

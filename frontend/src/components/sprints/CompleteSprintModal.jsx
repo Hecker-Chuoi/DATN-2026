@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import ModalShell, { ModalFooter } from '../ui/modal.jsx';
+import ModalShell, { ModalFooter, ModalNotice, ToneButton } from '../ui/modal.jsx';
 import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import { C } from '../ui/tokens.js';
 
@@ -46,15 +46,22 @@ export default function CompleteSprintModal({
   return (
     <ModalShell
       title={`Hoàn tất ${sprint.name}`}
+      tone={incomplete > 0 ? 'warning' : undefined}
       onClose={onClose}
       busy={loading}
       zIndex={9999}
       footer={
         <ModalFooter start="Số liệu chu kỳ được lưu lại để dựng báo cáo">
           <SecondaryButton onClick={onClose} disabled={loading}>Quay lại</SecondaryButton>
-          <PrimaryButton onClick={() => onConfirm?.({ targetSprintIdForIncomplete: target })} disabled={loading}>
-            {loading ? 'Đang đóng…' : incomplete > 0 ? 'Đóng chu kỳ' : 'Hoàn tất chu kỳ'}
-          </PrimaryButton>
+          {incomplete > 0 ? (
+            <ToneButton tone="warning" onClick={() => onConfirm?.({ targetSprintIdForIncomplete: target })} disabled={loading}>
+              {loading ? 'Đang đóng…' : 'Đóng chu kỳ'}
+            </ToneButton>
+          ) : (
+            <PrimaryButton onClick={() => onConfirm?.({ targetSprintIdForIncomplete: target })} disabled={loading}>
+              {loading ? 'Đang đóng…' : 'Hoàn tất chu kỳ'}
+            </PrimaryButton>
+          )}
         </ModalFooter>
       }
     >
@@ -66,9 +73,9 @@ export default function CompleteSprintModal({
 
         {incomplete > 0 ? (
           <>
-            <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>
-              Đóng chu kỳ sẽ chốt báo cáo tiến độ và vận tốc. Chọn nơi chuyển {incomplete} công việc chưa xong.
-            </div>
+            <ModalNotice tone="warning">
+              <strong style={{ fontWeight: 600 }}>Còn {incomplete} công việc chưa xong.</strong> Đóng chu kỳ sẽ chốt báo cáo tiến độ và vận tốc, không hoàn tác được. Chọn nơi chuyển các công việc dở dang.
+            </ModalNotice>
             <div role="radiogroup" aria-label="Nơi chuyển công việc chưa xong" style={{ border: `1px solid ${C.border}`, borderRadius: 8, maxHeight: 240, overflowY: 'auto' }}>
               {targets.map((t, i) => (
                 <label

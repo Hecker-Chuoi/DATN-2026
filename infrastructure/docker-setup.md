@@ -89,19 +89,13 @@ Các dịch vụ sẽ mở tại các cổng:
 
 ---
 
-### Bước 3: Cấu hình / Import Realm cho Keycloak
+### Bước 3: Realm Keycloak (tự động import)
 
-Sau khi Keycloak chạy, import file [`realm-export_08082026.json`](file:///d:/DATN-2026/infrastructure/keycloak/realm-export_08082026.json) (đã cấu hình sẵn Client ID `datn-backend` và Google Identity Provider):
+Compose đã mount [`realm-export_08082026.json`](keycloak/realm-export_08082026.json) và chạy Keycloak với `--import-realm`, nên **lần chạy đầu trên volume trống** realm `datn-realm` (client `datn-backend`, roles, Google Provider) được nạp tự động, không cần import tay.
 
-1. Truy cập [http://localhost:8088](http://localhost:8088) ➔ Đăng nhập với `admin` / `admin`.
-2. Menu góc trái bấm chọn dropdown Realm (mặc định là `master`) ➔ Bấm **Create Realm**.
-3. Tại phần **Resource file**, bấm **Browse** và chọn file:
-   ```text
-   d:\DATN-2026\infrastructure\keycloak\realm-export_08082026.json
-   ```
-4. Bấm nút **Create**. Toàn bộ Roles, Client `datn-backend`, và Google Provider sẽ được nạp hoàn chỉnh.
-
-*(Chi tiết xem thêm tại [`keycloak-setup.md`](file:///d:/DATN-2026/infrastructure/keycloak-setup.md))*
+- Kiểm tra: http://localhost:8088 → đăng nhập `admin` / `admin` → realm `datn-realm` phải có sẵn.
+- Realm đã tồn tại thì Keycloak bỏ qua, không ghi đè. Muốn nạp lại từ đầu phải xóa volume `keycloak_data` (mục I).
+- Import tay (dự phòng): xem [`keycloak-setup.md`](keycloak-setup.md).
 
 ---
 
@@ -115,7 +109,7 @@ Bạn có thể chọn **1 trong 3 cách** dưới đây để khởi chạy cá
 
 Tại thư mục gốc `d:\DATN-2026\`:
 
-- **Khởi chạy toàn bộ 5 Backend Services cùng lúc:**
+- **Khởi chạy toàn bộ 6 Backend Services cùng lúc (gateway, identity, workspace, work, notification, ai):**
   ```powershell
   .\start-dev.ps1
   ```
@@ -130,7 +124,7 @@ Tại thư mục gốc `d:\DATN-2026\`:
   ```powershell
   .\stop-dev.ps1
   ```
-  *(Hoặc double click file `stop-dev.bat` để tự động giải phóng sạch các cổng 8081, 8082, 8083, 8087, 9994, 5173)*.
+  *(Hoặc double click file `stop-dev.bat` để giải phóng các cổng 8081, 8082, 8083, 8087, 9994, 8084, 5173)*.
 
 ---
 
@@ -198,3 +192,12 @@ npm install
 npm run dev
 ```
 Truy cập ứng dụng: **[http://localhost:5173](http://localhost:5173)**
+
+---
+
+## ⚠️ IV. Lưu ý khi cài từ đầu / đổi nhánh
+
+- **Schema tự tạo:** không cần chạy SQL tay. Flyway chạy khi service khởi động (work 16 migration, workspace 6, notification 2, ai 2); identity tự tạo bảng bằng `ddl-auto: update`.
+- **Thứ tự khởi động:** `start-dev.ps1` bật workspace-service trước và chờ cổng 8087 rồi mới bật work-service, vì bảng `workspaces` thuộc workspace-service. Chạy tay thì làm đúng thứ tự: identity → workspace → work → notification → ai → gateway.
+- **Lỗi `NoClassDefFoundError` lúc khởi động service** (ví dụ `BoardColumnSync$Layout`): `target/` còn file `.class` mồ côi từ nhánh khác. Chạy `.\mvnw.cmd clean -pl <module>` trong `backend/` rồi chạy lại.
+- **Đổi nhánh mà DB cũ còn migration của nhánh kia** (`flyway_*_schema_history` có version mà code hiện tại không có): xóa volume `app_db_data` để tạo lại DB sạch.

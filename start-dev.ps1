@@ -69,7 +69,7 @@ foreach ($s in $services) {
     # Đảm bảo thứ tự khởi động: Workspace Service phải hoàn tất migrate DB trước khi bật Work Service
     if ($s.Module -eq "workspace-service") {
         Write-Host "     -> Đang đợi Workspace Service khởi tạo bảng (cổng 8087)..." -ForegroundColor Cyan -NoNewline
-        $ready = Wait-PortOpen "127.0.0.1" 8087 25
+        $ready = Wait-PortOpen "127.0.0.1" 8087 120
         if ($ready) {
             Write-Host " [SẴN SÀNG - Tiếp tục bật Work Service]" -ForegroundColor Green
         } else {

@@ -143,6 +143,8 @@ export default function ProjectDetailPage() {
     members,
     sprints,
     reloadProject: fetchProject,
+    canDeleteProject: canDelete,
+    requestDeleteProject: () => setIsDeleteModalOpen(true),
     permissions,
     isAdmin,
     canCreateIssue,
@@ -252,8 +254,8 @@ export default function ProjectDetailPage() {
           // "Báo cáo" gộp cả Đóng góp lẫn Tiến độ (2 tab bên trong ProjectReportsPage).
           { to: 'reports', label: 'Báo cáo', visible: true },
           { to: 'workflow', label: 'Cấu hình Dự án', visible: true },
-          // Chỉ người quản trị dự án (Leader, Admin dự án/workspace) mới cấu hình GitHub: khớp PROJECT_ADMIN ở backend
-          { to: 'github', label: 'Tích hợp GitHub', visible: isAdmin },
+          // Cài đặt chung của dự án (hiện có Tích hợp GitHub). Chỉ quản trị dự án: khớp PROJECT_ADMIN ở backend
+          { to: 'settings', label: 'Cài đặt', visible: isAdmin },
         ]
           .filter((tab) => tab.visible)
           .map((tab) => (

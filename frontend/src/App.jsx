@@ -13,6 +13,7 @@ import ProjectReportsPage from './pages/ProjectReportsPage.jsx';
 import ProjectMembersPage from './pages/ProjectMembersPage.jsx';
 import ProjectWorkflowPage from './pages/ProjectWorkflowPage.jsx';
 import ProjectGitHubPage from './pages/ProjectGitHubPage.jsx';
+import ProjectSettingsPage from './pages/ProjectSettingsPage.jsx';
 import GitHubCallback from './pages/GitHubCallback.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 import UserLoginPage from './pages/UserLoginPage.jsx';
@@ -267,7 +268,10 @@ function App() {
               <Route path="reports" element={<ProjectReportsPage />} />
               <Route path="members" element={<ProjectMembersPage />} />
               <Route path="workflow" element={<ProjectWorkflowPage />} />
-              <Route path="github" element={<ProjectGitHubPage />} />
+              <Route path="settings" element={<ProjectSettingsPage />} />
+              <Route path="settings/github" element={<ProjectGitHubPage />} />
+              {/* Tab "Tích hợp GitHub" cũ đã gộp vào Cài đặt; giữ route cũ để liên kết đã lưu không 404. */}
+              <Route path="github" element={<Navigate to="../settings/github" replace />} />
             </Route>
             <Route path="members" element={<WorkspaceMembersPage />} />
             <Route path="settings" element={<WorkspaceSettingsPage />} />
