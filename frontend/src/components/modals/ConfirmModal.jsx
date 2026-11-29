@@ -74,7 +74,7 @@ export default function ConfirmModal({
           width: '100%',
           maxWidth: 420,
           backgroundColor: '#FFFFFF',
-          borderRadius: 16,
+          borderRadius: 10,
           boxShadow: 'none',
           border: '1px solid #E6E6EA',
           overflow: 'hidden',

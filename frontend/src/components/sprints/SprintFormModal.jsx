@@ -88,13 +88,13 @@ export default function SprintFormModal({
     <div style={overlay} {...backdropProps}>
       <div style={panel} onClick={(e) => e.stopPropagation()}>
         <div style={header}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: SURFACE.text }}>
+          <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: SURFACE.text }}>
             {isStart ? 'Bắt đầu chu kỳ' : isEdit ? 'Sửa chu kỳ' : 'Tạo chu kỳ mới'}
           </h3>
-          <button onClick={onClose} style={iconBtn}><X size={18} /></button>
+          <button type="button" aria-label="Đóng" onClick={onClose} style={iconBtn}><X size={16} /></button>
         </div>
 
-        <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
           {isStart && (
             <div style={infoBox}>
               Chu kỳ này gồm <b>{itemCount}</b> công việc, tổng <b>{Number(totalPoints || 0)}</b> điểm ước lượng.
@@ -164,7 +164,7 @@ export default function SprintFormModal({
           </div>
 
           {error && (
-            <div style={{ fontSize: 12, color: '#B42318', backgroundColor: '#FDF6F5', padding: '8px 10px', borderRadius: 6 }}>
+            <div role="alert" style={{ fontSize: 12, color: '#B42318' }}>
               {error}
             </div>
           )}
@@ -184,7 +184,7 @@ export default function SprintFormModal({
 function Field({ label, children, style }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 5, ...style }}>
-      <span style={{ fontSize: 12, fontWeight: 600, color: SURFACE.textMuted }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>{label}</span>
       {children}
     </label>
   );
@@ -213,23 +213,23 @@ const overlay = {
   fontFamily: FONT_STACK,
 };
 const panel = {
-  width: '100%', maxWidth: 520, backgroundColor: '#FFFFFF', borderRadius: 12,
-  boxShadow: 'none', overflow: 'hidden',
+  width: '100%', maxWidth: 480, backgroundColor: '#FFFFFF', borderRadius: 10,
+  border: '1px solid #E6E6EA', overflow: 'hidden',
 };
 const header = {
   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-  padding: '14px 20px', borderBottom: `1px solid ${SURFACE.border}`,
+  padding: '12px 16px', borderBottom: '1px solid #ECECEF',
 };
 const footer = {
   display: 'flex', justifyContent: 'flex-end', gap: 8,
-  padding: '12px 20px', borderTop: `1px solid ${SURFACE.border}`, backgroundColor: SURFACE.subtle,
+  padding: '12px 16px', borderTop: '1px solid #ECECEF',
 };
 const input = {
   padding: '7px 10px', borderRadius: 6, border: `1px solid ${SURFACE.border}`,
   fontSize: 13, outline: 'none', color: SURFACE.text, width: '100%', boxSizing: 'border-box',
 };
 const iconBtn = { border: 'none', background: 'transparent', cursor: 'pointer', color: SURFACE.textMuted, display: 'flex' };
-const infoBox = { fontSize: 12, color: SURFACE.textMuted, backgroundColor: SURFACE.subtle, padding: '10px 12px', borderRadius: 6 };
+const infoBox = { fontSize: 12, color: SURFACE.textMuted, lineHeight: 1.5 };
 const secondaryBtn = {
   padding: '7px 14px', borderRadius: 6, border: `1px solid ${SURFACE.border}`,
   backgroundColor: '#FFFFFF', color: SURFACE.textMuted, fontSize: 13, cursor: 'pointer',
