@@ -5,15 +5,10 @@ import {
   Trash2,
   Check,
   Search,
-  X,
-  AlertCircle,
   Sparkles,
   ChevronDown,
   ChevronUp,
-  Mail,
-  CheckCircle2,
   Loader2,
-  Building2,
   UserCheck
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -21,7 +16,9 @@ import { projectApi, userApi } from '../../api.js';
 import { workspaceApi } from '../../api/workspaceServiceApi.js';
 import PendingInvitations from '../common/PendingInvitations.jsx';
 import CustomSelect from '../common/CustomSelect.jsx';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
+import SegmentedTabs from '../common/SegmentedTabs.jsx';
 
 
 const PERMISSION_DEFINITIONS = [
@@ -103,7 +100,6 @@ const PERMISSION_DEFINITIONS = [
 ];
 
 export default function ProjectMembersTab({ projectId, project, isAdmin, onMembersUpdated }) {
-  const addModalBackdrop = useModalBackdrop(() => setIsAddModalOpen(false));
   const [members, setMembers] = useState([]);
   const [inviteTick, setInviteTick] = useState(0); // đổi để PendingInvitations tải lại sau khi gửi lời mời
   const [roles, setRoles] = useState([]);
@@ -752,672 +748,206 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
         )}
       </div>
 
-      {/* ─── Add Member Modal ─── */}
+      {/* ─── Thêm thành viên vào dự án ─── */}
       {isAddModalOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(20, 20, 26, 0.32)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: 16,
-          }}
-          {...addModalBackdrop}
+        <ModalShell
+          title="Thêm thành viên vào dự án"
+          onClose={() => setIsAddModalOpen(false)}
+          busy={addingMember}
+          zIndex={9999}
+          footer={
+            <ModalFooter start={foundUser ? `Đã chọn: ${foundUser.fullName || foundUser.username || foundUser.email}` : 'Chọn hoặc tìm một người dùng'}>
+              <SecondaryButton onClick={() => setIsAddModalOpen(false)} disabled={addingMember}>Hủy</SecondaryButton>
+              <PrimaryButton type="submit" form="add-member-form" disabled={addingMember || !foundUser}>
+                {addingMember ? 'Đang gửi…' : 'Gửi lời mời'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
         >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: 12,
-              boxShadow: 'none',
-              width: '100%',
-              maxWidth: 520,
-              overflow: 'hidden',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                padding: '16px 20px',
-                borderBottom: '1px solid #E6E6EA',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                backgroundColor: '#F4F4F7',
+          <style>{`
+            .pm-cand{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border:0;border-top:1px solid #ECECEF;background:#FFFFFF;text-align:left;cursor:pointer;font-family:inherit}
+            .pm-cand:first-child{border-top:0}
+            .pm-cand:hover{background:#F4F4F7}
+            .pm-cand[aria-checked="true"]{background:#F4F5FB}
+            .pm-cand:focus-visible{outline:2px solid #2563EB;outline-offset:-2px}
+          `}</style>
+          <form id="add-member-form" onSubmit={handleAddMemberSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <SegmentedTabs
+              items={[
+                { id: 'workspace', label: `Từ không gian làm việc (${availableCandidates.length})` },
+                { id: 'email', label: 'Mời qua email' },
+              ]}
+              value={modalTab}
+              onChange={(id) => {
+                setModalTab(id);
+                setSearchError('');
               }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: '#1B1B1F' }}>
-                <UserPlus size={18} color="#2563EB" />
-                <span>Thêm Thành viên vào Dự án</span>
-              </div>
-              <button
-                onClick={() => setIsAddModalOpen(false)}
-                style={{ background: 'none', border: 'none', color: '#6B6F76', cursor: 'pointer', padding: 4 }}
-              >
-                <X size={18} />
-              </button>
-            </div>
+            />
 
-            {/* ─── Tabs chuyển đổi: Thành viên Workspace vs Mời qua Email ─── */}
-            <div style={{ display: 'flex', borderBottom: '1px solid #E6E6EA', backgroundColor: '#FAFAFB' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setModalTab('workspace');
-                  setSearchError('');
-                }}
-                style={{
-                  flex: 1,
-                  padding: '11px 16px',
-                  fontSize: 13,
-                  fontWeight: modalTab === 'workspace' ? 700 : 500,
-                  color: modalTab === 'workspace' ? '#2563EB' : '#6B6F76',
-                  backgroundColor: modalTab === 'workspace' ? '#FFFFFF' : 'transparent',
-                  border: 'none',
-                  borderBottom: modalTab === 'workspace' ? '2px solid #2563EB' : '2px solid transparent',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                <Building2 size={15} />
-                <span>Từ Không gian làm việc ({availableCandidates.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setModalTab('email');
-                  setSearchError('');
-                }}
-                style={{
-                  flex: 1,
-                  padding: '11px 16px',
-                  fontSize: 13,
-                  fontWeight: modalTab === 'email' ? 700 : 500,
-                  color: modalTab === 'email' ? '#2563EB' : '#6B6F76',
-                  backgroundColor: modalTab === 'email' ? '#FFFFFF' : 'transparent',
-                  border: 'none',
-                  borderBottom: modalTab === 'email' ? '2px solid #2563EB' : '2px solid transparent',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                <Mail size={15} />
-                <span>Mời người mới qua Email</span>
-              </button>
-            </div>
-
-            <form onSubmit={handleAddMemberSubmit} style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {/* TAB 1: CHỌN NHANH TỪ WORKSPACE */}
-              {modalTab === 'workspace' && (
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                    <label style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>
-                      Chọn thành viên từ Không gian làm việc
-                    </label>
-                    <span style={{ fontSize: 11, color: '#6B6F76' }}>
-                      Chọn 1 người để thêm nhanh vào dự án
-                    </span>
+            {modalTab === 'workspace' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {availableCandidates.length > 5 && (
+                  <div style={{ position: 'relative' }}>
+                    <Search size={13} color="#6B6F76" aria-hidden="true" style={{ position: 'absolute', left: 9, top: 9 }} />
+                    <input
+                      className="ms-in"
+                      type="search"
+                      aria-label="Lọc thành viên"
+                      value={candidateSearch}
+                      onChange={(e) => setCandidateSearch(e.target.value)}
+                      placeholder="Lọc theo tên hoặc email"
+                      style={{ paddingLeft: 28 }}
+                    />
                   </div>
+                )}
 
-                  {/* Ô tìm kiếm nhanh trong danh sách ứng viên */}
-                  {availableCandidates.length > 5 && (
-                    <div style={{ position: 'relative', marginBottom: 10 }}>
-                      <Search
-                        size={15}
-                        color="#6B6F76"
-                        style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }}
-                      />
-                      <input
-                        type="text"
-                        value={candidateSearch}
-                        onChange={(e) => setCandidateSearch(e.target.value)}
-                        placeholder="Lọc theo tên hoặc email..."
-                        style={{
-                          width: '100%',
-                          padding: '7px 10px 7px 32px',
-                          borderRadius: 6,
-                          border: '1px solid #DCDCE1',
-                          fontSize: 12,
-                          color: '#1B1B1F',
-                          outline: 'none',
-                          boxSizing: 'border-box',
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {/* Danh sách ứng viên */}
-                  {loadingWorkspaceMembers ? (
-                    <div style={{ padding: 24, textAlign: 'center', color: '#6B6F76', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                      <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
-                      <span>Đang nạp thành viên Không gian làm việc...</span>
-                    </div>
-                  ) : availableCandidates.length === 0 ? (
-                    <div
-                      style={{
-                        padding: '24px 16px',
-                        textAlign: 'center',
-                        borderRadius: 8,
-                        backgroundColor: '#FAFAFB',
-                        border: '1px dashed #DCDCE1',
-                      }}
-                    >
-                      <CheckCircle2 size={24} color="#2E9E5B" style={{ margin: '0 auto 8px' }} />
-                      <div style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F', marginBottom: 4 }}>
-                        Tất cả thành viên đã tham gia dự án
-                      </div>
-                      <div style={{ fontSize: 12, color: '#6B6F76', marginBottom: 12 }}>
-                        Không còn thành viên nào trong Không gian làm việc chưa thuộc dự án này.
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setModalTab('email')}
-                        style={{
-                          padding: '6px 12px',
-                          borderRadius: 6,
-                          border: '1px solid #2563EB',
-                          backgroundColor: '#F4F4F7',
-                          color: '#2563EB',
-                          fontSize: 12,
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Chuyển sang Mời người mới qua Email
-                      </button>
-                    </div>
-                  ) : filteredCandidates.length === 0 ? (
-                    <div style={{ padding: 16, textAlign: 'center', color: '#6B6F76', fontSize: 12 }}>
-                      Không tìm thấy thành viên nào khớp với "{candidateSearch}"
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        maxHeight: 220,
-                        overflowY: 'auto',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 6,
-                        paddingRight: 4,
-                      }}
-                    >
-                      {filteredCandidates.map((c) => {
-                        const isSelected = foundUser?.id === c.userId;
-                        const wsBadge = (() => {
-                          switch (c.role) {
-                            case 'OWNER':
-                              return { text: 'Chủ sở hữu', bg: '#F4F4F7', color: '#B45309' };
-                            case 'ADMIN':
-                              return { text: 'Quản trị WS', bg: '#F4F4F7', color: '#3C3F45' };
-                            case 'MEMBER':
-                              return { text: 'Thành viên WS', bg: '#F4F4F7', color: '#2563EB' };
-                            case 'GUEST':
-                              return { text: 'Khách', bg: '#F0F0F3', color: '#3C3F45' };
-                            default:
-                              return { text: c.role || 'Thành viên', bg: '#F0F0F3', color: '#3C3F45' };
-                          }
-                        })();
-
-                        return (
-                          <div
-                            key={c.userId}
-                            onClick={() => {
-                              if (isSelected) {
-                                setFoundUser(null);
-                              } else {
-                                setFoundUser({
-                                  id: c.userId,
-                                  username: c.username,
-                                  email: c.email,
-                                  fullName: c.fullName,
-                                  isInWorkspace: true,
-                                  workspaceRole: c.role,
-                                });
-                                setSearchError('');
-                              }
-                            }}
-                            style={{
-                              padding: '10px 12px',
-                              borderRadius: 8,
-                              border: isSelected ? '2px solid #2563EB' : '1px solid #E6E6EA',
-                              backgroundColor: isSelected ? '#F4F4F7' : '#FFFFFF',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: 12,
-                              cursor: 'pointer',
-                              transition: 'all 0.15s ease',
-                            }}
-                            onMouseEnter={(e) => {
-                              if (!isSelected) e.currentTarget.style.backgroundColor = '#FAFAFB';
-                            }}
-                            onMouseLeave={(e) => {
-                              if (!isSelected) e.currentTarget.style.backgroundColor = '#FFFFFF';
-                            }}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
-                              <div
-                                style={{
-                                  width: 34,
-                                  height: 34,
-                                  borderRadius: '50%',
-                                  backgroundColor: isSelected ? '#2563EB' : '#E6E6EA',
-                                  color: isSelected ? '#FFFFFF' : '#3C3F45',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontWeight: 600,
-                                  fontSize: 13,
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {(c.fullName || c.username || c.email || 'U').charAt(0).toUpperCase()}
-                              </div>
-                              <div style={{ minWidth: 0, flex: 1 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                                  <span style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F' }}>
-                                    {c.fullName || c.username || c.email}
-                                  </span>
-                                  {c.username && c.username !== c.email && (
-                                    <span style={{ fontSize: 11, color: '#6B6F76' }}>
-                                      @{c.username}
-                                    </span>
-                                  )}
-                                </div>
-                                <div style={{ fontSize: 11, color: '#6B6F76', wordBreak: 'break-all' }}>
-                                  {c.email}
-                                </div>
-                              </div>
-                            </div>
-
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                              <span
-                                style={{
-                                  fontSize: 10.5,
-                                  fontWeight: 600,
-                                  padding: '2px 7px',
-                                  borderRadius: 10,
-                                  backgroundColor: wsBadge.bg,
-                                  color: wsBadge.color,
-                                }}
-                              >
-                                {wsBadge.text}
-                              </span>
-                              <div
-                                style={{
-                                  width: 18,
-                                  height: 18,
-                                  borderRadius: '50%',
-                                  border: isSelected ? '2px solid #2563EB' : '1px solid #DCDCE1',
-                                  backgroundColor: isSelected ? '#2563EB' : '#FFFFFF',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                }}
-                              >
-                                {isSelected && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* TAB 2: MỜI NGƯỜI MỚI QUA EMAIL */}
-              {modalTab === 'email' && (
-                <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                    Email người dùng <span style={{ color: '#B42318' }}>*</span>
-                  </label>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <div style={{ position: 'relative', flex: 1 }}>
-                      <Mail
-                        size={16}
-                        color="#6B6F76"
-                        style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }}
-                      />
-                      <input
-                        type="email"
-                        value={searchEmail}
-                        onChange={(e) => {
-                          setSearchEmail(e.target.value);
-                          setSearchError('');
-                          if (foundUser) setFoundUser(null);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleSearchUser();
-                          }
-                        }}
-                        placeholder="Nhập chính xác email (ví dụ: user@example.com)"
-                        style={{
-                          width: '100%',
-                          padding: '9px 12px 9px 34px',
-                          borderRadius: 8,
-                          border: searchError ? '1px solid #B42318' : '1px solid #DCDCE1',
-                          fontSize: 13,
-                          color: '#1B1B1F',
-                          outline: 'none',
-                          boxSizing: 'border-box',
-                        }}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleSearchUser}
-                      disabled={searchingUser || !searchEmail.trim()}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '8px 14px',
-                        borderRadius: 8,
-                        border: 'none',
-                        backgroundColor: searchEmail.trim() ? '#2563EB' : '#6B6F76',
-                        color: '#FFFFFF',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: searchingUser || !searchEmail.trim() ? 'not-allowed' : 'pointer',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {searchingUser ? (
-                        <>
-                          <Loader2 size={15} style={{ animation: 'spin 1s linear infinite' }} />
-                          <span>Đang tìm...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Search size={15} />
-                          <span>Tìm kiếm</span>
-                        </>
-                      )}
+                {loadingWorkspaceMembers ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 0', fontSize: 12, color: '#6B6F76' }}>
+                    <Loader2 size={14} aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }} />
+                    <span>Đang tải…</span>
+                  </div>
+                ) : availableCandidates.length === 0 ? (
+                  <div style={{ padding: '12px 0', fontSize: 12, color: '#6B6F76' }}>
+                    Mọi thành viên của không gian làm việc đã ở trong dự án.{' '}
+                    <button type="button" onClick={() => setModalTab('email')} style={{ border: 0, background: 'none', padding: 0, color: '#2563EB', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' }}>
+                      Mời qua email
                     </button>
                   </div>
-
-                  <div style={{ fontSize: 11, color: '#6B6F76', marginTop: 4 }}>
-                    Chỉ người dùng có địa chỉ email trùng khớp 100% trong hệ thống mới được hiển thị.
-                  </div>
-
-                  {/* Search Error Message */}
-                  {searchError && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        padding: '8px 12px',
-                        borderRadius: 6,
-                        backgroundColor: '#FDF6F5',
-                        border: '1px solid #DCDCE1',
-                        color: '#B42318',
-                        fontSize: 12,
-                        marginTop: 8,
-                      }}
-                    >
-                      <AlertCircle size={15} style={{ flexShrink: 0 }} />
-                      <span>{searchError}</span>
-                    </div>
-                  )}
-
-                  {/* Found User Card */}
-                  {foundUser && (
-                    <div
-                      style={{
-                        marginTop: 12,
-                        padding: '14px 16px',
-                        borderRadius: 10,
-                        backgroundColor: '#F4F4F7',
-                        border: '1px solid #DCDCE1',
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        justifyContent: 'space-between',
-                        gap: 12,
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0, flex: 1 }}>
-                        <div
-                          style={{
-                            width: 42,
-                            height: 42,
-                            borderRadius: '50%',
-                            backgroundColor: '#2563EB',
-                            color: '#FFFFFF',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 600,
-                            fontSize: 16,
-                            flexShrink: 0,
-                            marginTop: 2,
-                            boxShadow: 'none',
+                ) : filteredCandidates.length === 0 ? (
+                  <div style={{ padding: '12px 0', fontSize: 12, color: '#6B6F76' }}>Không có ai khớp “{candidateSearch}”.</div>
+                ) : (
+                  <div role="radiogroup" aria-label="Chọn thành viên" style={{ maxHeight: 240, overflowY: 'auto', border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                    {filteredCandidates.map((c) => {
+                      const isSelected = foundUser?.id === c.userId;
+                      const roleText = { OWNER: 'Chủ sở hữu', ADMIN: 'Quản trị', MEMBER: 'Thành viên', GUEST: 'Khách' }[c.role] || c.role || 'Thành viên';
+                      const name = c.fullName || c.username || c.email;
+                      return (
+                        <button
+                          key={c.userId}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          className="pm-cand"
+                          onClick={() => {
+                            if (isSelected) {
+                              setFoundUser(null);
+                            } else {
+                              setFoundUser({
+                                id: c.userId,
+                                username: c.username,
+                                email: c.email,
+                                fullName: c.fullName,
+                                isInWorkspace: true,
+                                workspaceRole: c.role,
+                              });
+                              setSearchError('');
+                            }
                           }}
                         >
-                          {(foundUser.fullName || foundUser.username || foundUser.email || 'U')
-                            .charAt(0)
-                            .toUpperCase()}
-                        </div>
-
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                            <span style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F', wordBreak: 'break-all' }}>
-                              {foundUser.fullName || foundUser.username || foundUser.email}
-                            </span>
-                            {foundUser.username && foundUser.username !== foundUser.email && (
-                              <span style={{ fontSize: 12, color: '#6B6F76' }}>
-                                (@{foundUser.username})
-                              </span>
-                            )}
-                          </div>
-
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 6,
-                              fontSize: 12,
-                              color: '#3C3F45',
-                              fontWeight: 500,
-                              marginBottom: 6,
-                              wordBreak: 'break-all',
-                            }}
+                          <span
+                            aria-hidden="true"
+                            style={{ width: 28, height: 28, borderRadius: '50%', background: isSelected ? '#2563EB' : '#E8E9EE', color: isSelected ? '#FFFFFF' : '#3C3F45', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, flexShrink: 0 }}
                           >
-                            <Mail size={13} style={{ flexShrink: 0 }} />
-                            <span>{foundUser.email}</span>
-                          </div>
+                            {isSelected ? <Check size={14} /> : (name || 'U').charAt(0).toUpperCase()}
+                          </span>
+                          <span style={{ flex: 1, minWidth: 0 }}>
+                            <span style={{ display: 'block', fontSize: 13, color: '#1B1B1F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                            <span style={{ display: 'block', fontSize: 12, color: '#6B6F76', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.email}</span>
+                          </span>
+                          <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', flexShrink: 0 }}>{roleText}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <span
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                fontSize: 11,
-                                fontWeight: 600,
-                                color: '#3C3F45',
-                                backgroundColor: '#F4F4F7',
-                                border: '1px solid #DCDCE1',
-                                padding: '2px 8px',
-                                borderRadius: 12,
-                              }}
-                            >
-                              <CheckCircle2 size={12} color="#2E9E5B" /> Đã xác thực email
-                            </span>
+            {modalTab === 'email' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <Field
+                  label="Email người dùng"
+                  htmlFor="pm-email"
+                  required
+                  hint="Chỉ người dùng có email trùng khớp trong hệ thống mới được hiển thị."
+                  error={searchError}
+                >
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <input
+                      id="pm-email"
+                      className="ms-in"
+                      type="email"
+                      data-autofocus
+                      value={searchEmail}
+                      onChange={(e) => {
+                        setSearchEmail(e.target.value);
+                        setSearchError('');
+                        if (foundUser) setFoundUser(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleSearchUser();
+                        }
+                      }}
+                      placeholder="user@example.com"
+                      aria-invalid={!!searchError}
+                    />
+                    <SecondaryButton onClick={handleSearchUser} disabled={searchingUser || !searchEmail.trim()}>
+                      {searchingUser ? 'Đang tìm…' : 'Tìm'}
+                    </SecondaryButton>
+                  </div>
+                </Field>
 
-                            {isFoundUserInWorkspace ? (
-                              <span
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: 4,
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  color: '#2563EB',
-                                  backgroundColor: '#F4F4F7',
-                                  border: '1px solid #DCDCE1',
-                                  padding: '2px 8px',
-                                  borderRadius: 12,
-                                }}
-                              >
-                                <Building2 size={12} color="#2563EB" /> Thành viên Không gian làm việc
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFoundUser(null);
-                          setSearchEmail('');
-                        }}
-                        title="Nhập email khác"
-                        style={{
-                          whiteSpace: 'nowrap',
-                          flexShrink: 0,
-                          backgroundColor: '#FFFFFF',
-                          border: '1px solid #DCDCE1',
-                          borderRadius: 6,
-                          color: '#3C3F45',
-                          cursor: 'pointer',
-                          padding: '6px 12px',
-                          fontSize: 12,
-                          fontWeight: 600,
-                        }}
-                      >
-                        Đổi email
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Smart Auto-Cascade: 1 dòng ngắn gọn */}
-                  {foundUser && !isFoundUserInWorkspace && (
-                    <div
-                      style={{
-                        marginTop: 10,
-                        padding: '8px 12px',
-                        borderRadius: 6,
-                        backgroundColor: '#F4F4F7',
-                        border: '1px solid #DCDCE1',
-                        color: '#3C3F45',
-                        fontSize: 12,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
+                {foundUser && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                    <span
+                      aria-hidden="true"
+                      style={{ width: 28, height: 28, borderRadius: '50%', background: '#2563EB', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, flexShrink: 0 }}
+                    >
+                      {(foundUser.fullName || foundUser.username || foundUser.email || 'U').charAt(0).toUpperCase()}
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontSize: 13, color: '#1B1B1F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {foundUser.fullName || foundUser.username || foundUser.email}
+                      </span>
+                      <span style={{ display: 'block', fontSize: 12, color: '#6B6F76', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {foundUser.email} · {isFoundUserInWorkspace ? 'Đã ở trong không gian làm việc' : 'Người dùng mới'}
+                      </span>
+                    </span>
+                    <SecondaryButton
+                      onClick={() => {
+                        setFoundUser(null);
+                        setSearchEmail('');
                       }}
                     >
-                      <Sparkles size={14} color="#9333EA" style={{ flexShrink: 0 }} />
-                      <span>
-                        Người này sẽ được <b>tự động thêm vào Không gian làm việc</b> khi chấp nhận lời mời.
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Tóm tắt người được chọn (áp dụng cho Tab Workspace) */}
-              {modalTab === 'workspace' && foundUser && (
-                <div
-                  style={{
-                    padding: '8px 12px',
-                    borderRadius: 6,
-                    backgroundColor: '#F4F4F7',
-                    border: '1px solid #DCDCE1',
-                    fontSize: 12,
-                    color: '#2563EB',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <UserCheck size={14} color="#2563EB" />
-                    <span>Đã chọn: <b>{foundUser.fullName || foundUser.username || foundUser.email}</b> ({foundUser.email})</span>
+                      Đổi email
+                    </SecondaryButton>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setFoundUser(null)}
-                    style={{ background: 'none', border: 'none', color: '#6B6F76', cursor: 'pointer', fontSize: 11, fontWeight: 600 }}
-                  >
-                    Bỏ chọn
-                  </button>
-                </div>
-              )}
+                )}
 
-              {/* Select Role */}
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Vai trò trong dự án <span style={{ color: '#B42318' }}>*</span>
-                </label>
-                <CustomSelect
-                  value={selectedRoleId}
-                  onChange={(val) => setSelectedRoleId(val)}
-                  options={roles.map((r) => ({
-                    value: r.id,
-                    label: r.name,
-                    sublabel: r.description || '',
-                  }))}
-                  placeholder="Chọn vai trò..."
-                />
+                {foundUser && !isFoundUserInWorkspace && (
+                  <div style={{ fontSize: 12, color: '#6B6F76' }}>
+                    Người này sẽ tự được thêm vào không gian làm việc khi chấp nhận lời mời.
+                  </div>
+                )}
               </div>
+            )}
 
-              {/* Submit Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  style={{
-                    padding: '7px 14px',
-                    borderRadius: 6,
-                    border: '1px solid #DCDCE1',
-                    backgroundColor: '#FFFFFF',
-                    color: '#3C3F45',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={addingMember || !foundUser}
-                  title={!foundUser ? 'Vui lòng chọn hoặc tìm người dùng trước' : ''}
-                  style={{
-                    padding: '7px 18px',
-                    borderRadius: 6,
-                    border: 'none',
-                    backgroundColor: foundUser && !addingMember ? '#2563EB' : '#6B6F76',
-                    color: '#FFFFFF',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: addingMember || !foundUser ? 'not-allowed' : 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  {addingMember ? 'Đang gửi lời mời...' : 'Gửi lời mời tham gia'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <Field label="Vai trò trong dự án" required>
+              <CustomSelect
+                value={selectedRoleId}
+                onChange={(val) => setSelectedRoleId(val)}
+                options={roles.map((r) => ({
+                  value: r.id,
+                  label: r.name,
+                  sublabel: r.description || '',
+                }))}
+                placeholder="Chọn vai trò"
+              />
+            </Field>
+          </form>
+        </ModalShell>
       )}
     </div>
   );
