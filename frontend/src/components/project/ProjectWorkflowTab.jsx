@@ -32,7 +32,7 @@ import CustomSelect from '../common/CustomSelect.jsx';
 import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import ConfirmModal from '../modals/ConfirmModal.jsx';
 import ModalShell, { ModalHeader, ModalFooter, Field } from '../ui/modal.jsx';
-import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
+import { PrimaryButton, SecondaryButton, Section, Card, Row, Menu } from '../ui/kit.jsx';
 import {
   STATUS_CATEGORY_CONFIG,
   WORK_ITEM_TYPE_CONFIG,
@@ -87,6 +87,15 @@ const ICON_PRESETS = [
 export default function ProjectWorkflowTab({ projectId, project, isAdmin, onTypesUpdated }) {
   // Hộp xác nhận thay cho window.confirm: askConfirm trả về Promise<boolean>.
   const [confirmReq, setConfirmReq] = useState(null);
+  const [openTypeMenuId, setOpenTypeMenuId] = useState(null);
+  useEffect(() => {
+    if (!openTypeMenuId) return undefined;
+    const close = (e) => {
+      if (!e.target.closest?.('[data-gh-menu]')) setOpenTypeMenuId(null);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [openTypeMenuId]);
   const askConfirm = (opts) => new Promise((resolve) => setConfirmReq({ ...opts, resolve }));
   const closeConfirm = (value) => {
     confirmReq?.resolve(value);
@@ -582,7 +591,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
   const transitions = workflowDetail?.transitions || [];
 
   return (
-    <div style={{ padding: '24px', maxWidth: 1100, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
+    <div style={{ padding: '16px 24px 96px', maxWidth: 880, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
       {/* ─── Điều hướng tab con ─── */}
       <div style={{ marginBottom: 16 }}>
         <SegmentedTabs
@@ -1395,337 +1404,78 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
         </div>
       )}
 
-      {/* ─── TAB 2: Workflow Scheme & Work Item Types ─── */}
+      {/* ─── Tab Loại công việc ─── */}
       {activeSubTab === 'scheme' && (
-        <div
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: 10,
-            border: '1px solid #E6E6EA',
-            padding: '20px',
-            boxShadow: 'none',
-          }}
-        >
-          {/* Header with Title & Action Buttons */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              justifyContent: 'space-between',
-              marginBottom: 16,
-              gap: 16,
-              flexWrap: 'wrap',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Layers size={18} color="#2563EB" />
-                <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
-                  Sơ đồ Phân bổ & Quản lý Loại Công việc
-                </h3>
-              </div>
-              <p style={{ fontSize: 13, color: '#6B6F76', marginTop: 6, marginBottom: 0, maxWidth: 720, lineHeight: 1.5 }}>
-                Tùy biến các loại công việc riêng của dự án này. <strong>Quy tắc hệ thống:</strong> Luôn duy trì tối thiểu 1 loại cho <strong>Cấp 3</strong> (Hạng mục lớn), 1 loại cho <strong>Cấp 2</strong> (Tiêu chuẩn) và 1 loại cho <strong>Cấp 1</strong> (Nhiệm vụ con).
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              {isAdmin && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setIsPresetModalOpen(true)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '8px 14px',
-                      borderRadius: 8,
-                      backgroundColor: '#FFFFFF',
-                      color: '#1B1B1F',
-                      border: '1px solid #DCDCE1',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F4F4F7')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
-                  >
-                    <Sparkles size={15} color="#2563EB" />
-                    <span>Mẫu Cấu Hình Gợi Ý</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleOpenCreateTypeModal}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '8px 16px',
-                      borderRadius: 8,
-                      backgroundColor: '#2563EB',
-                      color: '#FFFFFF',
-                      border: 'none',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      boxShadow: 'none',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
-                  >
-                    <Plus size={16} />
-                    <span>Thêm Loại Công Việc</span>
-                  </button>
-                </>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setIsExplanationModalOpen(true)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '8px 14px',
-                  borderRadius: 8,
-                  backgroundColor: '#FAFAFB',
-                  color: '#3C3F45',
-                  border: '1px solid #DCDCE1',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#F0F0F3';
-                  e.currentTarget.style.borderColor = '#6B6F76';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#FAFAFB';
-                  e.currentTarget.style.borderColor = '#DCDCE1';
-                }}
-              >
-                <HelpCircle size={15} color="#2563EB" />
-                <span>Hướng Dẫn Phân Cấp</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Types Table */}
-          <div style={{ borderRadius: 8, border: '1px solid #E6E6EA', overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
-            <div style={{ overflowX: 'auto', width: '100%' }}>
-              <div style={{ minWidth: 680 }}>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: isAdmin ? '3fr 1.2fr 2fr 100px' : '3.5fr 1.5fr 2.5fr',
-                    padding: '12px 16px',
-                    backgroundColor: '#FAFAFB',
-                    borderBottom: '1px solid #E6E6EA',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: '#3C3F45',
-                  }}
-                >
-                  <span>Loại công việc & Mô tả</span>
-              <span>Cấp bậc</span>
-              <span>Quy trình làm việc áp dụng</span>
-              {isAdmin && <span style={{ textAlign: 'right' }}>Thao tác</span>}
-            </div>
-
-            {projectTypes.length === 0 ? (
-              <div style={{ padding: '32px', textAlign: 'center', color: '#6B6F76', fontSize: 13 }}>
-                Chưa có loại công việc nào được định cấu hình.
-              </div>
-            ) : (
-              [...projectTypes].sort((a, b) => b.hierarchyLevel - a.hierarchyLevel).map((t) => {
-                const hex = t.colorHex || '#3B82F6';
-                const level = t.hierarchyLevel;
-                const sameLevelCount = projectTypes.filter((x) => x.hierarchyLevel === level).length;
-                const canDelete = sameLevelCount > 1;
-
-                return (
-                  <div
-                    key={t.id}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: isAdmin ? '3fr 1.2fr 2fr 100px' : '3.5fr 1.5fr 2.5fr',
-                      padding: '14px 16px',
-                      borderBottom: '1px solid #F0F0F3',
-                      alignItems: 'center',
-                      fontSize: 13,
-                    }}
-                  >
-                    {/* Work Item Type & Describe */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span
-                          style={{
-                            padding: '3px 8px',
-                            borderRadius: 6,
-                            fontSize: 12,
-                            fontWeight: 600,
-                            backgroundColor: `${hex}15`,
-                            color: hex,
-                            border: `1px solid ${hex}40`,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 5,
-                          }}
-                        >
-                          {renderTypeIcon(t.iconName, hex, 14)}
-                          <span>{getTypeDisplayName(t.name || t.code)}</span>
-                        </span>
-                      </div>
-                      <div style={{ fontSize: 12, color: t.description ? '#3C3F45' : '#6B6F76', fontStyle: t.description ? 'normal' : 'italic', marginTop: 2 }}>
-                        {t.description ? getTypeDescriptionDisplay(t.description) : 'Chưa thiết lập mô tả'}
-                      </div>
-                    </div>
-
-                    {/* Hierarchy Level */}
-                    <div>
-                      {level === 1 && (
-                        <span
-                          style={{
-                            padding: '3px 10px',
-                            borderRadius: 12,
-                            fontSize: 11,
-                            fontWeight: 600,
-                            backgroundColor: '#F4F4F7',
-                            color: '#9333EA',
-                            border: '1px solid #DCDCE1',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 4,
-                          }}
-                        >
-                          <Zap size={12} /> Cấp 3 • Hạng mục lớn
-                        </span>
-                      )}
-                      {level === 0 && (
-                        <span
-                          style={{
-                            padding: '3px 10px',
-                            borderRadius: 12,
-                            fontSize: 11,
-                            fontWeight: 600,
-                            backgroundColor: '#FFFFFF',
-                            color: '#1B1B1F',
-                            border: '1px solid #DCDCE1',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 4,
-                          }}
-                        >
-                          <CheckSquare size={12} /> Cấp 2 • Tiêu chuẩn
-                        </span>
-                      )}
-                      {level === -1 && (
-                        <span
-                          style={{
-                            padding: '3px 10px',
-                            borderRadius: 12,
-                            fontSize: 11,
-                            fontWeight: 600,
-                            backgroundColor: '#F4F4F7',
-                            color: '#0284C7',
-                            border: '1px solid #DCDCE1',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 4,
-                          }}
-                        >
-                          <GitCommit size={12} /> Cấp 1 • Công việc con
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Workflow */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#1B1B1F', fontWeight: 600 }}>
-                      <GitBranch size={14} color="#2563EB" />
-                      <span>{workflowDetail?.name || 'Quy trình làm việc mặc định'}</span>
-                    </div>
-
-                    {/* Actions */}
-                    {isAdmin && (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditTypeModal(t)}
-                          style={{
-                            border: '1px solid #E6E6EA',
-                            background: '#FFFFFF',
-                            color: '#3C3F45',
-                            cursor: 'pointer',
-                            padding: '5px 8px',
-                            borderRadius: 6,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 4,
-                            fontSize: 12,
-                            fontWeight: 500,
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.color = '#2563EB';
-                            e.currentTarget.style.borderColor = '#DCDCE1';
-                            e.currentTarget.style.backgroundColor = '#F4F4F7';
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.color = '#3C3F45';
-                            e.currentTarget.style.borderColor = '#E6E6EA';
-                            e.currentTarget.style.backgroundColor = '#FFFFFF';
-                          }}
-                          title="Chỉnh sửa loại công việc"
-                        >
-                          <Edit2 size={13} />
-                          <span>Sửa</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteType(t)}
-                          style={{
-                            border: '1px solid #E6E6EA',
-                            background: '#FFFFFF',
-                            color: canDelete ? '#6B6F76' : '#DCDCE1',
-                            cursor: canDelete ? 'pointer' : 'not-allowed',
-                            padding: '5px 8px',
-                            borderRadius: 6,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 4,
-                            fontSize: 12,
-                            fontWeight: 500,
-                          }}
-                          onMouseEnter={(e) => {
-                            if (canDelete) {
-                              e.currentTarget.style.color = '#B42318';
-                              e.currentTarget.style.borderColor = '#DCDCE1';
-                              e.currentTarget.style.backgroundColor = '#FDF6F5';
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.color = canDelete ? '#6B6F76' : '#DCDCE1';
-                            e.currentTarget.style.borderColor = '#E6E6EA';
-                            e.currentTarget.style.backgroundColor = '#FFFFFF';
-                          }}
-                          title={canDelete ? 'Xóa loại công việc' : 'Không thể xóa (Cần giữ tối thiểu 1 loại cho cấp bậc này)'}
-                        >
-                          <Trash2 size={13} />
-                          <span>Xóa</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <p style={{ flex: '1 1 320px', margin: 0, fontSize: 12, color: '#6B6F76', lineHeight: 1.5 }}>
+              Mỗi dự án luôn cần tối thiểu 1 loại cho mỗi cấp: Cấp 3 (Hạng mục lớn), Cấp 2 (Tiêu chuẩn) và Cấp 1 (Công việc con).
+            </p>
+            <SecondaryButton onClick={() => setIsExplanationModalOpen(true)}>
+              <HelpCircle size={14} color="#6B6F76" aria-hidden="true" /> Hướng dẫn phân cấp
+            </SecondaryButton>
+            {isAdmin && (
+              <>
+                <SecondaryButton onClick={() => setIsPresetModalOpen(true)}>
+                  <Sparkles size={14} color="#6B6F76" aria-hidden="true" /> Mẫu gợi ý
+                </SecondaryButton>
+                <PrimaryButton onClick={handleOpenCreateTypeModal}>
+                  <Plus size={14} aria-hidden="true" /> Thêm loại
+                </PrimaryButton>
+              </>
             )}
-              </div>
-            </div>
           </div>
+
+          <Section title="Loại công việc" aside={<span style={{ fontSize: 12, color: '#6B6F76' }}>Quy trình áp dụng: {workflowDetail?.name || 'Mặc định'}</span>}>
+            <Card>
+              {projectTypes.length === 0 ? (
+                <Row><span style={{ fontSize: 12, color: '#6B6F76' }}>Chưa có loại công việc nào được định cấu hình.</span></Row>
+              ) : (
+                [...projectTypes]
+                  .sort((x, y) => y.hierarchyLevel - x.hierarchyLevel)
+                  .map((t, i) => {
+                    const hex = t.colorHex || '#3B82F6';
+                    const level = t.hierarchyLevel;
+                    const levelText = level === 1 ? 'Cấp 3 · Hạng mục lớn' : level === 0 ? 'Cấp 2 · Tiêu chuẩn' : 'Cấp 1 · Công việc con';
+                    const canDelete = projectTypes.filter((x) => x.hierarchyLevel === level).length > 1;
+                    const menuOpen = openTypeMenuId === t.id;
+                    return (
+                      <div key={t.id} style={{ borderTop: i === 0 ? 0 : '1px solid #ECECEF' }}>
+                        <Row wrap>
+                          <span aria-hidden="true" style={{ display: 'inline-flex', width: 28, height: 28, borderRadius: 6, background: '#F4F4F7', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                            {renderTypeIcon(t.iconName, hex, 15)}
+                          </span>
+                          <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+                            <div style={{ fontSize: 14, fontWeight: 500, color: '#1B1B1F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {getTypeDisplayName(t.name || t.code)}
+                            </div>
+                            <div style={{ fontSize: 12, color: '#6B6F76', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {t.description ? getTypeDescriptionDisplay(t.description) : 'Chưa có mô tả'}
+                            </div>
+                          </div>
+                          <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', width: 150, flexShrink: 0 }}>{levelText}</span>
+                          {isAdmin && (
+                            <Menu
+                              label={`Thao tác với ${getTypeDisplayName(t.name || t.code)}`}
+                              open={menuOpen}
+                              onToggle={() => setOpenTypeMenuId(menuOpen ? null : t.id)}
+                              items={[
+                                { label: 'Sửa', onClick: () => { setOpenTypeMenuId(null); handleOpenEditTypeModal(t); } },
+                                {
+                                  label: canDelete ? 'Xóa' : 'Xóa (cần giữ tối thiểu 1 loại cho cấp này)',
+                                  danger: canDelete,
+                                  onClick: () => { setOpenTypeMenuId(null); handleDeleteType(t); },
+                                },
+                              ]}
+                            />
+                          )}
+                        </Row>
+                      </div>
+                    );
+                  })
+              )}
+            </Card>
+          </Section>
         </div>
       )}
 
