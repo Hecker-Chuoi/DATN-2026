@@ -13,7 +13,6 @@ import {
   Info,
   Sliders,
   Check,
-  X,
   FileCheck,
   Edit2,
   Zap,
@@ -2031,234 +2030,74 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
         </ModalShell>
       )}
 
-      {/* ─── MODAL 4: Presets / Mẫu Cấu Hình Gợi Ý ─── */}
+      {/* ─── Mẫu cấu hình loại công việc gợi ý ─── */}
       {isPresetModalOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(20, 20, 26, 0.32)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: 16,
-          }}
+        <ModalShell
+          title="Mẫu cấu hình loại công việc"
+          size="lg"
+          top="8vh"
+          onClose={() => setIsPresetModalOpen(false)}
+          busy={applyingPreset}
+          zIndex={9999}
+          footer={
+            <ModalFooter start="Loại cũ đang có công việc sử dụng sẽ được giữ lại">
+              <SecondaryButton onClick={() => setIsPresetModalOpen(false)} disabled={applyingPreset}>Đóng</SecondaryButton>
+              <PrimaryButton onClick={handleApplyPreset} disabled={applyingPreset || !selectedPreset}>
+                {applyingPreset ? 'Đang áp dụng…' : 'Áp dụng'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
         >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: 12,
-              width: '100%',
-              maxWidth: 720,
-              boxShadow: 'none',
-              overflow: 'hidden',
-            }}
-          >
-            {/* Modal Header */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '16px 20px',
-                borderBottom: '1px solid #E6E6EA',
-                backgroundColor: '#FAFAFB',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Sparkles size={20} color="#2563EB" />
-                <div>
-                  <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
-                    Mẫu Cấu Hình Loại Công Việc Gợi Ý
-                  </h3>
-                  <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 2 }}>
-                    Chọn bộ cấu hình gợi ý chuyên nghiệp theo từng loại hình dự án
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsPresetModalOpen(false)}
-                style={{ border: 'none', background: 'transparent', color: '#6B6F76', cursor: 'pointer', padding: 4 }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div style={{ padding: 20, maxHeight: '72vh', overflowY: 'auto' }}>
-              {/* Presets List */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
-                {TASK_TYPE_PRESETS.map((preset) => {
-                  const isSelected = selectedPreset?.id === preset.id;
-                  return (
-                    <div
-                      key={preset.id}
-                      onClick={() => setSelectedPreset(preset)}
-                      style={{
-                        padding: '14px',
-                        borderRadius: 10,
-                        border: `1.5px solid ${isSelected ? '#2563EB' : '#E6E6EA'}`,
-                        backgroundColor: isSelected ? '#F4F4F7' : '#FFFFFF',
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <span style={{ fontSize: 14, fontWeight: 600, color: isSelected ? '#2563EB' : '#1B1B1F' }}>
-                          {preset.name}
-                        </span>
-                        {isSelected && (
-                          <div style={{ width: 20, height: 20, borderRadius: '50%', backgroundColor: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Check size={12} color="#FFFFFF" />
-                          </div>
-                        )}
-                      </div>
-                      <div style={{ fontSize: 12, color: '#6B6F76', lineHeight: 1.4 }}>
-                        {preset.description}
-                      </div>
-                      <div style={{ marginTop: 8, fontSize: 11, fontWeight: 600, color: isSelected ? '#2563EB' : '#6B6F76' }}>
-                        Bao gồm {preset.types.length} loại công việc
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Selected Preset Details */}
-              {selectedPreset && (
-                <div style={{ backgroundColor: '#FAFAFB', borderRadius: 8, border: '1px solid #E6E6EA', padding: 16, marginBottom: 16 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 10 }}>
-                    Chi tiết các loại công việc trong mẫu "{selectedPreset.name}":
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {selectedPreset.types.map((t) => (
-                      <div
-                        key={t.code}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '8px 12px',
-                          backgroundColor: '#FFFFFF',
-                          borderRadius: 6,
-                          border: '1px solid #E6E6EA',
-                          fontSize: 12,
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span
-                            style={{
-                              padding: '2px 8px',
-                              borderRadius: 4,
-                              fontSize: 11,
-                              fontWeight: 600,
-                              backgroundColor: `${t.colorHex}15`,
-                              color: t.colorHex,
-                              border: `1px solid ${t.colorHex}40`,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 4,
-                            }}
-                          >
-                            {renderTypeIcon(t.iconName, t.colorHex, 13)}
-                            <span>{getTypeDisplayName(t.name || t.code)}</span>
-                          </span>
-                          <span style={{ color: '#6B6F76' }}>- {getTypeDescriptionDisplay(t.description)}</span>
-                        </div>
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 600,
-                            padding: '2px 6px',
-                            borderRadius: 4,
-                            backgroundColor: t.hierarchyLevel === 1 ? '#F4F4F7' : t.hierarchyLevel === 0 ? '#F4F4F7' : '#F4F4F7',
-                            color: t.hierarchyLevel === 1 ? '#9333EA' : t.hierarchyLevel === 0 ? '#2563EB' : '#0284C7',
-                          }}
-                        >
-                          Cấp {toDisplayHierarchyLevel(t.hierarchyLevel)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Warning note */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 10,
-                  padding: 12,
-                  borderRadius: 8,
-                  backgroundColor: '#F4F4F7',
-                  border: '1px solid #DCDCE1',
-                  fontSize: 12,
-                  color: '#3C3F45',
-                }}
-              >
-                <AlertTriangle size={16} color="#D97706" style={{ marginTop: 2, flexShrink: 0 }} />
-                <div>
-                  <strong>Cơ chế bảo toàn an toàn:</strong> Khi áp dụng mẫu, hệ thống sẽ thêm các loại công việc mới và tự động dọn dẹp các loại cũ chưa có công việc nào sử dụng. Các loại cũ đang có công việc sử dụng sẽ được giữ lại an toàn.
-                </div>
-              </div>
-            </div>
-
-            {/* Modal Actions */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                gap: 8,
-                padding: '14px 20px',
-                borderTop: '1px solid #E6E6EA',
-                backgroundColor: '#FAFAFB',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setIsPresetModalOpen(false)}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 6,
-                  border: '1px solid #DCDCE1',
-                  backgroundColor: '#FFFFFF',
-                  color: '#3C3F45',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Đóng
-              </button>
-              <button
-                type="button"
-                onClick={handleApplyPreset}
-                disabled={applyingPreset}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '8px 20px',
-                  borderRadius: 6,
-                  border: 'none',
-                  backgroundColor: '#2563EB',
-                  color: '#FFFFFF',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: applyingPreset ? 'not-allowed' : 'pointer',
-                  boxShadow: 'none',
-                }}
-              >
-                <Sparkles size={15} />
-                <span>{applyingPreset ? 'Đang áp dụng...' : 'Áp Dụng Cấu Hình Này'}</span>
-              </button>
-            </div>
+          <style>{`
+            .wp-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border:1px solid #E6E6EA;border-radius:8px;background:#FFFFFF;cursor:pointer;font-family:inherit}
+            .wp-card:hover{background:#F4F4F7}
+            .wp-card[aria-checked="true"]{border-color:#2563EB;background:#F4F5FB}
+            .wp-card:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+          `}</style>
+          <div style={{ fontSize: 12, color: '#6B6F76', marginBottom: 10 }}>
+            Chọn bộ cấu hình gợi ý theo loại hình dự án. Hệ thống thêm các loại mới và dọn các loại cũ chưa có công việc nào dùng.
           </div>
-        </div>
+
+          <div role="radiogroup" aria-label="Mẫu cấu hình" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8, marginBottom: 14 }}>
+            {TASK_TYPE_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                role="radio"
+                aria-checked={selectedPreset?.id === preset.id}
+                className="wp-card"
+                onClick={() => setSelectedPreset(preset)}
+              >
+                <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>{preset.name}</span>
+                <span style={{ fontSize: 12, color: '#6B6F76', lineHeight: 1.4 }}>{preset.description}</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>{preset.types.length} loại công việc</span>
+              </button>
+            ))}
+          </div>
+
+          {selectedPreset && (
+            <div>
+              <div style={{ fontSize: 12, color: '#6B6F76', marginBottom: 6 }}>Các loại trong mẫu “{selectedPreset.name}”</div>
+              <div style={{ border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                {selectedPreset.types.map((t, i) => (
+                  <div
+                    key={t.code}
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 40, padding: '6px 12px', borderTop: i === 0 ? 0 : '1px solid #ECECEF', fontSize: 13 }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, minWidth: 130 }}>
+                      {renderTypeIcon(t.iconName, t.colorHex, 14)}
+                      <span style={{ fontWeight: 500 }}>{getTypeDisplayName(t.name || t.code)}</span>
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0, color: '#6B6F76', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={getTypeDescriptionDisplay(t.description)}>
+                      {getTypeDescriptionDisplay(t.description)}
+                    </span>
+                    <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', flexShrink: 0 }}>Cấp {toDisplayHierarchyLevel(t.hierarchyLevel)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </ModalShell>
       )}
 
       {/* ─── Hướng dẫn: cấp bậc, quy trình và thời gian ─── */}
