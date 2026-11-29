@@ -1,280 +1,74 @@
-import React from 'react';
-import { AlertTriangle, CheckCircle2, GitCommitHorizontal, X } from 'lucide-react';
 import { getStatusDisplayName, getTypeDisplayName } from '../../constants/workConstants.js';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ModalShell, { ModalFooter } from '../ui/modal.jsx';
+import { C } from '../ui/tokens.js';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 
+/** Hỏi người dùng có muốn đóng đồng loạt các công việc con / trực thuộc chưa xong trước khi hoàn thành công việc cha. */
 export default function ResolveSubtasksModal({
   isOpen,
   parentCode,
-  parentSummary,
   parentHierarchyLevel,
   subtasks = [],
   onConfirm,
   onCancel,
   loading = false,
 }) {
-  const backdropProps = useModalBackdrop(onCancel);
-
   if (!isOpen) return null;
 
-  const incompleteSubtasks = subtasks.filter(
-    (st) => st.statusCategory !== 'DONE'
-  );
-
+  const incomplete = subtasks.filter((st) => st.statusCategory !== 'DONE');
   const isEpic = parentHierarchyLevel === 1;
+  const noun = isEpic ? 'công việc trực thuộc' : 'công việc con';
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(20, 20, 26, 0.32)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 10001,
-        padding: 20,
-      }}
-      {...backdropProps}
+    <ModalShell
+      title={isEpic ? 'Công việc trực thuộc chưa hoàn thành' : 'Công việc con chưa hoàn thành'}
+      size="lg"
+      onClose={onCancel}
+      busy={loading}
+      zIndex={10001}
+      footer={
+        <ModalFooter start={`${parentCode} còn ${incomplete.length} ${noun} chưa xong`}>
+          <SecondaryButton onClick={onCancel} disabled={loading}>Hủy bỏ</SecondaryButton>
+          <PrimaryButton onClick={onConfirm} disabled={loading}>
+            {loading ? 'Đang cập nhật…' : `Hoàn thành tất cả ${noun}`}
+          </PrimaryButton>
+        </ModalFooter>
+      }
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 560,
-          backgroundColor: '#FFFFFF',
-          borderRadius: 16,
-          boxShadow: 'none',
-          border: '1px solid #E6E6EA',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          maxHeight: '85vh',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: '18px 24px 14px 24px',
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            borderBottom: '1px solid #F0F0F3',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <p style={{ margin: '0 0 12px', fontSize: 13, color: C.textSoft, lineHeight: 1.5 }}>
+        {isEpic
+          ? 'Hạng mục lớn chỉ hoàn thành được khi mọi công việc trực thuộc đã xong. Bạn có thể đóng đồng loạt các công việc bên dưới.'
+          : 'Công việc cha chỉ hoàn thành được khi mọi công việc con đã xong. Bạn có thể đóng đồng loạt các công việc bên dưới.'}
+      </p>
+
+      <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, maxHeight: 280, overflowY: 'auto' }}>
+        {incomplete.map((st, i) => {
+          const isSub = st.isSubtask || st.hierarchyLevel === -1;
+          const typeLabel = getTypeDisplayName(st.typeName || (isSub ? 'SUBTASK' : 'STORY'));
+          return (
             <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-                backgroundColor: '#F4F4F7',
-                color: '#B45309',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
+              key={st.id}
+              style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 40, padding: '6px 12px', borderTop: i === 0 ? 0 : `1px solid ${C.divider}`, fontSize: 13 }}
             >
-              <AlertTriangle size={22} />
+              <span
+                title={typeLabel}
+                style={{ width: 10, height: 10, borderRadius: 3, flexShrink: 0, backgroundColor: st.typeColor || (isSub ? C.accent : C.ok) }}
+              />
+              <span style={{ fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>{st.code}</span>
+              {st.parentCode && st.parentCode !== parentCode && (
+                <span style={{ fontSize: 12, color: C.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>thuộc {st.parentCode}</span>
+              )}
+              <span title={st.summary} style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: C.textSoft }}>
+                {st.summary}
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 92, flexShrink: 0, fontSize: 12, color: C.muted, whiteSpace: 'nowrap' }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: st.statusColorHex || C.idle, flexShrink: 0 }} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{getStatusDisplayName(st.statusName || 'Đang làm')}</span>
+              </span>
             </div>
-            <div>
-              <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
-                {isEpic ? 'Công việc trực thuộc Hạng mục lớn chưa hoàn thành' : 'Công việc con chưa hoàn thành'}
-              </h2>
-              <div style={{ fontSize: 13, color: '#6B6F76', marginTop: 2 }}>
-                Công việc <strong style={{ color: '#2563EB' }}>[{parentCode}]</strong> còn{' '}
-                <strong style={{ color: '#B45309' }}>{incompleteSubtasks.length}</strong> {isEpic ? 'công việc trực thuộc' : 'công việc con'} chưa xong.
-              </div>
-            </div>
-          </div>
-
-          <button
-            onClick={onCancel}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#6B6F76',
-              cursor: 'pointer',
-              padding: 4,
-              borderRadius: 6,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Body content */}
-        <div
-          style={{
-            padding: '16px 24px',
-            overflowY: 'auto',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-          }}
-        >
-          <div
-            style={{
-              padding: '10px 14px',
-              borderRadius: 8,
-              backgroundColor: '#F4F4F7',
-              border: '1px solid #DCDCE1',
-              fontSize: 13,
-              color: '#B45309',
-              lineHeight: 1.5,
-            }}
-          >
-            {isEpic
-              ? 'Theo quy tắc phân tầng dự án, Hạng mục lớn chỉ có thể hoàn thành khi tất cả các công việc trực thuộc đã xong. Bạn có thể chọn đóng đồng loạt toàn bộ các công việc trực thuộc bên dưới:'
-              : 'Theo quy tắc phân tầng dự án, công việc cha chỉ có thể hoàn thành khi tất cả các công việc con đã xong. Bạn có thể chọn đóng đồng loạt toàn bộ công việc con bên dưới:'}
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 6,
-              maxHeight: 260,
-              overflowY: 'auto',
-              paddingRight: 4,
-            }}
-          >
-            {incompleteSubtasks.map((st) => {
-              const isSub = st.isSubtask || st.hierarchyLevel === -1;
-              const typeLabel = getTypeDisplayName(st.typeName || (isSub ? 'SUBTASK' : 'STORY'));
-              const typeColor = st.typeColor || (isSub ? '#2563EB' : '#2E9E5B');
-
-              return (
-                <div
-                  key={st.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '8px 12px',
-                    borderRadius: 8,
-                    backgroundColor: '#FAFAFB',
-                    border: '1px solid #E6E6EA',
-                    fontSize: 13,
-                    gap: 10,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, overflow: 'hidden', flex: 1 }}>
-                    <GitCommitHorizontal size={14} color={typeColor} style={{ flexShrink: 0 }} />
-                    <span
-                      style={{
-                        padding: '1px 5px',
-                        borderRadius: 4,
-                        fontSize: 10,
-                        fontWeight: 600,
-                        backgroundColor: `${typeColor}15`,
-                        color: typeColor,
-                        border: `1px solid ${typeColor}30`,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {typeLabel}
-                    </span>
-                    <span style={{ fontWeight: 600, color: '#1B1B1F', flexShrink: 0 }}>
-                      {st.code}
-                    </span>
-                    {st.parentCode && st.parentCode !== parentCode && (
-                      <span style={{ fontSize: 11, color: '#6B6F76', flexShrink: 0 }}>
-                        (thuộc {st.parentCode})
-                      </span>
-                    )}
-                    <span
-                      style={{
-                        color: '#3C3F45',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {st.summary}
-                    </span>
-                  </div>
-                  <span
-                    style={{
-                      padding: '2px 8px',
-                      borderRadius: 12,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      backgroundColor: st.statusColorHex ? `${st.statusColorHex}20` : '#E6E6EA',
-                      color: st.statusColorHex || '#3C3F45',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {getStatusDisplayName(st.statusName || 'Đang làm')}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div
-          style={{
-            padding: '14px 24px',
-            backgroundColor: '#FAFAFB',
-            borderTop: '1px solid #F0F0F3',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: 10,
-          }}
-        >
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={loading}
-            style={{
-              padding: '8px 16px',
-              borderRadius: 8,
-              border: '1px solid #DCDCE1',
-              backgroundColor: '#FFFFFF',
-              color: '#3C3F45',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Hủy bỏ
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={loading}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '8px 18px',
-              borderRadius: 8,
-              border: 'none',
-              backgroundColor: '#2E9E5B',
-              color: '#FFFFFF',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: loading ? 'not-allowed' : 'pointer',
-              boxShadow: 'none',
-            }}
-          >
-            <CheckCircle2 size={15} />
-            <span>
-              {loading
-                ? 'Đang cập nhật...'
-                : isEpic
-                ? 'Hoàn thành tất cả công việc trực thuộc'
-                : 'Hoàn thành tất cả công việc con'}
-            </span>
-          </button>
-        </div>
+          );
+        })}
       </div>
-    </div>
+    </ModalShell>
   );
 }

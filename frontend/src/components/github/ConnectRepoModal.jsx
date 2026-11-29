@@ -3,6 +3,7 @@ import { X, Search, Lock, GitBranch, ArrowLeft, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { githubIntegrationApi } from '../../api.js';
 import { Spinner } from '../ui/kit.jsx';
+import ModalShell from '../ui/modal.jsx';
 
 const C = {
   accent: '#2563EB',
@@ -104,29 +105,7 @@ export default function ConnectRepoModal({
   };
 
   return (
-    <div
-      onClick={() => !submitting && close()}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 1000,
-        background: 'rgba(20, 20, 26, 0.32)',
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-        padding: '12vh 16px 16px',
-        boxSizing: 'border-box',
-        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-        color: C.text,
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="gh-pick-title"
-        onClick={(e) => e.stopPropagation()}
-        style={{ width: '100%', maxWidth: 480, background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 10, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
-      >
+    <ModalShell labelledBy="gh-pick-title" padded={false} busy={submitting} onClose={close}>
         {repo ? (
           <BranchStep
             key={getRepoFullName(repo)}
@@ -149,8 +128,7 @@ export default function ConnectRepoModal({
             onPick={setPickedRepo}
           />
         )}
-      </div>
-    </div>
+    </ModalShell>
   );
 }
 
