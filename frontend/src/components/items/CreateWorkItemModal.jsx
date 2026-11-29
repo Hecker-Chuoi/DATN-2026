@@ -1,66 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import {
-  X,
-  Bookmark,
-  CheckSquare,
-  AlertCircle,
-  CircleDot,
-  GitCommitHorizontal,
-  ArrowUp,
-  ArrowDown,
-  Equal,
-    Layers,
-  User,
-  Hash,
-  FileText,
-  Zap,
-  GitCommit,
-  FileCheck,
-  Sliders,
-  AlertTriangle,
-  Sparkles,
-} from 'lucide-react';
+import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { workItemApi, projectApi } from '../../api.js';
+import { workItemApi } from '../../api.js';
 import MemberSelect from '../common/MemberSelect.jsx';
 import CustomSelect from '../common/CustomSelect.jsx';
 import StoryPointsPicker from '../common/StoryPointsPicker.jsx';
 import StoryPointsHelpTooltip from '../common/StoryPointsHelpTooltip.jsx';
 import { PRIORITY_CONFIG } from '../../utils/priorityConfig.js';
 import { getTypeDisplayName } from '../../constants/workConstants.js';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
+import { C } from '../ui/tokens.js';
 
-const TYPE_CONFIGS = {
-  EPIC: { label: 'Hạng mục lớn', icon: Zap, color: '#9333EA', bgColor: '#F4F4F7', level: 1 },
-  STORY: { label: 'Yêu cầu', icon: Bookmark, color: '#2E9E5B', bgColor: '#F4F4F7', level: 0 },
-  TASK: { label: 'Công việc', icon: CheckSquare, color: '#2563EB', bgColor: '#F4F4F7', level: 0 },
-  BUG: { label: 'Sự cố', icon: AlertCircle, color: '#B42318', bgColor: '#FDF6F5', level: 0 },
-  SUBTASK: { label: 'Công việc con', icon: GitCommit, color: '#06B6D4', bgColor: '#F4F4F7', level: -1 },
-};
-
-const renderTypeIcon = (iconName, color = '#2563EB', size = 14) => {
-  switch (iconName) {
-    case 'Zap': return <Zap size={size} color={color} />;
-    case 'Bookmark': return <Bookmark size={size} color={color} />;
-    case 'CheckSquare': return <CheckSquare size={size} color={color} />;
-    case 'Bug': return <AlertCircle size={size} color={color} />;
-    case 'GitCommit': return <GitCommit size={size} color={color} />;
-    case 'Layers': return <Layers size={size} color={color} />;
-    case 'Sparkles': return <Sparkles size={size} color={color} />;
-    case 'FileCheck': return <FileCheck size={size} color={color} />;
-    case 'Sliders': return <Sliders size={size} color={color} />;
-    case 'AlertTriangle': return <AlertTriangle size={size} color={color} />;
-    default: return <CheckSquare size={size} color={color} />;
-  }
-};
-
-const PRIORITIES = [
-  { value: 'HIGHEST', label: 'Khẩn cấp', icon: ArrowUp, color: '#B42318' },
-  { value: 'HIGH', label: 'Cao', icon: ArrowUp, color: '#B42318' },
-  { value: 'MEDIUM', label: 'Trung bình', icon: Equal, color: '#FFAB00' },
-  { value: 'LOW', label: 'Thấp', icon: ArrowDown, color: '#2E9E5B' },
-  { value: 'LOWEST', label: 'Rất thấp', icon: ArrowDown, color: '#6B6F76' },
-];
+// Nhãn và màu chấm mặc định cho các loại công việc chuẩn (dự án có thể ghi đè bằng name / colorHex).
+const TYPE_LABEL = { EPIC: 'Hạng mục lớn', STORY: 'Yêu cầu', TASK: 'Công việc', BUG: 'Sự cố', SUBTASK: 'Công việc con' };
+const TYPE_COLOR = { EPIC: '#9333EA', STORY: '#2E9E5B', TASK: '#2563EB', BUG: '#B42318', SUBTASK: '#06B6D4' };
 
 export default function CreateWorkItemModal({
   isOpen,
@@ -75,7 +28,6 @@ export default function CreateWorkItemModal({
   sprints = [],
   onItemCreated
 }) {
-  const backdropProps = useModalBackdrop(onClose);
   const [types, setTypes] = useState([]);
   const [sprintId, setSprintId] = useState(defaultSprintId);
   const [selectedType, setSelectedType] = useState(null);
@@ -148,63 +100,30 @@ export default function CreateWorkItemModal({
 
   const renderTypeButton = (t) => {
     const isSelected = selectedType?.id === t.id;
-    const conf = TYPE_CONFIGS[t.code];
-    const color = t.colorHex || conf?.color || '#2563EB';
-    const bgColor = isSelected ? (conf?.bgColor || `${color}1A`) : '#FFFFFF';
-    const iconName = t.iconName || (t.hierarchyLevel === 1 || t.code === 'EPIC' ? 'Zap' : t.hierarchyLevel === -1 || t.code === 'SUBTASK' || t.isSubtask ? 'GitCommit' : t.code === 'BUG' ? 'Bug' : 'CheckSquare');
-
+    const color = t.colorHex || TYPE_COLOR[t.code] || C.accent;
     const isEp = t.hierarchyLevel === 1 || t.code === 'EPIC';
     const isSub = t.hierarchyLevel === -1 || t.code === 'SUBTASK' || Boolean(t.isSubtask);
-    const levelBadgeText = isEp ? 'Cấp 3' : isSub ? 'Cấp 1' : 'Cấp 2';
 
     return (
       <button
         key={t.id}
         type="button"
+        role="radio"
+        aria-checked={isSelected}
+        className="cw-chip"
         onClick={() => {
           setSelectedType(t);
           if (isEp) {
             setParentId('');
           } else if (isSub) {
             const currParent = existingItems.find((it) => it.id === parentId);
-            if (currParent && currParent.hierarchyLevel === 1) {
-              setParentId('');
-            }
+            if (currParent && currParent.hierarchyLevel === 1) setParentId('');
           }
           if (errors.typeId) setErrors((prev) => ({ ...prev, typeId: undefined }));
         }}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
-          padding: '6px 12px',
-          borderRadius: 8,
-          border: `1.5px solid ${isSelected ? color : '#E6E6EA'}`,
-          backgroundColor: bgColor,
-          color: isSelected ? color : '#3C3F45',
-          fontSize: 13,
-          fontWeight: isSelected ? 700 : 500,
-          cursor: 'pointer',
-          transition: 'all 0.15s ease',
-          boxShadow: isSelected ? `0 1px 3px ${color}33` : 'none',
-        }}
       >
-        {renderTypeIcon(iconName, isSelected ? color : '#6B6F76', 14)}
-        <span>{getTypeDisplayName(t.name || conf?.label || t.code)}</span>
-        <span
-          style={{
-            fontSize: 10,
-            fontWeight: 600,
-            padding: '1px 5px',
-            borderRadius: 4,
-            backgroundColor: isSelected ? `${color}20` : '#F0F0F3',
-            color: isSelected ? color : '#6B6F76',
-            border: `1px solid ${isSelected ? `${color}40` : '#E6E6EA'}`,
-            letterSpacing: '0.02em',
-          }}
-        >
-          {levelBadgeText}
-        </span>
+        <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: color, flexShrink: 0 }} />
+        <span>{getTypeDisplayName(t.name || TYPE_LABEL[t.code] || t.code)}</span>
       </button>
     );
   };
@@ -287,491 +206,178 @@ export default function CreateWorkItemModal({
     }
   };
 
+  const typeGroups = [
+    { key: 'epic', title: 'Cấp 3 · Hạng mục lớn', list: epicTypes },
+    { key: 'std', title: 'Cấp 2 · Tiêu chuẩn', list: standardTypes },
+    { key: 'sub', title: 'Cấp 1 · Công việc con', list: subtaskTypes },
+  ].filter((g) => g.list.length > 0);
+
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(20, 20, 26, 0.32)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-        padding: 16,
-      }}
-      {...backdropProps}
+    <ModalShell
+      title="Tạo công việc"
+      size="lg"
+      top="8vh"
+      onClose={onClose}
+      busy={submitting}
+      zIndex={9999}
+      footer={
+        <ModalFooter start={`Dự án ${projectKey || ''}`}>
+          <SecondaryButton onClick={onClose} disabled={submitting}>Hủy</SecondaryButton>
+          <PrimaryButton type="submit" form="create-item-form" disabled={submitting}>
+            {submitting ? 'Đang tạo…' : 'Tạo'}
+          </PrimaryButton>
+        </ModalFooter>
+      }
     >
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 10,
-          border: '1px solid #E6E6EA',
-          width: '100%',
-          maxWidth: 560,
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          animation: 'modalSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* ─── Header ─── */}
-        <div
-          style={{
-            padding: '12px 16px',
-            borderBottom: '1px solid #ECECEF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div>
-              <h2 style={{ fontSize: 14, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
-                Tạo công việc
-              </h2>
-              <p style={{ fontSize: 12, color: '#6B6F76', margin: '2px 0 0 0' }}>
-                Dự án: <strong>{projectKey || 'SALES'}</strong>
-              </p>
-            </div>
+      <style>{`
+        .cw-chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid ${C.border};border-radius:6px;background:#FFFFFF;color:${C.textSoft};font:13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+        .cw-chip:hover{background:#F4F4F7}
+        .cw-chip[aria-checked="true"]{border-color:${C.accent};background:#F4F5FB;color:${C.text};font-weight:500}
+        .cw-chip:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}
+      `}</style>
+      <form id="create-item-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Field label="Loại công việc" required error={errors.typeId}>
+          <div role="radiogroup" aria-label="Loại công việc" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {typeGroups.map((g) => (
+              <div key={g.key} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <span style={{ width: 130, fontSize: 12, color: C.muted, flexShrink: 0 }}>{g.title}</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{g.list.map(renderTypeButton)}</div>
+              </div>
+            ))}
           </div>
-          <button
-            type="button"
-            aria-label="Đóng"
-            onClick={onClose}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#6B6F76',
-              cursor: 'pointer',
-              padding: 6,
-              borderRadius: 6,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+          {selectedType && (
+            <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>
+              {isEpic ? 'Không có công việc cha.' : isSubtask ? 'Bắt buộc chọn công việc cha (Cấp 2).' : 'Có thể gắn vào Hạng mục lớn.'}
+            </div>
+          )}
+        </Field>
+
+        <Field label="Tiêu đề" htmlFor="ci-summary" required error={errors.summary}>
+          <input
+            id="ci-summary"
+            className="ms-in"
+            type="text"
+            data-autofocus
+            placeholder="Ví dụ: Chuẩn bị báo cáo tiến độ"
+            value={summary}
+            onChange={(e) => {
+              setSummary(e.target.value);
+              if (errors.summary) setErrors((prev) => ({ ...prev, summary: undefined }));
             }}
-          >
-            <X size={18} />
-          </button>
-        </div>
+            aria-invalid={!!errors.summary}
+          />
+        </Field>
 
-        {/* ─── Form Body ─── */}
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            overflowY: 'auto',
-            padding: '16px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 16,
-          }}
-        >
-          {/* Issue Type Selector */}
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <label style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F', margin: 0 }}>
-                Loại công việc <span style={{ color: '#B42318' }}>*</span>
-              </label>
-              <span style={{ fontSize: 11, color: '#6B6F76' }}>
-                Phân cấp 3 tầng (Cấp 3, Cấp 2, Cấp 1)
-              </span>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 12,
-                backgroundColor: '#FAFAFB',
-                padding: '12px 14px',
-                borderRadius: 8,
-                border: '1px solid #E6E6EA',
+        <Field label="Công việc cha" required={isSubtask} error={errors.parentId}>
+          {isEpic ? (
+            <div style={{ fontSize: 12, color: C.muted, padding: '6px 0' }}>Hạng mục lớn là cấp cao nhất, không trực thuộc công việc khác.</div>
+          ) : (
+            <CustomSelect
+              value={parentId}
+              onChange={(val) => {
+                setParentId(val);
+                if (errors.parentId) setErrors((prev) => ({ ...prev, parentId: undefined }));
               }}
-            >
-              {/* Group Cấp 1: Epic */}
-              {epicTypes.length > 0 && (
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                    <span style={{ fontSize: 12, fontWeight: 500, color: '#1B1B1F' }}>Cấp 3 • Hạng mục lớn</span>
-                    <span style={{ fontSize: 11, color: '#6B6F76' }}>Cấp cao nhất, không có cha</span>
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                    {epicTypes.map(renderTypeButton)}
-                  </div>
-                </div>
-              )}
-
-              {/* Group Cấp 0: Standard */}
-              {standardTypes.length > 0 && (
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                    <span style={{ fontSize: 12, fontWeight: 500, color: '#1B1B1F' }}>Cấp 2 • Tiêu chuẩn</span>
-                    <span style={{ fontSize: 11, color: '#6B6F76' }}>Công việc chính, có thể gắn vào Hạng mục lớn</span>
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                    {standardTypes.map(renderTypeButton)}
-                  </div>
-                </div>
-              )}
-
-              {/* Group Cấp -1: Subtask */}
-              {subtaskTypes.length > 0 && (
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                    <span style={{ fontSize: 12, fontWeight: 500, color: '#1B1B1F' }}>Cấp 1 • Công việc con</span>
-                    <span style={{ fontSize: 11, color: '#6B6F76' }}>Phụ thuộc, bắt buộc có cha Cấp 2</span>
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                    {subtaskTypes.map(renderTypeButton)}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Selected Type Context Notice */}
-            {selectedType && (
-              <div style={{ marginTop: 8, fontSize: 12, color: '#6B6F76' }}>
-                Đang chọn <span style={{ color: '#1B1B1F', fontWeight: 500 }}>{getTypeDisplayName(selectedType.name || selectedType.code)}</span>
-                {' · '}
-                {isEpic
-                  ? 'Cấp 3, không có công việc cha'
-                  : isSubtask
-                  ? 'Cấp 1, bắt buộc chọn công việc cha (Cấp 2)'
-                  : 'Cấp 2, có thể gắn vào Hạng mục lớn'}
-              </div>
-            )}
-
-            {errors.typeId && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
-                <AlertCircle size={13} />
-                <span>{errors.typeId}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Summary / Title */}
-          <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-              Tiêu đề công việc <span style={{ color: '#B42318' }}>*</span>
-            </label>
-            <input
-              type="text"
-              placeholder="VD: Triển khai kế hoạch khảo sát, chuẩn bị báo cáo tiến độ..."
-              value={summary}
-              onChange={(e) => {
-                setSummary(e.target.value);
-                if (errors.summary) setErrors((prev) => ({ ...prev, summary: undefined }));
-              }}
-              style={{
-                width: '100%',
-                padding: '9px 12px',
-                borderRadius: 8,
-                border: `1px solid ${errors.summary ? '#B42318' : '#DCDCE1'}`,
-                fontSize: 14,
-                color: '#1B1B1F',
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
-              autoFocus
+              options={[
+                { value: '', label: isSubtask ? 'Chọn công việc cha' : 'Không có (độc lập)' },
+                ...availableParents.map((p) => ({
+                  value: p.id,
+                  label: `[${p.code}] ${p.summary} (${getTypeDisplayName(p.typeName || p.typeCode)})`,
+                })),
+              ]}
+              placeholder={isSubtask ? 'Chọn công việc cha' : 'Không có (độc lập)'}
             />
-            {errors.summary && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
-                <AlertCircle size={13} />
-                <span>{errors.summary}</span>
-              </div>
-            )}
-          </div>
+          )}
+        </Field>
 
-          {/* Parent Issue Selector (Controlled by 3-Level Hierarchy) */}
-          <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-              Công việc cha {isSubtask && <span style={{ color: '#B42318' }}>*</span>}
-            </label>
+        <Field label="Mức độ ưu tiên">
+          <div role="radiogroup" aria-label="Mức độ ưu tiên" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {Object.keys(PRIORITY_CONFIG).map((pKey) => {
+              const pConf = PRIORITY_CONFIG[pKey];
+              const PIcon = pConf.icon;
+              return (
+                <button
+                  key={pKey}
+                  type="button"
+                  role="radio"
+                  aria-checked={priority === pKey}
+                  className="cw-chip"
+                  title={pConf.subLabel}
+                  onClick={() => setPriority(pKey)}
+                >
+                  <PIcon size={13} color={pConf.color} aria-hidden="true" />
+                  <span>{pConf.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Field>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+          <Field label="Hạn chót" htmlFor="ci-due">
+            <input id="ci-due" className="ms-in" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+          </Field>
+
+          <Field
+            label={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>Điểm ước lượng <StoryPointsHelpTooltip align="center" /></span>}
+            error={errors.storyPoints}
+          >
             {isEpic ? (
-              <div
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: 8,
-                  backgroundColor: '#F0F0F3',
-                  color: '#6B6F76',
-                  fontSize: 12,
-                  fontStyle: 'italic',
-                  border: '1px dashed #DCDCE1',
-                }}
-              >
-                Hạng mục lớn là cấp cao nhất (Cấp 3) và không thể trực thuộc công việc khác.
-              </div>
+              <input className="ms-in" disabled value="Không áp dụng" title="Hạng mục lớn tự tính điểm từ các công việc con" />
             ) : (
-              <CustomSelect
-                value={parentId}
+              <StoryPointsPicker
+                value={storyPoints}
                 onChange={(val) => {
-                  setParentId(val);
-                  if (errors.parentId) setErrors((prev) => ({ ...prev, parentId: undefined }));
+                  setStoryPoints(val);
+                  if (errors.storyPoints) setErrors((prev) => ({ ...prev, storyPoints: undefined }));
                 }}
-                options={[
-                  {
-                    value: '',
-                    label: isSubtask ? '-- Bắt buộc chọn công việc cha --' : '-- Không có (Độc lập / Kho việc) --',
-                  },
-                  ...availableParents.map((p) => ({
-                    value: p.id,
-                    label: `[${p.code}] ${p.summary} (${getTypeDisplayName(p.typeName || p.typeCode)})`,
-                  })),
-                ]}
-                placeholder={isSubtask ? 'Chọn công việc cha...' : 'Không có (Độc lập)'}
+                align="left"
               />
             )}
-            {errors.parentId && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
-                <AlertCircle size={13} />
-                <span>{errors.parentId}</span>
-              </div>
-            )}
-          </div>
+          </Field>
 
-          {/* Priority Selection Pills */}
-          <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 8 }}>
-              Mức độ ưu tiên
-            </label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {Object.keys(PRIORITY_CONFIG).map((pKey) => {
-                const pConf = PRIORITY_CONFIG[pKey];
-                const PIcon = pConf.icon;
-                const isSelected = priority === pKey;
+          <Field label="Người thực hiện">
+            <MemberSelect members={members} value={assigneeId} onChange={(newId) => setAssigneeId(newId)} placeholder="Chưa phân công" />
+          </Field>
 
-                return (
-                  <button
-                    key={pKey}
-                    type="button"
-                    onClick={() => setPriority(pKey)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '6px 12px',
-                      borderRadius: 8,
-                      border: `1.5px solid ${isSelected ? pConf.color : '#E6E6EA'}`,
-                      backgroundColor: isSelected ? pConf.bgColor : '#FFFFFF',
-                      color: isSelected ? pConf.color : '#6B6F76',
-                      fontSize: 12,
-                      fontWeight: isSelected ? 700 : 500,
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    <PIcon size={13} color={isSelected ? pConf.color : '#6B6F76'} />
-                    <span>{pConf.label}</span>
-                    <span style={{ fontSize: 10, opacity: 0.75 }}>({pConf.subLabel})</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Due Date, Story Points & Assignee Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.5fr', gap: 12 }}>
-            {/* Due Date */}
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-                Hạn chót
-              </label>
-              <input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '7px 10px',
-                  borderRadius: 8,
-                  border: '1px solid #DCDCE1',
-                  fontSize: 13,
-                  color: '#1B1B1F',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </div>
-
-            {/* Story Points */}
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', margin: 0 }}>
-                  Điểm ước lượng
-                </label>
-                <StoryPointsHelpTooltip align="center" />
-              </div>
-              {isEpic ? (
-                <div>
-                  <input
-                    type="text"
-                    disabled
-                    value="Không áp dụng"
-                    style={{
-                      width: '100%',
-                      padding: '7px 10px',
-                      borderRadius: 8,
-                      border: '1px solid #E6E6EA',
-                      backgroundColor: '#F0F0F3',
-                      fontSize: 13,
-                      color: '#6B6F76',
-                      cursor: 'not-allowed',
-                      boxSizing: 'border-box',
-                    }}
-                    title="Hạng mục lớn tự động tính điểm từ các công việc con"
-                  />
-                  <div style={{ fontSize: 11, color: '#6B6F76', marginTop: 4 }}>
-                    Hạng mục lớn tự động tính điểm từ các công việc con
-                  </div>
+          {sprints.length > 0 && (
+            <Field label="Chu kỳ">
+              {isSubtask ? (
+                <div title="Công việc con đi theo chu kỳ của công việc cha" style={{ height: 32, display: 'flex', alignItems: 'center', fontSize: 13, color: C.muted }}>
+                  Theo công việc cha
                 </div>
               ) : (
-                <div style={{ marginTop: 2 }}>
-                  <StoryPointsPicker
-                    value={storyPoints}
-                    onChange={(val) => {
-                      setStoryPoints(val);
-                      if (errors.storyPoints) setErrors((prev) => ({ ...prev, storyPoints: undefined }));
-                    }}
-                    align="left"
-                  />
-                  {errors.storyPoints && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 11, marginTop: 4 }}>
-                      <AlertCircle size={12} />
-                      <span>{errors.storyPoints}</span>
-                    </div>
-                  )}
-                </div>
+                <CustomSelect
+                  value={sprintId || ''}
+                  onChange={(val) => setSprintId(val)}
+                  options={[
+                    { value: '', label: 'Kho việc chờ phân bổ' },
+                    ...sprints
+                      .filter((sp) => sp.state !== 'CLOSED')
+                      .map((sp) => ({
+                        value: sp.id,
+                        label: sp.name,
+                        badge: <span style={{ fontSize: 12, color: C.muted }}>{sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}</span>,
+                      })),
+                  ]}
+                  placeholder="Kho việc chờ phân bổ"
+                />
               )}
-            </div>
+            </Field>
+          )}
+        </div>
 
-            {/* Assignee */}
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-                Người thực hiện
-              </label>
-              <MemberSelect
-                members={members}
-                value={assigneeId}
-                onChange={(newId) => setAssigneeId(newId)}
-                placeholder="Chưa phân công"
-              />
-            </div>
-
-            {/* Sprint - Sub-task luon di theo Sprint cua cong viec cha */}
-            {sprints.length > 0 && (
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-                  Chu kỳ
-                </label>
-                {isSubtask ? (
-                  <div
-                    title="Công việc con đi theo chu kỳ của công việc cha"
-                    style={{
-                      padding: '7px 10px', borderRadius: 8, border: '1px solid #DCDCE1',
-                      fontSize: 13, color: '#6B6F76', backgroundColor: '#FAFAFB',
-                    }}
-                  >
-                    Theo công việc cha
-                  </div>
-                ) : (
-                  <CustomSelect
-                    value={sprintId || ''}
-                    onChange={(val) => setSprintId(val)}
-                    options={[
-                      { value: '', label: 'Kho việc chờ phân bổ' },
-                      ...sprints
-                        .filter((sp) => sp.state !== 'CLOSED')
-                        .map((sp) => ({
-                          value: sp.id,
-                          label: sp.name,
-                          badge: <span style={{ fontSize: 12, color: '#6B6F76' }}>{sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}</span>,
-                        })),
-                    ]}
-                    placeholder="Kho việc chờ phân bổ"
-                  />
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Description */}
-          <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#1B1B1F', marginBottom: 6 }}>
-              Mô tả chi tiết
-            </label>
-            <textarea
-              rows={3}
-              placeholder="Mô tả tiêu chí nghiệm thu, các bước thực hiện..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '9px 12px',
-                borderRadius: 8,
-                border: '1px solid #DCDCE1',
-                fontSize: 13,
-                color: '#1B1B1F',
-                outline: 'none',
-                resize: 'vertical',
-                boxSizing: 'border-box',
-                fontFamily: 'inherit',
-              }}
-            />
-          </div>
-
-          {/* ─── Footer Buttons ─── */}
-          <div
-            style={{
-              paddingTop: 12,
-              borderTop: '1px solid #E6E6EA',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              gap: 10,
-            }}
-          >
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              style={{
-                padding: '8px 16px',
-                borderRadius: 6,
-                border: '1px solid #DCDCE1',
-                backgroundColor: '#FFFFFF',
-                color: '#1B1B1F',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              style={{
-                padding: '0 14px',
-                height: 32,
-                borderRadius: 6,
-                border: 'none',
-                backgroundColor: submitting ? '#DCDCE1' : '#2563EB',
-                color: '#FFFFFF',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: submitting ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                boxShadow: 'none',
-              }}
-            >
-              <span>{submitting ? 'Đang tạo…' : 'Tạo'}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Field label="Mô tả" htmlFor="ci-desc">
+          <textarea
+            id="ci-desc"
+            className="ms-in"
+            rows={3}
+            placeholder="Tiêu chí nghiệm thu, các bước thực hiện…"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </Field>
+      </form>
+    </ModalShell>
   );
 }
