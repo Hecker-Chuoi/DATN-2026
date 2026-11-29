@@ -723,7 +723,6 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const isOverdue = item?.dueDate && item.dueDate < todayStr && item?.statusCategory !== 'DONE';
   const typeCode = item?.typeCode?.toUpperCase() || 'TASK';
   const typeInfo = TYPE_ICONS[typeCode] || TYPE_ICONS.TASK;
-  const TypeIcon = typeInfo.icon;
 
   const subtaskTotal = item?.subtasks?.length || 0;
   const subtaskDone = item?.subtasks?.filter((s) => s.statusCategory === 'DONE').length || 0;
