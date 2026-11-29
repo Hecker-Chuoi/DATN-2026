@@ -1,18 +1,77 @@
 import './auth.css';
+import BrandMark from './BrandMark.jsx';
 
-/** Khung trang công khai (đăng nhập, đăng ký, quên mật khẩu…): một cột 360px, căn giữa. */
-export function AuthLayout({ title, subtitle, children }) {
+/**
+ * Khung trang công khai (đăng nhập, đăng ký, quên mật khẩu…).
+ * hero: thêm nửa trái giới thiệu sản phẩm (ẩn khi màn hẹp); không có thì chỉ một cột 360px căn giữa.
+ */
+export function AuthLayout({ title, subtitle, children, hero = false }) {
+  const form = (
+    <div className="au-col">
+      <header>
+        <div className={hero ? 'au-brand-sm' : undefined} style={{ marginBottom: 12 }}>
+          <BrandMark size={hero ? 28 : 24} />
+        </div>
+        <h1 className="au-h1">{title}</h1>
+        {subtitle && <p className="au-sub">{subtitle}</p>}
+      </header>
+      {children}
+    </div>
+  );
+  if (!hero) return <main className="au-page">{form}</main>;
   return (
-    <main className="au-page">
-      <div className="au-col">
-        <header>
-          <div className="au-logo" aria-hidden="true">D</div>
-          <h1 className="au-h1">{title}</h1>
-          {subtitle && <p className="au-sub">{subtitle}</p>}
-        </header>
-        {children}
+    <div className="au-split">
+      <AuthHero />
+      <main className="au-page au-formside">{form}</main>
+    </div>
+  );
+}
+
+const PREVIEW = [
+  { dot: '#A0A3AA', name: 'Cần làm', n: 2, cards: [['Thiết kế trang đăng nhập', 'DC-12', '#7C5CFC', 'T'], ['Viết tài liệu API', 'DC-15', '#F59E0B', 'H']] },
+  { dot: '#2563EB', name: 'Đang thực hiện', n: 1, cards: [['Tích hợp thông báo thời gian thực', 'DC-09', '#2563EB', 'S']] },
+  { dot: '#2E9E5B', name: 'Hoàn thành', n: 2, cards: [['Cấu hình quy trình dự án', 'DC-04', '#14B8A6', 'L', true], ['Thiết lập phân quyền', 'DC-02', '#2563EB', 'S', true]] },
+];
+
+/** Nửa trái: giới thiệu ngắn và bản xem trước bảng công việc (tĩnh, chỉ để minh họa). */
+function AuthHero() {
+  return (
+    <aside className="au-hero" aria-hidden="true">
+      <div className="au-hero-brand">
+        <BrandMark size={28} />
+        <span>DevCentral</span>
       </div>
-    </main>
+      <div className="au-hero-copy">
+        <h2>Mọi công việc,<br />một nơi theo dõi.</h2>
+        <p>Lập kế hoạch, giao việc và xem tiến độ của cả nhóm trên cùng một bảng.</p>
+      </div>
+      <div className="au-prev">
+        <div className="au-prev-head">
+          <b>Chu kỳ 3</b><span>·</span><span>5 công việc</span>
+          <span style={{ flex: 1 }} />
+          <span className="au-prev-bar"><i /></span>
+          <span>40%</span>
+        </div>
+        <div className="au-prev-cols">
+          {PREVIEW.map((col) => (
+            <div className="au-prev-col" key={col.name}>
+              <div className="au-prev-colh"><span className="au-dot" style={{ background: col.dot }} />{col.name} · {col.n}</div>
+              {col.cards.map(([t, id, color, ini, done]) => (
+                <div className="au-prev-card" key={id}>
+                  <span style={done ? { color: '#6B6F76', textDecoration: 'line-through' } : undefined}>{t}</span>
+                  <div className="au-prev-meta"><span>{id}</span><span style={{ flex: 1 }} /><i style={{ background: color }}>{ini}</i></div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="au-hero-feats">
+        <div><b>Bảng và chu kỳ</b><span>Kéo thả trạng thái, theo dõi vận tốc.</span></div>
+        <div><b>Báo cáo tự động</b><span>Burndown, đóng góp từng thành viên.</span></div>
+        <div><b>Phân quyền theo dự án</b><span>Mỗi người chỉ thấy phần của mình.</span></div>
+      </div>
+    </aside>
   );
 }
 

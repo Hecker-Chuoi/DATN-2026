@@ -44,7 +44,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthLayout title="Tạo tài khoản" subtitle="Dùng email thật để nhận liên kết xác thực.">
+    <AuthLayout hero title="Tạo tài khoản" subtitle="Dùng email thật để nhận liên kết xác thực.">
       <form className="au-form" onSubmit={handleSubmit} noValidate>
         {error && <Note>{error}</Note>}
         {success && (

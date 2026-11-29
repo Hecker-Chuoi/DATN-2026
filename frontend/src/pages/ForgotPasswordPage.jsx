@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Quên mật khẩu" subtitle="Nhập email đã đăng ký. Liên kết đặt lại có hiệu lực 30 phút.">
+    <AuthLayout hero title="Quên mật khẩu" subtitle="Nhập email đã đăng ký. Liên kết đặt lại có hiệu lực 30 phút.">
       <form className="au-form" onSubmit={submit}>
         <Field
           label="Email"
