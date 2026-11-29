@@ -24,7 +24,6 @@ import {
   RotateCcw,
   Palette,
   HelpCircle,
-  BookOpen,
   Calendar,
   TrendingUp,
 } from 'lucide-react';
@@ -33,9 +32,8 @@ import { workflowApi, workItemTypeApi } from '../../api.js';
 import CustomSelect from '../common/CustomSelect.jsx';
 import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import ConfirmModal from '../modals/ConfirmModal.jsx';
-import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import ModalShell, { ModalHeader, ModalFooter, Field } from '../ui/modal.jsx';
 import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
 import {
   STATUS_CATEGORY_CONFIG,
   WORK_ITEM_TYPE_CONFIG,
@@ -88,7 +86,6 @@ const ICON_PRESETS = [
 ];
 
 export default function ProjectWorkflowTab({ projectId, project, isAdmin, onTypesUpdated }) {
-  const { handleBackdropClick } = useModalBackdrop();
   // Hộp xác nhận thay cho window.confirm: askConfirm trả về Promise<boolean>.
   const [confirmReq, setConfirmReq] = useState(null);
   const askConfirm = (opts) => new Promise((resolve) => setConfirmReq({ ...opts, resolve }));
@@ -2264,185 +2261,43 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
         </div>
       )}
 
-      {/* ─── MODAL 5: Architectural Explanation Modal (Cấp bậc, Quy trình & Thời gian) ─── */}
+      {/* ─── Hướng dẫn: cấp bậc, quy trình và thời gian ─── */}
       {isExplanationModalOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(20, 20, 26, 0.32)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '16px',
-          }}
-          {...handleBackdropClick(() => setIsExplanationModalOpen(false))}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: 14,
-              width: '100%',
-              maxWidth: 900,
-              maxHeight: '90vh',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-              boxShadow: 'none',
-              border: '1px solid #DCDCE1',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '18px 24px',
-                borderBottom: '1px solid #E6E6EA',
-                backgroundColor: '#FAFAFB',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 10,
-                    backgroundColor: '#F4F4F7',
-                    border: '1px solid #DCDCE1',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#2563EB',
-                  }}
-                >
-                  <BookOpen size={20} />
-                </div>
-                <div>
-                  <h3 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
-                    Kiến Trúc Quản Lý: Cấp Bậc, Quy Trình & Thời Gian
-                  </h3>
-                  <p style={{ fontSize: 13, color: '#6B6F76', margin: '2px 0 0 0' }}>
-                    Hiểu rõ cách phân cấp cây công việc, mối quan hệ trạng thái quy trình và cơ chế cộng dồn thời gian tự động.
-                  </p>
-                </div>
+        <ModalShell
+          labelledBy="wf-guide-title"
+          size="xl"
+          top="6vh"
+          fill
+          padded={false}
+          onClose={() => setIsExplanationModalOpen(false)}
+          bodyStyle={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}
+          header={
+            <>
+              <ModalHeader
+                id="wf-guide-title"
+                title="Cấp bậc, quy trình và thời gian"
+                sub="Cách phân cấp công việc, quan hệ trạng thái quy trình và cơ chế cộng dồn thời gian tự động"
+                onClose={() => setIsExplanationModalOpen(false)}
+              />
+              <div style={{ padding: '8px 16px', borderBottom: '1px solid #ECECEF', overflowX: 'auto' }}>
+                <SegmentedTabs
+                  items={[
+                    { id: 'hierarchy', label: 'Phân cấp công việc' },
+                    { id: 'workflow', label: 'Quy trình & trạng thái' },
+                    { id: 'time', label: 'Quan hệ thời gian' },
+                  ]}
+                  value={explanationTab}
+                  onChange={setExplanationTab}
+                />
               </div>
-
-              <button
-                type="button"
-                onClick={() => setIsExplanationModalOpen(false)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#6B6F76',
-                  cursor: 'pointer',
-                  padding: 6,
-                  borderRadius: 6,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#1B1B1F')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = '#6B6F76')}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Sub-tab Navigation */}
-            <div
-              style={{
-                display: 'flex',
-                borderBottom: '1px solid #E6E6EA',
-                backgroundColor: '#FFFFFF',
-                padding: '0 24px',
-                gap: 8,
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setExplanationTab('hierarchy')}
-                style={{
-                  padding: '12px 16px',
-                  border: 'none',
-                  borderBottom: explanationTab === 'hierarchy' ? '2px solid #2563EB' : '2px solid transparent',
-                  backgroundColor: 'transparent',
-                  color: explanationTab === 'hierarchy' ? '#2563EB' : '#6B6F76',
-                  fontWeight: explanationTab === 'hierarchy' ? 700 : 500,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                <Layers size={16} />
-                <span>1. Phân Cấp Cây Công Việc</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setExplanationTab('workflow')}
-                style={{
-                  padding: '12px 16px',
-                  border: 'none',
-                  borderBottom: explanationTab === 'workflow' ? '2px solid #2563EB' : '2px solid transparent',
-                  backgroundColor: 'transparent',
-                  color: explanationTab === 'workflow' ? '#2563EB' : '#6B6F76',
-                  fontWeight: explanationTab === 'workflow' ? 700 : 500,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                <GitBranch size={16} />
-                <span>2. Mối Quan Hệ Loại Công Việc & Trạng Thái</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setExplanationTab('time')}
-                style={{
-                  padding: '12px 16px',
-                  border: 'none',
-                  borderBottom: explanationTab === 'time' ? '2px solid #2563EB' : '2px solid transparent',
-                  backgroundColor: 'transparent',
-                  color: explanationTab === 'time' ? '#2563EB' : '#6B6F76',
-                  fontWeight: explanationTab === 'time' ? 700 : 500,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                <Clock size={16} />
-                <span>3. Mối Quan Hệ Loại Công Việc & Thời Gian</span>
-              </button>
-            </div>
-
-            {/* Modal Scrollable Body */}
-            <div
-              style={{
-                padding: '24px',
-                overflowY: 'auto',
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 20,
-              }}
-            >
+            </>
+          }
+          footer={
+            <ModalFooter>
+              <PrimaryButton onClick={() => setIsExplanationModalOpen(false)}>Đã hiểu</PrimaryButton>
+            </ModalFooter>
+          }
+        >
               {/* ─── TAB 1: HIERARCHY LEVELS ─── */}
               {explanationTab === 'hierarchy' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -2774,39 +2629,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* Modal Footer */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                padding: '14px 24px',
-                borderTop: '1px solid #E6E6EA',
-                backgroundColor: '#FAFAFB',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setIsExplanationModalOpen(false)}
-                style={{
-                  padding: '8px 22px',
-                  borderRadius: 6,
-                  border: 'none',
-                  backgroundColor: '#2563EB',
-                  color: '#FFFFFF',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  boxShadow: 'none',
-                }}
-              >
-                Đã hiểu, Đóng hướng dẫn
-              </button>
-            </div>
-          </div>
-        </div>
+        </ModalShell>
       )}
       <ConfirmModal
         isOpen={!!confirmReq}
