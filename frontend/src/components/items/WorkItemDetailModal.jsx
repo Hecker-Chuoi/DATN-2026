@@ -51,7 +51,8 @@ import CompletionPendingPanel from './CompletionPendingPanel.jsx';
 import DevelopmentPanel from '../github/DevelopmentPanel.jsx';
 import { getPriorityConfig, PRIORITY_CONFIG } from '../../utils/priorityConfig.js';
 import { getStatusDisplayName, getTypeDisplayName } from '../../constants/workConstants.js';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import MentionTextarea from '../common/MentionTextarea.jsx';
 import ConfirmModal from '../modals/ConfirmModal.jsx';
 import { renderMentions } from '../../utils/mentions.jsx';
@@ -90,7 +91,6 @@ const LINK_TYPE_OPTIONS = [
 ];
 
 export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onClose, onItemUpdated, members = [], sprints = [], canManageSprint = true, focusCommentId = null }) {
-  const { handleBackdropClick } = useModalBackdrop();
   // Hộp xác nhận thay cho window.confirm: askConfirm trả về Promise<boolean>.
   const [confirmReq, setConfirmReq] = useState(null);
   const askConfirm = (opts) => new Promise((resolve) => setConfirmReq({ ...opts, resolve }));
@@ -737,35 +737,17 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   }, {});
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(20, 20, 26, 0.32)',
-        zIndex: 50,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 24,
-      }}
-      {...handleBackdropClick(onClose)}
+    <ModalShell
+      labelledBy="wid-title"
+      size="xxl"
+      top="4vh"
+      fill
+      padded={false}
+      onClose={onClose}
+      zIndex={50}
+      bodyStyle={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
     >
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 10,
-          border: '1px solid #E6E6EA',
-          width: '100%',
-          maxWidth: 1160,
-          height: '92vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: 'none',
-          overflow: 'hidden',
-          position: 'relative',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, position: 'relative' }}>
         {/* ─── Top Header Bar ─── */}
         <div
           style={{
@@ -784,7 +766,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             <span style={{ fontWeight: 600, color: '#1B1B1F' }}>{item?.projectKey || 'PROJECT'}</span>
             <span>/</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontWeight: 600, color: '#2563EB', fontSize: 14 }}>{item?.code || '...'}</span>
+              <span id="wid-title" style={{ fontWeight: 600, color: '#2563EB', fontSize: 14 }}>{item?.code || '...'}</span>
             </div>
 
             {item?.githubLinks && item.githubLinks.filter(l => l.linkType === 'ISSUE' || l.linkType === 'PULL_REQUEST').map(gh => {
@@ -2587,229 +2569,102 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
           </div>
         )}
 
-        {/* ─── Link Issue Modal (Step 5.4) ─── */}
+        {/* ─── Liên kết công việc ─── */}
         {showLinkModal && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundColor: 'rgba(20, 20, 26, 0.32)',
-              zIndex: 60,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            {...handleBackdropClick(() => setShowLinkModal(false))}
+          <ModalShell
+            title="Liên kết công việc"
+            onClose={() => setShowLinkModal(false)}
+            busy={isCreatingLink}
+            zIndex={60}
+            footer={
+              <ModalFooter>
+                <SecondaryButton onClick={() => setShowLinkModal(false)} disabled={isCreatingLink}>Hủy</SecondaryButton>
+                <PrimaryButton onClick={handleCreateLink} disabled={!selectedTargetItem || isCreatingLink}>
+                  {isCreatingLink ? 'Đang tạo…' : 'Liên kết'}
+                </PrimaryButton>
+              </ModalFooter>
+            }
           >
-            <div
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: 10,
-                width: 480,
-                padding: 20,
-                boxShadow: 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 16,
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>Liên kết công việc</h3>
-                <button
-                  onClick={() => setShowLinkModal(false)}
-                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#6B6F76' }}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <label style={{ fontSize: 12, fontWeight: 600, color: '#3C3F45' }}>
-                    Loại quan hệ
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowLinkTypeHelp((v) => !v)}
-                    aria-expanded={showLinkTypeHelp}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      padding: 0,
-                      cursor: 'pointer',
-                      color: showLinkTypeHelp ? '#2563EB' : '#6B6F76',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontSize: 11,
-                      fontWeight: 600,
-                    }}
-                  >
-                    <HelpCircle size={13} />
-                    <span>{showLinkTypeHelp ? 'Ẩn giải thích' : 'Giải thích các loại'}</span>
-                  </button>
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Field label="Loại quan hệ">
                 <CustomSelect
                   value={linkRelationType}
                   onChange={(val) => setLinkRelationType(val)}
                   options={LINK_TYPE_OPTIONS.map(({ value, label }) => ({ value, label }))}
                 />
-
+                <button
+                  type="button"
+                  onClick={() => setShowLinkTypeHelp((v) => !v)}
+                  aria-expanded={showLinkTypeHelp}
+                  style={{ alignSelf: 'flex-start', border: 0, background: 'none', padding: 0, cursor: 'pointer', color: '#2563EB', fontSize: 12, fontFamily: 'inherit' }}
+                >
+                  {showLinkTypeHelp ? 'Ẩn giải thích' : 'Giải thích các loại'}
+                </button>
                 {showLinkTypeHelp && (
-                  <div
-                    style={{
-                      marginTop: 8,
-                      padding: 6,
-                      backgroundColor: '#FAFAFB',
-                      border: '1px solid #E6E6EA',
-                      borderRadius: 8,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 2,
-                    }}
-                  >
-                    {LINK_TYPE_OPTIONS.map((opt) => {
+                  <div role="radiogroup" aria-label="Loại quan hệ" style={{ border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                    {LINK_TYPE_OPTIONS.map((opt, i) => {
                       const active = opt.value === linkRelationType;
                       return (
-                        <div
+                        <button
                           key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
                           onClick={() => setLinkRelationType(opt.value)}
-                          title="Bấm để chọn loại này"
-                          style={{
-                            padding: '6px 8px',
-                            borderRadius: 6,
-                            cursor: 'pointer',
-                            backgroundColor: active ? '#F4F4F7' : 'transparent',
-                            borderLeft: `3px solid ${active ? '#2563EB' : 'transparent'}`,
-                          }}
+                          style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', border: 0, borderTop: i === 0 ? 0 : '1px solid #ECECEF', background: active ? '#F4F5FB' : '#FFFFFF', cursor: 'pointer', fontFamily: 'inherit' }}
                         >
-                          <div style={{ fontSize: 12, fontWeight: 600, color: active ? '#2563EB' : '#1B1B1F' }}>
-                            {opt.label}
-                          </div>
-                          <div style={{ fontSize: 11, lineHeight: 1.45, color: opt.warning ? '#B45309' : '#6B6F76', marginTop: 1 }}>
-                            {opt.warning && <AlertTriangle size={11} style={{ verticalAlign: '-1px', marginRight: 3 }} />}
-                            {opt.desc}
-                          </div>
-                        </div>
+                          <span style={{ display: 'block', fontSize: 13, fontWeight: active ? 500 : 400, color: '#1B1B1F' }}>{opt.label}</span>
+                          <span style={{ display: 'block', fontSize: 12, lineHeight: 1.45, color: opt.warning ? '#B45309' : '#6B6F76' }}>{opt.desc}</span>
+                        </button>
                       );
                     })}
                   </div>
                 )}
-              </div>
+              </Field>
 
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 600, color: '#3C3F45', display: 'block', marginBottom: 6 }}>
-                  Tìm kiếm công việc cần liên kết
-                </label>
+              <Field label="Công việc cần liên kết" htmlFor="link-search">
                 <div style={{ position: 'relative' }}>
+                  <Search size={13} color="#6B6F76" aria-hidden="true" style={{ position: 'absolute', left: 9, top: 9 }} />
                   <input
+                    id="link-search"
+                    className="ms-in"
                     type="text"
+                    data-autofocus
                     value={linkSearchQuery}
                     onChange={(e) => handleSearchLinkCandidates(e.target.value)}
-                    placeholder="Nhập mã (DATN-102) hoặc tiêu đề..."
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px 8px 32px',
-                      borderRadius: 6,
-                      border: '1px solid #DCDCE1',
-                      fontSize: 13,
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                    }}
+                    placeholder="Nhập mã hoặc tiêu đề"
+                    style={{ paddingLeft: 28 }}
                   />
-                  <Search size={14} color="#6B6F76" style={{ position: 'absolute', left: 10, top: 11 }} />
                 </div>
-
-                {/* Search Results Dropdown */}
                 {linkSearchResults.length > 0 && (
-                  <div
-                    style={{
-                      marginTop: 6,
-                      maxHeight: 180,
-                      overflowY: 'auto',
-                      border: '1px solid #E6E6EA',
-                      borderRadius: 6,
-                      backgroundColor: '#FFFFFF',
-                      boxShadow: 'none',
-                    }}
-                  >
-                    {linkSearchResults.map((candidate) => {
-                      const isSelected = selectedTargetItem?.id === candidate.id;
-                      return (
-                        <div
-                          key={candidate.id}
-                          onClick={() => {
-                            setSelectedTargetItem(candidate);
-                            setLinkSearchQuery(`${candidate.code} - ${candidate.summary}`);
-                            setLinkSearchResults([]);
-                          }}
-                          style={{
-                            padding: '8px 12px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            fontSize: 12,
-                            cursor: 'pointer',
-                            backgroundColor: isSelected ? '#F4F4F7' : 'transparent',
-                            borderBottom: '1px solid #F0F0F3',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <span style={{ fontWeight: 600, color: '#2563EB' }}>{candidate.code}</span>
-                            <span style={{ color: '#1B1B1F' }}>{candidate.summary}</span>
-                          </div>
-                          <span style={{ fontSize: 10, color: '#6B6F76' }}>{candidate.statusName}</span>
-                        </div>
-                      );
-                    })}
+                  <div style={{ maxHeight: 180, overflowY: 'auto', border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                    {linkSearchResults.map((candidate, i) => (
+                      <button
+                        key={candidate.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTargetItem(candidate);
+                          setLinkSearchQuery(`${candidate.code} - ${candidate.summary}`);
+                          setLinkSearchResults([]);
+                        }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 36, padding: '6px 12px', border: 0, borderTop: i === 0 ? 0 : '1px solid #ECECEF', background: selectedTargetItem?.id === candidate.id ? '#F4F5FB' : '#FFFFFF', textAlign: 'left', cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' }}
+                      >
+                        <span style={{ fontWeight: 600, color: '#2563EB', whiteSpace: 'nowrap', flexShrink: 0 }}>{candidate.code}</span>
+                        <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1B1B1F' }}>{candidate.summary}</span>
+                        <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', flexShrink: 0 }}>{candidate.statusName}</span>
+                      </button>
+                    ))}
                   </div>
                 )}
-              </div>
+              </Field>
 
               {selectedTargetItem && (
-                <div style={{ padding: 10, backgroundColor: '#F4F4F7', border: '1px solid #DCDCE1', borderRadius: 6, fontSize: 12, color: '#3C3F45' }}>
-                  Đã chọn: <b>{selectedTargetItem.code}</b> - {selectedTargetItem.summary}
+                <div style={{ fontSize: 12, color: '#3C3F45' }}>
+                  Đã chọn: <b style={{ fontWeight: 600 }}>{selectedTargetItem.code}</b> · {selectedTargetItem.summary}
                 </div>
               )}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => setShowLinkModal(false)}
-                  style={{
-                    backgroundColor: '#F0F0F3',
-                    color: '#3C3F45',
-                    border: 'none',
-                    padding: '8px 16px',
-                    borderRadius: 6,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCreateLink}
-                  disabled={!selectedTargetItem || isCreatingLink}
-                  style={{
-                    backgroundColor: selectedTargetItem && !isCreatingLink ? '#2563EB' : '#6B6F76',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    padding: '8px 16px',
-                    borderRadius: 6,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: selectedTargetItem && !isCreatingLink ? 'pointer' : 'not-allowed',
-                  }}
-                >
-                  {isCreatingLink ? 'Đang tạo...' : 'Liên kết'}
-                </button>
-              </div>
             </div>
-          </div>
+          </ModalShell>
         )}
 
         <ConfirmModal
@@ -2836,6 +2691,6 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
           }}
         />
       </div>
-    </div>
+    </ModalShell>
   );
 }

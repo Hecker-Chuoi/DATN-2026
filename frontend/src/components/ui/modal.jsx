@@ -33,6 +33,7 @@ const MODAL_WIDTH = { sm: 420, md: 480, lg: 640, xl: 960, xxl: 1160 };
  * header     : thay header mặc định bằng nút tự dựng (vd. header + tab), nằm ngoài vùng cuộn.
  * title      : tiêu đề header 14px/600 kèm nút đóng. Bỏ trống nếu nội dung tự vẽ header (dùng `ModalHeader`).
  * size       : 'sm' | 'md' (mặc định) | 'lg' | 'xl' | 'xxl', hoặc số px.
+ * bodyStyle  : ghi đè style vùng thân (vd. flex để nội dung tự chia cột và cuộn riêng).
  * fill       : modal cao hết cỡ cho phép (dùng với nội dung nhiều tab).
  * closeOnBackdrop : bấm ra ngoài để đóng (mặc định true).
  * busy       : đang xử lý, chặn Esc / bấm ra ngoài.
@@ -52,6 +53,7 @@ export default function ModalShell({
   padded = true,
   top = '12vh',
   fill = false,
+  bodyStyle,
   zIndex = 1000,
   labelledBy,
 }) {
@@ -176,7 +178,7 @@ export default function ModalShell({
         `}</style>
         {header}
         {!header && title && <ModalHeader id={titleId} title={title} onClose={onClose} disabled={busy} />}
-        <div style={{ padding: padded ? 16 : 0, overflowY: 'auto', flex: 1, minHeight: 0 }}>{children}</div>
+        <div style={{ padding: padded ? 16 : 0, overflowY: 'auto', flex: 1, minHeight: 0, ...bodyStyle }}>{children}</div>
         {footer}
       </div>
     </div>
