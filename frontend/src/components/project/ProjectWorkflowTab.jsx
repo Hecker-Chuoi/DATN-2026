@@ -31,6 +31,7 @@ import {
 import toast from 'react-hot-toast';
 import { workflowApi, workItemTypeApi } from '../../api.js';
 import CustomSelect from '../common/CustomSelect.jsx';
+import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
 import {
   STATUS_CATEGORY_CONFIG,
@@ -576,49 +577,16 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
   return (
     <div style={{ padding: '24px', maxWidth: 1100, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-      {/* ─── Navigation Sub-Tabs ─── */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 20, borderBottom: '1px solid #E6E6EA', paddingBottom: 8 }}>
-        <button
-          type="button"
-          onClick={() => handleSelectSubTab('diagram')}
-          style={{
-            padding: '8px 16px',
-            borderRadius: 6,
-            border: 'none',
-            backgroundColor: activeSubTab === 'diagram' ? '#F4F5FB' : 'transparent',
-            color: activeSubTab === 'diagram' ? '#2563EB' : '#6B6F76',
-            fontWeight: activeSubTab === 'diagram' ? 700 : 500,
-            fontSize: 13,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-          }}
-        >
-          <GitBranch size={15} />
-          <span>Sơ đồ Quy trình & Trạng thái ({allStatuses.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleSelectSubTab('scheme')}
-          style={{
-            padding: '8px 16px',
-            borderRadius: 6,
-            border: 'none',
-            backgroundColor: activeSubTab === 'scheme' ? '#F4F5FB' : 'transparent',
-            color: activeSubTab === 'scheme' ? '#2563EB' : '#6B6F76',
-            fontWeight: activeSubTab === 'scheme' ? 700 : 500,
-            fontSize: 13,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-          }}
-        >
-          <Layers size={15} />
-          <span>Phân bổ Loại Công việc ({projectTypes.length})</span>
-        </button>
+      {/* ─── Điều hướng tab con ─── */}
+      <div style={{ marginBottom: 16 }}>
+        <SegmentedTabs
+          items={[
+            { id: 'diagram', label: `Quy trình & Trạng thái (${allStatuses.length})` },
+            { id: 'scheme', label: `Loại công việc (${projectTypes.length})` },
+          ]}
+          value={activeSubTab}
+          onChange={handleSelectSubTab}
+        />
       </div>
 
       {/* ─── TAB 1: Visual FSM Diagram & Transitions Table ─── */}
@@ -650,19 +618,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                   {workflowDetail?.name || 'Sơ đồ Quy trình & Quản lý Trạng thái'}
                 </h3>
                 {workflowDetail?.isDefault && (
-                  <span
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 600,
-                      padding: '2px 8px',
-                      borderRadius: 12,
-                      backgroundColor: '#F3E8FF',
-                      color: '#7E22CE',
-                      border: '1px solid #E9D5FF',
-                    }}
-                  >
-                    Mặc định Dự án
-                  </span>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Mặc định</span>
                 )}
               </div>
               <p style={{ fontSize: 13, color: '#6B6F76', marginTop: 6, marginBottom: 0, maxWidth: 720, lineHeight: 1.5 }}>
@@ -681,16 +637,16 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     gap: 6,
                     padding: '8px 14px',
                     borderRadius: 8,
-                    backgroundColor: '#F4F5FB',
-                    color: '#2563EB',
-                    border: '1px solid #BFDBFE',
+                    backgroundColor: '#FFFFFF',
+                    color: '#1B1B1F',
+                    border: '1px solid #DCDCE1',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#DBEAFE')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#F4F5FB')}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F4F4F7')}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
                 >
                   <Plus size={15} color="#2563EB" />
                   <span>Thêm Trạng Thái</span>
@@ -1013,7 +969,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     transition: 'all 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#DBEAFE';
+                    e.currentTarget.style.backgroundColor = '#F4F4F7';
                     e.currentTarget.style.borderColor = '#3B82F6';
                     e.currentTarget.style.color = '#1D4ED8';
                   }}
@@ -1479,16 +1435,16 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                       gap: 6,
                       padding: '8px 14px',
                       borderRadius: 8,
-                      backgroundColor: '#F4F5FB',
-                      color: '#2563EB',
-                      border: '1px solid #BFDBFE',
+                      backgroundColor: '#FFFFFF',
+                      color: '#1B1B1F',
+                      border: '1px solid #DCDCE1',
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#DBEAFE')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#F4F5FB')}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F4F4F7')}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
                   >
                     <Sparkles size={15} color="#2563EB" />
                     <span>Mẫu Cấu Hình Gợi Ý</span>
@@ -1650,9 +1606,9 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                             borderRadius: 12,
                             fontSize: 11,
                             fontWeight: 600,
-                            backgroundColor: '#F4F5FB',
-                            color: '#2563EB',
-                            border: '1px solid #BFDBFE',
+                            backgroundColor: '#FFFFFF',
+                            color: '#1B1B1F',
+                            border: '1px solid #DCDCE1',
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 4,
