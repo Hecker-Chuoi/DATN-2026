@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { authApi, adminTokenStore } from '../api.js';
-import { AuthLayout, Field, Note, GoogleMark } from '../components/ui/auth.jsx';
+import { AuthLayout, Field, Note } from '../components/ui/auth.jsx';
 
 export default function LoginPage({ onLoginSuccess }) {
   const navigate = useNavigate();
@@ -11,7 +11,6 @@ export default function LoginPage({ onLoginSuccess }) {
     password: '',
   });
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -55,34 +54,8 @@ export default function LoginPage({ onLoginSuccess }) {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setGoogleLoading(true);
-    setError(null);
-    try {
-      const redirectUri = `${window.location.origin}/admin/auth/callback`;
-      const res = await authApi.googleInit(redirectUri);
-      const authUrl = res?.data?.authorizationUrl;
-
-      if (authUrl) {
-        window.location.href = authUrl;
-      } else {
-        throw new Error('Không nhận được Authorization URL từ máy chủ');
-      }
-    } catch (err) {
-      setError(err.message || 'Khởi tạo đăng nhập Google thất bại');
-      setGoogleLoading(false);
-    }
-  };
-
   return (
     <AuthLayout title="Đăng nhập quản trị" subtitle="Dành cho quản trị viên hệ thống.">
-      <button type="button" className="au-btn" onClick={handleGoogleLogin} disabled={googleLoading}>
-        <GoogleMark />
-        {googleLoading ? 'Đang chuyển hướng…' : 'Đăng nhập bằng Google'}
-      </button>
-
-      <div className="au-or">hoặc dùng tài khoản</div>
-
       <form className="au-form" onSubmit={handleSubmit} noValidate>
         {error && <Note>{error}</Note>}
         <Field

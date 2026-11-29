@@ -323,6 +323,7 @@ services:
       SPRING_DATASOURCE_USERNAME: "${APP_DB_USERNAME}"
       SPRING_DATASOURCE_PASSWORD: "${APP_DB_PASSWORD}"
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      AI_AGENT_MODEL: "${AI_AGENT_MODEL:-claude-haiku-5-5}"
       AI_TOOLS_API_KEY: "${AI_TOOLS_API_KEY:?thiếu AI_TOOLS_API_KEY trong secrets.env}"
     volumes:
       - ./prod/spring/ai-service/application-prod.yaml:/config/application-prod.yaml:ro

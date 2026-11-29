@@ -2137,6 +2137,20 @@
       }
     }
   ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@datn.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Quản trị",
+      "lastName": "Hệ thống",
+      "credentials": [
+        { "type": "password", "value": "Admin@123456", "temporary": false }
+      ],
+      "realmRoles": ["ADMIN", "USER"]
+    }
+  ],
   "requiredActions": [
     {
       "alias": "CONFIGURE_TOTP",

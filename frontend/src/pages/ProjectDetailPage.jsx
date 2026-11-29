@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useOutletContext, useSearchParams, NavLink, Outlet } from 'react-router-dom';
-import { MoreHorizontal, Link2, Trash2, BookmarkPlus } from 'lucide-react';
+import { MoreHorizontal, Link2, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { projectApi, sprintApi } from '../api.js';
 import { useProjectPermission } from '../hooks/useProjectPermission.js';
@@ -11,7 +11,6 @@ import { wsPath } from '../utils/workspacePath.js';
 import CreateWorkItemModal from '../components/items/CreateWorkItemModal.jsx';
 import WorkItemDetailModal from '../components/items/WorkItemDetailModal.jsx';
 import DeleteProjectModal from '../components/project/DeleteProjectModal.jsx';
-import SaveAsTemplateModal from '../components/template/SaveAsTemplateModal.jsx';
 import AccessDenied from '../components/common/AccessDenied.jsx';
 import ProjectMuteButton from '../notifications/ProjectMuteButton.jsx';
 import { C } from '../components/ui/tokens.js';
@@ -46,7 +45,6 @@ export default function ProjectDetailPage() {
   // Project Action Menu & Delete Modal State
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false);
   const actionMenuRef = useRef(null);
 
   const { isAdmin, canCreateIssue, canManageSprint, permissions, forbidden, notFound } = useProjectPermission(projectId);
@@ -211,19 +209,6 @@ export default function ProjectDetailPage() {
               </button>
               {isActionMenuOpen && (
                 <div role="menu" style={{ position: 'absolute', top: 36, left: 0, zIndex: 50, width: 220, background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 8, padding: 4 }}>
-                  {(isAdmin || isSystemAdmin) && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="pd-mi"
-                      onClick={() => {
-                        setIsActionMenuOpen(false);
-                        setIsSaveTemplateOpen(true);
-                      }}
-                    >
-                      <BookmarkPlus size={14} color={C.muted} aria-hidden="true" /> Lưu thành dự án mẫu
-                    </button>
-                  )}
                   <button
                     type="button"
                     role="menuitem"
@@ -340,15 +325,6 @@ export default function ProjectDetailPage() {
         project={project}
         onDeleted={() => {
           navigate(wsPath(workspaceId, '/projects'));
-        }}
-      />
-
-      <SaveAsTemplateModal
-        isOpen={isSaveTemplateOpen}
-        onClose={() => setIsSaveTemplateOpen(false)}
-        project={project}
-        onSaved={(tpl) => {
-          if (tpl?.id) navigate(wsPath(workspaceId, `/projects/${tpl.id}`));
         }}
       />
     </div>

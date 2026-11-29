@@ -25,9 +25,13 @@ case "$APP_HOST" in ""|*.invalid) echo "public.env chưa đặt APP_HOST (đang 
 [ -n "$CLIENT_SECRET" ] || { echo "secrets.env thiếu KEYCLOAK_CLIENT_SECRET"; exit 1; }
 APP_URL="$SCHEME://$APP_HOST"
 
+# Mật khẩu tài khoản admin ứng dụng (user "admin" trong realm export); không có thì giữ mật khẩu dev của file export
+ADMIN_PASSWORD="$(env_get "$SECRETS_ENV" APP_ADMIN_PASSWORD)"
+
 umask 077
-jq --arg secret "$CLIENT_SECRET" --arg app "$APP_URL" '
+jq --arg secret "$CLIENT_SECRET" --arg app "$APP_URL" --arg adminpw "$ADMIN_PASSWORD" '
   if any(.clients[]; .clientId == "datn-backend") | not then error("realm không có client datn-backend") else . end
+  | if $adminpw != "" then (.users[]? | select(.username == "admin") | .credentials[0].value) |= $adminpw else . end
   | (.clients[] | select(.clientId == "datn-backend")) |= (
         .secret       = $secret
       | .redirectUris = [($app + "/*"), ($app + "/auth/callback")]
