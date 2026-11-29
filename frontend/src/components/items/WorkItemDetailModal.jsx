@@ -17,7 +17,6 @@ import {
   ArrowUp,
   ArrowDown,
   Equal,
-  Send,
   MessageSquare,
   History,
   FileText,
@@ -27,7 +26,6 @@ import {
   Download,
   Trash2,
   Edit2,
-  CornerDownRight,
   Link2,
   ExternalLink,
   Image as ImageIcon,
@@ -55,6 +53,7 @@ import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
 import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import MentionTextarea from '../common/MentionTextarea.jsx';
 import ConfirmModal from '../modals/ConfirmModal.jsx';
+import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
 import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import { renderMentions } from '../../utils/mentions.jsx';
 
@@ -1554,314 +1553,150 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   />
                 </div>
 
-                {/* TAB 1: Threaded Comments (Step 5.4) */}
+                {/* Bình luận */}
                 {activeTab === 'comments' && (
                   <div>
+                    <style>{`
+                      .cm-box{border:1px solid #DCDCE1;border-radius:8px;background:#FFFFFF}
+                      .cm-box:focus-within{border-color:#2563EB}
+                      .cm-act{border:0;background:none;padding:0;font:12px Inter,system-ui,sans-serif;color:#6B6F76;cursor:pointer}
+                      .cm-act:hover{color:#1B1B1F;text-decoration:underline}
+                      .cm-act.danger:hover{color:#B42318}
+                      .cm-act:focus-visible,.cm-btn:focus-visible{outline:2px solid #2563EB;outline-offset:2px;border-radius:4px}
+                      .cm-btn{height:28px;padding:0 12px;border-radius:6px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #DCDCE1;background:#FFFFFF;color:#1B1B1F}
+                      .cm-btn:hover:not(:disabled){background:#F4F4F7}
+                      .cm-btn.primary{background:#2563EB;border-color:#2563EB;color:#FFFFFF}
+                      .cm-btn.primary:hover:not(:disabled){background:#1D4ED8}
+                      .cm-btn:disabled{opacity:.55;cursor:not-allowed}
+                    `}</style>
+
                     {!canComment && (
                       <div style={{ fontSize: 12, color: '#6B6F76', marginBottom: 16 }}>Bạn không có quyền bình luận trong dự án này.</div>
                     )}
+
                     {canComment && (
-                    <form onSubmit={handleAddComment} style={{ marginBottom: 20 }}>
-                      <MentionTextarea
-                        rows={3}
-                        value={commentDraft}
-                        onChange={setCommentDraft}
-                        members={members}
-                        excludeUserId={myId}
-                        placeholder="Thêm bình luận trao đổi… Gõ @ để nhắc tên thành viên"
-                        style={{
-                          width: '100%',
-                          fontSize: 13,
-                          padding: 10,
-                          borderRadius: 6,
-                          border: '1px solid #DCDCE1',
-                          outline: 'none',
-                          fontFamily: 'inherit',
-                          resize: 'vertical',
-                          marginBottom: 8,
-                        }}
-                      />
-                      <button
-                        type="submit"
-                        disabled={!commentDraft.trim()}
-                        style={{
-                          backgroundColor: '#2563EB',
-                          color: '#FFFFFF',
-                          border: '1px solid #2563EB',
-                          height: 32,
-                          padding: '0 14px',
-                          borderRadius: 6,
-                          fontSize: 13,
-                          fontWeight: 500,
-                          fontFamily: 'inherit',
-                          opacity: commentDraft.trim() ? 1 : 0.55,
-                          cursor: commentDraft.trim() ? 'pointer' : 'not-allowed',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                        }}
-                      >
-                        <Send size={13} aria-hidden="true" />
-                        <span>Gửi bình luận</span>
-                      </button>
-                    </form>
+                      <form onSubmit={handleAddComment} className="cm-box" style={{ marginBottom: 20 }}>
+                        <MentionTextarea
+                          rows={3}
+                          value={commentDraft}
+                          onChange={setCommentDraft}
+                          members={members}
+                          excludeUserId={myId}
+                          placeholder="Viết bình luận… Gõ @ để nhắc tên"
+                          style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '10px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
+                        />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px 6px 12px', borderTop: '1px solid #ECECEF' }}>
+                          <span style={{ flex: 1, fontSize: 12, color: '#6B6F76' }}>Gõ @ để nhắc tên thành viên</span>
+                          <button type="submit" className="cm-btn primary" disabled={!commentDraft.trim()}>Gửi</button>
+                        </div>
+                      </form>
                     )}
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                      {comments.length === 0 ? (
-                        <div style={{ color: '#6B6F76', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>
-                          Chưa có bình luận nào. Hãy là người đầu tiên trao đổi!
-                        </div>
-                      ) : (
-                        comments.map((c) => (
-                          <div
-                            key={c.id}
-                            id={`comment-${c.id}`}
-                            style={{
-                              padding: 14,
-                              backgroundColor: '#FAFAFB',
-                              borderRadius: 8,
-                              border: '1px solid #E6E6EA',
-                              fontSize: 13,
-                            }}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <div
-                                  style={{
-                                    width: 26,
-                                    height: 26,
-                                    borderRadius: 13,
-                                    backgroundColor: '#2563EB',
-                                    color: '#FFF',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    fontSize: 11,
-                                    fontWeight: 600,
-                                  }}
-                                >
-                                  {c.authorName ? c.authorName.charAt(0).toUpperCase() : 'U'}
-                                </div>
-                                <span style={{ fontWeight: 500, color: '#1B1B1F' }}>{c.authorName || 'Người dùng'}</span>
-                                {c.isEdited && (
-                                  <span style={{ fontSize: 10, color: '#6B6F76', fontStyle: 'italic' }}>(đã sửa)</span>
-                                )}
-                              </div>
-                              <span style={{ fontSize: 11, color: '#6B6F76' }}>{formatRelativeTime(c.createdAt)}</span>
-                            </div>
-
-                            {editingCommentId === c.id ? (
-                              <div style={{ marginTop: 8 }}>
-                                <MentionTextarea
-                                  rows={3}
-                                  value={editingCommentDraft}
-                                  onChange={setEditingCommentDraft}
-                                  members={members}
-                                  excludeUserId={myId}
-                                  style={{
-                                    width: '100%',
-                                    fontSize: 13,
-                                    padding: 8,
-                                    borderRadius: 6,
-                                    border: '1px solid #2563EB',
-                                    outline: 'none',
-                                    fontFamily: 'inherit',
-                                  }}
-                                />
-                                <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-                                  <button
-                                    onClick={() => handleSaveEditComment(c.id)}
-                                    style={{
-                                      backgroundColor: '#2563EB',
-                                      color: '#FFF',
-                                      border: 'none',
-                                      padding: '4px 10px',
-                                      borderRadius: 4,
-                                      fontSize: 12,
-                                      fontWeight: 600,
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    Lưu
-                                  </button>
-                                  <button
-                                    onClick={() => setEditingCommentId(null)}
-                                    style={{
-                                      backgroundColor: '#F0F0F3',
-                                      color: '#3C3F45',
-                                      border: 'none',
-                                      padding: '4px 10px',
-                                      borderRadius: 4,
-                                      fontSize: 12,
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    Hủy
-                                  </button>
-                                </div>
-                              </div>
-                            ) : (
-                              <div style={{ color: '#3C3F45', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{renderMentions(c.body, myId)}</div>
-                            )}
-
-                            {/* Comment Actions */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, fontSize: 12, color: '#6B6F76' }}>
-                              {canComment && (
-                              <button
-                                onClick={() => {
-                                  setReplyParentId(replyParentId === c.id ? null : c.id);
-                                  setReplyDraft('');
-                                }}
-                                style={{
-                                  border: 'none',
-                                  background: 'transparent',
-                                  color: '#2563EB',
-                                  fontWeight: 500,
-                                  fontSize: 12,
-                                  fontFamily: 'inherit',
-                                  cursor: 'pointer',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: 3,
-                                  padding: 0,
-                                }}
+                    {comments.length === 0 ? (
+                      <div style={{ color: '#6B6F76', fontSize: 12, padding: '4px 0' }}>Chưa có bình luận nào.</div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                        {comments.map((c) => {
+                          const renderOne = (cm, small) => (
+                            <div key={cm.id} id={`comment-${cm.id}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                              <span
+                                aria-hidden="true"
+                                style={{ width: small ? 22 : 26, height: small ? 22 : 26, borderRadius: '50%', background: getAvatarColor(cm.authorName || 'U'), color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: small ? 10 : 11, fontWeight: 600, flexShrink: 0, marginTop: 1 }}
                               >
-                                <CornerDownRight size={12} /> Trả lời
-                              </button>
-                              )}
-                              {canEditComment(c) && (
-                              <button
-                                onClick={() => {
-                                  setEditingCommentId(c.id);
-                                  setEditingCommentDraft(c.body);
-                                }}
-                                style={{ border: 'none', background: 'transparent', color: '#6B6F76', cursor: 'pointer', padding: 0 }}
-                              >
-                                Chỉnh sửa
-                              </button>
-                              )}
-                              {canDeleteComment(c) && (
-                              <button
-                                onClick={() => handleDeleteComment(c.id)}
-                                style={{ border: 'none', background: 'transparent', color: '#B42318', cursor: 'pointer', padding: 0 }}
-                              >
-                                Xóa
-                              </button>
-                              )}
-                            </div>
-
-                            {/* Inline Reply Form */}
-                            {replyParentId === c.id && (
-                              <div style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid #DCDCE1' }}>
-                                <MentionTextarea
-                                  rows={2}
-                                  value={replyDraft}
-                                  onChange={setReplyDraft}
-                                  members={members}
-                                  excludeUserId={myId}
-                                  placeholder={`Trả lời ${c.authorName}… (gõ @ để nhắc tên)`}
-                                  autoFocus
-                                  style={{
-                                    width: '100%',
-                                    fontSize: 12,
-                                    padding: 8,
-                                    borderRadius: 6,
-                                    border: '1px solid #DCDCE1',
-                                    outline: 'none',
-                                    fontFamily: 'inherit',
-                                  }}
-                                />
-                                <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-                                  <button
-                                    onClick={() => handleAddReply(c.id)}
-                                    disabled={!replyDraft.trim()}
-                                    style={{
-                                      backgroundColor: '#2563EB',
-                                      color: '#FFF',
-                                      border: 'none',
-                                      padding: '4px 10px',
-                                      borderRadius: 4,
-                                      fontSize: 11,
-                                      fontWeight: 600,
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    Phản hồi
-                                  </button>
-                                  <button
-                                    onClick={() => setReplyParentId(null)}
-                                    style={{
-                                      backgroundColor: '#F0F0F3',
-                                      color: '#3C3F45',
-                                      border: 'none',
-                                      padding: '4px 10px',
-                                      borderRadius: 4,
-                                      fontSize: 11,
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    Hủy
-                                  </button>
+                                {getInitials(cm.authorName || 'U')}
+                              </span>
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                                  <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>{cm.authorName || 'Người dùng'}</span>
+                                  <span style={{ fontSize: 12, color: '#6B6F76' }}>
+                                    {formatRelativeTime(cm.createdAt)}{cm.isEdited ? ' · đã sửa' : ''}
+                                  </span>
                                 </div>
-                              </div>
-                            )}
 
-                            {/* Threaded Nested Replies */}
-                            {c.replies && c.replies.length > 0 && (
-                              <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10, paddingLeft: 16, borderLeft: '2px solid #E6E6EA' }}>
-                                {c.replies.map((reply) => (
-                                  <div
-                                    key={reply.id}
-                                    id={`comment-${reply.id}`}
-                                    style={{
-                                      padding: 10,
-                                      backgroundColor: '#FFFFFF',
-                                      borderRadius: 6,
-                                      border: '1px solid #E6E6EA',
-                                    }}
-                                  >
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                        <div
-                                          style={{
-                                            width: 22,
-                                            height: 22,
-                                            borderRadius: 11,
-                                            backgroundColor: '#2563EB',
-                                            color: '#FFF',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            fontSize: 10,
-                                            fontWeight: 600,
-                                          }}
-                                        >
-                                          {reply.authorName ? reply.authorName.charAt(0).toUpperCase() : 'U'}
-                                        </div>
-                                        <span style={{ fontWeight: 600, fontSize: 12, color: '#1B1B1F' }}>{reply.authorName}</span>
-                                      </div>
-                                      <span style={{ fontSize: 10, color: '#6B6F76' }}>{formatRelativeTime(reply.createdAt)}</span>
-                                    </div>
-                                    <div style={{ color: '#3C3F45', fontSize: 12, lineHeight: 1.4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{renderMentions(reply.body, myId)}</div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6, fontSize: 10, color: '#6B6F76' }}>
-                                      {canDeleteComment(reply) && (
-                                      <button
-                                        onClick={() => handleDeleteComment(reply.id)}
-                                        style={{ border: 'none', background: 'transparent', color: '#B42318', cursor: 'pointer', padding: 0 }}
-                                      >
-                                        Xóa
-                                      </button>
-                                      )}
+                                {editingCommentId === cm.id ? (
+                                  <div className="cm-box" style={{ marginTop: 6 }}>
+                                    <MentionTextarea
+                                      rows={3}
+                                      value={editingCommentDraft}
+                                      onChange={setEditingCommentDraft}
+                                      members={members}
+                                      excludeUserId={myId}
+                                      style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '8px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
+                                    />
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, padding: '6px 8px', borderTop: '1px solid #ECECEF' }}>
+                                      <button type="button" className="cm-btn" onClick={() => setEditingCommentId(null)}>Hủy</button>
+                                      <button type="button" className="cm-btn primary" onClick={() => handleSaveEditComment(cm.id)}>Lưu</button>
                                     </div>
                                   </div>
-                                ))}
+                                ) : (
+                                  <div style={{ marginTop: 2, fontSize: 13, color: '#3C3F45', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                                    {renderMentions(cm.body, myId)}
+                                  </div>
+                                )}
+
+                                {editingCommentId !== cm.id && (
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4 }}>
+                                    {!small && canComment && (
+                                      <button
+                                        type="button"
+                                        className="cm-act"
+                                        onClick={() => {
+                                          setReplyParentId(replyParentId === cm.id ? null : cm.id);
+                                          setReplyDraft('');
+                                        }}
+                                      >
+                                        Trả lời
+                                      </button>
+                                    )}
+                                    {canEditComment(cm) && (
+                                      <button
+                                        type="button"
+                                        className="cm-act"
+                                        onClick={() => {
+                                          setEditingCommentId(cm.id);
+                                          setEditingCommentDraft(cm.body);
+                                        }}
+                                      >
+                                        Sửa
+                                      </button>
+                                    )}
+                                    {canDeleteComment(cm) && (
+                                      <button type="button" className="cm-act danger" onClick={() => handleDeleteComment(cm.id)}>Xóa</button>
+                                    )}
+                                  </div>
+                                )}
+
+                                {!small && replyParentId === cm.id && (
+                                  <div className="cm-box" style={{ marginTop: 8 }}>
+                                    <MentionTextarea
+                                      rows={2}
+                                      value={replyDraft}
+                                      onChange={setReplyDraft}
+                                      members={members}
+                                      excludeUserId={myId}
+                                      placeholder={`Trả lời ${cm.authorName}… (gõ @ để nhắc tên)`}
+                                      autoFocus
+                                      style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '8px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
+                                    />
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, padding: '6px 8px', borderTop: '1px solid #ECECEF' }}>
+                                      <button type="button" className="cm-btn" onClick={() => setReplyParentId(null)}>Hủy</button>
+                                      <button type="button" className="cm-btn primary" onClick={() => handleAddReply(cm.id)} disabled={!replyDraft.trim()}>Phản hồi</button>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {!small && cm.replies && cm.replies.length > 0 && (
+                                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 14, paddingLeft: 12, borderLeft: '2px solid #ECECEF' }}>
+                                    {cm.replies.map((reply) => renderOne(reply, true))}
+                                  </div>
+                                )}
                               </div>
-                            )}
-                          </div>
-                        ))
-                      )}
-                    </div>
+                            </div>
+                          );
+                          return renderOne(c, false);
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
 
