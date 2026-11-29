@@ -6,6 +6,7 @@ import {
   RefreshCw,
   Loader2,
   ArrowRight,
+  ArrowLeft,
   Lock,
   Folder,
   User,
@@ -321,11 +322,15 @@ export default function ProjectGitHubPage() {
         lineHeight: 1.45,
       }}
     >
-      <div style={{ maxWidth: 640, margin: '0 auto', padding: '40px 16px 96px', display: 'flex', flexDirection: 'column', gap: 32 }}>
+      <div style={{ maxWidth: 1040, margin: '0 auto', padding: '24px 24px 96px', display: 'flex', flexDirection: 'column', gap: 32 }}>
         <header style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ fontSize: 12, color: C.muted }}>
-            <Link to="../settings" style={{ color: C.muted, textDecoration: 'none' }}>Cài đặt</Link> / Tích hợp
-          </div>
+          <Link
+            to="../settings"
+            style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px', marginBottom: 12, border: '1px solid #DCDCE1', borderRadius: 6, color: C.text, fontSize: 13, fontWeight: 500, textDecoration: 'none', background: '#FFFFFF' }}
+          >
+            <ArrowLeft size={14} aria-hidden="true" /> Quay lại Cài đặt
+          </Link>
+          <div style={{ fontSize: 12, color: C.muted }}>Cài đặt / Tích hợp</div>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em' }}>GitHub</h1>
           <p style={{ margin: 0, color: C.muted }}>Issue và Pull Request tự cập nhật Task trong dự án.</p>
         </header>

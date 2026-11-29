@@ -143,6 +143,8 @@ export default function ProjectDetailPage() {
     members,
     sprints,
     reloadProject: fetchProject,
+    canDeleteProject: canDelete,
+    requestDeleteProject: () => setIsDeleteModalOpen(true),
     permissions,
     isAdmin,
     canCreateIssue,
