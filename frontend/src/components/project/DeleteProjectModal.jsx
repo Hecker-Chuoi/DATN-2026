@@ -92,7 +92,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
                 width: 34,
                 height: 34,
                 borderRadius: 8,
-                backgroundColor: '#F3D6D3',
+                backgroundColor: '#DCDCE1',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -102,7 +102,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
               <Trash2 size={18} />
             </div>
             <div>
-              <h3 style={{ fontSize: 16, fontWeight: 600, color: '#991B1B', margin: 0 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 600, color: '#B42318', margin: 0 }}>
                 Xóa dự án
               </h3>
               <span style={{ fontSize: 12, color: '#B42318' }}>
@@ -118,7 +118,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
               border: 'none',
               background: 'transparent',
               cursor: isDeleting ? 'not-allowed' : 'pointer',
-              color: '#991B1B',
+              color: '#B42318',
               padding: 4,
               borderRadius: 6,
               display: 'flex',
@@ -135,8 +135,8 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
           {/* Warning banner */}
           <div
             style={{
-              backgroundColor: '#FFFBEB',
-              border: '1px solid #FDE68A',
+              backgroundColor: '#F4F4F7',
+              border: '1px solid #DCDCE1',
               borderRadius: 8,
               padding: '12px 14px',
               display: 'flex',
@@ -144,8 +144,8 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
               marginBottom: 16,
             }}
           >
-            <AlertTriangle size={18} color="#D97706" style={{ flexShrink: 0, marginTop: 2 }} />
-            <div style={{ fontSize: 13, color: '#92400E', lineHeight: 1.5 }}>
+            <AlertTriangle size={18} color="#B45309" style={{ flexShrink: 0, marginTop: 2 }} />
+            <div style={{ fontSize: 13, color: '#B45309', lineHeight: 1.5 }}>
               Bạn đang chuẩn bị xóa dự án <strong>{project.name}</strong> (Mã: <code>{project.key}</code>).
               Tất cả các thẻ công việc, bảng làm việc, chu kỳ và lịch sử liên quan sẽ bị ẩn khỏi không gian làm việc.
             </div>
@@ -174,11 +174,11 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: 6,
-                border: isMatch ? '1px solid #10B981' : '1px solid #DCDCE1',
+                border: isMatch ? '1px solid #2E9E5B' : '1px solid #DCDCE1',
                 fontSize: 13,
                 outline: 'none',
                 boxSizing: 'border-box',
-                backgroundColor: isMatch ? '#F0FDF4' : '#FFFFFF',
+                backgroundColor: isMatch ? '#F4F4F7' : '#FFFFFF',
                 transition: 'all 0.15s ease',
               }}
             />
@@ -216,7 +216,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
                 padding: '9px 18px',
                 borderRadius: 6,
                 border: 'none',
-                backgroundColor: isMatch ? '#B42318' : '#FCA5A5',
+                backgroundColor: isMatch ? '#B42318' : '#DCDCE1',
                 color: '#FFFFFF',
                 fontSize: 13,
                 fontWeight: 600,

@@ -469,7 +469,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         width: 32,
                         height: 32,
                         borderRadius: '50%',
-                        backgroundColor: '#E8E9EE',
+                        backgroundColor: '#F4F4F7',
                         color: '#3C3F45',
                         display: 'flex',
                         alignItems: 'center',
@@ -533,7 +533,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                           transition: 'all 0.15s ease',
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = '#F3D6D3';
+                          e.currentTarget.style.backgroundColor = '#DCDCE1';
                           e.currentTarget.style.color = '#B42318';
                         }}
                         onMouseLeave={(e) => {
@@ -587,7 +587,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
               padding: '5px 12px',
               borderRadius: 6,
               border: '1px solid #DCDCE1',
-              backgroundColor: showDetailedMatrix ? '#F4F5FB' : '#FFFFFF',
+              backgroundColor: showDetailedMatrix ? '#F4F4F7' : '#FFFFFF',
               color: showDetailedMatrix ? '#2563EB' : '#3C3F45',
               fontSize: 12,
               fontWeight: 600,
@@ -602,21 +602,21 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
 
         {/* Summary 3 Cards */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, fontSize: 12, marginBottom: showDetailedMatrix ? 16 : 0 }}>
-          <div style={{ padding: 12, backgroundColor: '#FAF5FF', borderRadius: 8, border: '1px solid #E9D5FF' }}>
-            <div style={{ fontWeight: 600, color: '#7E22CE', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ padding: 12, backgroundColor: '#F4F4F7', borderRadius: 8, border: '1px solid #DCDCE1' }}>
+            <div style={{ fontWeight: 600, color: '#3C3F45', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span>Quản trị viên</span>
-              <span style={{ fontSize: 11, backgroundColor: '#F3E8FF', padding: '1px 6px', borderRadius: 10 }}>10 / 10 quyền</span>
+              <span style={{ fontSize: 11, backgroundColor: '#F4F4F7', padding: '1px 6px', borderRadius: 10 }}>10 / 10 quyền</span>
             </div>
-            <div style={{ color: '#6B21A8', lineHeight: 1.4 }}>
+            <div style={{ color: '#3C3F45', lineHeight: 1.4 }}>
               Toàn quyền cấu hình dự án, thành viên, quy trình, bảng làm việc, chu kỳ và xóa công việc.
             </div>
           </div>
-          <div style={{ padding: 12, backgroundColor: '#F4F5FB', borderRadius: 8, border: '1px solid #BFDBFE' }}>
-            <div style={{ fontWeight: 600, color: '#1D4ED8', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ padding: 12, backgroundColor: '#F4F4F7', borderRadius: 8, border: '1px solid #DCDCE1' }}>
+            <div style={{ fontWeight: 600, color: '#2563EB', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span>Thành viên</span>
-              <span style={{ fontSize: 11, backgroundColor: '#DBEAFE', padding: '1px 6px', borderRadius: 10 }}>6 / 10 quyền</span>
+              <span style={{ fontSize: 11, backgroundColor: '#F4F4F7', padding: '1px 6px', borderRadius: 10 }}>6 / 10 quyền</span>
             </div>
-            <div style={{ color: '#1E40AF', lineHeight: 1.4 }}>
+            <div style={{ color: '#2563EB', lineHeight: 1.4 }}>
               Xem dự án, tạo công việc, chỉnh sửa, phân công, kéo thả trạng thái và thêm bình luận.
             </div>
           </div>
@@ -656,8 +656,8 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
               }}
             >
               <span>Tên quyền hạn & Mô tả</span>
-              <span style={{ textAlign: 'center', color: '#7E22CE' }}>Quản trị viên</span>
-              <span style={{ textAlign: 'center', color: '#1D4ED8' }}>Thành viên</span>
+              <span style={{ textAlign: 'center', color: '#3C3F45' }}>Quản trị viên</span>
+              <span style={{ textAlign: 'center', color: '#2563EB' }}>Thành viên</span>
               <span style={{ textAlign: 'center', color: '#3C3F45' }}>Người xem</span>
             </div>
 
@@ -714,7 +714,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                       {/* Admin Check */}
                       <div style={{ textAlign: 'center' }}>
                         {hasAdmin ? (
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#16A34A', fontWeight: 600, fontSize: 11 }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#2E9E5B', fontWeight: 600, fontSize: 11 }}>
                             <Check size={14} strokeWidth={2.5} /> Được phép
                           </span>
                         ) : (
@@ -725,7 +725,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                       {/* Member Check */}
                       <div style={{ textAlign: 'center' }}>
                         {hasMember ? (
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#16A34A', fontWeight: 600, fontSize: 11 }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#2E9E5B', fontWeight: 600, fontSize: 11 }}>
                             <Check size={14} strokeWidth={2.5} /> Được phép
                           </span>
                         ) : (
@@ -736,7 +736,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                       {/* Viewer Check */}
                       <div style={{ textAlign: 'center' }}>
                         {hasViewer ? (
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#16A34A', fontWeight: 600, fontSize: 11 }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#2E9E5B', fontWeight: 600, fontSize: 11 }}>
                             <Check size={14} strokeWidth={2.5} /> Được phép
                           </span>
                         ) : (
@@ -785,7 +785,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                backgroundColor: '#FAFAFC',
+                backgroundColor: '#F4F4F7',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: '#1B1B1F' }}>
@@ -912,7 +912,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         border: '1px dashed #DCDCE1',
                       }}
                     >
-                      <CheckCircle2 size={24} color="#16A34A" style={{ margin: '0 auto 8px' }} />
+                      <CheckCircle2 size={24} color="#2E9E5B" style={{ margin: '0 auto 8px' }} />
                       <div style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F', marginBottom: 4 }}>
                         Tất cả thành viên đã tham gia dự án
                       </div>
@@ -926,7 +926,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                           padding: '6px 12px',
                           borderRadius: 6,
                           border: '1px solid #2563EB',
-                          backgroundColor: '#F4F5FB',
+                          backgroundColor: '#F4F4F7',
                           color: '#2563EB',
                           fontSize: 12,
                           fontWeight: 600,
@@ -956,11 +956,11 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         const wsBadge = (() => {
                           switch (c.role) {
                             case 'OWNER':
-                              return { text: 'Chủ sở hữu', bg: '#FEF3C7', color: '#B45309' };
+                              return { text: 'Chủ sở hữu', bg: '#F4F4F7', color: '#B45309' };
                             case 'ADMIN':
-                              return { text: 'Quản trị WS', bg: '#FAF5FF', color: '#7E22CE' };
+                              return { text: 'Quản trị WS', bg: '#F4F4F7', color: '#3C3F45' };
                             case 'MEMBER':
-                              return { text: 'Thành viên WS', bg: '#F4F5FB', color: '#1D4ED8' };
+                              return { text: 'Thành viên WS', bg: '#F4F4F7', color: '#2563EB' };
                             case 'GUEST':
                               return { text: 'Khách', bg: '#F0F0F3', color: '#3C3F45' };
                             default:
@@ -990,7 +990,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                               padding: '10px 12px',
                               borderRadius: 8,
                               border: isSelected ? '2px solid #2563EB' : '1px solid #E6E6EA',
-                              backgroundColor: isSelected ? '#F4F5FB' : '#FFFFFF',
+                              backgroundColor: isSelected ? '#F4F4F7' : '#FFFFFF',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -1163,7 +1163,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         padding: '8px 12px',
                         borderRadius: 6,
                         backgroundColor: '#FDF6F5',
-                        border: '1px solid #F3D6D3',
+                        border: '1px solid #DCDCE1',
                         color: '#B42318',
                         fontSize: 12,
                         marginTop: 8,
@@ -1181,8 +1181,8 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         marginTop: 12,
                         padding: '14px 16px',
                         borderRadius: 10,
-                        backgroundColor: '#F0FDF4',
-                        border: '1px solid #86EFAC',
+                        backgroundColor: '#F4F4F7',
+                        border: '1px solid #DCDCE1',
                         display: 'flex',
                         alignItems: 'flex-start',
                         justifyContent: 'space-between',
@@ -1230,7 +1230,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                               alignItems: 'center',
                               gap: 6,
                               fontSize: 12,
-                              color: '#15803D',
+                              color: '#3C3F45',
                               fontWeight: 500,
                               marginBottom: 6,
                               wordBreak: 'break-all',
@@ -1248,14 +1248,14 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                                 gap: 4,
                                 fontSize: 11,
                                 fontWeight: 600,
-                                color: '#166534',
-                                backgroundColor: '#DCFCE7',
-                                border: '1px solid #BBF7D0',
+                                color: '#3C3F45',
+                                backgroundColor: '#F4F4F7',
+                                border: '1px solid #DCDCE1',
                                 padding: '2px 8px',
                                 borderRadius: 12,
                               }}
                             >
-                              <CheckCircle2 size={12} color="#16A34A" /> Đã xác thực email
+                              <CheckCircle2 size={12} color="#2E9E5B" /> Đã xác thực email
                             </span>
 
                             {isFoundUserInWorkspace ? (
@@ -1266,9 +1266,9 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                                   gap: 4,
                                   fontSize: 11,
                                   fontWeight: 600,
-                                  color: '#1D4ED8',
-                                  backgroundColor: '#F4F5FB',
-                                  border: '1px solid #BFDBFE',
+                                  color: '#2563EB',
+                                  backgroundColor: '#F4F4F7',
+                                  border: '1px solid #DCDCE1',
                                   padding: '2px 8px',
                                   borderRadius: 12,
                                 }}
@@ -1312,9 +1312,9 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         marginTop: 10,
                         padding: '8px 12px',
                         borderRadius: 6,
-                        backgroundColor: '#FAF5FF',
-                        border: '1px solid #E9D5FF',
-                        color: '#7E22CE',
+                        backgroundColor: '#F4F4F7',
+                        border: '1px solid #DCDCE1',
+                        color: '#3C3F45',
                         fontSize: 12,
                         display: 'flex',
                         alignItems: 'center',
@@ -1336,10 +1336,10 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                   style={{
                     padding: '8px 12px',
                     borderRadius: 6,
-                    backgroundColor: '#F4F5FB',
-                    border: '1px solid #BFDBFE',
+                    backgroundColor: '#F4F4F7',
+                    border: '1px solid #DCDCE1',
                     fontSize: 12,
-                    color: '#1E40AF',
+                    color: '#2563EB',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',

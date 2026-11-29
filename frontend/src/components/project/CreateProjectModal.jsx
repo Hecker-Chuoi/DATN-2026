@@ -472,7 +472,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                   padding: '14px 16px',
                   borderRadius: 8,
                   border: `1px solid ${formData.projectType === 'SOFTWARE_SCRUM' ? '#2563EB' : '#E6E6EA'}`,
-                  backgroundColor: formData.projectType === 'SOFTWARE_SCRUM' ? '#F4F5FB' : '#FFFFFF',
+                  backgroundColor: formData.projectType === 'SOFTWARE_SCRUM' ? '#F4F4F7' : '#FFFFFF',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                   position: 'relative',
@@ -497,7 +497,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                   padding: '14px 16px',
                   borderRadius: 8,
                   border: `1px solid ${formData.projectType === 'SOFTWARE_KANBAN' ? '#2563EB' : '#E6E6EA'}`,
-                  backgroundColor: formData.projectType === 'SOFTWARE_KANBAN' ? '#F4F5FB' : '#FFFFFF',
+                  backgroundColor: formData.projectType === 'SOFTWARE_KANBAN' ? '#F4F4F7' : '#FFFFFF',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                   position: 'relative',
@@ -676,7 +676,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 padding: '8px 20px',
                 borderRadius: 8,
                 border: 'none',
-                backgroundColor: submitting ? '#93C5FD' : '#2563EB',
+                backgroundColor: submitting ? '#DCDCE1' : '#2563EB',
                 color: '#FFFFFF',
                 fontSize: 13,
                 fontWeight: 600,
@@ -736,8 +736,8 @@ function SelectedTemplateBanner({ template, customizations, onPreview, onChange 
         gap: 12,
         padding: '12px 14px',
         borderRadius: 10,
-        border: '1px solid #BFDBFE',
-        backgroundColor: '#F8FBFF',
+        border: '1px solid #DCDCE1',
+        backgroundColor: '#F4F4F7',
       }}
     >
       <div
@@ -765,11 +765,11 @@ function SelectedTemplateBanner({ template, customizations, onPreview, onChange 
               style={{
                 fontSize: 10.5,
                 fontWeight: 600,
-                color: '#1D4ED8',
-                backgroundColor: '#F4F5FB',
+                color: '#2563EB',
+                backgroundColor: '#F4F4F7',
                 padding: '1px 6px',
                 borderRadius: 4,
-                border: '1px solid #BFDBFE',
+                border: '1px solid #DCDCE1',
               }}
             >
               Đã tùy chỉnh ({customCount})

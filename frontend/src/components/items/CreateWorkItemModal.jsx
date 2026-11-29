@@ -31,11 +31,11 @@ import { getTypeDisplayName } from '../../constants/workConstants.js';
 import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
 
 const TYPE_CONFIGS = {
-  EPIC: { label: 'Hạng mục lớn', icon: Zap, color: '#9333EA', bgColor: '#F5F3FF', level: 1 },
-  STORY: { label: 'Yêu cầu', icon: Bookmark, color: '#10B981', bgColor: '#ECFDF5', level: 0 },
-  TASK: { label: 'Công việc', icon: CheckSquare, color: '#3B82F6', bgColor: '#F4F5FB', level: 0 },
+  EPIC: { label: 'Hạng mục lớn', icon: Zap, color: '#9333EA', bgColor: '#F4F4F7', level: 1 },
+  STORY: { label: 'Yêu cầu', icon: Bookmark, color: '#2E9E5B', bgColor: '#F4F4F7', level: 0 },
+  TASK: { label: 'Công việc', icon: CheckSquare, color: '#2563EB', bgColor: '#F4F4F7', level: 0 },
   BUG: { label: 'Sự cố', icon: AlertCircle, color: '#B42318', bgColor: '#FDF6F5', level: 0 },
-  SUBTASK: { label: 'Công việc con', icon: GitCommit, color: '#06B6D4', bgColor: '#ECFEFF', level: -1 },
+  SUBTASK: { label: 'Công việc con', icon: GitCommit, color: '#06B6D4', bgColor: '#F4F4F7', level: -1 },
 };
 
 const renderTypeIcon = (iconName, color = '#2563EB', size = 14) => {
@@ -55,11 +55,11 @@ const renderTypeIcon = (iconName, color = '#2563EB', size = 14) => {
 };
 
 const PRIORITIES = [
-  { value: 'HIGHEST', label: 'Khẩn cấp', icon: ArrowUp, color: '#DE350B' },
-  { value: 'HIGH', label: 'Cao', icon: ArrowUp, color: '#FF5630' },
+  { value: 'HIGHEST', label: 'Khẩn cấp', icon: ArrowUp, color: '#B42318' },
+  { value: 'HIGH', label: 'Cao', icon: ArrowUp, color: '#B42318' },
   { value: 'MEDIUM', label: 'Trung bình', icon: Equal, color: '#FFAB00' },
-  { value: 'LOW', label: 'Thấp', icon: ArrowDown, color: '#36B37E' },
-  { value: 'LOWEST', label: 'Rất thấp', icon: ArrowDown, color: '#6B778C' },
+  { value: 'LOW', label: 'Thấp', icon: ArrowDown, color: '#2E9E5B' },
+  { value: 'LOWEST', label: 'Rất thấp', icon: ArrowDown, color: '#6B6F76' },
 ];
 
 export default function CreateWorkItemModal({
@@ -756,7 +756,7 @@ export default function CreateWorkItemModal({
                 height: 32,
                 borderRadius: 6,
                 border: 'none',
-                backgroundColor: submitting ? '#93C5FD' : '#2563EB',
+                backgroundColor: submitting ? '#DCDCE1' : '#2563EB',
                 color: '#FFFFFF',
                 fontSize: 13,
                 fontWeight: 600,

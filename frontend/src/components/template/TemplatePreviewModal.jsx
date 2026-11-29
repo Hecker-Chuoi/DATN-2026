@@ -280,7 +280,7 @@ export default function TemplatePreviewModal({
         </div>
 
         {/* Body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: 24, backgroundColor: '#FAFBFC' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: 24, backgroundColor: '#F4F4F7' }}>
           {loading || !preview ? (
             <div style={{ color: '#6B6F76', fontSize: 13 }}>Đang tải bản thiết kế của mẫu...</div>
           ) : (
@@ -292,13 +292,13 @@ export default function TemplatePreviewModal({
                     marginBottom: 16,
                     padding: '10px 14px',
                     borderRadius: 8,
-                    backgroundColor: '#F4F5FB',
-                    border: '1px solid #BFDBFE',
+                    backgroundColor: '#F4F4F7',
+                    border: '1px solid #DCDCE1',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     fontSize: 12.5,
-                    color: '#1E40AF',
+                    color: '#2563EB',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -311,9 +311,9 @@ export default function TemplatePreviewModal({
                     type="button"
                     onClick={handleResetCustomizations}
                     style={{
-                      border: '1px solid #93C5FD',
+                      border: '1px solid #DCDCE1',
                       backgroundColor: '#FFFFFF',
-                      color: '#1D4ED8',
+                      color: '#2563EB',
                       borderRadius: 6,
                       padding: '4px 8px',
                       fontSize: 11.5,
@@ -377,7 +377,7 @@ export default function TemplatePreviewModal({
             onClick={() => onUse(preview, customizations)}
             style={{
               ...primaryBtn,
-              backgroundColor: !preview || errors.length > 0 ? '#93C5FD' : '#2563EB',
+              backgroundColor: !preview || errors.length > 0 ? '#DCDCE1' : '#2563EB',
               cursor: !preview || errors.length > 0 ? 'not-allowed' : 'pointer',
             }}
             title={errors.length > 0 ? 'Mẫu đang có lỗi toàn vẹn, không thể sử dụng' : undefined}
@@ -498,7 +498,7 @@ function EditableText({
       <span
         style={{
           ...textStyle,
-          color: isCustomized ? '#1D4ED8' : textStyle.color || '#1B1B1F',
+          color: isCustomized ? '#2563EB' : textStyle.color || '#1B1B1F',
           fontWeight: isCustomized ? 700 : textStyle.fontWeight,
         }}
       >
@@ -509,12 +509,12 @@ function EditableText({
           title={`Tên gốc trong mẫu: ${originalValue}`}
           style={{
             fontSize: 10,
-            color: '#1D4ED8',
-            backgroundColor: '#F4F5FB',
+            color: '#2563EB',
+            backgroundColor: '#F4F4F7',
             padding: '1px 5px',
             borderRadius: 3,
             fontWeight: 500,
-            border: '1px solid #BFDBFE',
+            border: '1px solid #DCDCE1',
           }}
         >
           (đã sửa)
@@ -571,7 +571,7 @@ function IntegrityBanner({ errors, warnings }) {
   const [open, setOpen] = useState(false);
   if (errors.length === 0 && warnings.length === 0) {
     return (
-      <div style={{ ...banner('#ECFDF5', '#A7F3D0', '#047857'), marginBottom: 16 }}>
+      <div style={{ ...banner('#F4F4F7', '#DCDCE1', '#3C3F45'), marginBottom: 16 }}>
         <CheckCircle2 size={15} /> Mẫu hợp lệ: trạng thái, quy trình, bảng làm việc, chu kỳ và thời gian đều nhất quán.
       </div>
     );
@@ -579,7 +579,7 @@ function IntegrityBanner({ errors, warnings }) {
   return (
     <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {errors.length > 0 && (
-        <div style={{ ...banner('#FDF6F5', '#F3D6D3', '#B42318'), alignItems: 'flex-start' }}>
+        <div style={{ ...banner('#FDF6F5', '#DCDCE1', '#B42318'), alignItems: 'flex-start' }}>
           <XCircle size={15} style={{ marginTop: 1, flexShrink: 0 }} />
           <div>
             <strong>Mẫu chưa thể sử dụng ({errors.length} lỗi):</strong>
@@ -592,7 +592,7 @@ function IntegrityBanner({ errors, warnings }) {
         </div>
       )}
       {warnings.length > 0 && (
-        <div style={{ ...banner('#FFFBEB', '#FDE68A', '#92400E'), flexDirection: 'column', alignItems: 'stretch' }}>
+        <div style={{ ...banner('#F4F4F7', '#DCDCE1', '#B45309'), flexDirection: 'column', alignItems: 'stretch' }}>
           <button
             type="button"
             onClick={() => setOpen(!open)}
@@ -708,7 +708,7 @@ function TimelineChart({ p }) {
                     width: `${Math.max((s.durationDays / span) * 100, 2)}%`,
                     top: 0,
                     bottom: 0,
-                    backgroundColor: '#60A5FA',
+                    backgroundColor: '#2563EB',
                     borderRadius: 4,
                   }}
                   title={`${formatOffset(s.startOffsetDays)} → ${formatOffset(s.startOffsetDays + s.durationDays)}`}
@@ -942,7 +942,7 @@ function PlanTab({
                         title={isExcluded ? 'Khôi phục chu kỳ này' : 'Bỏ qua chu kỳ này'}
                         style={{
                           border: 'none',
-                          background: isExcluded ? '#F4F5FB' : '#FDF6F5',
+                          background: isExcluded ? '#F4F4F7' : '#FDF6F5',
                           color: isExcluded ? '#2563EB' : '#B42318',
                           cursor: 'pointer',
                           padding: '4px 8px',
@@ -1068,7 +1068,7 @@ function TreeRow({
           </span>
         )}
 
-        {node.sprintName && <span style={badge('#1D4ED8', '#F4F5FB')}>{node.sprintName}</span>}
+        {node.sprintName && <span style={badge('#2563EB', '#F4F4F7')}>{node.sprintName}</span>}
         {pr && <span style={{ fontSize: 11, color: pr.color, fontWeight: 600 }}>{pr.label}</span>}
         {node.storyPoints != null && (
           <span style={{ fontSize: 11, backgroundColor: '#F0F0F3', borderRadius: 999, padding: '0 7px' }}>

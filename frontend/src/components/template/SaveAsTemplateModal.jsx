@@ -98,8 +98,8 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
               width: 34,
               height: 34,
               borderRadius: 8,
-              backgroundColor: '#FFFBEB',
-              color: '#D97706',
+              backgroundColor: '#F4F4F7',
+              color: '#B45309',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -180,9 +180,9 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
               style={{
                 padding: '10px 12px',
                 borderRadius: 8,
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
+                backgroundColor: '#F4F4F7',
+                border: '1px solid #DCDCE1',
+                color: '#B45309',
                 fontSize: 12,
               }}
             >
@@ -224,7 +224,7 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
               padding: '8px 18px',
               borderRadius: 8,
               border: 'none',
-              backgroundColor: submitting ? '#93C5FD' : '#2563EB',
+              backgroundColor: submitting ? '#DCDCE1' : '#2563EB',
               color: '#FFFFFF',
               fontSize: 13,
               fontWeight: 600,

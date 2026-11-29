@@ -68,8 +68,8 @@ export default function ResolveSubtasksModal({
                 width: 40,
                 height: 40,
                 borderRadius: 10,
-                backgroundColor: '#FFFBEB',
-                color: '#D97706',
+                backgroundColor: '#F4F4F7',
+                color: '#B45309',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -83,8 +83,8 @@ export default function ResolveSubtasksModal({
                 {isEpic ? 'Công việc trực thuộc Hạng mục lớn chưa hoàn thành' : 'Công việc con chưa hoàn thành'}
               </h2>
               <div style={{ fontSize: 13, color: '#6B6F76', marginTop: 2 }}>
-                Công việc <strong style={{ color: '#0284C7' }}>[{parentCode}]</strong> còn{' '}
-                <strong style={{ color: '#D97706' }}>{incompleteSubtasks.length}</strong> {isEpic ? 'công việc trực thuộc' : 'công việc con'} chưa xong.
+                Công việc <strong style={{ color: '#2563EB' }}>[{parentCode}]</strong> còn{' '}
+                <strong style={{ color: '#B45309' }}>{incompleteSubtasks.length}</strong> {isEpic ? 'công việc trực thuộc' : 'công việc con'} chưa xong.
               </div>
             </div>
           </div>
@@ -121,10 +121,10 @@ export default function ResolveSubtasksModal({
             style={{
               padding: '10px 14px',
               borderRadius: 8,
-              backgroundColor: '#FEF3C7',
-              border: '1px solid #FDE68A',
+              backgroundColor: '#F4F4F7',
+              border: '1px solid #DCDCE1',
               fontSize: 13,
-              color: '#92400E',
+              color: '#B45309',
               lineHeight: 1.5,
             }}
           >
@@ -146,7 +146,7 @@ export default function ResolveSubtasksModal({
             {incompleteSubtasks.map((st) => {
               const isSub = st.isSubtask || st.hierarchyLevel === -1;
               const typeLabel = getTypeDisplayName(st.typeName || (isSub ? 'SUBTASK' : 'STORY'));
-              const typeColor = st.typeColor || (isSub ? '#0284C7' : '#059669');
+              const typeColor = st.typeColor || (isSub ? '#2563EB' : '#2E9E5B');
 
               return (
                 <div
@@ -256,7 +256,7 @@ export default function ResolveSubtasksModal({
               padding: '8px 18px',
               borderRadius: 8,
               border: 'none',
-              backgroundColor: '#16A34A',
+              backgroundColor: '#2E9E5B',
               color: '#FFFFFF',
               fontSize: 13,
               fontWeight: 600,

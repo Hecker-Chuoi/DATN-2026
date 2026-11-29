@@ -10,7 +10,7 @@ import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
  * - Khi còn công việc chưa hoàn thành (incomplete > 0), modal hiển thị giao diện Warning với:
  *   + Dải màu và icon cảnh báo (AlertTriangle - Amber/Orange).
  *   + Hộp thông tin cảnh báo nêu rõ hậu quả (chốt velocity, chuyển việc dở dang).
- *   + Nút xác nhận mang màu cảnh báo (#D97706) kèm icon để người dùng ý thức tính nghiêm trọng.
+ *   + Nút xác nhận mang màu cảnh báo (#B45309) kèm icon để người dùng ý thức tính nghiêm trọng.
  * - Khi toàn bộ công việc đã hoàn thành (incomplete === 0), modal ở trạng thái Success/Neutral an toàn.
  */
 export default function CompleteSprintModal({
@@ -55,8 +55,8 @@ export default function CompleteSprintModal({
             height: 4,
             width: '100%',
             background: isWarning
-              ? 'linear-gradient(90deg, #F59E0B 0%, #D97706 100%)'
-              : 'linear-gradient(90deg, #10B981 0%, #059669 100%)',
+              ? 'linear-gradient(90deg, #B45309 0%, #B45309 100%)'
+              : 'linear-gradient(90deg, #2E9E5B 0%, #2E9E5B 100%)',
           }}
         />
 
@@ -68,8 +68,8 @@ export default function CompleteSprintModal({
                 width: 38,
                 height: 38,
                 borderRadius: 10,
-                backgroundColor: isWarning ? '#FEF3C7' : '#DCFCE7',
-                color: isWarning ? '#D97706' : '#16A34A',
+                backgroundColor: isWarning ? '#F4F4F7' : '#F4F4F7',
+                color: isWarning ? '#B45309' : '#2E9E5B',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -99,8 +99,8 @@ export default function CompleteSprintModal({
                       fontSize: 11,
                       fontWeight: 600,
                       color: '#B45309',
-                      backgroundColor: '#FEF3C7',
-                      border: '1px solid #FDE68A',
+                      backgroundColor: '#F4F4F7',
+                      border: '1px solid #DCDCE1',
                       padding: '1px 8px',
                       borderRadius: 9999,
                     }}
@@ -129,14 +129,14 @@ export default function CompleteSprintModal({
                 alignItems: 'flex-start',
                 gap: 10,
                 padding: '11px 14px',
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                borderLeft: '4px solid #F59E0B',
+                backgroundColor: '#F4F4F7',
+                border: '1px solid #DCDCE1',
+                borderLeft: '4px solid #B45309',
                 borderRadius: 8,
               }}
             >
-              <AlertCircle size={18} color="#D97706" style={{ flexShrink: 0, marginTop: 1 }} />
-              <div style={{ fontSize: 13, lineHeight: 1.5, color: '#92400E' }}>
+              <AlertCircle size={18} color="#B45309" style={{ flexShrink: 0, marginTop: 1 }} />
+              <div style={{ fontSize: 13, lineHeight: 1.5, color: '#B45309' }}>
                 <div style={{ fontWeight: 600 }}>
                   Cảnh báo: Chu kỳ còn {incomplete} công việc chưa hoàn thành!
                 </div>
@@ -152,14 +152,14 @@ export default function CompleteSprintModal({
                 alignItems: 'center',
                 gap: 10,
                 fontSize: 13,
-                color: '#065F46',
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
+                color: '#3C3F45',
+                backgroundColor: '#F4F4F7',
+                border: '1px solid #DCDCE1',
                 padding: '10px 14px',
                 borderRadius: 8,
               }}
             >
-              <CheckCircle2 size={18} color="#059669" style={{ flexShrink: 0 }} />
+              <CheckCircle2 size={18} color="#2E9E5B" style={{ flexShrink: 0 }} />
               <span>Tuyệt vời! Toàn bộ {done} công việc đã hoàn thành 100%. Chu kỳ sẵn sàng để đóng.</span>
             </div>
           )}
@@ -167,26 +167,26 @@ export default function CompleteSprintModal({
           {/* Thống kê hoàn thành vs chưa xong */}
           <div style={{ display: 'flex', gap: 10 }}>
             <StatCard
-              icon={<CheckCircle2 size={16} color={done > 0 ? '#059669' : '#6B6F76'} />}
+              icon={<CheckCircle2 size={16} color={done > 0 ? '#2E9E5B' : '#6B6F76'} />}
               value={done}
               label="công việc đã hoàn thành"
-              bg={done > 0 ? '#ECFDF5' : '#FAFAFB'}
-              border={done > 0 ? '1px solid #A7F3D0' : '1px solid #E6E6EA'}
-              valueColor={done > 0 ? '#065F46' : SURFACE.textMuted}
+              bg={done > 0 ? '#F4F4F7' : '#FAFAFB'}
+              border={done > 0 ? '1px solid #DCDCE1' : '1px solid #E6E6EA'}
+              valueColor={done > 0 ? '#3C3F45' : SURFACE.textMuted}
             />
             <StatCard
               icon={
                 isWarning ? (
-                  <AlertTriangle size={16} color="#D97706" />
+                  <AlertTriangle size={16} color="#B45309" />
                 ) : (
                   <CircleDashed size={16} color="#6B6F76" />
                 )
               }
               value={incomplete}
               label="công việc chưa xong"
-              bg={isWarning ? '#FEF3C7' : '#FAFAFB'}
+              bg={isWarning ? '#F4F4F7' : '#FAFAFB'}
               border={isWarning ? '1px solid #FCD34D' : '1px solid #E6E6EA'}
-              valueColor={isWarning ? '#92400E' : SURFACE.textMuted}
+              valueColor={isWarning ? '#B45309' : SURFACE.textMuted}
             />
           </div>
 
@@ -286,8 +286,8 @@ function Radio({ checked, onChange, label, hint }) {
         padding: '10px 12px',
         borderRadius: 8,
         cursor: 'pointer',
-        border: `1.5px solid ${checked ? '#F59E0B' : SURFACE.border}`,
-        backgroundColor: checked ? '#FFFDF5' : '#FFFFFF',
+        border: `1.5px solid ${checked ? '#B45309' : SURFACE.border}`,
+        backgroundColor: checked ? '#F4F4F7' : '#FFFFFF',
         transition: 'all 0.15s ease',
       }}
     >
@@ -298,7 +298,7 @@ function Radio({ checked, onChange, label, hint }) {
         style={{
           marginTop: 2,
           cursor: 'pointer',
-          accentColor: '#D97706',
+          accentColor: '#B45309',
         }}
       />
       <div>
@@ -307,7 +307,7 @@ function Radio({ checked, onChange, label, hint }) {
             display: 'block',
             fontSize: 13,
             fontWeight: 600,
-            color: checked ? '#92400E' : SURFACE.text,
+            color: checked ? '#B45309' : SURFACE.text,
           }}
         >
           {label}
@@ -406,7 +406,7 @@ function actionBtn(disabled, isWarning) {
       fontSize: 13,
       fontWeight: 600,
       cursor: 'pointer',
-      backgroundColor: '#D97706',
+      backgroundColor: '#B45309',
       color: '#FFFFFF',
       display: 'inline-flex',
       alignItems: 'center',

@@ -113,7 +113,7 @@ function TemplateCard({ template, selected, onClick }) {
         padding: 14,
         borderRadius: 10,
         border: `2px solid ${selected ? '#2563EB' : '#E6E6EA'}`,
-        backgroundColor: selected ? '#F8FBFF' : '#FFFFFF',
+        backgroundColor: selected ? '#F4F4F7' : '#FFFFFF',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
@@ -122,7 +122,7 @@ function TemplateCard({ template, selected, onClick }) {
         transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.boxShadow = '0 4px 12px rgba(15,23,42,0.08)';
+        e.currentTarget.style.boxShadow = 'none';
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.boxShadow = 'none';

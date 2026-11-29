@@ -27,16 +27,16 @@ export default function ConfirmModal({
       icon: <AlertTriangle size={20} />
     },
     warning: {
-      bg: '#FFF7ED',
-      text: '#EA580C',
+      bg: '#F4F4F7',
+      text: '#B45309',
       btnBg: '#F97316',
-      btnHover: '#EA580C',
+      btnHover: '#B45309',
       icon: <AlertCircle size={20} />
     },
     info: {
-      bg: '#F4F5FB',
+      bg: '#F4F4F7',
       text: '#2563EB',
-      btnBg: '#3B82F6',
+      btnBg: '#2563EB',
       btnHover: '#2563EB',
       icon: <Info size={20} />
     }
