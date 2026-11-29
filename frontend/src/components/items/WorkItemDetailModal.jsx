@@ -1418,49 +1418,26 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       return (
                         <div
                           key={sub.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '8px 12px',
-                            backgroundColor: '#FAFAFB',
-                            borderRadius: 6,
-                            border: '1px solid #E6E6EA',
-                            fontSize: 13,
-                          }}
+                          style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', backgroundColor: '#FFFFFF', borderRadius: 6, border: '1px solid #E6E6EA', fontSize: 13 }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <CheckCircle2
-                              size={16}
-                              color={isDone ? '#2E9E5B' : '#6B6F76'}
-                              style={{ cursor: 'pointer' }}
-                            />
-                            <span
-                              onClick={() => setCurrentId(sub.id)}
-                              style={{ fontSize: 11, fontWeight: 600, color: '#2563EB', cursor: 'pointer' }}
-                            >
-                              {sub.code}
-                            </span>
-                            <span
-                              style={{
-                                color: isDone ? '#6B6F76' : '#1B1B1F',
-                                textDecoration: isDone ? 'line-through' : 'none',
-                              }}
-                            >
-                              {sub.summary}
-                            </span>
-                          </div>
-                          <span
-                            style={{
-                              fontSize: 11,
-                              fontWeight: 600,
-                              padding: '2px 8px',
-                              borderRadius: 12,
-                              backgroundColor: sub.statusColorHex ? `${sub.statusColorHex}20` : '#E6E6EA',
-                              color: sub.statusColorHex || '#3C3F45',
-                            }}
+                          <CheckCircle2 size={16} color={isDone ? '#2E9E5B' : '#A0A3AA'} style={{ flexShrink: 0 }} aria-hidden="true" />
+                          <button
+                            type="button"
+                            onClick={() => setCurrentId(sub.id)}
+                            title="Bấm để xem chi tiết công việc này"
+                            style={{ border: 0, background: 'none', padding: 0, fontSize: 12, fontWeight: 600, color: '#2563EB', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, fontFamily: 'inherit' }}
                           >
-                            {getStatusDisplayName(sub.statusName)}
+                            {sub.code}
+                          </button>
+                          <span
+                            title={sub.summary}
+                            style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: isDone ? '#6B6F76' : '#1B1B1F', textDecoration: isDone ? 'line-through' : 'none' }}
+                          >
+                            {sub.summary}
+                          </span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 92, flexShrink: 0, fontSize: 12, color: '#3C3F45', whiteSpace: 'nowrap' }}>
+                            <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: sub.statusColorHex || '#A0A3AA', flexShrink: 0 }} />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{getStatusDisplayName(sub.statusName)}</span>
                           </span>
                         </div>
                       );
@@ -1530,7 +1507,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         Công việc trực thuộc Hạng mục lớn ({item?.childStories?.length || 0})
                       </span>
                     </div>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: '#7C3AED' }}>
+                    <div style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap' }}>
                       {item?.doneStoryPoints || 0} / {item?.totalStoryPoints || 0} điểm ước lượng hoàn thành
                     </div>
                   </div>
@@ -1560,58 +1537,41 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             style={{
                               display: 'flex',
                               alignItems: 'center',
-                              justifyContent: 'space-between',
+                              gap: 12,
                               padding: '8px 12px',
                               backgroundColor: '#FFFFFF',
                               borderRadius: 6,
                               border: '1px solid #E6E6EA',
                               fontSize: 13,
-                              transition: 'border-color 0.15s ease',
                             }}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              {/* Icon loại công việc: Màu xanh dương tiêu chuẩn của Task */}
-                              <span
-                                style={{
-                                  width: 14,
-                                  height: 14,
-                                  borderRadius: 3,
-                                  backgroundColor: cs.typeColor || '#2563EB',
-                                  flexShrink: 0,
-                                  display: 'inline-block',
-                                }}
-                                title={getTypeDisplayName(cs.typeName || cs.typeCode)}
-                              />
-                              <span
-                                onClick={() => setCurrentId(cs.id)}
-                                style={{ fontSize: 12, fontWeight: 600, color: '#2563EB', cursor: 'pointer' }}
-                                title="Bấm để xem chi tiết công việc này"
-                              >
-                                {cs.code}
+                            <span
+                              style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: cs.typeColor || '#2563EB', flexShrink: 0 }}
+                              title={getTypeDisplayName(cs.typeName || cs.typeCode)}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setCurrentId(cs.id)}
+                              title="Bấm để xem chi tiết công việc này"
+                              style={{ border: 0, background: 'none', padding: 0, fontSize: 12, fontWeight: 600, color: '#2563EB', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, fontFamily: 'inherit' }}
+                            >
+                              {cs.code}
+                            </button>
+                            <span
+                              title={cs.summary}
+                              style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: isDone ? '#6B6F76' : '#1B1B1F', textDecoration: isDone ? 'line-through' : 'none' }}
+                            >
+                              {cs.summary}
+                            </span>
+                            {cs.storyPoints != null && (
+                              <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', flexShrink: 0 }} title={`${cs.storyPoints} điểm ước lượng`}>
+                                {cs.storyPoints} đ
                               </span>
-                              <span style={{ color: isDone ? '#6B6F76' : '#1B1B1F', textDecoration: isDone ? 'line-through' : 'none' }}>
-                                {cs.summary}
-                              </span>
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              {cs.storyPoints != null && (
-                                <span style={{ fontSize: 11, fontWeight: 600, padding: '1px 7px', borderRadius: 999, backgroundColor: '#F4F4F7', color: '#2563EB', border: '1px solid #DCDCE1' }}>
-                                  {cs.storyPoints} điểm
-                                </span>
-                              )}
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  padding: '2px 8px',
-                                  borderRadius: 4,
-                                  backgroundColor: cs.statusColorHex ? `${cs.statusColorHex}15` : '#F0F0F3',
-                                  color: cs.statusColorHex || '#3C3F45',
-                                }}
-                              >
-                                {getStatusDisplayName(cs.statusName || 'Cần làm')}
-                              </span>
-                            </div>
+                            )}
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 92, flexShrink: 0, fontSize: 12, color: '#3C3F45', whiteSpace: 'nowrap' }}>
+                              <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: cs.statusColorHex || '#A0A3AA', flexShrink: 0 }} />
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{getStatusDisplayName(cs.statusName || 'Cần làm')}</span>
+                            </span>
                           </div>
                         );
                       })
