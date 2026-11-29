@@ -1,5 +1,5 @@
 import { Fragment, useState, useEffect, useRef } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   GitBranch,
   ExternalLink,
@@ -323,7 +323,9 @@ export default function ProjectGitHubPage() {
     >
       <div style={{ maxWidth: 640, margin: '0 auto', padding: '40px 16px 96px', display: 'flex', flexDirection: 'column', gap: 32 }}>
         <header style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ fontSize: 12, color: C.muted }}>Tích hợp</div>
+          <div style={{ fontSize: 12, color: C.muted }}>
+            <Link to="../settings" style={{ color: C.muted, textDecoration: 'none' }}>Cài đặt</Link> / Tích hợp
+          </div>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em' }}>GitHub</h1>
           <p style={{ margin: 0, color: C.muted }}>Issue và Pull Request tự cập nhật Task trong dự án.</p>
         </header>
