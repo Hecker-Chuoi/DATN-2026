@@ -27,8 +27,8 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
   };
 
   return (
-    <div style={{ marginTop: 8, background: '#FFFFFF', border: '1px solid #BFDBFE', borderRadius: 10, padding: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, color: '#1D4ED8' }}>
+    <div style={{ marginTop: 8, background: '#FFFFFF', border: '1px solid #DCDCE1', borderRadius: 10, padding: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, color: '#2563EB' }}>
         <HelpCircle size={14} /> {p.question || interaction.summary}
       </div>
 
@@ -48,7 +48,7 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
                 fontSize: 12,
                 cursor: pending ? 'pointer' : 'default',
                 border: active ? '1px solid #2563EB' : '1px solid #DCDCE1',
-                background: active ? '#DBEAFE' : '#FFFFFF',
+                background: active ? '#F4F4F7' : '#FFFFFF',
                 color: '#1B1B1F',
               }}
             >

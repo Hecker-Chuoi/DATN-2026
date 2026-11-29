@@ -57,14 +57,14 @@ export default function GoogleCallback({ onLoginSuccess }) {
     return (
       <div className="auth-wrapper">
         <div className="auth-card" style={{ maxWidth: 500, minHeight: 300, padding: 40, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-          <ShieldCheck size={48} color="#0070f3" style={{ marginBottom: 16 }} />
+          <ShieldCheck size={48} color="#2563EB" style={{ marginBottom: 16 }} />
           <h2 style={{ fontSize: 22, fontWeight: 600, fontFamily: 'var(--font-heading)', marginBottom: 8 }}>
             Đang Xử Lý Đăng Nhập Google
           </h2>
           <p style={{ color: '#6B6F76', fontSize: 14, marginBottom: 24 }}>
             Vui lòng chờ trong giây lát để hệ thống xác thực tài khoản...
           </p>
-          <RefreshCw size={32} className="spin" color="#0070f3" />
+          <RefreshCw size={32} className="spin" color="#2563EB" />
         </div>
       </div>
     );

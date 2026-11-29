@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Trash2, Pencil, Check, X } from 'lucide-react';
 import { aiApi } from '../../api.js';
+import ConfirmModal from '../modals/ConfirmModal.jsx';
 
 const CATEGORY_LABEL = { PREFERENCE: 'Sở thích', CONTEXT: 'Bối cảnh', HABIT: 'Thói quen' };
 
@@ -11,6 +12,7 @@ export default function AiMemoryPanel() {
   const [items, setItems] = useState([]);
   const [editId, setEditId] = useState(null);
   const [draft, setDraft] = useState('');
+  const [deleteId, setDeleteId] = useState(null);
 
   const load = async () => {
     try {
@@ -48,7 +50,7 @@ export default function AiMemoryPanel() {
   };
 
   const remove = async (id) => {
-    if (!window.confirm('Xóa mục ghi nhớ này?')) return;
+    setDeleteId(null);
     try {
       await aiApi.deleteMemory(id);
       setItems((prev) => prev.filter((m) => m.id !== id));
@@ -84,7 +86,7 @@ export default function AiMemoryPanel() {
                 autoFocus
               />
               <button type="button" onClick={() => save(m.id)} title="Lưu" style={iconBtn}>
-                <Check size={14} color="#059669" />
+                <Check size={14} color="#2E9E5B" />
               </button>
               <button type="button" onClick={() => setEditId(null)} title="Huỷ" style={iconBtn}>
                 <X size={14} />
@@ -104,13 +106,21 @@ export default function AiMemoryPanel() {
               >
                 <Pencil size={14} />
               </button>
-              <button type="button" onClick={() => remove(m.id)} title="Xóa" style={iconBtn}>
+              <button type="button" onClick={() => setDeleteId(m.id)} title="Xóa" style={iconBtn}>
                 <Trash2 size={14} color="#B42318" />
               </button>
             </div>
           )}
         </div>
       ))}
+      <ConfirmModal
+        isOpen={deleteId !== null}
+        title="Xóa ghi nhớ"
+        message="Xóa mục ghi nhớ này?"
+        confirmText="Xóa"
+        onConfirm={() => remove(deleteId)}
+        onCancel={() => setDeleteId(null)}
+      />
     </div>
   );
 }

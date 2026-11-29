@@ -35,7 +35,7 @@ export default function BrowseItemRedirect() {
   const Icon = forbidden ? ShieldAlert : SearchX;
   return (
     <div style={pageStyle}>
-      <div style={{ width: 52, height: 52, borderRadius: 12, background: forbidden ? '#F3D6D3' : '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ width: 52, height: 52, borderRadius: 12, background: forbidden ? '#DCDCE1' : '#F4F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon size={24} color={forbidden ? '#B42318' : '#B45309'} />
       </div>
       <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>

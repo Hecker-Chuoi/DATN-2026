@@ -37,7 +37,7 @@ export default function ProjectMuteButton({ projectId, projectName }) {
       aria-label={label}
       aria-pressed={muted}
       style={{
-        background: muted ? '#FEF3C7' : 'transparent', border: 'none', cursor: busy ? 'wait' : 'pointer',
+        background: muted ? '#F4F4F7' : 'transparent', border: 'none', cursor: busy ? 'wait' : 'pointer',
         color: muted ? '#B45309' : '#6B6F76', padding: 4, borderRadius: 4, display: 'flex', alignItems: 'center',
       }}
     >

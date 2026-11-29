@@ -108,7 +108,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
 
         <form onSubmit={handleSubmit} style={{ padding: '20px' }}>
           {error && (
-            <div style={{ padding: '8px 12px', borderRadius: 6, backgroundColor: '#F3D6D3', color: '#B42318', fontSize: 13, marginBottom: 14 }}>
+            <div style={{ padding: '8px 12px', borderRadius: 6, backgroundColor: '#DCDCE1', color: '#B42318', fontSize: 13, marginBottom: 14 }}>
               {error}
             </div>
           )}
@@ -140,7 +140,7 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
                   checked={type === 'add'}
                   onChange={() => setType('add')}
                 />
-                <span style={{ color: '#16A34A', fontWeight: 600 }}>Cộng điểm thưởng (+)</span>
+                <span style={{ color: '#2E9E5B', fontWeight: 600 }}>Cộng điểm thưởng (+)</span>
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
                 <input
@@ -164,9 +164,9 @@ export default function ManualAdjustmentModal({ projectId, sprintId, members, on
               {[1, 2, 3, 5, 8].map((val) => {
                 const isSelected = points === val;
                 const sign = type === 'add' ? '+' : '-';
-                const activeBg = type === 'add' ? '#F4F5FB' : '#FDF6F5';
-                const activeBorder = type === 'add' ? '#93C5FD' : '#F3D6D3';
-                const activeColor = type === 'add' ? '#1D4ED8' : '#B42318';
+                const activeBg = type === 'add' ? '#F4F4F7' : '#FDF6F5';
+                const activeBorder = type === 'add' ? '#DCDCE1' : '#DCDCE1';
+                const activeColor = type === 'add' ? '#2563EB' : '#B42318';
 
                 return (
                   <button

@@ -34,13 +34,13 @@ export const CATEGORY_META = {
 
 /** Mức độ → màu (luôn đi kèm nhãn chữ + biểu tượng, không dựa riêng vào màu). */
 export const SEVERITY_META = {
-  INFO: { label: 'Thông thường', color: '#2563EB', soft: '#F4F5FB', ink: '#1D4ED8', Icon: Info },
-  SUCCESS: { label: 'Tích cực', color: '#16A34A', soft: '#F0FDF4', ink: '#15803D', Icon: CircleCheck },
-  WARNING: { label: 'Cảnh báo', color: '#D97706', soft: '#FFFBEB', ink: '#B45309', Icon: TriangleAlert },
+  INFO: { label: 'Thông thường', color: '#2563EB', soft: '#F4F4F7', ink: '#2563EB', Icon: Info },
+  SUCCESS: { label: 'Tích cực', color: '#2E9E5B', soft: '#F4F4F7', ink: '#3C3F45', Icon: CircleCheck },
+  WARNING: { label: 'Cảnh báo', color: '#B45309', soft: '#F4F4F7', ink: '#B45309', Icon: TriangleAlert },
   URGENT: { label: 'Khẩn cấp', color: '#B42318', soft: '#FDF6F5', ink: '#B42318', Icon: OctagonAlert },
 };
 
-export const ACTION_COLOR = { color: '#7C3AED', soft: '#F5F3FF', ink: '#6D28D9' };
+export const ACTION_COLOR = { color: '#7C3AED', soft: '#F4F4F7', ink: '#3C3F45' };
 
 export const FILTERS = [
   { id: 'all', label: 'Tất cả' },

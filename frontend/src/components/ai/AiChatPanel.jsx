@@ -151,7 +151,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
                 gap: 8,
                 width: '100%',
                 textAlign: 'left',
-                background: c.id === chat.conversationId ? '#F4F5FB' : 'transparent',
+                background: c.id === chat.conversationId ? '#F4F4F7' : 'transparent',
                 border: 'none',
                 borderRadius: 8,
                 padding: '8px 10px',
@@ -212,7 +212,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
               style={{ flex: 1, resize: 'none', fontSize: 13, padding: '8px 10px', borderRadius: 8, border: '1px solid #DCDCE1', fontFamily: 'inherit' }}
             />
             {chat.streaming ? (
-              <button type="button" onClick={chat.stop} title="Dừng" style={{ ...iconBtn, width: 36, height: 36, background: '#F3D6D3', color: '#B42318' }}>
+              <button type="button" onClick={chat.stop} title="Dừng" style={{ ...iconBtn, width: 36, height: 36, background: '#DCDCE1', color: '#B42318' }}>
                 <Square size={16} />
               </button>
             ) : (

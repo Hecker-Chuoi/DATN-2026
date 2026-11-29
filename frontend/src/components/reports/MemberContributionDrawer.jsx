@@ -85,7 +85,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
                     <div style={{ fontSize: 11, color: SURFACE.textMuted, marginTop: 2 }}>Việc xong</div>
                   </div>
                   <div style={{ flex: 1, padding: '12px 10px', backgroundColor: '#FAFAFB', border: `1px solid ${SURFACE.border}`, borderRadius: 8, textAlign: 'center' }}>
-                    <div style={{ fontSize: 20, fontWeight: 600, color: '#16A34A' }}>{data.onTimeRatePercent}%</div>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: '#2E9E5B' }}>{data.onTimeRatePercent}%</div>
                     <div style={{ fontSize: 11, color: SURFACE.textMuted, marginTop: 2 }}>Đúng hạn</div>
                   </div>
                 </div>
@@ -148,13 +148,13 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
                         const pts = Number(item.points);
                         const isPositive = pts > 0;
                         const isNegative = pts < 0;
-                        const ptsColor = isPositive ? '#16A34A' : isNegative ? '#B42318' : '#6B6F76';
+                        const ptsColor = isPositive ? '#2E9E5B' : isNegative ? '#B42318' : '#6B6F76';
 
                         let noteColor = SURFACE.textMuted;
                         if (item.note?.includes('Đúng hạn')) {
-                          noteColor = '#16A34A';
+                          noteColor = '#2E9E5B';
                         } else if (item.note?.includes('Trễ')) {
-                          noteColor = '#D97706';
+                          noteColor = '#B45309';
                         } else if (item.note?.includes('mở lại')) {
                           noteColor = '#B42318';
                         }

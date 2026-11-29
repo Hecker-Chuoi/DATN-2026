@@ -10,7 +10,7 @@ const C = {
   muted: '#6B6F76',
   border: '#E6E6EA',
   divider: '#F0F0F3',
-  ok: '#059669',
+  ok: '#2E9E5B',
   idle: '#6B6F76',
   merged: '#7C3AED',
   warn: '#B45309',

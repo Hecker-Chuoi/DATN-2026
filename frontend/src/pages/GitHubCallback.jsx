@@ -68,7 +68,7 @@ export default function GitHubCallback() {
       >
         {status === 'processing' && (
           <>
-            <Loader2 size={48} className="animate-spin" style={{ color: '#3B82F6', margin: '0 auto 16px' }} />
+            <Loader2 size={48} className="animate-spin" style={{ color: '#2563EB', margin: '0 auto 16px' }} />
             <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 8px' }}>Đang xác thực với GitHub...</h2>
             <p style={{ fontSize: 13, color: '#6B6F76', margin: 0 }}>Vui lòng đợi trong giây lát</p>
           </>
@@ -76,8 +76,8 @@ export default function GitHubCallback() {
 
         {status === 'success' && (
           <>
-            <CheckCircle size={48} style={{ color: '#10B981', margin: '0 auto 16px' }} />
-            <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 8px', color: '#10B981' }}>
+            <CheckCircle size={48} style={{ color: '#2E9E5B', margin: '0 auto 16px' }} />
+            <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 8px', color: '#2E9E5B' }}>
               Xác thực thành công!
             </h2>
             <p style={{ fontSize: 13, color: '#6B6F76', margin: 0 }}>

@@ -153,7 +153,7 @@ export default function StoryPointsHelpTooltip({
           height: size + 4,
           padding: 0,
           border: 'none',
-          backgroundColor: isOpen ? '#F4F5FB' : 'transparent',
+          backgroundColor: isOpen ? '#F4F4F7' : 'transparent',
           color: isOpen ? '#2563EB' : '#6B6F76',
           borderRadius: '50%',
           cursor: 'pointer',
@@ -187,7 +187,7 @@ export default function StoryPointsHelpTooltip({
                   width: 20,
                   height: 20,
                   borderRadius: 6,
-                  backgroundColor: '#F4F5FB',
+                  backgroundColor: '#F4F4F7',
                   color: '#2563EB',
                   display: 'flex',
                   alignItems: 'center',
@@ -298,7 +298,7 @@ export default function StoryPointsHelpTooltip({
                   width: 6,
                   height: 6,
                   borderRadius: '50%',
-                  backgroundColor: '#10B981',
+                  backgroundColor: '#2E9E5B',
                   flexShrink: 0,
                 }}
               />
@@ -334,8 +334,8 @@ export default function StoryPointsHelpTooltip({
           <div
             style={{
               fontSize: 11,
-              color: '#1D4ED8',
-              backgroundColor: '#F4F5FB',
+              color: '#2563EB',
+              backgroundColor: '#F4F4F7',
               padding: '5px 8px',
               borderRadius: 6,
               lineHeight: 1.35,

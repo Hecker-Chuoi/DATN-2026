@@ -6,8 +6,8 @@ const PRESETS = {
   401: {
     Icon: LockKeyhole,
     label: '401 UNAUTHORIZED',
-    bg: '#E0E7FF',
-    color: '#4338CA',
+    bg: '#F4F4F7',
+    color: '#2563EB',
     title: 'Phiên đăng nhập đã hết hạn',
     message: 'Vui lòng đăng nhập lại để tiếp tục sử dụng hệ thống.',
     backTo: '/login',
@@ -16,7 +16,7 @@ const PRESETS = {
   403: {
     Icon: ShieldAlert,
     label: '403 FORBIDDEN',
-    bg: '#F3D6D3',
+    bg: '#DCDCE1',
     color: '#B42318',
     title: 'Bạn không có quyền truy cập dự án này',
     message: 'Bạn không phải thành viên của dự án. Hãy liên hệ Trưởng dự án hoặc Quản trị viên để được thêm vào.',
@@ -26,7 +26,7 @@ const PRESETS = {
   404: {
     Icon: SearchX,
     label: '404 NOT FOUND',
-    bg: '#FEF3C7',
+    bg: '#F4F4F7',
     color: '#B45309',
     title: 'Không tìm thấy trang',
     message: 'Đường dẫn không tồn tại hoặc nội dung đã bị xóa.',

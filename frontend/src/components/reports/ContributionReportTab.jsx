@@ -72,8 +72,8 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
             fontWeight: 600,
             padding: '1px 6px',
             borderRadius: 999,
-            backgroundColor: s.state === 'ACTIVE' ? '#DCFCE7' : s.state === 'CLOSED' ? '#F0F0F3' : '#FEF3C7',
-            color: s.state === 'ACTIVE' ? '#15803D' : s.state === 'CLOSED' ? '#6B6F76' : '#B45309',
+            backgroundColor: s.state === 'ACTIVE' ? '#F4F4F7' : s.state === 'CLOSED' ? '#F0F0F3' : '#F4F4F7',
+            color: s.state === 'ACTIVE' ? '#3C3F45' : s.state === 'CLOSED' ? '#6B6F76' : '#B45309',
           }}
         >
           {s.state === 'ACTIVE' ? 'Đang chạy' : s.state === 'CLOSED' ? 'Đã đóng' : 'Kế hoạch'}
@@ -151,17 +151,17 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
                 width: 34,
                 height: 34,
                 borderRadius: 8,
-                border: `1px solid #BFDBFE`,
-                backgroundColor: '#F4F5FB',
-                color: '#1D4ED8',
+                border: `1px solid #DCDCE1`,
+                backgroundColor: '#F4F4F7',
+                color: '#2563EB',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 transition: 'all 0.15s ease',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#DBEAFE')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#F4F5FB')}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F4F4F7')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#F4F4F7')}
             >
               <SlidersHorizontal size={16} />
             </button>
@@ -315,7 +315,7 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
                         <td style={{ padding: '12px 16px', textAlign: 'right', color: SURFACE.text }}>
                           {m.bugsReported}
                         </td>
-                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: Number(m.onTimeRatePercent) >= 80 ? '#16A34A' : '#D97706' }}>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: Number(m.onTimeRatePercent) >= 80 ? '#2E9E5B' : '#B45309' }}>
                           {m.onTimeRatePercent}%
                         </td>
                         <td style={{ padding: '12px 16px', textAlign: 'right', color: Number(m.reopenedCount) > 0 ? '#B42318' : SURFACE.textMuted, fontWeight: Number(m.reopenedCount) > 0 ? 700 : 400 }}>

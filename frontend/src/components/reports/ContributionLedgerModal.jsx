@@ -125,7 +125,7 @@ export default function ContributionLedgerModal({ projectId, sprintId, isLeader,
                   const pts = Number(item.points);
                   const isPositive = pts > 0;
                   const isNegative = pts < 0;
-                  const ptsColor = isPositive ? '#16A34A' : isNegative ? '#B42318' : '#6B6F76';
+                  const ptsColor = isPositive ? '#2E9E5B' : isNegative ? '#B42318' : '#6B6F76';
 
                   let actionText = '';
                   if (item.entryType === 'REOPENED') {
@@ -143,7 +143,7 @@ export default function ContributionLedgerModal({ projectId, sprintId, isLeader,
                       key={item.id}
                       style={{
                         borderBottom: `1px solid ${SURFACE.border}`,
-                        backgroundColor: isNegative ? '#FFFDFD' : 'transparent',
+                        backgroundColor: isNegative ? '#F4F4F7' : 'transparent',
                       }}
                     >
                       <td style={{ padding: '14px 8px', color: SURFACE.textMuted }}>

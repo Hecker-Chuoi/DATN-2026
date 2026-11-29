@@ -43,8 +43,8 @@ export default function AiApprovalCard({ interaction, disabled, onDecide }) {
   };
 
   return (
-    <div style={{ marginTop: 8, background: '#FFFFFF', border: '1px solid #FDE68A', borderRadius: 10, padding: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, color: '#92400E' }}>
+    <div style={{ marginTop: 8, background: '#FFFFFF', border: '1px solid #DCDCE1', borderRadius: 10, padding: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, color: '#B45309' }}>
         <ShieldCheck size={14} /> Cần bạn duyệt
       </div>
       <div style={{ fontSize: 13, marginTop: 4 }}>{interaction.summary}</div>
@@ -79,13 +79,13 @@ export default function AiApprovalCard({ interaction, disabled, onDecide }) {
             Bỏ qua
           </button>
           {SHOW_EDIT_PARAMS && (
-            <button type="button" onClick={() => setEditing((v) => !v)} disabled={disabled} style={btn('transparent', '#2563EB', '1px solid #BFDBFE')}>
+            <button type="button" onClick={() => setEditing((v) => !v)} disabled={disabled} style={btn('transparent', '#2563EB', '1px solid #DCDCE1')}>
               {editing ? 'Xem lại' : 'Sửa tham số'}
             </button>
           )}
         </div>
       ) : (
-        <div style={{ marginTop: 8, fontSize: 12, color: interaction.status === 'APPROVED' ? '#059669' : '#6B6F76' }}>
+        <div style={{ marginTop: 8, fontSize: 12, color: interaction.status === 'APPROVED' ? '#2E9E5B' : '#6B6F76' }}>
           {STATUS_LABEL[interaction.status] || interaction.status}
         </div>
       )}

@@ -2,12 +2,12 @@ import React from 'react';
 import CustomSelect from './CustomSelect.jsx';
 
 export const FIBONACCI_STEPS = [
-  { value: 1, label: '1 điểm', tag: 'Rất nhỏ', color: '#0284C7', bg: '#E0F2FE' },
-  { value: 2, label: '2 điểm', tag: 'Nhỏ', color: '#2563EB', bg: '#F4F5FB' },
-  { value: 3, label: '3 điểm', tag: 'Vừa', color: '#4F46E5', bg: '#EEF2FF' },
-  { value: 5, label: '5 điểm', tag: 'Khá lớn', color: '#7C3AED', bg: '#F5F3FF' },
-  { value: 8, label: '8 điểm', tag: 'Lớn', color: '#DB2777', bg: '#FDF2F8' },
-  { value: 13, label: '13 điểm', tag: 'Rất lớn', color: '#D97706', bg: '#FEF3C7' },
+  { value: 1, label: '1 điểm', tag: 'Rất nhỏ', color: '#2563EB', bg: '#F4F4F7' },
+  { value: 2, label: '2 điểm', tag: 'Nhỏ', color: '#2563EB', bg: '#F4F4F7' },
+  { value: 3, label: '3 điểm', tag: 'Vừa', color: '#2563EB', bg: '#F4F4F7' },
+  { value: 5, label: '5 điểm', tag: 'Khá lớn', color: '#7C3AED', bg: '#F4F4F7' },
+  { value: 8, label: '8 điểm', tag: 'Lớn', color: '#DB2777', bg: '#F4F4F7' },
+  { value: 13, label: '13 điểm', tag: 'Rất lớn', color: '#B45309', bg: '#F4F4F7' },
 ];
 
 /**

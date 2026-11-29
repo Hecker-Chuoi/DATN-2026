@@ -179,11 +179,11 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
                 onMouseEnter={() => setActive(i)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 6, cursor: 'pointer',
-                  background: selected ? '#F4F5FB' : 'transparent',
+                  background: selected ? '#F4F4F7' : 'transparent',
                 }}
               >
                 <span style={{
-                  width: 24, height: 24, borderRadius: '50%', background: '#DBEAFE', color: '#1D4ED8', fontSize: 11, fontWeight: 600,
+                  width: 24, height: 24, borderRadius: '50%', background: '#F4F4F7', color: '#2563EB', fontSize: 11, fontWeight: 600,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                 }}
                 >

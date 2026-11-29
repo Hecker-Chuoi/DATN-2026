@@ -18,8 +18,8 @@ import { AXIS, GRID, TOOLTIP_BOX, LEGEND_STYLE } from '../../constants/chartThem
 
 const COLORS = [
   '#2563EB', // Blue
-  '#10B981', // Green
-  '#F59E0B', // Amber
+  '#2E9E5B', // Green
+  '#B45309', // Amber
   '#8B5CF6', // Purple
   '#EC4899', // Pink
   '#06B6D4', // Cyan
@@ -261,7 +261,7 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
                 <Tooltip content={<CustomBarTooltip />} />
                 <Legend wrapperStyle={LEGEND_STYLE} />
                 <Bar dataKey="points" name="Điểm xong" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="completedTasks" name="Việc xong" fill="#10B981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="completedTasks" name="Việc xong" fill="#2E9E5B" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="reopenedCount" name="Bị mở lại" fill="#B42318" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -297,8 +297,8 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
               <YAxis {...AXIS} domain={[0, 100]} unit="%" />
               <Tooltip content={<CustomBarTooltip />} />
               <Legend wrapperStyle={LEGEND_STYLE} />
-              <ReferenceLine y={80} stroke="#F59E0B" strokeDasharray="3 3" label={{ value: 'Mục tiêu 80%', fill: '#B45309', fontSize: 11 }} />
-              <Bar dataKey="onTimeRate" name="Đúng hạn (%)" fill="#059669" radius={[4, 4, 0, 0]} />
+              <ReferenceLine y={80} stroke="#B45309" strokeDasharray="3 3" label={{ value: 'Mục tiêu 80%', fill: '#B45309', fontSize: 11 }} />
+              <Bar dataKey="onTimeRate" name="Đúng hạn (%)" fill="#2E9E5B" radius={[4, 4, 0, 0]} />
               <Bar dataKey="discussionCount" name="Thảo luận (comments)" fill="#6366F1" radius={[4, 4, 0, 0]} />
               <Bar dataKey="bugsReported" name="Báo lỗi (bugs)" fill="#F97316" radius={[4, 4, 0, 0]} />
             </BarChart>

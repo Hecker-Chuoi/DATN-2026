@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { User, Check, ChevronDown, Search, X } from 'lucide-react';
 
 const AVATAR_COLORS = [
-  '#2563EB', '#7C3AED', '#DB2777', '#EA580C', '#059669', '#0891B2', '#4F46E5', '#D97706'
+  '#2563EB', '#7C3AED', '#DB2777', '#B45309', '#2E9E5B', '#0891B2', '#2563EB', '#B45309'
 ];
 
 function getAvatarColor(name = '') {
@@ -185,7 +185,7 @@ export default function MemberSelect({
                 padding: '7px 10px',
                 borderRadius: 6,
                 cursor: 'pointer',
-                backgroundColor: !value ? '#F4F5FB' : 'transparent',
+                backgroundColor: !value ? '#F4F4F7' : 'transparent',
                 transition: 'background-color 0.1s ease',
               }}
               onMouseEnter={(e) => {
@@ -235,7 +235,7 @@ export default function MemberSelect({
                     padding: '7px 10px',
                     borderRadius: 6,
                     cursor: 'pointer',
-                    backgroundColor: isSelected ? '#F4F5FB' : 'transparent',
+                    backgroundColor: isSelected ? '#F4F4F7' : 'transparent',
                     transition: 'background-color 0.1s ease',
                   }}
                   onMouseEnter={(e) => {

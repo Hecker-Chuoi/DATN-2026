@@ -78,7 +78,7 @@ function ToolChip({ tool }) {
     tool.ok === null || tool.ok === undefined ? (
       <Loader2 size={12} className="ai-spin" />
     ) : tool.ok ? (
-      <Check size={12} color="#059669" />
+      <Check size={12} color="#2E9E5B" />
     ) : (
       <X size={12} color="#B42318" />
     );
