@@ -881,3 +881,9 @@ body {
 .modal-card { max-width: 480px; border-radius: 10px; padding: 16px; box-shadow: none; border: 1px solid #E6E6EA; }
 .modal-title { font-size: 14px; font-weight: 600; }
 .btn-primary { box-shadow: none; }
+
+/* Khung quản trị vừa một màn hình: chỉ vùng nội dung cuộn, không cuộn cả trang */
+.admin-container { height: 100vh; overflow: hidden; }
+.main-content { min-height: 0; }
+.admin-header { height: 48px; padding: 0 24px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.admin-body { position: relative; padding: 16px 24px 24px; overflow-y: auto; min-height: 0; }

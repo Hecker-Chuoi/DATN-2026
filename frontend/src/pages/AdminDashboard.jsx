@@ -352,65 +352,18 @@ export default function AdminDashboard({ onLogout }) {
       <main className="main-content">
         {/* Top Header */}
         <header className="admin-header">
-          <div>
-            <span style={{ fontSize: 13, color: '#6B6F76', fontWeight: 500 }}>Bảng Quản Trị Hệ Thống</span>
-            <h1 style={{ fontSize: 20, fontWeight: 600, fontFamily: 'var(--font-heading)' }}>
-              {activeTab === 'projects' ? 'Quản lý Dự án & Mẫu quy trình' : 'Quản lý Người dùng & Phân quyền'}
-            </h1>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            {currentUser && (
-              <div className="user-badge">
-                <div className="user-avatar-small">
-                  {currentUser.username ? currentUser.username.charAt(0).toUpperCase() : 'U'}
-                </div>
-                <div className="user-info-text">
-                  <div style={{ fontWeight: 600 }}>{currentUser.username}</div>
-                  <div style={{ fontSize: 11, color: '#6B6F76' }}>{currentUser.email}</div>
-                </div>
-                {currentUser.roles?.map((r) => (
-                  <span key={r} className={`role-tag ${r.toLowerCase()}`}>
-                    {r}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <button
-              onClick={handleLogoutClick}
-              title="Đăng xuất khỏi hệ thống quản trị"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 14px',
-                borderRadius: 8,
-                border: '1px solid #DCDCE1',
-                backgroundColor: '#FDF6F5',
-                color: '#B42318',
-                cursor: 'pointer',
-                fontSize: 13,
-                fontWeight: 600,
-                transition: 'all 0.15s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#DCDCE1';
-                e.currentTarget.style.borderColor = '#DCDCE1';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#FDF6F5';
-                e.currentTarget.style.borderColor = '#DCDCE1';
-              }}
-            >
-              <LogOut size={14} />
-              <span>Đăng xuất</span>
-            </button>
-          </div>
+          <h1 style={{ fontSize: 14, fontWeight: 600, margin: 0, flex: 1 }}>
+            {activeTab === 'projects' ? 'Dự án và mẫu' : 'Người dùng và phân quyền'}
+          </h1>
+          {currentUser && (
+            <span style={{ fontSize: 12, color: '#6B6F76' }}>
+              {currentUser.username}{currentUser.email ? ` · ${currentUser.email}` : ''}
+            </span>
+          )}
         </header>
 
         {/* Body Content */}
-        <div className="admin-body" style={{ padding: 24 }}>
+        <div className="admin-body">
           {activeTab === 'projects' ? (
             <AdminProjectManagement />
           ) : (
