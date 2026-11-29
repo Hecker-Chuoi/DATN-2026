@@ -745,7 +745,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: 12,
+          borderRadius: 10,
+          border: '1px solid #E6E6EA',
           width: '100%',
           maxWidth: 1160,
           height: '92vh',
@@ -760,14 +761,14 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
         {/* ─── Top Header Bar ─── */}
         <div
           style={{
-            height: 54,
-            minHeight: 54,
-            padding: '0 24px',
-            borderBottom: '1px solid #E6E6EA',
+            height: 48,
+            minHeight: 48,
+            padding: '0 16px',
+            borderBottom: '1px solid #ECECEF',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#FAFAFA',
+            backgroundColor: '#FFFFFF',
           }}
         >
           {/* Breadcrumbs & Issue Type Badge */}
