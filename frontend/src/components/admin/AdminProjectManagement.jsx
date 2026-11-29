@@ -21,7 +21,6 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  AlertTriangle,
   X,
   Check,
   LayoutGrid,
@@ -29,10 +28,11 @@ import {
 } from 'lucide-react';
 import { projectApi } from '../../api.js';
 import CustomSelect from '../common/CustomSelect.jsx';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ConfirmModal from '../modals/ConfirmModal.jsx';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 
 export default function AdminProjectManagement() {
-  const { handleBackdropClick } = useModalBackdrop();
   const navigate = useNavigate();
 
   // ─── States: Projects & Pagination ───
@@ -58,11 +58,11 @@ export default function AdminProjectManagement() {
   });
 
   // ─── States: Modals ───
-  const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
-  const [cloningProject, setCloningProject] = useState(null);
   const [deletingProject, setDeletingProject] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Dự án thuộc về không gian làm việc nên chỉ tạo / nhân bản được từ trong không gian đó.
+  const notifyCreateInWorkspace = () => toast('Tạo hoặc nhân bản dự án được thực hiện trong từng không gian làm việc.');
 
   // ─── 2. Fetch Projects Data ───
   const fetchProjects = useCallback(async (targetPage = page, targetPageSize = pageSize) => {
@@ -268,7 +268,7 @@ export default function AdminProjectManagement() {
           </button>
 
           <button
-            onClick={() => setShowCreateModal(true)}
+            onClick={notifyCreateInWorkspace}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -651,7 +651,7 @@ export default function AdminProjectManagement() {
                 </button>
               )}
               <button
-                onClick={() => setShowCreateModal(true)}
+                onClick={notifyCreateInWorkspace}
                 style={{
                   padding: '8px 16px',
                   borderRadius: 6,
@@ -898,7 +898,7 @@ export default function AdminProjectManagement() {
                           {/* Clone */}
                           <button
                             type="button"
-                            onClick={() => setCloningProject(project)}
+                            onClick={notifyCreateInWorkspace}
                             title="Nhân bản cấu trúc dự án này"
                             style={{
                               padding: '5px 8px',
@@ -1100,362 +1100,104 @@ export default function AdminProjectManagement() {
         </div>
       </div>
 
-      {/* ─── MODAL 1: Create Project / Template Modal ─── */}
-      {showCreateModal && (
-        <CreateProjectModal
-          onClose={() => setShowCreateModal(false)}
-          onSuccess={() => {
-            setShowCreateModal(false);
-            fetchProjects(0, pageSize);
-            fetchStats();
-          }}
-        />
-      )}
-
-      {/* ─── MODAL 2: Edit Project Modal ─── */}
+      {/* ─── Sửa dự án ─── */}
       {editingProject && (
-        <div
-          className="modal-overlay"
-          {...handleBackdropClick(() => setEditingProject(null))}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(20, 20, 26, 0.32)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: 20,
-          }}
+        <ModalShell
+          title="Sửa dự án và cấu hình"
+          onClose={() => setEditingProject(null)}
+          busy={isSubmitting}
+          footer={
+            <ModalFooter>
+              <SecondaryButton onClick={() => setEditingProject(null)} disabled={isSubmitting}>Hủy</SecondaryButton>
+              <PrimaryButton type="submit" form="admin-edit-project" disabled={isSubmitting}>
+                {isSubmitting ? 'Đang lưu…' : 'Lưu thay đổi'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
         >
-          <div
-            className="modal-card"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: '#ffffff',
-              borderRadius: 12,
-              width: '100%',
-              maxWidth: 540,
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              boxShadow: 'none',
-            }}
-          >
-            {/* Modal Header */}
-            <div
-              style={{
-                padding: '18px 24px',
-                borderBottom: '1px solid #F0F0F3',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Edit3 color="#2563EB" size={20} />
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#1B1B1F' }}>
-                  Chỉnh Sửa Dự Án & Cấu Hình
-                </h3>
-              </div>
-              <button
-                onClick={() => setEditingProject(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B6F76' }}
-              >
-                <X size={20} />
-              </button>
-            </div>
+          <form id="admin-edit-project" onSubmit={handleUpdateProject} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <Field label="Mã dự án (cố định)" htmlFor="ap-key">
+              <input id="ap-key" className="ms-in" type="text" value={editingProject.key || ''} disabled />
+            </Field>
 
-            {/* Modal Form Body */}
-            <form onSubmit={handleUpdateProject} style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {/* Project Key (Read-only) */}
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Mã dự án (Cố định)
-                </label>
-                <input
-                  type="text"
-                  value={editingProject.key || ''}
-                  disabled
-                  style={{
-                    width: '100%',
-                    height: 40,
-                    padding: '0 12px',
-                    borderRadius: 8,
-                    border: '1px solid #E6E6EA',
-                    backgroundColor: '#FAFAFB',
-                    color: '#6B6F76',
-                    fontWeight: 600,
-                    fontFamily: 'monospace',
-                  }}
-                />
-              </div>
+            <Field label="Tên dự án" htmlFor="ap-name" required>
+              <input
+                id="ap-name"
+                className="ms-in"
+                type="text"
+                required
+                data-autofocus
+                value={editingProject.name || ''}
+                onChange={(e) => setEditingProject({ ...editingProject, name: e.target.value })}
+              />
+            </Field>
 
-              {/* Project Name */}
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Tên Dự Án <span style={{ color: '#B42318' }}>*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editingProject.name || ''}
-                  onChange={(e) => setEditingProject({ ...editingProject, name: e.target.value })}
-                  style={{
-                    width: '100%',
-                    height: 40,
-                    padding: '0 12px',
-                    borderRadius: 8,
-                    border: '1px solid #DCDCE1',
-                    fontSize: 14,
-                    outline: 'none',
-                  }}
-                />
-              </div>
+            <Field label="Mô tả" htmlFor="ap-desc">
+              <textarea
+                id="ap-desc"
+                className="ms-in"
+                rows={3}
+                value={editingProject.description || ''}
+                onChange={(e) => setEditingProject({ ...editingProject, description: e.target.value })}
+              />
+            </Field>
 
-              {/* Description */}
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Mô Tả Dự Án
-                </label>
-                <textarea
-                  rows={3}
-                  value={editingProject.description || ''}
-                  onChange={(e) => setEditingProject({ ...editingProject, description: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: 8,
-                    border: '1px solid #DCDCE1',
-                    fontSize: 13,
-                    outline: 'none',
-                    resize: 'vertical',
-                  }}
-                />
-              </div>
+            <Field label="Trạng thái">
+              <CustomSelect
+                value={editingProject.status || 'ACTIVE'}
+                onChange={(val) => setEditingProject({ ...editingProject, status: val })}
+                options={[
+                  { value: 'PLANNING', label: 'Lập kế hoạch' },
+                  { value: 'ACTIVE', label: 'Đang hoạt động' },
+                  { value: 'COMPLETED', label: 'Đã hoàn thành' },
+                  { value: 'ON_HOLD', label: 'Tạm dừng' },
+                ]}
+              />
+            </Field>
 
-              {/* Status */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                    Trạng Thái
-                  </label>
-                  <CustomSelect
-                    value={editingProject.status || 'ACTIVE'}
-                    onChange={(val) => setEditingProject({ ...editingProject, status: val })}
-                    options={[
-                      { value: 'PLANNING', label: 'Lập kế hoạch' },
-                      { value: 'ACTIVE', label: 'Đang hoạt động' },
-                      { value: 'COMPLETED', label: 'Đã hoàn thành' },
-                      { value: 'ON_HOLD', label: 'Tạm dừng' },
-                    ]}
-                  />
-                </div>
-              </div>
-
-              {/* 🌟 Template Checkbox Option */}
-              <div
-                style={{
-                  padding: 12,
-                  borderRadius: 8,
-                  backgroundColor: editingProject.isTemplate ? '#F4F4F7' : '#FAFAFB',
-                  border: editingProject.isTemplate ? '1px solid #DCDCE1' : '1px solid #E6E6EA',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 10,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
-                onClick={() => setEditingProject({ ...editingProject, isTemplate: !editingProject.isTemplate })}
-              >
+            <div style={{ border: '1px solid #E6E6EA', borderRadius: 8 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '6px 12px', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
                   checked={!!editingProject.isTemplate}
-                  onChange={() => { }}
-                  style={{ marginTop: 2, cursor: 'pointer' }}
+                  onChange={(e) => setEditingProject({ ...editingProject, isTemplate: e.target.checked })}
+                  style={{ accentColor: '#2563EB', width: 14, height: 14 }}
                 />
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#B45309', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Sparkles size={14} color="#B45309" />
-                    <span>Đặt làm Dự án mẫu</span>
-                  </div>
-                  <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 2 }}>
-                    Dự án này sẽ xuất hiện trong danh mục Template để các thành viên khác nhân bản nhanh quy trình và cột mốc.
-                  </div>
-                </div>
-              </div>
-
-              {/* Public Visibility Checkbox */}
-              <div
-                style={{
-                  padding: 12,
-                  borderRadius: 8,
-                  backgroundColor: '#FAFAFB',
-                  border: '1px solid #E6E6EA',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  cursor: 'pointer',
-                }}
-                onClick={() => setEditingProject({ ...editingProject, isPublic: !editingProject.isPublic })}
-              >
+                <span style={{ flex: 1 }}>
+                  <span style={{ display: 'block', fontSize: 13 }}>Đặt làm dự án mẫu</span>
+                  <span style={{ display: 'block', fontSize: 12, color: '#6B6F76' }}>Xuất hiện trong danh mục mẫu để nhân bản quy trình và mốc thời gian.</span>
+                </span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, padding: '6px 12px', borderTop: '1px solid #ECECEF', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
                   checked={!!editingProject.isPublic}
-                  onChange={() => { }}
-                  style={{ cursor: 'pointer' }}
+                  onChange={(e) => setEditingProject({ ...editingProject, isPublic: e.target.checked })}
+                  style={{ accentColor: '#2563EB', width: 14, height: 14 }}
                 />
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Globe size={14} color="#2E9E5B" />
-                    <span>Dự án công khai</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Modal Footer Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => setEditingProject(null)}
-                  disabled={isSubmitting}
-                  style={{
-                    padding: '8px 16px',
-                    borderRadius: 8,
-                    border: '1px solid #DCDCE1',
-                    backgroundColor: '#ffffff',
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  style={{
-                    padding: '8px 20px',
-                    borderRadius: 8,
-                    border: 'none',
-                    backgroundColor: '#2563EB',
-                    color: '#ffffff',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {isSubmitting ? 'Đang lưu...' : 'Lưu Thay Đổi'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ─── MODAL 3: Clone Project Modal ─── */}
-      {cloningProject && (
-        <CreateProjectModal
-          sourceProject={cloningProject}
-          onClose={() => setCloningProject(null)}
-          onSuccess={() => {
-            setCloningProject(null);
-            fetchProjects(0, pageSize);
-            fetchStats();
-          }}
-        />
-      )}
-
-      {/* ─── MODAL 4: Delete Confirmation Modal ─── */}
-      {deletingProject && (
-        <div
-          className="modal-overlay"
-          {...handleBackdropClick(() => setDeletingProject(null))}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(20, 20, 26, 0.32)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: 20,
-          }}
-        >
-          <div
-            className="modal-card"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: '#ffffff',
-              borderRadius: 12,
-              width: '100%',
-              maxWidth: 440,
-              padding: 24,
-              boxShadow: 'none',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 10,
-                  backgroundColor: '#DCDCE1',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#B42318',
-                }}
-              >
-                <AlertTriangle size={22} />
-              </div>
-              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#1B1B1F' }}>
-                Xác Nhận Xóa Dự Án
-              </h3>
+                <span style={{ fontSize: 13 }}>Dự án công khai</span>
+              </label>
             </div>
-
-            <p style={{ fontSize: 13, color: '#6B6F76', lineHeight: 1.5, marginBottom: 20 }}>
-              Bạn có chắc chắn muốn xóa dự án <strong style={{ color: '#1B1B1F' }}>"{deletingProject.name}"</strong> (Mã:{' '}
-              {deletingProject.key}) không? Toàn bộ cột mốc, nhãn và tác vụ bên trong dự án này sẽ bị xóa vĩnh viễn khỏi hệ thống.
-            </p>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button
-                type="button"
-                onClick={() => setDeletingProject(null)}
-                disabled={isSubmitting}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  border: '1px solid #DCDCE1',
-                  backgroundColor: '#ffffff',
-                  fontSize: 13,
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteConfirm}
-                disabled={isSubmitting}
-                style={{
-                  padding: '8px 18px',
-                  borderRadius: 8,
-                  border: 'none',
-                  backgroundColor: '#B42318',
-                  color: '#ffffff',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                {isSubmitting ? 'Đang xóa...' : 'Xác Nhận Xóa'}
-              </button>
-            </div>
-          </div>
-        </div>
+          </form>
+        </ModalShell>
       )}
+
+      {/* ─── Xóa dự án ─── */}
+      <ConfirmModal
+        isOpen={!!deletingProject}
+        title="Xóa dự án"
+        message={
+          deletingProject && (
+            <>
+              Xóa dự án <strong style={{ fontWeight: 600 }}>{deletingProject.name}</strong> ({deletingProject.key})? Toàn bộ cột mốc, nhãn và công việc bên trong sẽ bị xóa vĩnh viễn khỏi hệ thống.
+            </>
+          )
+        }
+        confirmText="Xóa"
+        loading={isSubmitting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setDeletingProject(null)}
+      />
     </div>
   );
 }
