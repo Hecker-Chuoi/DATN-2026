@@ -14,11 +14,13 @@ const SHOW_EDIT_PARAMS = false;
 const btn = (bg, color, border) => ({
   background: bg,
   color,
-  border: border || 'none',
+  border: border || `1px solid ${bg}`,
   borderRadius: 6,
-  padding: '5px 12px',
-  fontSize: 12,
-  fontWeight: 600,
+  height: 28,
+  padding: '0 12px',
+  fontSize: 13,
+  fontWeight: 500,
+  fontFamily: 'inherit',
   cursor: 'pointer',
 });
 
@@ -43,12 +45,12 @@ export default function AiApprovalCard({ interaction, disabled, onDecide }) {
   };
 
   return (
-    <div style={{ marginTop: 8, background: '#FFFFFF', border: '1px solid #DCDCE1', borderRadius: 10, padding: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, color: '#B45309' }}>
-        <ShieldCheck size={14} /> Cần bạn duyệt
+    <div style={{ marginTop: 8, background: '#FFFFFF', border: '1px solid #E6E6EA', borderRadius: 8, padding: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 500, fontSize: 13, color: '#1B1B1F' }}>
+        <ShieldCheck size={14} color="#6B6F76" aria-hidden="true" /> Cần bạn duyệt
       </div>
       <div style={{ fontSize: 13, marginTop: 4 }}>{interaction.summary}</div>
-      <div style={{ fontSize: 11, color: '#6B6F76' }}>Công cụ: {interaction.toolName}</div>
+      <div style={{ fontSize: 12, color: '#6B6F76' }}>Công cụ: {interaction.toolName}</div>
 
       {editing ? (
         <textarea
@@ -72,10 +74,10 @@ export default function AiApprovalCard({ interaction, disabled, onDecide }) {
 
       {pending ? (
         <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-          <button type="button" onClick={() => decide(true)} disabled={disabled} style={btn('#2563EB', '#fff')}>
+          <button type="button" onClick={() => decide(true)} disabled={disabled} style={btn('#2563EB', '#FFFFFF')}>
             Duyệt
           </button>
-          <button type="button" onClick={() => decide(false)} disabled={disabled} style={btn('#F0F0F3', '#1B1B1F')}>
+          <button type="button" onClick={() => decide(false)} disabled={disabled} style={btn('#FFFFFF', '#1B1B1F', '1px solid #DCDCE1')}>
             Bỏ qua
           </button>
           {SHOW_EDIT_PARAMS && (

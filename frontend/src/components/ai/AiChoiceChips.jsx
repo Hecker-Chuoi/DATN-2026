@@ -27,9 +27,9 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
   };
 
   return (
-    <div style={{ marginTop: 8, background: '#FFFFFF', border: '1px solid #DCDCE1', borderRadius: 10, padding: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13, color: '#2563EB' }}>
-        <HelpCircle size={14} /> {p.question || interaction.summary}
+    <div style={{ marginTop: 8, background: '#FFFFFF', border: '1px solid #E6E6EA', borderRadius: 8, padding: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 500, fontSize: 13, color: '#1B1B1F' }}>
+        <HelpCircle size={14} color="#6B6F76" aria-hidden="true" /> {p.question || interaction.summary}
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
@@ -43,12 +43,14 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
               disabled={!pending || disabled}
               onClick={() => pick(o.value)}
               style={{
-                borderRadius: 999,
-                padding: '4px 10px',
-                fontSize: 12,
+                borderRadius: 6,
+                height: 28,
+                padding: '0 10px',
+                fontSize: 13,
+                fontFamily: 'inherit',
                 cursor: pending ? 'pointer' : 'default',
                 border: active ? '1px solid #2563EB' : '1px solid #DCDCE1',
-                background: active ? '#F4F4F7' : '#FFFFFF',
+                background: active ? '#F4F5FB' : '#FFFFFF',
                 color: '#1B1B1F',
               }}
             >
@@ -65,7 +67,7 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           placeholder="Hoặc gõ câu trả lời…"
           disabled={disabled}
-          style={{ width: '100%', marginTop: 8, fontSize: 12, padding: '6px 8px', borderRadius: 6, border: '1px solid #DCDCE1' }}
+          style={{ width: '100%', boxSizing: 'border-box', marginTop: 8, fontSize: 13, height: 32, padding: '0 10px', borderRadius: 6, border: '1px solid #DCDCE1', fontFamily: 'inherit' }}
         />
       )}
       {pending && (multi || allowText) && (
@@ -73,7 +75,7 @@ export default function AiChoiceChips({ interaction, disabled, onSubmit }) {
           type="button"
           onClick={submit}
           disabled={disabled || (!selected.length && !text.trim())}
-          style={{ marginTop: 8, background: '#2563EB', color: '#fff', border: 'none', borderRadius: 6, padding: '5px 12px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+          style={{ marginTop: 8, background: '#2563EB', color: '#FFFFFF', border: '1px solid #2563EB', borderRadius: 6, height: 28, padding: '0 12px', fontSize: 13, fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer' }}
         >
           Gửi
         </button>

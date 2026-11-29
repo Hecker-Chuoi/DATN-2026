@@ -18,7 +18,7 @@ function renderInline(text, onOpenCode) {
       parts.push(<strong key={k++}>{tok.slice(2, -2)}</strong>);
     } else if (tok.startsWith('`')) {
       parts.push(
-        <code key={k++} style={{ background: '#E6E6EA', borderRadius: 4, padding: '0 4px', fontSize: 12 }}>
+        <code key={k++} style={{ background: '#F0F0F3', borderRadius: 4, padding: '0 4px', fontSize: 12 }}>
           {tok.slice(1, -1)}
         </code>
       );
@@ -28,7 +28,7 @@ function renderInline(text, onOpenCode) {
           key={k++}
           type="button"
           onClick={() => onOpenCode && onOpenCode(tok)}
-          style={{ background: 'none', border: 'none', padding: 0, color: '#2563EB', fontWeight: 600, cursor: 'pointer', fontSize: 'inherit' }}
+          style={{ background: 'none', border: 'none', padding: 0, color: '#2563EB', fontWeight: 500, cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' }}
         >
           {tok}
         </button>
@@ -89,10 +89,10 @@ function ToolChip({ tool }) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: 4,
-        fontSize: 11,
+        fontSize: 12,
         padding: '2px 8px',
-        borderRadius: 999,
-        background: '#fff',
+        borderRadius: 6,
+        background: '#FFFFFF',
         border: '1px solid #E6E6EA',
         color: '#3C3F45',
       }}
@@ -113,9 +113,9 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
       <div
         style={{
           maxWidth: '90%',
-          background: isUser ? '#2563EB' : '#F0F0F3',
+          background: isUser ? '#2563EB' : '#F4F4F7',
           color: isUser ? '#FFFFFF' : '#1B1B1F',
-          borderRadius: 12,
+          borderRadius: 8,
           padding: '8px 12px',
           fontSize: 13,
           lineHeight: 1.5,
@@ -143,7 +143,7 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
         )}
 
         {message.notices?.map((n, i) => (
-          <div key={i} style={{ fontStyle: 'italic', color: '#3C3F45', fontSize: 12, marginTop: 4 }}>
+          <div key={i} style={{ color: '#6B6F76', fontSize: 12, marginTop: 4 }}>
             {n}
           </div>
         ))}
