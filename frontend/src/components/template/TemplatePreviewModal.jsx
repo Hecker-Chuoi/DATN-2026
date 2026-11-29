@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react';
 import {
   X,
-  LayoutTemplate,
   AlertTriangle,
   XCircle,
   CheckCircle2,
   ChevronRight,
   ChevronDown,
   ArrowRight,
-  Users2,
   CalendarRange,
   Check,
   Pencil,
   Trash2,
   RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 import { templateApi } from '../../api.js';
 import { STATUS_TOKENS, PRIORITY_TOKENS } from '../../constants/jiraTokens.js';
 import { categoryToken, PROJECT_TYPE_LABELS, formatOffset, formatIntegrityMessage } from '../../constants/templateConstants.js';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ModalShell, { ModalHeader, ModalFooter } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
+import SegmentedTabs from '../common/SegmentedTabs.jsx';
+import { C } from '../ui/tokens.js';
 import { getTypeDisplayName, toDisplayHierarchyLevel } from '../../constants/workConstants.js';
 
 const TABS = [
@@ -51,7 +51,6 @@ export default function TemplatePreviewModal({
   onUse,
   initialCustomizations = null,
 }) {
-  const backdropProps = useModalBackdrop(onClose);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState('OVERVIEW');
@@ -182,211 +181,88 @@ export default function TemplatePreviewModal({
     });
   };
 
+  const blocked = !preview || errors.length > 0;
+
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(20, 20, 26, 0.32)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 10000,
-        padding: 16,
-      }}
-      {...backdropProps}
-    >
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 12,
-          boxShadow: 'none',
-          width: '100%',
-          maxWidth: 960,
-          height: '88vh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div style={{ padding: '18px 24px 0', borderBottom: '1px solid #E6E6EA' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-                backgroundColor: cat.bg,
-                color: cat.color,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <LayoutTemplate size={20} />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
-                  {preview?.name || (loading ? 'Đang tải mẫu...' : 'Dự án mẫu')}
-                </h2>
-                {preview && (
-                  <>
-                    <span style={badge(cat.color, cat.bg)}>{cat.label}</span>
-                    <span style={badge('#3C3F45', '#F0F0F3')}>
-                      {PROJECT_TYPE_LABELS[preview.projectType] || preview.projectType}
-                    </span>
-                    <span style={{ fontSize: 12, color: '#6B6F76', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Users2 size={13} /> {preview.usageCount} dự án đã dùng
-                    </span>
-                  </>
-                )}
-              </div>
-              <p style={{ fontSize: 12.5, color: '#6B6F76', margin: '4px 0 0' }}>
-                {preview?.description || 'Xem trước và tinh chỉnh cấu hình sẽ được sao chép vào dự án mới.'}
-              </p>
-            </div>
-            <button type="button" onClick={onClose} style={iconBtn} title="Đóng">
-              <X size={18} />
-            </button>
+    <ModalShell
+      labelledBy="tpl-preview-title"
+      header={
+        <>
+          <ModalHeader
+            id="tpl-preview-title"
+            title={preview?.name || (loading ? 'Đang tải mẫu…' : 'Dự án mẫu')}
+            sub={
+              preview
+                ? `${cat.label} · ${PROJECT_TYPE_LABELS[preview.projectType] || preview.projectType} · ${preview.usageCount} dự án đã dùng`
+                : 'Xem trước và tinh chỉnh cấu hình sẽ được sao chép vào dự án mới.'
+            }
+            onClose={onClose}
+          />
+          <div style={{ padding: '8px 16px', borderBottom: `1px solid ${C.divider}`, overflowX: 'auto' }}>
+            <SegmentedTabs items={TABS} value={tab} onChange={setTab} />
           </div>
-
-          <div style={{ display: 'flex', gap: 2, marginTop: 14, overflowX: 'auto' }}>
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                style={{
-                  padding: '9px 14px',
-                  border: 'none',
-                  borderBottom: `2px solid ${tab === t.id ? '#2563EB' : 'transparent'}`,
-                  background: 'none',
-                  color: tab === t.id ? '#2563EB' : '#3C3F45',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  fontFamily: 'inherit',
-                }}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: 24, backgroundColor: '#F4F4F7' }}>
-          {loading || !preview ? (
-            <div style={{ color: '#6B6F76', fontSize: 13 }}>Đang tải bản thiết kế của mẫu...</div>
-          ) : (
-            <>
-              {/* Banner hiển thị số lượng thay đổi tùy chỉnh */}
-              {countChanges > 0 && (
-                <div
-                  style={{
-                    marginBottom: 16,
-                    padding: '10px 14px',
-                    borderRadius: 8,
-                    backgroundColor: '#F4F4F7',
-                    border: '1px solid #DCDCE1',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    fontSize: 12.5,
-                    color: '#2563EB',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Sparkles size={16} color="#2563EB" />
-                    <span>
-                      Đã tùy chỉnh: <strong>{countChanges} thay đổi</strong> (Đổi tên / Bỏ bớt). Các lựa chọn này sẽ được áp dụng tự động khi bạn tạo dự án.
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleResetCustomizations}
-                    style={{
-                      border: '1px solid #DCDCE1',
-                      backgroundColor: '#FFFFFF',
-                      color: '#2563EB',
-                      borderRadius: 6,
-                      padding: '4px 8px',
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 4,
-                    }}
-                  >
-                    <RotateCcw size={12} /> Đặt lại mặc định
-                  </button>
-                </div>
-              )}
-
-              <IntegrityBanner errors={errors} warnings={warnings} />
-              {tab === 'OVERVIEW' && <OverviewTab p={preview} />}
-              {tab === 'WORKFLOW' && (
-                <WorkflowTab
-                  p={preview}
-                  customizations={customizations}
-                  onRenameStatus={handleRenameStatus}
-                  onRenameType={handleRenameType}
-                />
-              )}
-              {tab === 'PLAN' && (
-                <PlanTab
-                  p={preview}
-                  customizations={customizations}
-                  onRenameSprint={handleRenameSprint}
-                  onToggleSprint={handleToggleSprint}
-                  onRenameItem={handleRenameItem}
-                  onToggleItem={handleToggleItem}
-                />
-              )}
-              {tab === 'ROLES' && <RolesTab p={preview} />}
-            </>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div
-          style={{
-            padding: '14px 24px',
-            borderTop: '1px solid #E6E6EA',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-          }}
-        >
-          <span style={{ fontSize: 12, color: '#6B6F76', flex: 1 }}>
-            Thành viên, bình luận, tệp đính kèm và lịch sử của mẫu không được sao chép. Các chu kỳ được đặt lại thành
-            “Dự kiến”, công việc về trạng thái khởi tạo.
-          </span>
-          <button type="button" onClick={onClose} style={secondaryBtn}>
-            Đóng
-          </button>
-          <button
-            type="button"
-            disabled={!preview || errors.length > 0}
+        </>
+      }
+      size="xl"
+      top="6vh"
+      fill
+      padded={false}
+      onClose={onClose}
+      zIndex={10000}
+      footer={
+        <ModalFooter start="Thành viên, bình luận, tệp đính kèm và lịch sử của mẫu không được sao chép. Chu kỳ đặt lại thành Dự kiến, công việc về trạng thái khởi tạo.">
+          <SecondaryButton onClick={onClose}>Đóng</SecondaryButton>
+          <PrimaryButton
+            disabled={blocked}
             onClick={() => onUse(preview, customizations)}
-            style={{
-              ...primaryBtn,
-              backgroundColor: !preview || errors.length > 0 ? '#DCDCE1' : '#2563EB',
-              cursor: !preview || errors.length > 0 ? 'not-allowed' : 'pointer',
-            }}
             title={errors.length > 0 ? 'Mẫu đang có lỗi toàn vẹn, không thể sử dụng' : undefined}
           >
-            <Check size={15} /> Dùng mẫu này {countChanges > 0 ? `(${countChanges} tùy chỉnh)` : ''}
-          </button>
-        </div>
+            Dùng mẫu này{countChanges > 0 ? ` (${countChanges} tùy chỉnh)` : ''}
+          </PrimaryButton>
+        </ModalFooter>
+      }
+    >
+      <div style={{ padding: 16, background: '#FAFAFB', minHeight: 0 }}>
+        {loading || !preview ? (
+          <div style={{ color: C.muted, fontSize: 12 }}>Đang tải bản thiết kế của mẫu…</div>
+        ) : (
+          <>
+            {countChanges > 0 && (
+              <div style={{ marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: '#FFFFFF', border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, fontSize: 12, color: C.textSoft }}>
+                <span>
+                  Đã tùy chỉnh <strong style={{ fontWeight: 600 }}>{countChanges}</strong> thay đổi (đổi tên / bỏ bớt). Áp dụng khi bạn tạo dự án.
+                </span>
+                <SecondaryButton onClick={handleResetCustomizations}>
+                  <RotateCcw size={12} aria-hidden="true" /> Đặt lại
+                </SecondaryButton>
+              </div>
+            )}
+
+            <IntegrityBanner errors={errors} warnings={warnings} />
+            {tab === 'OVERVIEW' && <OverviewTab p={preview} />}
+            {tab === 'WORKFLOW' && (
+              <WorkflowTab
+                p={preview}
+                customizations={customizations}
+                onRenameStatus={handleRenameStatus}
+                onRenameType={handleRenameType}
+              />
+            )}
+            {tab === 'PLAN' && (
+              <PlanTab
+                p={preview}
+                customizations={customizations}
+                onRenameSprint={handleRenameSprint}
+                onToggleSprint={handleToggleSprint}
+                onRenameItem={handleRenameItem}
+                onToggleItem={handleToggleItem}
+              />
+            )}
+            {tab === 'ROLES' && <RolesTab p={preview} />}
+          </>
+        )}
       </div>
-    </div>
+    </ModalShell>
   );
 }
 
@@ -440,6 +316,7 @@ function EditableText({
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           autoFocus
+          data-esc-own
           placeholder={placeholder}
           style={{
             fontSize: 12,
@@ -1212,30 +1089,7 @@ const iconBtn = {
   justifyContent: 'center',
 };
 
-const secondaryBtn = {
-  padding: '8px 16px',
-  borderRadius: 8,
-  border: '1px solid #DCDCE1',
-  backgroundColor: '#FFFFFF',
-  color: '#3C3F45',
-  fontSize: 13,
-  fontWeight: 600,
-  cursor: 'pointer',
-  fontFamily: 'inherit',
-};
 
-const primaryBtn = {
-  padding: '8px 18px',
-  borderRadius: 8,
-  border: 'none',
-  color: '#FFFFFF',
-  fontSize: 13,
-  fontWeight: 600,
-  display: 'flex',
-  alignItems: 'center',
-  gap: 6,
-  fontFamily: 'inherit',
-};
 
 function badge(color, bg) {
   return {

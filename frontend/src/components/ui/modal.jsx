@@ -30,8 +30,10 @@ const MODAL_WIDTH = { sm: 420, md: 480, lg: 640, xl: 960, xxl: 1160 };
  * không đổ bóng, cách mép trên 12vh. Có role="dialog", Esc đóng, khoá cuộn nền, giữ Tab trong modal
  * và trả focus về phần tử đã mở.
  *
+ * header     : thay header mặc định bằng nút tự dựng (vd. header + tab), nằm ngoài vùng cuộn.
  * title      : tiêu đề header 14px/600 kèm nút đóng. Bỏ trống nếu nội dung tự vẽ header (dùng `ModalHeader`).
  * size       : 'sm' | 'md' (mặc định) | 'lg' | 'xl' | 'xxl', hoặc số px.
+ * fill       : modal cao hết cỡ cho phép (dùng với nội dung nhiều tab).
  * closeOnBackdrop : bấm ra ngoài để đóng (mặc định true).
  * busy       : đang xử lý, chặn Esc / bấm ra ngoài.
  * padded     : thân có padding 16px (mặc định true).
@@ -39,6 +41,7 @@ const MODAL_WIDTH = { sm: 420, md: 480, lg: 640, xl: 960, xxl: 1160 };
  */
 export default function ModalShell({
   title,
+  header,
   onClose,
   size = 'md',
   width,
@@ -48,6 +51,7 @@ export default function ModalShell({
   closeOnBackdrop = true,
   padded = true,
   top = '12vh',
+  fill = false,
   zIndex = 1000,
   labelledBy,
 }) {
@@ -76,6 +80,8 @@ export default function ModalShell({
     const onKey = (e) => {
       if (stack[stack.length - 1] !== token) return;
       if (e.key === 'Escape') {
+        // Ô nhập tự xử lý Esc (vd. sửa tên tại chỗ) thì không đóng modal.
+        if (e.target?.closest?.('[data-esc-own]')) return;
         if (busyRef.current) return;
         e.stopPropagation();
         closeRef.current?.();
@@ -145,7 +151,8 @@ export default function ModalShell({
         style={{
           width: '100%',
           maxWidth,
-          maxHeight: 'calc(100vh - 12vh - 16px)',
+          maxHeight: `calc(100vh - ${top} - 16px)`,
+          height: fill ? `calc(100vh - ${top} - 16px)` : undefined,
           background: '#FFFFFF',
           border: `1px solid ${C.border}`,
           borderRadius: 10,
@@ -167,7 +174,8 @@ export default function ModalShell({
           .ms-in:disabled{background:#F4F4F7;color:${C.muted}}
           .ms-in[aria-invalid="true"]{border-color:${C.danger}}
         `}</style>
-        {title && <ModalHeader id={titleId} title={title} onClose={onClose} disabled={busy} />}
+        {header}
+        {!header && title && <ModalHeader id={titleId} title={title} onClose={onClose} disabled={busy} />}
         <div style={{ padding: padded ? 16 : 0, overflowY: 'auto', flex: 1, minHeight: 0 }}>{children}</div>
         {footer}
       </div>
