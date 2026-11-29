@@ -18,15 +18,15 @@ import { AXIS, GRID, TOOLTIP_BOX, LEGEND_STYLE } from '../../constants/chartThem
 
 const COLORS = [
   '#2563EB', // Blue
-  '#10B981', // Green
-  '#F59E0B', // Amber
+  '#2E9E5B', // Green
+  '#B45309', // Amber
   '#8B5CF6', // Purple
   '#EC4899', // Pink
   '#06B6D4', // Cyan
   '#F97316', // Orange
   '#6366F1', // Indigo
   '#14B8A6', // Teal
-  '#64748B', // Slate
+  '#6B6F76', // Slate
 ];
 
 function CustomPieTooltip({ active, payload }) {
@@ -35,7 +35,7 @@ function CustomPieTooltip({ active, payload }) {
     const data = item.payload;
     return (
       <div style={TOOLTIP_BOX}>
-        <div style={{ fontWeight: 700, color: SURFACE.text, marginBottom: 4 }}>{data.name}</div>
+        <div style={{ fontWeight: 600, color: SURFACE.text, marginBottom: 4 }}>{data.name}</div>
         <div style={{ color: '#2563EB', fontWeight: 600 }}>Điểm: {data.value}</div>
         <div style={{ color: SURFACE.textMuted, fontSize: 11 }}>Tỉ trọng: {data.percentage}%</div>
       </div>
@@ -48,7 +48,7 @@ function CustomBarTooltip({ active, payload, label }) {
   if (active && payload && payload.length) {
     return (
       <div style={TOOLTIP_BOX}>
-        <div style={{ fontWeight: 700, color: SURFACE.text, marginBottom: 6 }}>{label}</div>
+        <div style={{ fontWeight: 600, color: SURFACE.text, marginBottom: 6 }}>{label}</div>
         {payload.map((entry, idx) => (
           <div
             key={`bar-tooltip-${idx}`}
@@ -99,7 +99,7 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
         name: 'Thành viên khác trong dự án',
         value: otherPoints,
         percentage: otherPct,
-        fill: '#CBD5E1',
+        fill: '#DCDCE1',
       });
     }
   } else {
@@ -164,7 +164,7 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
           }}
         >
           <div style={{ marginBottom: 16 }}>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>
               {!isLeader ? 'Tỉ trọng Đóng góp của Bạn' : 'Tỉ trọng Đóng góp Điểm'}
             </h3>
             <p style={{ margin: '4px 0 0 0', fontSize: 12, color: SURFACE.textMuted }}>
@@ -209,7 +209,7 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
                   pointerEvents: 'none',
                 }}
               >
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#0F172A' }}>{totalPoints}</div>
+                <div style={{ fontSize: 20, fontWeight: 600, color: '#1B1B1F' }}>{totalPoints}</div>
                 <div style={{ fontSize: 11, color: SURFACE.textMuted }}>Tổng điểm</div>
               </div>
             </div>
@@ -242,7 +242,7 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
           }}
         >
           <div style={{ marginBottom: 16 }}>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0F172A' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>
               {!isLeader ? 'Năng suất & Chất lượng của Bạn' : 'Năng suất & Chất lượng Bàn giao'}
             </h3>
             <p style={{ margin: '4px 0 0 0', fontSize: 12, color: SURFACE.textMuted }}>
@@ -261,8 +261,8 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
                 <Tooltip content={<CustomBarTooltip />} />
                 <Legend wrapperStyle={LEGEND_STYLE} />
                 <Bar dataKey="points" name="Điểm xong" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="completedTasks" name="Việc xong" fill="#10B981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="reopenedCount" name="Bị mở lại" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="completedTasks" name="Việc xong" fill="#2E9E5B" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="reopenedCount" name="Bị mở lại" fill="#B42318" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -279,7 +279,7 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
         }}
       >
         <div style={{ marginBottom: 16 }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0F172A' }}>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>
             {!isLeader ? 'Tỉ lệ Đúng hạn & Tinh thần Đồng đội của Bạn' : 'Tỉ lệ Đúng hạn & Tinh thần Đồng đội'}
           </h3>
           <p style={{ margin: '4px 0 0 0', fontSize: 12, color: SURFACE.textMuted }}>
@@ -297,8 +297,8 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
               <YAxis {...AXIS} domain={[0, 100]} unit="%" />
               <Tooltip content={<CustomBarTooltip />} />
               <Legend wrapperStyle={LEGEND_STYLE} />
-              <ReferenceLine y={80} stroke="#F59E0B" strokeDasharray="3 3" label={{ value: 'Mục tiêu 80%', fill: '#B45309', fontSize: 11 }} />
-              <Bar dataKey="onTimeRate" name="Đúng hạn (%)" fill="#059669" radius={[4, 4, 0, 0]} />
+              <ReferenceLine y={80} stroke="#B45309" strokeDasharray="3 3" label={{ value: 'Mục tiêu 80%', fill: '#B45309', fontSize: 11 }} />
+              <Bar dataKey="onTimeRate" name="Đúng hạn (%)" fill="#2E9E5B" radius={[4, 4, 0, 0]} />
               <Bar dataKey="discussionCount" name="Thảo luận (comments)" fill="#6366F1" radius={[4, 4, 0, 0]} />
               <Bar dataKey="bugsReported" name="Báo lỗi (bugs)" fill="#F97316" radius={[4, 4, 0, 0]} />
             </BarChart>

@@ -723,7 +723,7 @@ async function streamSse(url, body, handlers, signal) {
 
 export const aiApi = {
   createConversation: (data) => apiClient.post(`${AI_BASE}/conversations`, data || {}),
-  listConversations: (projectId) => apiClient.get(`${AI_BASE}/conversations`, { params: projectId ? { projectId } : {} }),
+  listConversations: (projectId) => apiClient.get(`${AI_BASE}/conversations`, { params: projectId ? { projectId } : {}, skipErrorToast: true }),
   getMessages: (id) => apiClient.get(`${AI_BASE}/conversations/${id}/messages`),
   updateConversation: (id, data) => apiClient.patch(`${AI_BASE}/conversations/${id}`, data),
   /** body: { text, context: { workspaceId, projectId, workItemId, timezone } } */

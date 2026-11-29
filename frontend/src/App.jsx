@@ -173,13 +173,13 @@ function App() {
         toastOptions={{
           duration: 3500,
           style: {
-            background: '#0F172A',
+            background: '#1B1B1F',
             color: '#FFFFFF',
             fontSize: '13px',
             fontWeight: 500,
             borderRadius: '8px',
             padding: '10px 16px',
-            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)',
+            boxShadow: 'none',
           },
           success: {
             iconTheme: {
@@ -189,13 +189,13 @@ function App() {
           },
           error: {
             iconTheme: {
-              primary: '#EF4444',
+              primary: '#B42318',
               secondary: '#FFFFFF',
             },
             style: {
-              background: '#FEF2F2',
+              background: '#FDF6F5',
               color: '#991B1B',
-              border: '1px solid #FEE2E2',
+              border: '1px solid #F3D6D3',
             },
           },
         }}
@@ -285,20 +285,20 @@ function App() {
                     height: 48,
                     minHeight: 48,
                     padding: '0 24px',
-                    borderBottom: '1px solid #E2E8F0',
+                    borderBottom: '1px solid #E6E6EA',
                     display: 'flex',
                     alignItems: 'center',
                     backgroundColor: '#FFFFFF',
                     fontSize: 14,
                     fontWeight: 600,
-                    color: '#0F172A',
+                    color: '#1B1B1F',
                   }}
                 >
                   <span>Công việc của tôi</span>
                 </div>
                 <div style={{ padding: 40, textAlign: 'center' }}>
-                  <h3 style={{ color: '#0F172A', marginBottom: 6, fontSize: 16 }}>Công việc của tôi</h3>
-                  <p style={{ color: '#64748B', fontSize: 13 }}>Danh sách tác vụ được giao cho bạn.</p>
+                  <h3 style={{ color: '#1B1B1F', marginBottom: 6, fontSize: 16 }}>Công việc của tôi</h3>
+                  <p style={{ color: '#6B6F76', fontSize: 13 }}>Danh sách tác vụ được giao cho bạn.</p>
                 </div>
               </div>
             }

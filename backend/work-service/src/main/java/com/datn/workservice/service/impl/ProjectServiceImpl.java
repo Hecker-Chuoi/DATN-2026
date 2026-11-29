@@ -86,7 +86,9 @@ public class ProjectServiceImpl implements ProjectService {
                 .leadUserId(leadUserId)
                 .defaultAssigneeType(request.getDefaultAssigneeType() != null ? request.getDefaultAssigneeType() : DefaultAssigneeType.PROJECT_LEADER)
                 .projectType(request.getProjectType() != null ? request.getProjectType() : ProjectType.SOFTWARE_SCRUM)
-                .isTemplate(false)
+                // Chỉ Global ADMIN mới được tạo thẳng dự án mẫu (Quản trị hệ thống → Tạo mẫu mới).
+                .isTemplate(Boolean.TRUE.equals(request.getIsTemplate()) && projectAccessService.isGlobalAdmin())
+                .templateCategory(Boolean.TRUE.equals(request.getIsTemplate()) && projectAccessService.isGlobalAdmin() ? request.getTemplateCategory() : null)
                 .startDate(request.getStartDate())
                 .endDate(request.getEndDate())
                 .createdBy(currentUserId)
@@ -190,6 +192,16 @@ public class ProjectServiceImpl implements ProjectService {
         }
         if (request.getEndDate() != null) {
             project.setEndDate(request.getEndDate());
+        }
+
+        // Đổi dự án thường <-> dự án mẫu chỉ dành cho Global ADMIN.
+        if (projectAccessService.isGlobalAdmin()) {
+            if (request.getIsTemplate() != null) {
+                project.setIsTemplate(request.getIsTemplate());
+            }
+            if (request.getTemplateCategory() != null) {
+                project.setTemplateCategory(request.getTemplateCategory());
+            }
         }
 
         if (request.getLeadUserId() != null && !request.getLeadUserId().equals(project.getLeadUserId())) {

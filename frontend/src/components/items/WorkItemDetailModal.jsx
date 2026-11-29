@@ -17,7 +17,6 @@ import {
   ArrowUp,
   ArrowDown,
   Equal,
-  Send,
   MessageSquare,
   History,
   FileText,
@@ -27,7 +26,6 @@ import {
   Download,
   Trash2,
   Edit2,
-  CornerDownRight,
   Link2,
   ExternalLink,
   Image as ImageIcon,
@@ -51,16 +49,20 @@ import CompletionPendingPanel from './CompletionPendingPanel.jsx';
 import DevelopmentPanel from '../github/DevelopmentPanel.jsx';
 import { getPriorityConfig, PRIORITY_CONFIG } from '../../utils/priorityConfig.js';
 import { getStatusDisplayName, getTypeDisplayName } from '../../constants/workConstants.js';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import MentionTextarea from '../common/MentionTextarea.jsx';
+import ConfirmModal from '../modals/ConfirmModal.jsx';
+import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
+import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import { renderMentions } from '../../utils/mentions.jsx';
 
 const TYPE_ICONS = {
   EPIC: { icon: Bookmark, color: '#6554C0', label: 'Hạng mục lớn' },
   STORY: { icon: Bookmark, color: '#36B37E', label: 'Yêu cầu' },
-  TASK: { icon: CheckSquare, color: '#0052CC', label: 'Công việc' },
-  BUG: { icon: CircleDot, color: '#E5493A', label: 'Sự cố' },
-  SUBTASK: { icon: GitCommitHorizontal, color: '#4C9AFF', label: 'Công việc con' },
+  TASK: { icon: CheckSquare, color: '#2563EB', label: 'Công việc' },
+  BUG: { icon: CircleDot, color: '#B42318', label: 'Sự cố' },
+  SUBTASK: { icon: GitCommitHorizontal, color: '#2563EB', label: 'Công việc con' },
 };
 
 // Loại liên kết + mô tả ngắn (khớp hành vi backend WorkItemLinkServiceImpl / WorkflowEngineServiceImpl)
@@ -89,7 +91,13 @@ const LINK_TYPE_OPTIONS = [
 ];
 
 export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onClose, onItemUpdated, members = [], sprints = [], canManageSprint = true, focusCommentId = null }) {
-  const { handleBackdropClick } = useModalBackdrop();
+  // Hộp xác nhận thay cho window.confirm: askConfirm trả về Promise<boolean>.
+  const [confirmReq, setConfirmReq] = useState(null);
+  const askConfirm = (opts) => new Promise((resolve) => setConfirmReq({ ...opts, resolve }));
+  const closeConfirm = (value) => {
+    confirmReq?.resolve(value);
+    setConfirmReq(null);
+  };
   const [currentId, setCurrentId] = useState(initialItemId);
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -172,8 +180,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     const prev = { boxShadow: el.style.boxShadow, backgroundColor: el.style.backgroundColor, transition: el.style.transition };
     el.style.transition = 'box-shadow 0.4s ease, background-color 0.4s ease';
-    el.style.boxShadow = '0 0 0 2px #F59E0B';
-    el.style.backgroundColor = '#FFFBEB';
+    el.style.boxShadow = '0 0 0 2px #B45309';
+    el.style.backgroundColor = '#F4F4F7';
     setTimeout(() => {
       el.style.boxShadow = prev.boxShadow;
       el.style.backgroundColor = prev.backgroundColor;
@@ -549,7 +557,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   };
 
   const handleDeleteComment = async (commentId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa bình luận này?')) return;
+    if (!(await askConfirm({ title: 'Xóa bình luận', message: 'Bạn có chắc chắn muốn xóa bình luận này?', confirmText: 'Xóa' }))) return;
     try {
       await workItemApi.deleteComment(currentId, commentId);
       toast.success('Đã xóa bình luận');
@@ -583,7 +591,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   };
 
   const handleDeleteAttachment = async (attachmentId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa tệp đính kèm này?')) return;
+    if (!(await askConfirm({ title: 'Xóa tệp đính kèm', message: 'Bạn có chắc chắn muốn xóa tệp đính kèm này?', confirmText: 'Xóa' }))) return;
     try {
       await workItemApi.deleteAttachment(currentId, attachmentId);
       toast.success('Đã xóa tệp đính kèm');
@@ -679,7 +687,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   };
 
   const handleDeleteLink = async (linkId) => {
-    if (!window.confirm('Bạn có chắc muốn gỡ bỏ liên kết này?')) return;
+    if (!(await askConfirm({ title: 'Gỡ liên kết', message: 'Bạn có chắc muốn gỡ bỏ liên kết này?', confirmText: 'Gỡ bỏ' }))) return;
     try {
       await workItemApi.deleteLink(currentId, linkId);
       toast.success('Đã xóa liên kết');
@@ -714,7 +722,6 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const isOverdue = item?.dueDate && item.dueDate < todayStr && item?.statusCategory !== 'DONE';
   const typeCode = item?.typeCode?.toUpperCase() || 'TASK';
   const typeInfo = TYPE_ICONS[typeCode] || TYPE_ICONS.TASK;
-  const TypeIcon = typeInfo.icon;
 
   const subtaskTotal = item?.subtasks?.length || 0;
   const subtaskDone = item?.subtasks?.filter((s) => s.statusCategory === 'DONE').length || 0;
@@ -729,64 +736,46 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   }, {});
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.55)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 50,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 24,
-      }}
-      {...handleBackdropClick(onClose)}
+    <ModalShell
+      labelledBy="wid-title"
+      size="xxl"
+      top="4vh"
+      fill
+      padded={false}
+      onClose={onClose}
+      zIndex={50}
+      bodyStyle={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
     >
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 12,
-          width: '100%',
-          maxWidth: 1160,
-          height: '92vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-          overflow: 'hidden',
-          position: 'relative',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, position: 'relative' }}>
         {/* ─── Top Header Bar ─── */}
         <div
           style={{
-            height: 54,
-            minHeight: 54,
-            padding: '0 24px',
-            borderBottom: '1px solid #E2E8F0',
+            height: 48,
+            minHeight: 48,
+            padding: '0 16px',
+            borderBottom: '1px solid #ECECEF',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#FAFAFA',
+            backgroundColor: '#FFFFFF',
           }}
         >
           {/* Breadcrumbs & Issue Type Badge */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#64748B', flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 600, color: '#0F172A' }}>{item?.projectKey || 'PROJECT'}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: '#6B6F76', flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 600, color: '#1B1B1F' }}>{item?.projectKey || 'PROJECT'}</span>
             <span>/</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontWeight: 700, color: '#2563EB', fontSize: 14 }}>{item?.code || '...'}</span>
+              <span id="wid-title" style={{ fontWeight: 600, color: '#2563EB', fontSize: 14 }}>{item?.code || '...'}</span>
             </div>
 
             {item?.githubLinks && item.githubLinks.filter(l => l.linkType === 'ISSUE' || l.linkType === 'PULL_REQUEST').map(gh => {
               const isPr = gh.linkType === 'PULL_REQUEST';
               // OPEN: xanh lá · MERGED: tím · CLOSED: xám
               const tone = gh.status === 'MERGED'
-                ? { bg: '#F5F3FF', border: '#DDD6FE', fg: '#7C3AED', chip: '#EDE9FE' }
+                ? { bg: '#F4F4F7', border: '#DCDCE1', fg: '#7C3AED', chip: '#F4F4F7' }
                 : gh.status === 'CLOSED'
-                  ? { bg: '#F1F5F9', border: '#CBD5E1', fg: '#64748B', chip: '#E2E8F0' }
-                  : { bg: '#ECFDF5', border: '#A7F3D0', fg: '#059669', chip: '#D1FAE5' };
+                  ? { bg: '#F0F0F3', border: '#DCDCE1', fg: '#6B6F76', chip: '#E6E6EA' }
+                  : { bg: '#F4F4F7', border: '#DCDCE1', fg: '#059669', chip: '#F4F4F7' };
               return (
               <a
                 key={gh.id || `${gh.linkType}-${gh.githubNumber}`}
@@ -821,39 +810,12 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             {(() => {
               const displayColor = item?.typeColor || typeInfo.color || '#2563EB';
               const lvl = item?.hierarchyLevel;
-              const lvlLabel = lvl === 1 ? 'Cấp 3 • Hạng mục lớn' : lvl === 0 ? 'Cấp 2 • Tiêu chuẩn' : lvl === -1 ? 'Cấp 1 • Công việc con' : null;
+              const lvlLabel = lvl === 1 ? 'Cấp 3' : lvl === 0 ? 'Cấp 2' : lvl === -1 ? 'Cấp 1' : null;
               return (
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '3px 8px',
-                    borderRadius: 6,
-                    backgroundColor: `${displayColor}15`,
-                    border: `1px solid ${displayColor}40`,
-                    color: displayColor,
-                    fontSize: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  <TypeIcon size={14} color={displayColor} />
-                  <span>{getTypeDisplayName(item?.typeName || typeInfo.label)}</span>
-                  {lvlLabel && (
-                    <span
-                      style={{
-                        fontSize: 10,
-                        fontWeight: 600,
-                        backgroundColor: `${displayColor}25`,
-                        padding: '1px 5px',
-                        borderRadius: 4,
-                        letterSpacing: '0.02em',
-                      }}
-                    >
-                      {lvlLabel}
-                    </span>
-                  )}
-                </div>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#6B6F76' }}>
+                  <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: displayColor, flexShrink: 0 }} />
+                  <span>{getTypeDisplayName(item?.typeName || typeInfo.label)}{lvlLabel ? ` · ${lvlLabel}` : ''}</span>
+                </span>
               );
             })()}
 
@@ -865,8 +827,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   gap: 4,
                   fontSize: 11,
                   color: '#6554C0',
-                  backgroundColor: '#F3F0FF',
-                  border: '1px solid #E9D5FF',
+                  backgroundColor: '#F4F4F7',
+                  border: '1px solid #DCDCE1',
                   padding: '2px 8px',
                   borderRadius: 4,
                   fontWeight: 600,
@@ -878,9 +840,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 title={`Mở công việc cha: ${item.parentSummary || item.parentCode}`}
               >
                 <span>Cha:</span>
-                <span style={{ fontWeight: 700 }}>{item.parentCode}</span>
+                <span style={{ fontWeight: 600 }}>{item.parentCode}</span>
                 {item.parentSummary && (
-                  <span style={{ color: '#64748B', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ color: '#6B6F76', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     - {item.parentSummary}
                   </span>
                 )}
@@ -894,12 +856,12 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             <button
               onClick={() => setShowLinkModal(true)}
               style={{
-                border: '1px solid #CBD5E1',
+                border: '1px solid #DCDCE1',
                 backgroundColor: '#FFFFFF',
                 padding: '5px 10px',
                 borderRadius: 6,
                 cursor: 'pointer',
-                color: '#334155',
+                color: '#3C3F45',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 5,
@@ -923,7 +885,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 padding: '6px 10px',
                 borderRadius: 6,
                 cursor: 'pointer',
-                color: '#64748B',
+                color: '#6B6F76',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
@@ -941,7 +903,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 padding: 6,
                 borderRadius: 6,
                 cursor: 'pointer',
-                color: '#64748B',
+                color: '#6B6F76',
               }}
             >
               <X size={18} />
@@ -951,7 +913,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
         {/* ─── Modal Body (2 Columns Layout) ─── */}
         {loading ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748B' }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B6F76' }}>
             Đang tải dữ liệu chi tiết công việc...
           </div>
         ) : (
@@ -962,7 +924,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 flex: '0 0 64%',
                 padding: '24px 28px',
                 overflowY: 'auto',
-                borderRight: '1px solid #E2E8F0',
+                borderRight: '1px solid #E6E6EA',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 20,
@@ -973,21 +935,21 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <div
                   style={{
                     padding: '12px 16px',
-                    backgroundColor: '#FEF2F2',
-                    border: '1px solid #FCA5A5',
+                    backgroundColor: '#FDF6F5',
+                    border: '1px solid #DCDCE1',
                     borderRadius: 8,
-                    color: '#991B1B',
+                    color: '#B42318',
                     fontSize: 13,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 6,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
-                    <Lock size={16} color="#DC2626" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
+                    <Lock size={16} color="#B42318" />
                     <span>CÔNG VIỆC ĐANG BỊ CẢN TRỞ</span>
                   </div>
-                  <div style={{ fontSize: 12, color: '#B91C1C', lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 12, color: '#B42318', lineHeight: 1.5 }}>
                     Công việc này không thể chuyển sang <strong>Đang thực hiện</strong> hoặc <strong>Hoàn thành</strong> vì đang bị cản trở bởi các công việc chưa xong:
                   </div>
                   {item?.blockingWorkItems && item.blockingWorkItems.length > 0 && (
@@ -1000,8 +962,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             padding: '3px 8px',
                             borderRadius: 6,
                             backgroundColor: '#FFFFFF',
-                            border: '1px solid #FECACA',
-                            color: '#B91C1C',
+                            border: '1px solid #DCDCE1',
+                            color: '#B42318',
                             fontWeight: 600,
                             fontSize: 12,
                             cursor: 'pointer',
@@ -1024,19 +986,19 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <div
                   style={{
                     padding: '12px 16px',
-                    backgroundColor: '#FFFBEB',
-                    border: '1px solid #FCD34D',
+                    backgroundColor: '#F4F4F7',
+                    border: '1px solid #DCDCE1',
                     borderRadius: 8,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 12,
-                    color: '#92400E',
+                    color: '#B45309',
                     fontSize: 13,
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <AlertTriangle size={18} color="#D97706" style={{ flexShrink: 0 }} />
+                    <AlertTriangle size={18} color="#B45309" style={{ flexShrink: 0 }} />
                     <div>
                       <strong>Cảnh báo lệch hạn: </strong>
                       <span>{item.timelineConflictMessage || 'Hạn chót của công việc con vượt quá hạn chót của công việc cha'}</span>
@@ -1058,14 +1020,14 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       style={{
                         padding: '5px 12px',
                         borderRadius: 6,
-                        border: '1px solid #F59E0B',
+                        border: '1px solid #B45309',
                         backgroundColor: '#FFFFFF',
                         color: '#B45309',
                         fontSize: 12,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         cursor: 'pointer',
                         whiteSpace: 'nowrap',
-                        boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                        boxShadow: 'none',
                       }}
                     >
                       Đồng bộ hạn theo công việc cha ({item.parent.dueDate})
@@ -1078,13 +1040,13 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <div
                   style={{
                     padding: '10px 16px',
-                    backgroundColor: '#EFF6FF',
-                    border: '1px solid #BFDBFE',
+                    backgroundColor: '#F4F4F7',
+                    border: '1px solid #DCDCE1',
                     borderRadius: 8,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
-                    color: '#1E40AF',
+                    color: '#2563EB',
                     fontSize: 13,
                   }}
                 >
@@ -1106,8 +1068,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     style={{
                       width: '100%',
                       fontSize: 20,
-                      fontWeight: 700,
-                      color: '#0F172A',
+                      fontWeight: 600,
+                      color: '#1B1B1F',
                       padding: '4px 8px',
                       borderRadius: 6,
                       border: '2px solid #2563EB',
@@ -1120,8 +1082,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     title={canEdit ? 'Nhấn để sửa tiêu đề' : undefined}
                     style={{
                       fontSize: 20,
-                      fontWeight: 700,
-                      color: '#0F172A',
+                      fontWeight: 600,
+                      color: '#1B1B1F',
                       cursor: 'pointer',
                       padding: '4px 0',
                       lineHeight: 1.3,
@@ -1136,7 +1098,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               {/* Description */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Mô tả chi tiết</span>
+                  <span style={{ fontSize: 13, fontWeight: 500, color: '#3C3F45' }}>Mô tả chi tiết</span>
                   {!isEditingDescription && canEdit && (
                     <button
                       onClick={() => canEdit && setIsEditingDescription(true)}
@@ -1166,7 +1128,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         fontSize: 13,
                         padding: 12,
                         borderRadius: 6,
-                        border: '1px solid #CBD5E1',
+                        border: '1px solid #DCDCE1',
                         outline: 'none',
                         fontFamily: 'inherit',
                         resize: 'vertical',
@@ -1194,8 +1156,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           setIsEditingDescription(false);
                         }}
                         style={{
-                          backgroundColor: '#F1F5F9',
-                          color: '#475569',
+                          backgroundColor: '#F0F0F3',
+                          color: '#3C3F45',
                           border: 'none',
                           padding: '6px 14px',
                           borderRadius: 6,
@@ -1213,15 +1175,15 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     onClick={() => canEdit && setIsEditingDescription(true)}
                     style={{
                       padding: 12,
-                      backgroundColor: '#F8FAFC',
+                      backgroundColor: '#FAFAFB',
                       borderRadius: 6,
                       fontSize: 13,
-                      color: item?.description ? '#334155' : '#94A3B8',
+                      color: item?.description ? '#3C3F45' : '#6B6F76',
                       cursor: 'pointer',
                       minHeight: 56,
                       lineHeight: 1.6,
                       whiteSpace: 'pre-wrap',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #E6E6EA',
                     }}
                   >
                     {item?.description || 'Chưa có mô tả chi tiết. Bấm vào đây để thêm...'}
@@ -1231,12 +1193,12 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* ─── Linked Issues Section (Step 5.4) ─── */}
               {links.length > 0 && (
-                <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: 16 }}>
+                <div style={{ borderTop: '1px solid #F0F0F3', paddingTop: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Link2 size={16} color="#2563EB" />
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Công việc liên kết</span>
-                      <span style={{ fontSize: 11, backgroundColor: '#EFF6FF', color: '#2563EB', padding: '1px 6px', borderRadius: 10, fontWeight: 700 }}>
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#3C3F45' }}>Công việc liên kết</span>
+                      <span style={{ fontSize: 11, backgroundColor: '#F4F4F7', color: '#2563EB', padding: '1px 6px', borderRadius: 10, fontWeight: 600 }}>
                         {links.length}
                       </span>
                     </div>
@@ -1263,7 +1225,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {Object.entries(groupedLinks).map(([groupTitle, groupItems]) => (
                       <div key={groupTitle} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>
+                        <span style={{ fontSize: 12, color: '#6B6F76' }}>
                           {groupTitle} ({groupItems.length})
                         </span>
                         {groupItems.map((lnk) => {
@@ -1279,18 +1241,18 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
                                 padding: '8px 12px',
-                                backgroundColor: '#F8FAFC',
+                                backgroundColor: '#FAFAFB',
                                 borderRadius: 6,
-                                border: '1px solid #E2E8F0',
+                                border: '1px solid #E6E6EA',
                                 fontSize: 13,
                               }}
                             >
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
-                                <LIcon size={15} color={lnk.linkedItemTypeColor || '#0052CC'} />
+                                <LIcon size={15} color={lnk.linkedItemTypeColor || '#2563EB'} />
                                 <span
                                   onClick={() => setCurrentId(lnk.linkedItemId)}
                                   style={{
-                                    fontWeight: 700,
+                                    fontWeight: 600,
                                     color: '#2563EB',
                                     cursor: 'pointer',
                                     fontSize: 12,
@@ -1301,7 +1263,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                 </span>
                                 <span
                                   style={{
-                                    color: isDone ? '#94A3B8' : '#0F172A',
+                                    color: isDone ? '#6B6F76' : '#1B1B1F',
                                     textDecoration: isDone ? 'line-through' : 'none',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
@@ -1319,7 +1281,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                     fontWeight: 600,
                                     padding: '2px 8px',
                                     borderRadius: 4,
-                                    backgroundColor: lnk.linkedItemStatusColorHex ? `${lnk.linkedItemStatusColorHex}15` : '#EFF6FF',
+                                    backgroundColor: lnk.linkedItemStatusColorHex ? `${lnk.linkedItemStatusColorHex}15` : '#F4F4F7',
                                     color: lnk.linkedItemStatusColorHex || '#2563EB',
                                   }}
                                 >
@@ -1332,7 +1294,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                     border: 'none',
                                     background: 'transparent',
                                     cursor: 'pointer',
-                                    color: '#94A3B8',
+                                    color: '#6B6F76',
                                     padding: 2,
                                   }}
                                   title="Gỡ bỏ liên kết"
@@ -1352,12 +1314,12 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Sub-tasks Section (Only for Level 0 Standard items, not Epics) */}
               {(item?.hierarchyLevel !== 1 && item?.typeCode !== 'EPIC') && (
-                <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: 16 }}>
+                <div style={{ borderTop: '1px solid #F0F0F3', paddingTop: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Công việc con</span>
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#3C3F45' }}>Công việc con</span>
                       {subtaskTotal > 0 && (
-                        <span style={{ fontSize: 12, color: '#64748B' }}>
+                        <span style={{ fontSize: 12, color: '#6B6F76' }}>
                           {subtaskDone}/{subtaskTotal} hoàn thành ({Math.round(progressPercent)}%)
                         </span>
                       )}
@@ -1387,7 +1349,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     <div
                       style={{
                         height: 6,
-                        backgroundColor: '#E2E8F0',
+                        backgroundColor: '#E6E6EA',
                         borderRadius: 3,
                         overflow: 'hidden',
                         marginBottom: 12,
@@ -1397,7 +1359,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         style={{
                           width: `${progressPercent}%`,
                           height: '100%',
-                          backgroundColor: '#10B981',
+                          backgroundColor: '#2E9E5B',
                           transition: 'width 0.3s ease',
                         }}
                       />
@@ -1410,49 +1372,26 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       return (
                         <div
                           key={sub.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '8px 12px',
-                            backgroundColor: '#F8FAFC',
-                            borderRadius: 6,
-                            border: '1px solid #E2E8F0',
-                            fontSize: 13,
-                          }}
+                          style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', backgroundColor: '#FFFFFF', borderRadius: 6, border: '1px solid #E6E6EA', fontSize: 13 }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <CheckCircle2
-                              size={16}
-                              color={isDone ? '#10B981' : '#94A3B8'}
-                              style={{ cursor: 'pointer' }}
-                            />
-                            <span
-                              onClick={() => setCurrentId(sub.id)}
-                              style={{ fontSize: 11, fontWeight: 700, color: '#2563EB', cursor: 'pointer' }}
-                            >
-                              {sub.code}
-                            </span>
-                            <span
-                              style={{
-                                color: isDone ? '#94A3B8' : '#0F172A',
-                                textDecoration: isDone ? 'line-through' : 'none',
-                              }}
-                            >
-                              {sub.summary}
-                            </span>
-                          </div>
-                          <span
-                            style={{
-                              fontSize: 11,
-                              fontWeight: 600,
-                              padding: '2px 8px',
-                              borderRadius: 12,
-                              backgroundColor: sub.statusColorHex ? `${sub.statusColorHex}20` : '#E2E8F0',
-                              color: sub.statusColorHex || '#475569',
-                            }}
+                          <CheckCircle2 size={16} color={isDone ? '#2E9E5B' : '#A0A3AA'} style={{ flexShrink: 0 }} aria-hidden="true" />
+                          <button
+                            type="button"
+                            onClick={() => setCurrentId(sub.id)}
+                            title="Bấm để xem chi tiết công việc này"
+                            style={{ border: 0, background: 'none', padding: 0, fontSize: 12, fontWeight: 600, color: '#2563EB', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, fontFamily: 'inherit' }}
                           >
-                            {getStatusDisplayName(sub.statusName)}
+                            {sub.code}
+                          </button>
+                          <span
+                            title={sub.summary}
+                            style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: isDone ? '#6B6F76' : '#1B1B1F', textDecoration: isDone ? 'line-through' : 'none' }}
+                          >
+                            {sub.summary}
+                          </span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 92, flexShrink: 0, fontSize: 12, color: '#3C3F45', whiteSpace: 'nowrap' }}>
+                            <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: sub.statusColorHex || '#A0A3AA', flexShrink: 0 }} />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{getStatusDisplayName(sub.statusName)}</span>
                           </span>
                         </div>
                       );
@@ -1495,8 +1434,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         type="button"
                         onClick={() => setIsAddingSubtask(false)}
                         style={{
-                          backgroundColor: '#F1F5F9',
-                          color: '#475569',
+                          backgroundColor: '#F0F0F3',
+                          color: '#3C3F45',
                           border: 'none',
                           padding: '6px 14px',
                           borderRadius: 6,
@@ -1514,27 +1453,27 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* ─── Epic Child Stories & Progress (Step 5.5) ─── */}
               {(item?.hierarchyLevel === 1 || item?.typeCode === 'EPIC') && (
-                <div style={{ border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', borderRadius: 8, padding: 16 }}>
+                <div style={{ border: '1px solid #E6E6EA', backgroundColor: '#FAFAFB', borderRadius: 8, padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Bookmark size={16} color="#7C3AED" />
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#1E293B' }}>
+                      <Bookmark size={15} color="#6B6F76" aria-hidden="true" />
+                      <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>
                         Công việc trực thuộc Hạng mục lớn ({item?.childStories?.length || 0})
                       </span>
                     </div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#7C3AED' }}>
+                    <div style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap' }}>
                       {item?.doneStoryPoints || 0} / {item?.totalStoryPoints || 0} điểm ước lượng hoàn thành
                     </div>
                   </div>
 
                   {/* Epic Progress Bar */}
                   {item?.totalStoryPoints > 0 && (
-                    <div style={{ width: '100%', height: 6, backgroundColor: '#E2E8F0', borderRadius: 3, overflow: 'hidden', marginBottom: 12 }}>
+                    <div style={{ width: '100%', height: 6, backgroundColor: '#E6E6EA', borderRadius: 3, overflow: 'hidden', marginBottom: 12 }}>
                       <div
                         style={{
                           width: `${Math.min(100, Math.round(((item.doneStoryPoints || 0) / item.totalStoryPoints) * 100))}%`,
                           height: '100%',
-                          backgroundColor: '#10B981',
+                          backgroundColor: '#2E9E5B',
                           transition: 'width 0.3s ease',
                         }}
                       />
@@ -1552,63 +1491,46 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             style={{
                               display: 'flex',
                               alignItems: 'center',
-                              justifyContent: 'space-between',
+                              gap: 12,
                               padding: '8px 12px',
                               backgroundColor: '#FFFFFF',
                               borderRadius: 6,
-                              border: '1px solid #E2E8F0',
+                              border: '1px solid #E6E6EA',
                               fontSize: 13,
-                              transition: 'border-color 0.15s ease',
                             }}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              {/* Icon loại công việc: Màu xanh dương tiêu chuẩn của Task */}
-                              <span
-                                style={{
-                                  width: 14,
-                                  height: 14,
-                                  borderRadius: 3,
-                                  backgroundColor: cs.typeColor || '#3B82F6',
-                                  flexShrink: 0,
-                                  display: 'inline-block',
-                                }}
-                                title={getTypeDisplayName(cs.typeName || cs.typeCode)}
-                              />
-                              <span
-                                onClick={() => setCurrentId(cs.id)}
-                                style={{ fontSize: 12, fontWeight: 700, color: '#2563EB', cursor: 'pointer' }}
-                                title="Bấm để xem chi tiết công việc này"
-                              >
-                                {cs.code}
+                            <span
+                              style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: cs.typeColor || '#2563EB', flexShrink: 0 }}
+                              title={getTypeDisplayName(cs.typeName || cs.typeCode)}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setCurrentId(cs.id)}
+                              title="Bấm để xem chi tiết công việc này"
+                              style={{ border: 0, background: 'none', padding: 0, fontSize: 12, fontWeight: 600, color: '#2563EB', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, fontFamily: 'inherit' }}
+                            >
+                              {cs.code}
+                            </button>
+                            <span
+                              title={cs.summary}
+                              style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: isDone ? '#6B6F76' : '#1B1B1F', textDecoration: isDone ? 'line-through' : 'none' }}
+                            >
+                              {cs.summary}
+                            </span>
+                            {cs.storyPoints != null && (
+                              <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', flexShrink: 0 }} title={`${cs.storyPoints} điểm ước lượng`}>
+                                {cs.storyPoints} đ
                               </span>
-                              <span style={{ color: isDone ? '#94A3B8' : '#0F172A', textDecoration: isDone ? 'line-through' : 'none' }}>
-                                {cs.summary}
-                              </span>
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              {cs.storyPoints != null && (
-                                <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 7px', borderRadius: 999, backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE' }}>
-                                  {cs.storyPoints} điểm
-                                </span>
-                              )}
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  padding: '2px 8px',
-                                  borderRadius: 4,
-                                  backgroundColor: cs.statusColorHex ? `${cs.statusColorHex}15` : '#F1F5F9',
-                                  color: cs.statusColorHex || '#475569',
-                                }}
-                              >
-                                {getStatusDisplayName(cs.statusName || 'Cần làm')}
-                              </span>
-                            </div>
+                            )}
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 92, flexShrink: 0, fontSize: 12, color: '#3C3F45', whiteSpace: 'nowrap' }}>
+                              <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: cs.statusColorHex || '#A0A3AA', flexShrink: 0 }} />
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{getStatusDisplayName(cs.statusName || 'Cần làm')}</span>
+                            </span>
                           </div>
                         );
                       })
                     ) : (
-                      <div style={{ fontSize: 12, color: '#64748B', fontStyle: 'italic' }}>
+                      <div style={{ fontSize: 12, color: '#6B6F76', fontStyle: 'italic' }}>
                         Chưa có công việc con nào được gắn vào Hạng mục lớn này.
                       </div>
                     )}
@@ -1618,358 +1540,163 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* ─── Activity Tabs (Comments, Attachments, History) ─── */}
               <div style={{ marginTop: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 20, borderBottom: '1px solid #E2E8F0', paddingBottom: 8, marginBottom: 16 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Hoạt động:</span>
-                  <button
-                    onClick={() => setActiveTab('comments')}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: activeTab === 'comments' ? '#2563EB' : '#64748B',
-                      cursor: 'pointer',
-                      borderBottom: activeTab === 'comments' ? '2px solid #2563EB' : 'none',
-                      paddingBottom: 4,
-                    }}
-                  >
-                    Bình luận ({comments.length})
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('attachments')}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: activeTab === 'attachments' ? '#2563EB' : '#64748B',
-                      cursor: 'pointer',
-                      borderBottom: activeTab === 'attachments' ? '2px solid #2563EB' : 'none',
-                      paddingBottom: 4,
-                    }}
-                  >
-                    Tệp đính kèm ({attachments.length})
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('history')}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: activeTab === 'history' ? '#2563EB' : '#64748B',
-                      cursor: 'pointer',
-                      borderBottom: activeTab === 'history' ? '2px solid #2563EB' : 'none',
-                      paddingBottom: 4,
-                    }}
-                  >
-                    Lịch sử ({changelogs.length})
-                  </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #ECECEF', paddingBottom: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Hoạt động</span>
+                  <SegmentedTabs
+                    items={[
+                      { id: 'comments', label: `Bình luận (${comments.length})` },
+                      { id: 'attachments', label: `Tệp đính kèm (${attachments.length})` },
+                      { id: 'history', label: `Lịch sử (${changelogs.length})` },
+                    ]}
+                    value={activeTab}
+                    onChange={setActiveTab}
+                  />
                 </div>
 
-                {/* TAB 1: Threaded Comments (Step 5.4) */}
+                {/* Bình luận */}
                 {activeTab === 'comments' && (
                   <div>
+                    <style>{`
+                      .cm-box{border:1px solid #DCDCE1;border-radius:8px;background:#FFFFFF}
+                      .cm-box:focus-within{border-color:#2563EB}
+                      .cm-act{border:0;background:none;padding:0;font:12px Inter,system-ui,sans-serif;color:#6B6F76;cursor:pointer}
+                      .cm-act:hover{color:#1B1B1F;text-decoration:underline}
+                      .cm-act.danger:hover{color:#B42318}
+                      .cm-act:focus-visible,.cm-btn:focus-visible{outline:2px solid #2563EB;outline-offset:2px;border-radius:4px}
+                      .cm-btn{height:28px;padding:0 12px;border-radius:6px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #DCDCE1;background:#FFFFFF;color:#1B1B1F}
+                      .cm-btn:hover:not(:disabled){background:#F4F4F7}
+                      .cm-btn.primary{background:#2563EB;border-color:#2563EB;color:#FFFFFF}
+                      .cm-btn.primary:hover:not(:disabled){background:#1D4ED8}
+                      .cm-btn:disabled{opacity:.55;cursor:not-allowed}
+                    `}</style>
+
                     {!canComment && (
-                      <div style={{ fontSize: 12, color: '#94A3B8', marginBottom: 16 }}>Bạn không có quyền bình luận trong dự án này.</div>
+                      <div style={{ fontSize: 12, color: '#6B6F76', marginBottom: 16 }}>Bạn không có quyền bình luận trong dự án này.</div>
                     )}
+
                     {canComment && (
-                    <form onSubmit={handleAddComment} style={{ marginBottom: 20 }}>
-                      <MentionTextarea
-                        rows={3}
-                        value={commentDraft}
-                        onChange={setCommentDraft}
-                        members={members}
-                        excludeUserId={myId}
-                        placeholder="Thêm bình luận trao đổi… Gõ @ để nhắc tên thành viên"
-                        style={{
-                          width: '100%',
-                          fontSize: 13,
-                          padding: 10,
-                          borderRadius: 6,
-                          border: '1px solid #CBD5E1',
-                          outline: 'none',
-                          fontFamily: 'inherit',
-                          resize: 'vertical',
-                          marginBottom: 8,
-                        }}
-                      />
-                      <button
-                        type="submit"
-                        disabled={!commentDraft.trim()}
-                        style={{
-                          backgroundColor: commentDraft.trim() ? '#2563EB' : '#94A3B8',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          padding: '6px 14px',
-                          borderRadius: 6,
-                          fontSize: 12,
-                          fontWeight: 600,
-                          cursor: commentDraft.trim() ? 'pointer' : 'not-allowed',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 6,
-                        }}
-                      >
-                        <Send size={12} />
-                        <span>Gửi bình luận</span>
-                      </button>
-                    </form>
+                      <form onSubmit={handleAddComment} className="cm-box" style={{ marginBottom: 20 }}>
+                        <MentionTextarea
+                          rows={3}
+                          value={commentDraft}
+                          onChange={setCommentDraft}
+                          members={members}
+                          excludeUserId={myId}
+                          placeholder="Viết bình luận… Gõ @ để nhắc tên"
+                          style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '10px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
+                        />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px 6px 12px', borderTop: '1px solid #ECECEF' }}>
+                          <span style={{ flex: 1, fontSize: 12, color: '#6B6F76' }}>Gõ @ để nhắc tên thành viên</span>
+                          <button type="submit" className="cm-btn primary" disabled={!commentDraft.trim()}>Gửi</button>
+                        </div>
+                      </form>
                     )}
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                      {comments.length === 0 ? (
-                        <div style={{ color: '#94A3B8', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>
-                          Chưa có bình luận nào. Hãy là người đầu tiên trao đổi!
-                        </div>
-                      ) : (
-                        comments.map((c) => (
-                          <div
-                            key={c.id}
-                            id={`comment-${c.id}`}
-                            style={{
-                              padding: 14,
-                              backgroundColor: '#F8FAFC',
-                              borderRadius: 8,
-                              border: '1px solid #E2E8F0',
-                              fontSize: 13,
-                            }}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <div
-                                  style={{
-                                    width: 26,
-                                    height: 26,
-                                    borderRadius: 13,
-                                    backgroundColor: '#2563EB',
-                                    color: '#FFF',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    fontSize: 11,
-                                    fontWeight: 700,
-                                  }}
-                                >
-                                  {c.authorName ? c.authorName.charAt(0).toUpperCase() : 'U'}
-                                </div>
-                                <span style={{ fontWeight: 700, color: '#0F172A' }}>{c.authorName || 'Người dùng'}</span>
-                                {c.isEdited && (
-                                  <span style={{ fontSize: 10, color: '#94A3B8', fontStyle: 'italic' }}>(đã sửa)</span>
-                                )}
-                              </div>
-                              <span style={{ fontSize: 11, color: '#94A3B8' }}>{formatRelativeTime(c.createdAt)}</span>
-                            </div>
-
-                            {editingCommentId === c.id ? (
-                              <div style={{ marginTop: 8 }}>
-                                <MentionTextarea
-                                  rows={3}
-                                  value={editingCommentDraft}
-                                  onChange={setEditingCommentDraft}
-                                  members={members}
-                                  excludeUserId={myId}
-                                  style={{
-                                    width: '100%',
-                                    fontSize: 13,
-                                    padding: 8,
-                                    borderRadius: 6,
-                                    border: '1px solid #2563EB',
-                                    outline: 'none',
-                                    fontFamily: 'inherit',
-                                  }}
-                                />
-                                <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-                                  <button
-                                    onClick={() => handleSaveEditComment(c.id)}
-                                    style={{
-                                      backgroundColor: '#2563EB',
-                                      color: '#FFF',
-                                      border: 'none',
-                                      padding: '4px 10px',
-                                      borderRadius: 4,
-                                      fontSize: 12,
-                                      fontWeight: 600,
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    Lưu
-                                  </button>
-                                  <button
-                                    onClick={() => setEditingCommentId(null)}
-                                    style={{
-                                      backgroundColor: '#F1F5F9',
-                                      color: '#475569',
-                                      border: 'none',
-                                      padding: '4px 10px',
-                                      borderRadius: 4,
-                                      fontSize: 12,
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    Hủy
-                                  </button>
-                                </div>
-                              </div>
-                            ) : (
-                              <div style={{ color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{renderMentions(c.body, myId)}</div>
-                            )}
-
-                            {/* Comment Actions */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, fontSize: 11, color: '#64748B' }}>
-                              {canComment && (
-                              <button
-                                onClick={() => {
-                                  setReplyParentId(replyParentId === c.id ? null : c.id);
-                                  setReplyDraft('');
-                                }}
-                                style={{
-                                  border: 'none',
-                                  background: 'transparent',
-                                  color: '#2563EB',
-                                  fontWeight: 600,
-                                  cursor: 'pointer',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: 3,
-                                  padding: 0,
-                                }}
+                    {comments.length === 0 ? (
+                      <div style={{ color: '#6B6F76', fontSize: 12, padding: '4px 0' }}>Chưa có bình luận nào.</div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                        {comments.map((c) => {
+                          const renderOne = (cm, small) => (
+                            <div key={cm.id} id={`comment-${cm.id}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                              <span
+                                aria-hidden="true"
+                                style={{ width: small ? 22 : 26, height: small ? 22 : 26, borderRadius: '50%', background: getAvatarColor(cm.authorName || 'U'), color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: small ? 10 : 11, fontWeight: 600, flexShrink: 0, marginTop: 1 }}
                               >
-                                <CornerDownRight size={12} /> Trả lời
-                              </button>
-                              )}
-                              {canEditComment(c) && (
-                              <button
-                                onClick={() => {
-                                  setEditingCommentId(c.id);
-                                  setEditingCommentDraft(c.body);
-                                }}
-                                style={{ border: 'none', background: 'transparent', color: '#64748B', cursor: 'pointer', padding: 0 }}
-                              >
-                                Chỉnh sửa
-                              </button>
-                              )}
-                              {canDeleteComment(c) && (
-                              <button
-                                onClick={() => handleDeleteComment(c.id)}
-                                style={{ border: 'none', background: 'transparent', color: '#DC2626', cursor: 'pointer', padding: 0 }}
-                              >
-                                Xóa
-                              </button>
-                              )}
-                            </div>
-
-                            {/* Inline Reply Form */}
-                            {replyParentId === c.id && (
-                              <div style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid #BFDBFE' }}>
-                                <MentionTextarea
-                                  rows={2}
-                                  value={replyDraft}
-                                  onChange={setReplyDraft}
-                                  members={members}
-                                  excludeUserId={myId}
-                                  placeholder={`Trả lời ${c.authorName}… (gõ @ để nhắc tên)`}
-                                  autoFocus
-                                  style={{
-                                    width: '100%',
-                                    fontSize: 12,
-                                    padding: 8,
-                                    borderRadius: 6,
-                                    border: '1px solid #CBD5E1',
-                                    outline: 'none',
-                                    fontFamily: 'inherit',
-                                  }}
-                                />
-                                <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-                                  <button
-                                    onClick={() => handleAddReply(c.id)}
-                                    disabled={!replyDraft.trim()}
-                                    style={{
-                                      backgroundColor: '#2563EB',
-                                      color: '#FFF',
-                                      border: 'none',
-                                      padding: '4px 10px',
-                                      borderRadius: 4,
-                                      fontSize: 11,
-                                      fontWeight: 600,
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    Phản hồi
-                                  </button>
-                                  <button
-                                    onClick={() => setReplyParentId(null)}
-                                    style={{
-                                      backgroundColor: '#F1F5F9',
-                                      color: '#475569',
-                                      border: 'none',
-                                      padding: '4px 10px',
-                                      borderRadius: 4,
-                                      fontSize: 11,
-                                      cursor: 'pointer',
-                                    }}
-                                  >
-                                    Hủy
-                                  </button>
+                                {getInitials(cm.authorName || 'U')}
+                              </span>
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                                  <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>{cm.authorName || 'Người dùng'}</span>
+                                  <span style={{ fontSize: 12, color: '#6B6F76' }}>
+                                    {formatRelativeTime(cm.createdAt)}{cm.isEdited ? ' · đã sửa' : ''}
+                                  </span>
                                 </div>
-                              </div>
-                            )}
 
-                            {/* Threaded Nested Replies */}
-                            {c.replies && c.replies.length > 0 && (
-                              <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10, paddingLeft: 16, borderLeft: '2px solid #E2E8F0' }}>
-                                {c.replies.map((reply) => (
-                                  <div
-                                    key={reply.id}
-                                    id={`comment-${reply.id}`}
-                                    style={{
-                                      padding: 10,
-                                      backgroundColor: '#FFFFFF',
-                                      borderRadius: 6,
-                                      border: '1px solid #E2E8F0',
-                                    }}
-                                  >
-                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                        <div
-                                          style={{
-                                            width: 22,
-                                            height: 22,
-                                            borderRadius: 11,
-                                            backgroundColor: '#3B82F6',
-                                            color: '#FFF',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            fontSize: 10,
-                                            fontWeight: 700,
-                                          }}
-                                        >
-                                          {reply.authorName ? reply.authorName.charAt(0).toUpperCase() : 'U'}
-                                        </div>
-                                        <span style={{ fontWeight: 700, fontSize: 12, color: '#0F172A' }}>{reply.authorName}</span>
-                                      </div>
-                                      <span style={{ fontSize: 10, color: '#94A3B8' }}>{formatRelativeTime(reply.createdAt)}</span>
-                                    </div>
-                                    <div style={{ color: '#334155', fontSize: 12, lineHeight: 1.4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{renderMentions(reply.body, myId)}</div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6, fontSize: 10, color: '#64748B' }}>
-                                      {canDeleteComment(reply) && (
-                                      <button
-                                        onClick={() => handleDeleteComment(reply.id)}
-                                        style={{ border: 'none', background: 'transparent', color: '#DC2626', cursor: 'pointer', padding: 0 }}
-                                      >
-                                        Xóa
-                                      </button>
-                                      )}
+                                {editingCommentId === cm.id ? (
+                                  <div className="cm-box" style={{ marginTop: 6 }}>
+                                    <MentionTextarea
+                                      rows={3}
+                                      value={editingCommentDraft}
+                                      onChange={setEditingCommentDraft}
+                                      members={members}
+                                      excludeUserId={myId}
+                                      style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '8px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
+                                    />
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, padding: '6px 8px', borderTop: '1px solid #ECECEF' }}>
+                                      <button type="button" className="cm-btn" onClick={() => setEditingCommentId(null)}>Hủy</button>
+                                      <button type="button" className="cm-btn primary" onClick={() => handleSaveEditComment(cm.id)}>Lưu</button>
                                     </div>
                                   </div>
-                                ))}
+                                ) : (
+                                  <div style={{ marginTop: 2, fontSize: 13, color: '#3C3F45', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                                    {renderMentions(cm.body, myId)}
+                                  </div>
+                                )}
+
+                                {editingCommentId !== cm.id && (
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4 }}>
+                                    {!small && canComment && (
+                                      <button
+                                        type="button"
+                                        className="cm-act"
+                                        onClick={() => {
+                                          setReplyParentId(replyParentId === cm.id ? null : cm.id);
+                                          setReplyDraft('');
+                                        }}
+                                      >
+                                        Trả lời
+                                      </button>
+                                    )}
+                                    {canEditComment(cm) && (
+                                      <button
+                                        type="button"
+                                        className="cm-act"
+                                        onClick={() => {
+                                          setEditingCommentId(cm.id);
+                                          setEditingCommentDraft(cm.body);
+                                        }}
+                                      >
+                                        Sửa
+                                      </button>
+                                    )}
+                                    {canDeleteComment(cm) && (
+                                      <button type="button" className="cm-act danger" onClick={() => handleDeleteComment(cm.id)}>Xóa</button>
+                                    )}
+                                  </div>
+                                )}
+
+                                {!small && replyParentId === cm.id && (
+                                  <div className="cm-box" style={{ marginTop: 8 }}>
+                                    <MentionTextarea
+                                      rows={2}
+                                      value={replyDraft}
+                                      onChange={setReplyDraft}
+                                      members={members}
+                                      excludeUserId={myId}
+                                      placeholder={`Trả lời ${cm.authorName}… (gõ @ để nhắc tên)`}
+                                      autoFocus
+                                      style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '8px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
+                                    />
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, padding: '6px 8px', borderTop: '1px solid #ECECEF' }}>
+                                      <button type="button" className="cm-btn" onClick={() => setReplyParentId(null)}>Hủy</button>
+                                      <button type="button" className="cm-btn primary" onClick={() => handleAddReply(cm.id)} disabled={!replyDraft.trim()}>Phản hồi</button>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {!small && cm.replies && cm.replies.length > 0 && (
+                                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 14, paddingLeft: 12, borderLeft: '2px solid #ECECEF' }}>
+                                    {cm.replies.map((reply) => renderOne(reply, true))}
+                                  </div>
+                                )}
                               </div>
-                            )}
-                          </div>
-                        ))
-                      )}
-                    </div>
+                            </div>
+                          );
+                          return renderOne(c, false);
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1991,8 +1718,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       }}
                       onClick={() => fileInputRef.current?.click()}
                       style={{
-                        border: `2px dashed ${isDraggingOver ? '#2563EB' : '#CBD5E1'}`,
-                        backgroundColor: isDraggingOver ? '#EFF6FF' : '#F8FAFC',
+                        border: `2px dashed ${isDraggingOver ? '#2563EB' : '#DCDCE1'}`,
+                        backgroundColor: isDraggingOver ? '#F4F4F7' : '#FAFAFB',
                         borderRadius: 8,
                         padding: '24px 16px',
                         textAlign: 'center',
@@ -2009,10 +1736,10 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         style={{ display: 'none' }}
                       />
                       <UploadCloud size={32} color="#2563EB" style={{ margin: '0 auto 8px' }} />
-                      <div style={{ fontSize: 13, fontWeight: 700, color: '#1E293B' }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: '#1B1B1F' }}>
                         {isUploadingFile ? 'Đang tải lên tệp...' : 'Kéo thả tệp vào đây hoặc Bấm để tải lên'}
                       </div>
-                      <div style={{ fontSize: 11, color: '#64748B', marginTop: 4 }}>
+                      <div style={{ fontSize: 11, color: '#6B6F76', marginTop: 4 }}>
                         Hỗ trợ hình ảnh (PNG, JPG, SVG), tài liệu PDF, DOCX, ZIP tối đa 50MB
                       </div>
                     </div>
@@ -2028,7 +1755,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           <div
                             key={att.id}
                             style={{
-                              border: '1px solid #E2E8F0',
+                              border: '1px solid #E6E6EA',
                               borderRadius: 8,
                               overflow: 'hidden',
                               backgroundColor: '#FFFFFF',
@@ -2040,7 +1767,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                               <div
                                 style={{
                                   height: 100,
-                                  backgroundColor: '#0F172A',
+                                  backgroundColor: '#1B1B1F',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -2060,13 +1787,13 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                               <div
                                 style={{
                                   height: 60,
-                                  backgroundColor: '#F1F5F9',
+                                  backgroundColor: '#F0F0F3',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                 }}
                               >
-                                <FIcon size={28} color="#64748B" />
+                                <FIcon size={28} color="#6B6F76" />
                               </div>
                             )}
 
@@ -2075,8 +1802,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                 <div
                                   style={{
                                     fontSize: 12,
-                                    fontWeight: 700,
-                                    color: '#0F172A',
+                                    fontWeight: 600,
+                                    color: '#1B1B1F',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
                                     whiteSpace: 'nowrap',
@@ -2085,12 +1812,12 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                 >
                                   {att.fileName}
                                 </div>
-                                <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
+                                <div style={{ fontSize: 11, color: '#6B6F76', marginTop: 2 }}>
                                   {att.formattedFileSize} • {formatRelativeTime(att.uploadedAt)}
                                 </div>
                               </div>
 
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 8, borderTop: '1px solid #F1F5F9', paddingTop: 6 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 8, borderTop: '1px solid #F0F0F3', paddingTop: 6 }}>
                                 <a
                                   href={att.downloadUrl || att.fileUrl}
                                   target="_blank"
@@ -2113,7 +1840,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                   style={{
                                     border: 'none',
                                     background: 'transparent',
-                                    color: '#DC2626',
+                                    color: '#B42318',
                                     cursor: 'pointer',
                                     padding: 2,
                                   }}
@@ -2135,7 +1862,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 {activeTab === 'history' && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {changelogs.length === 0 ? (
-                      <div style={{ color: '#94A3B8', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>
+                      <div style={{ color: '#6B6F76', fontSize: 13, textAlign: 'center', padding: '16px 0' }}>
                         Chưa có lịch sử thay đổi nào được ghi nhận.
                       </div>
                     ) : (
@@ -2145,32 +1872,32 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           style={{
                             padding: '10px 14px',
                             borderLeft: '3px solid #2563EB',
-                            backgroundColor: '#F8FAFC',
+                            backgroundColor: '#FAFAFB',
                             borderRadius: '0 6px 6px 0',
                             fontSize: 12,
-                            color: '#334155',
+                            color: '#3C3F45',
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                            <span style={{ fontWeight: 700, color: '#0F172A' }}>{log.authorName || 'Người dùng'}</span>
-                            <span style={{ fontSize: 11, color: '#94A3B8' }}>{formatRelativeTime(log.changedAt)}</span>
+                            <span style={{ fontWeight: 600, color: '#1B1B1F' }}>{log.authorName || 'Người dùng'}</span>
+                            <span style={{ fontSize: 11, color: '#6B6F76' }}>{formatRelativeTime(log.changedAt)}</span>
                           </div>
 
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                             <span>đã thay đổi</span>
-                            <span style={{ fontWeight: 700, color: '#1E293B', backgroundColor: '#E2E8F0', padding: '1px 6px', borderRadius: 4 }}>
+                            <span style={{ fontWeight: 600, color: '#1B1B1F', backgroundColor: '#E6E6EA', padding: '1px 6px', borderRadius: 4 }}>
                               {log.fieldDisplayName || log.fieldName}
                             </span>
                             {log.oldValue && (
                               <>
                                 <span>từ</span>
-                                <span style={{ color: '#DC2626', textDecoration: 'line-through', backgroundColor: '#FEF2F2', padding: '1px 6px', borderRadius: 4 }}>
+                                <span style={{ color: '#B42318', textDecoration: 'line-through', backgroundColor: '#FDF6F5', padding: '1px 6px', borderRadius: 4 }}>
                                   {log.oldValue}
                                 </span>
                               </>
                             )}
                             <span>thành</span>
-                            <span style={{ color: '#059669', fontWeight: 600, backgroundColor: '#ECFDF5', padding: '1px 6px', borderRadius: 4 }}>
+                            <span style={{ color: '#059669', fontWeight: 600, backgroundColor: '#F4F4F7', padding: '1px 6px', borderRadius: 4 }}>
                               {log.newValue || '(trống)'}
                             </span>
                           </div>
@@ -2196,7 +1923,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             >
               {/* Status Section */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Trạng thái</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Trạng thái</span>
                 <div style={{ position: 'relative', marginTop: 6 }}>
                   <button
                     onClick={() => canTransition && setShowStatusDropdown(!showStatusDropdown)}
@@ -2206,19 +1933,22 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: 6,
-                      border: '1px solid #CBD5E1',
+                      border: '1px solid #DCDCE1',
                       backgroundColor: '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       fontSize: 13,
-                      fontWeight: 700,
-                      color: item?.statusColorHex || '#2563EB',
+                      fontWeight: 400,
+                      color: '#1B1B1F',
                     }}
                   >
-                    <span>{getStatusDisplayName(item?.statusName || 'Cần làm')}</span>
-                    <ChevronDown size={14} color="#64748B" />
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: item?.statusColorHex || '#A0A3AA' }} />
+                      {getStatusDisplayName(item?.statusName || 'Cần làm')}
+                    </span>
+                    <ChevronDown size={14} color="#6B6F76" />
                   </button>
 
                   {showStatusDropdown && (
@@ -2231,8 +1961,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         marginTop: 4,
                         backgroundColor: '#FFFFFF',
                         borderRadius: 6,
-                        border: '1px solid #E2E8F0',
-                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                        border: '1px solid #E6E6EA',
+                        boxShadow: 'none',
                         zIndex: 20,
                         overflow: 'hidden',
                       }}
@@ -2262,30 +1992,30 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                 padding: '8px 12px',
                                 fontSize: 13,
                                 fontWeight: 600,
-                                color: t.toStatusColorHex || '#0F172A',
+                                color: t.toStatusColorHex || '#1B1B1F',
                                 cursor: 'pointer',
-                                borderBottom: '1px solid #F1F5F9',
+                                borderBottom: '1px solid #F0F0F3',
                                 transition: 'background-color 0.15s ease',
                               }}
-                              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
+                              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FAFAFB')}
                               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                               title={t.requiresApproval ? 'Bạn không phải Admin dự án: công việc sẽ ở trạng thái Tạm hoàn thành cho tới khi Admin xác nhận' : undefined}
                             >
                               {t.requiresApproval ? (
                                 <>
-                                  <div>{t.name} (➔ Tạm hoàn thành)</div>
+                                  <div>{t.name} (→ Tạm hoàn thành)</div>
                                   <div style={{ fontSize: 11, fontWeight: 500, color: '#B45309', marginTop: 2 }}>
                                     Gửi yêu cầu – chờ Admin dự án xác nhận
                                   </div>
                                 </>
                               ) : (
-                                <>{t.name} (➔ {getStatusDisplayName(t.toStatusName)})</>
+                                <>{t.name} (→ {getStatusDisplayName(t.toStatusName)})</>
                               )}
                             </div>
                           );
                         })
                       ) : (
-                        <div style={{ padding: 12, fontSize: 12, color: '#94A3B8', textAlign: 'center' }}>
+                        <div style={{ padding: 12, fontSize: 12, color: '#6B6F76', textAlign: 'center' }}>
                           Không có bước chuyển hợp lệ
                         </div>
                       )}
@@ -2316,7 +2046,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Priority Section */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Độ ưu tiên</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Độ ưu tiên</span>
                 <div style={{ position: 'relative', marginTop: 6 }}>
                   <button
                     onClick={() => canEdit && setShowPriorityDropdown(!showPriorityDropdown)}
@@ -2325,24 +2055,23 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: 8,
-                      border: `1.5px solid ${priorityInfo.borderColor}`,
-                      backgroundColor: priorityInfo.bgColor,
+                      border: '1px solid #DCDCE1',
+                      backgroundColor: '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       fontSize: 13,
-                      fontWeight: 700,
-                      color: priorityInfo.color,
-                      transition: 'all 0.15s ease',
+                      fontWeight: 400,
+                      color: '#1B1B1F',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <PriorityIcon size={16} color={priorityInfo.color} />
                       <span>{priorityInfo.label}</span>
-                      <span style={{ fontSize: 11, opacity: 0.75, fontWeight: 500 }}>({priorityInfo.subLabel})</span>
+                      <span style={{ fontSize: 12, color: '#6B6F76' }}>{priorityInfo.subLabel}</span>
                     </div>
-                    <ChevronDown size={14} color={priorityInfo.color} />
+                    <ChevronDown size={14} color="#6B6F76" />
                   </button>
 
                   {showPriorityDropdown && (
@@ -2355,8 +2084,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         marginTop: 4,
                         backgroundColor: '#FFFFFF',
                         borderRadius: 8,
-                        border: '1px solid #E2E8F0',
-                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                        border: '1px solid #E6E6EA',
+                        boxShadow: 'none',
                         zIndex: 20,
                         overflow: 'hidden',
                       }}
@@ -2372,18 +2101,18 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             style={{
                               padding: '9px 12px',
                               fontSize: 13,
-                              fontWeight: isCurrent ? 700 : 500,
+                              fontWeight: isCurrent ? 500 : 400,
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              backgroundColor: isCurrent ? pConf.bgColor : 'transparent',
-                              color: isCurrent ? pConf.color : '#0F172A',
-                              borderBottom: '1px solid #F1F5F9',
+                              backgroundColor: isCurrent ? '#F4F5FB' : 'transparent',
+                              color: '#1B1B1F',
+                              borderBottom: '1px solid #F0F0F3',
                               transition: 'background-color 0.1s ease',
                             }}
                             onMouseEnter={(e) => {
-                              if (!isCurrent) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                              if (!isCurrent) e.currentTarget.style.backgroundColor = '#FAFAFB';
                             }}
                             onMouseLeave={(e) => {
                               if (!isCurrent) e.currentTarget.style.backgroundColor = 'transparent';
@@ -2392,9 +2121,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <PIcon size={15} color={pConf.color} />
                               <span>{pConf.label}</span>
-                              <span style={{ fontSize: 11, color: '#64748B' }}>- {pConf.subLabel}</span>
+                              <span style={{ fontSize: 11, color: '#6B6F76' }}>- {pConf.subLabel}</span>
                             </div>
-                            {isCurrent && <Check size={14} color={pConf.color} />}
+                            {isCurrent && <Check size={14} color="#2563EB" />}
                           </div>
                         );
                       })}
@@ -2405,7 +2134,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Assignee Section */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Người thực hiện</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Người thực hiện</span>
                 <div style={{ marginTop: 6 }}>
                   <MemberSelect
                     members={members}
@@ -2424,27 +2153,22 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   itemId={item.id}
                   githubLinks={item.githubLinks || []}
                   canEdit={can('ISSUE_EDIT')}
-                  labelStyle={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}
+                  labelStyle={{ fontSize: 12, color: '#6B6F76' }}
                 />
               )}
 
               {/* Due Date Section */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Hạn chót</span>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Hạn chót</span>
                   {isOverdue && (
                     <span
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 3,
-                        fontSize: 10,
-                        fontWeight: 700,
-                        color: '#DC2626',
-                        backgroundColor: '#FEF2F2',
-                        border: '1px solid #FECACA',
-                        padding: '1px 6px',
-                        borderRadius: 4,
+                        fontSize: 12,
+                        color: '#B42318',
                       }}
                     >
                       <AlertCircle size={10} /> Quá hạn
@@ -2461,11 +2185,11 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     marginTop: 6,
                     padding: '8px 12px',
                     borderRadius: 6,
-                    border: `1px solid ${isOverdue ? '#DC2626' : '#CBD5E1'}`,
-                    backgroundColor: isOverdue ? '#FFF5F5' : '#FFFFFF',
+                    border: `1px solid ${isOverdue ? '#B42318' : '#DCDCE1'}`,
+                    backgroundColor: isOverdue ? '#FDF6F5' : '#FFFFFF',
                     fontSize: 13,
-                    fontWeight: 600,
-                    color: isOverdue ? '#DC2626' : '#0F172A',
+                    fontWeight: 400,
+                    color: isOverdue ? '#B42318' : '#1B1B1F',
                     outline: 'none',
                     boxSizing: 'border-box',
                   }}
@@ -2475,7 +2199,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               {/* Story Points */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Điểm ước lượng</span>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Điểm ước lượng</span>
                   <StoryPointsHelpTooltip size={12} align="sidebar" />
                 </div>
                 {item?.hierarchyLevel === 1 || item?.typeCode === 'EPIC' ? (
@@ -2490,16 +2214,16 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         marginTop: 6,
                         padding: '8px 12px',
                         borderRadius: 6,
-                        border: '1px solid #E2E8F0',
+                        border: '1px solid #E6E6EA',
                         fontSize: 13,
-                        fontWeight: 700,
-                        color: '#6554C0',
-                        backgroundColor: '#F3F0FF',
+                        fontWeight: 400,
+                        color: '#6B6F76',
+                        backgroundColor: '#F4F4F7',
                         cursor: 'not-allowed',
                         boxSizing: 'border-box',
                       }}
                     />
-                    <div style={{ fontSize: 11, color: '#6554C0', marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 4 }}>
                       Tự động tính từ các công việc con
                     </div>
                   </div>
@@ -2517,16 +2241,16 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Time Tracking Section (Step 5.5 Roll-up) */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Theo dõi thời gian</span>
-                <div style={{ marginTop: 6, padding: '10px 12px', backgroundColor: '#F8FAFC', borderRadius: 6, border: '1px solid #E2E8F0', fontSize: 12 }}>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Theo dõi thời gian</span>
+                <div style={{ marginTop: 6, padding: '10px 12px', backgroundColor: '#FAFAFB', borderRadius: 6, border: '1px solid #E6E6EA', fontSize: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <span style={{ color: '#64748B' }}>Đã thực hiện:</span>
-                    <strong style={{ color: '#0F172A' }}>
+                    <span style={{ color: '#6B6F76' }}>Đã thực hiện:</span>
+                    <strong style={{ color: '#1B1B1F', fontWeight: 500 }}>
                       {Math.round(((item?.timeSpentSeconds || 0) / 3600) * 10) / 10} giờ
                     </strong>
                   </div>
                   {item?.subtasks && item.subtasks.length > 0 && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, color: '#0284C7' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, color: '#2563EB' }}>
                       <span>Tổng cộng dồn (Gồm công việc con):</span>
                       <strong>
                         {Math.round(((item?.totalTimeSpentSeconds || 0) / 3600) * 10) / 10} giờ
@@ -2534,8 +2258,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     </div>
                   )}
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#64748B' }}>Ước lượng còn lại:</span>
-                    <strong style={{ color: '#0F172A' }}>
+                    <span style={{ color: '#6B6F76' }}>Ước lượng còn lại:</span>
+                    <strong style={{ color: '#1B1B1F' }}>
                       {Math.round(((item?.remainingEstimateSeconds || 0) / 3600) * 10) / 10} giờ
                     </strong>
                   </div>
@@ -2544,7 +2268,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Sprint info */}
               <div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Chu kỳ làm việc</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Chu kỳ làm việc</span>
                 {/* Sub-task di theo Sprint cua cong viec cha nen khong cho doi rieng */}
                 {item?.hierarchyLevel === -1 || !canManageSprint || sprints.length === 0 ? (
                   <div
@@ -2556,12 +2280,12 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     style={{
                       marginTop: 6,
                       padding: '8px 12px',
-                      backgroundColor: '#EFF6FF',
+                      backgroundColor: '#F4F4F7',
                       borderRadius: 6,
-                      border: '1px solid #BFDBFE',
+                      border: '1px solid #DCDCE1',
                       fontSize: 13,
-                      fontWeight: 600,
-                      color: '#2563EB',
+                      fontWeight: 400,
+                      color: '#1B1B1F',
                     }}
                   >
                     {item?.sprintName || 'Kho việc chờ phân bổ'}
@@ -2578,20 +2302,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           .map((sp) => ({
                             value: sp.id,
                             label: sp.name,
-                            badge: (
-                              <span
-                                style={{
-                                  fontSize: 10,
-                                  fontWeight: 600,
-                                  padding: '1px 6px',
-                                  borderRadius: 999,
-                                  backgroundColor: sp.state === 'ACTIVE' ? '#DCFCE7' : '#FEF3C7',
-                                  color: sp.state === 'ACTIVE' ? '#15803D' : '#B45309',
-                                }}
-                              >
-                                {sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}
-                              </span>
-                            ),
+                            badge: <span style={{ fontSize: 12, color: '#6B6F76' }}>{sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}</span>,
                           })),
                       ]}
                       placeholder="Kho việc chờ phân bổ"
@@ -2603,15 +2314,15 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               {/* Component & Version */}
               {item?.componentName && (
                 <div>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>Thành phần</span>
-                  <div style={{ marginTop: 4, fontSize: 13, fontWeight: 600, color: '#334155' }}>
+                  <span style={{ fontSize: 12, color: '#6B6F76' }}>Thành phần</span>
+                  <div style={{ marginTop: 4, fontSize: 13, color: '#3C3F45' }}>
                     {item.componentName}
                   </div>
                 </div>
               )}
 
               {/* Dates */}
-              <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 11, color: '#64748B' }}>
+              <div style={{ borderTop: '1px solid #E6E6EA', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, color: '#6B6F76' }}>
                 <div>Ngày tạo: {item?.createdAt?.substring(0, 10)}</div>
                 <div>Cập nhật: {item?.updatedAt?.substring(0, 10)}</div>
               </div>
@@ -2619,231 +2330,112 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
           </div>
         )}
 
-        {/* ─── Link Issue Modal (Step 5.4) ─── */}
+        {/* ─── Liên kết công việc ─── */}
         {showLinkModal && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundColor: 'rgba(15, 23, 42, 0.4)',
-              backdropFilter: 'blur(2px)',
-              zIndex: 60,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            {...handleBackdropClick(() => setShowLinkModal(false))}
+          <ModalShell
+            title="Liên kết công việc"
+            onClose={() => setShowLinkModal(false)}
+            busy={isCreatingLink}
+            zIndex={60}
+            footer={
+              <ModalFooter>
+                <SecondaryButton onClick={() => setShowLinkModal(false)} disabled={isCreatingLink}>Hủy</SecondaryButton>
+                <PrimaryButton onClick={handleCreateLink} disabled={!selectedTargetItem || isCreatingLink}>
+                  {isCreatingLink ? 'Đang tạo…' : 'Liên kết'}
+                </PrimaryButton>
+              </ModalFooter>
+            }
           >
-            <div
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: 10,
-                width: 480,
-                padding: 20,
-                boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 16,
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0F172A', margin: 0 }}>Liên kết công việc</h3>
-                <button
-                  onClick={() => setShowLinkModal(false)}
-                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#64748B' }}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>
-                    Loại quan hệ
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowLinkTypeHelp((v) => !v)}
-                    aria-expanded={showLinkTypeHelp}
-                    style={{
-                      border: 'none',
-                      background: 'transparent',
-                      padding: 0,
-                      cursor: 'pointer',
-                      color: showLinkTypeHelp ? '#2563EB' : '#64748B',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontSize: 11,
-                      fontWeight: 600,
-                    }}
-                  >
-                    <HelpCircle size={13} />
-                    <span>{showLinkTypeHelp ? 'Ẩn giải thích' : 'Giải thích các loại'}</span>
-                  </button>
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Field label="Loại quan hệ">
                 <CustomSelect
                   value={linkRelationType}
                   onChange={(val) => setLinkRelationType(val)}
                   options={LINK_TYPE_OPTIONS.map(({ value, label }) => ({ value, label }))}
                 />
-
+                <button
+                  type="button"
+                  onClick={() => setShowLinkTypeHelp((v) => !v)}
+                  aria-expanded={showLinkTypeHelp}
+                  style={{ alignSelf: 'flex-start', border: 0, background: 'none', padding: 0, cursor: 'pointer', color: '#2563EB', fontSize: 12, fontFamily: 'inherit' }}
+                >
+                  {showLinkTypeHelp ? 'Ẩn giải thích' : 'Giải thích các loại'}
+                </button>
                 {showLinkTypeHelp && (
-                  <div
-                    style={{
-                      marginTop: 8,
-                      padding: 6,
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
-                      borderRadius: 8,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 2,
-                    }}
-                  >
-                    {LINK_TYPE_OPTIONS.map((opt) => {
+                  <div role="radiogroup" aria-label="Loại quan hệ" style={{ border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                    {LINK_TYPE_OPTIONS.map((opt, i) => {
                       const active = opt.value === linkRelationType;
                       return (
-                        <div
+                        <button
                           key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
                           onClick={() => setLinkRelationType(opt.value)}
-                          title="Bấm để chọn loại này"
-                          style={{
-                            padding: '6px 8px',
-                            borderRadius: 6,
-                            cursor: 'pointer',
-                            backgroundColor: active ? '#EFF6FF' : 'transparent',
-                            borderLeft: `3px solid ${active ? '#2563EB' : 'transparent'}`,
-                          }}
+                          style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', border: 0, borderTop: i === 0 ? 0 : '1px solid #ECECEF', background: active ? '#F4F5FB' : '#FFFFFF', cursor: 'pointer', fontFamily: 'inherit' }}
                         >
-                          <div style={{ fontSize: 12, fontWeight: 700, color: active ? '#1D4ED8' : '#0F172A' }}>
-                            {opt.label}
-                          </div>
-                          <div style={{ fontSize: 11, lineHeight: 1.45, color: opt.warning ? '#B45309' : '#64748B', marginTop: 1 }}>
-                            {opt.warning && <AlertTriangle size={11} style={{ verticalAlign: '-1px', marginRight: 3 }} />}
-                            {opt.desc}
-                          </div>
-                        </div>
+                          <span style={{ display: 'block', fontSize: 13, fontWeight: active ? 500 : 400, color: '#1B1B1F' }}>{opt.label}</span>
+                          <span style={{ display: 'block', fontSize: 12, lineHeight: 1.45, color: opt.warning ? '#B45309' : '#6B6F76' }}>{opt.desc}</span>
+                        </button>
                       );
                     })}
                   </div>
                 )}
-              </div>
+              </Field>
 
-              <div>
-                <label style={{ fontSize: 12, fontWeight: 700, color: '#475569', display: 'block', marginBottom: 6 }}>
-                  Tìm kiếm công việc cần liên kết
-                </label>
+              <Field label="Công việc cần liên kết" htmlFor="link-search">
                 <div style={{ position: 'relative' }}>
+                  <Search size={13} color="#6B6F76" aria-hidden="true" style={{ position: 'absolute', left: 9, top: 9 }} />
                   <input
+                    id="link-search"
+                    className="ms-in"
                     type="text"
+                    data-autofocus
                     value={linkSearchQuery}
                     onChange={(e) => handleSearchLinkCandidates(e.target.value)}
-                    placeholder="Nhập mã (DATN-102) hoặc tiêu đề..."
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px 8px 32px',
-                      borderRadius: 6,
-                      border: '1px solid #CBD5E1',
-                      fontSize: 13,
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                    }}
+                    placeholder="Nhập mã hoặc tiêu đề"
+                    style={{ paddingLeft: 28 }}
                   />
-                  <Search size={14} color="#94A3B8" style={{ position: 'absolute', left: 10, top: 11 }} />
                 </div>
-
-                {/* Search Results Dropdown */}
                 {linkSearchResults.length > 0 && (
-                  <div
-                    style={{
-                      marginTop: 6,
-                      maxHeight: 180,
-                      overflowY: 'auto',
-                      border: '1px solid #E2E8F0',
-                      borderRadius: 6,
-                      backgroundColor: '#FFFFFF',
-                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                    }}
-                  >
-                    {linkSearchResults.map((candidate) => {
-                      const isSelected = selectedTargetItem?.id === candidate.id;
-                      return (
-                        <div
-                          key={candidate.id}
-                          onClick={() => {
-                            setSelectedTargetItem(candidate);
-                            setLinkSearchQuery(`${candidate.code} - ${candidate.summary}`);
-                            setLinkSearchResults([]);
-                          }}
-                          style={{
-                            padding: '8px 12px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            fontSize: 12,
-                            cursor: 'pointer',
-                            backgroundColor: isSelected ? '#EFF6FF' : 'transparent',
-                            borderBottom: '1px solid #F1F5F9',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <span style={{ fontWeight: 700, color: '#2563EB' }}>{candidate.code}</span>
-                            <span style={{ color: '#0F172A' }}>{candidate.summary}</span>
-                          </div>
-                          <span style={{ fontSize: 10, color: '#64748B' }}>{candidate.statusName}</span>
-                        </div>
-                      );
-                    })}
+                  <div style={{ maxHeight: 180, overflowY: 'auto', border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                    {linkSearchResults.map((candidate, i) => (
+                      <button
+                        key={candidate.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTargetItem(candidate);
+                          setLinkSearchQuery(`${candidate.code} - ${candidate.summary}`);
+                          setLinkSearchResults([]);
+                        }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 36, padding: '6px 12px', border: 0, borderTop: i === 0 ? 0 : '1px solid #ECECEF', background: selectedTargetItem?.id === candidate.id ? '#F4F5FB' : '#FFFFFF', textAlign: 'left', cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' }}
+                      >
+                        <span style={{ fontWeight: 600, color: '#2563EB', whiteSpace: 'nowrap', flexShrink: 0 }}>{candidate.code}</span>
+                        <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1B1B1F' }}>{candidate.summary}</span>
+                        <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', flexShrink: 0 }}>{candidate.statusName}</span>
+                      </button>
+                    ))}
                   </div>
                 )}
-              </div>
+              </Field>
 
               {selectedTargetItem && (
-                <div style={{ padding: 10, backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 6, fontSize: 12, color: '#166534' }}>
-                  Đã chọn: <b>{selectedTargetItem.code}</b> - {selectedTargetItem.summary}
+                <div style={{ fontSize: 12, color: '#3C3F45' }}>
+                  Đã chọn: <b style={{ fontWeight: 600 }}>{selectedTargetItem.code}</b> · {selectedTargetItem.summary}
                 </div>
               )}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => setShowLinkModal(false)}
-                  style={{
-                    backgroundColor: '#F1F5F9',
-                    color: '#475569',
-                    border: 'none',
-                    padding: '8px 16px',
-                    borderRadius: 6,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCreateLink}
-                  disabled={!selectedTargetItem || isCreatingLink}
-                  style={{
-                    backgroundColor: selectedTargetItem && !isCreatingLink ? '#2563EB' : '#94A3B8',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    padding: '8px 16px',
-                    borderRadius: 6,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: selectedTargetItem && !isCreatingLink ? 'pointer' : 'not-allowed',
-                  }}
-                >
-                  {isCreatingLink ? 'Đang tạo...' : 'Liên kết'}
-                </button>
-              </div>
             </div>
-          </div>
+          </ModalShell>
         )}
+
+        <ConfirmModal
+          isOpen={!!confirmReq}
+          title={confirmReq?.title}
+          message={confirmReq?.message}
+          confirmText={confirmReq?.confirmText}
+          onConfirm={() => closeConfirm(true)}
+          onCancel={() => closeConfirm(false)}
+        />
 
         {/* ─── Resolve Subtasks Modal (Step 5.5) ─── */}
         <ResolveSubtasksModal
@@ -2860,6 +2452,6 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
           }}
         />
       </div>
-    </div>
+    </ModalShell>
   );
 }

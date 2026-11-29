@@ -1,17 +1,15 @@
 import { useState } from 'react';
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
-import { Mail, FolderKanban, Building2, Check, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { invitationApi } from '../api.js';
 import { workspaceInvitationApi } from '../api/workspaceServiceApi';
 import { getRoleDisplayName } from '../constants/workConstants.js';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { wsPath } from '../utils/workspacePath';
+import { C } from '../components/ui/tokens.js';
+import { Card, Row, PrimaryButton, SecondaryButton } from '../components/ui/kit.jsx';
 
-const KIND = {
-  PROJECT: { label: 'Dự án', Icon: FolderKanban, bg: '#F0FDF4', color: '#16A34A' },
-  WORKSPACE: { label: 'Không gian làm việc', Icon: Building2, bg: '#FEF3C7', color: '#D97706' },
-};
+const KIND_LABEL = { PROJECT: 'Dự án', WORKSPACE: 'Không gian làm việc' };
 
 /**
  * Lời mời tham gia workspace / dự án đang chờ người dùng hiện tại trả lời.
@@ -47,168 +45,43 @@ export default function InvitationsPage() {
   };
 
   return (
-    <div style={{ backgroundColor: '#FFFFFF', minHeight: '100%', display: 'flex', flexDirection: 'column', flex: 1, overflowY: 'auto' }}>
-      <div style={{ height: 52, minHeight: 52, padding: '0 32px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, color: '#0F172A' }}>
-        <Mail size={16} color="#2563EB" />
-        <span>Lời mời</span>
-        {invitations.length > 0 && (
-          <span style={{ fontSize: 11, fontWeight: 700, backgroundColor: '#DBEAFE', color: '#1D4ED8', padding: '1px 7px', borderRadius: 10 }}>{invitations.length}</span>
-        )}
-      </div>
+    <div style={{ height: '100%', overflowY: 'auto', background: '#FFFFFF', color: C.text, fontSize: 14, lineHeight: 1.45 }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: '40px 16px 96px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <header>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em' }}>
+            Lời mời{invitations.length > 0 ? ` (${invitations.length})` : ''}
+          </h1>
+        </header>
 
-      <div style={{ width: '100%', maxWidth: 1100, margin: '0 auto', padding: '32px 40px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {invitations.length === 0 ? (
-          <div
-            style={{
-              padding: '64px 32px',
-              textAlign: 'center',
-              backgroundColor: '#F8FAFC',
-              borderRadius: 12,
-              border: '1px dashed #CBD5E1',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 12,
-              margin: '16px 0',
-            }}
-          >
-            <div
-              style={{
-                width: 52,
-                height: 52,
-                borderRadius: 12,
-                backgroundColor: '#EFF6FF',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#2563EB',
-              }}
-            >
-              <Mail size={24} />
-            </div>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: '#0F172A', marginBottom: 4 }}>
-                Bạn không có lời mời nào đang chờ
-              </div>
-              <div style={{ fontSize: 13, color: '#64748B', maxWidth: 440, lineHeight: 1.5 }}>
-                Khi được mời vào không gian làm việc hoặc dự án, lời mời sẽ hiển thị tại đây để bạn phản hồi.
-              </div>
-            </div>
+          <div role="status" style={{ fontSize: 13, color: C.muted }}>
+            Chưa có lời mời nào. Khi được mời vào không gian hoặc dự án, lời mời sẽ hiện ở đây.
           </div>
         ) : (
-          invitations.map((inv) => {
-            const kind = KIND[inv.type] || KIND.PROJECT;
-            const Icon = kind.Icon;
-            const busy = busyId === inv.id;
-            return (
-              <div
-                key={inv.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 16,
-                  padding: '16px 20px',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: 10,
-                  backgroundColor: '#FFFFFF',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                }}
-              >
-                <div
-                  style={{
-                    width: 42,
-                    height: 42,
-                    borderRadius: 10,
-                    backgroundColor: kind.bg,
-                    color: kind.color,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Icon size={20} />
+          <Card>
+            {invitations.map((inv, idx) => {
+              const busy = busyId === inv.id;
+              const role = inv.roleName || getRoleDisplayName(inv.role) || 'Thành viên';
+              return (
+                <div key={inv.id} style={{ borderTop: idx ? `1px solid ${C.divider}` : 0 }}>
+                  <Row wrap>
+                    <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+                      <div style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {inv.targetName || 'Không rõ tên'}
+                      </div>
+                      <div style={{ fontSize: 12, color: C.muted }}>
+                        {KIND_LABEL[inv.type] || KIND_LABEL.PROJECT} · {inv.inviterName ? `${inv.inviterName} mời bạn làm ${role}` : `Mời bạn làm ${role}`}
+                      </div>
+                    </div>
+                    <SecondaryButton onClick={() => respond(inv, false)} disabled={busy}>Từ chối</SecondaryButton>
+                    <PrimaryButton onClick={() => respond(inv, true)} disabled={busy}>
+                      {busy ? 'Đang xử lý…' : 'Chấp nhận'}
+                    </PrimaryButton>
+                  </Row>
                 </div>
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        padding: '2px 8px',
-                        borderRadius: 4,
-                        backgroundColor: kind.bg,
-                        color: kind.color,
-                        letterSpacing: '0.04em',
-                      }}
-                    >
-                      {kind.label}
-                    </span>
-                    <span style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>
-                      {inv.targetName || 'Mục tiêu'}
-                    </span>
-                  </div>
-
-                  <div style={{ fontSize: 13, color: '#475569' }}>
-                    {inv.inviterName ? (
-                      <>
-                        <b style={{ color: '#0F172A' }}>{inv.inviterName}</b> đã mời bạn tham gia với vai trò{' '}
-                      </>
-                    ) : (
-                      'Bạn được mời tham gia với vai trò '
-                    )}
-                    <b style={{ color: '#0F172A' }}>{inv.roleName || getRoleDisplayName(inv.role) || 'Thành viên'}</b>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <button
-                    onClick={() => respond(inv, false)}
-                    disabled={busy}
-                    style={{
-                      height: 36,
-                      padding: '0 14px',
-                      borderRadius: 8,
-                      border: '1px solid #E2E8F0',
-                      backgroundColor: '#FFFFFF',
-                      color: '#64748B',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: busy ? 'not-allowed' : 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
-                  >
-                    <X size={15} /> Từ chối
-                  </button>
-                  <button
-                    onClick={() => respond(inv, true)}
-                    disabled={busy}
-                    style={{
-                      height: 36,
-                      padding: '0 16px',
-                      borderRadius: 8,
-                      border: 'none',
-                      backgroundColor: '#2563EB',
-                      color: '#FFFFFF',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: busy ? 'not-allowed' : 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
-                  >
-                    <Check size={15} /> Chấp nhận
-                  </button>
-                </div>
-              </div>
-            );
-          })
+              );
+            })}
+          </Card>
         )}
       </div>
     </div>

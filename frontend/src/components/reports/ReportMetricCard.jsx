@@ -1,15 +1,10 @@
-import { SURFACE } from '../../constants/jiraTokens.js';
+import { C } from '../ui/tokens.js';
 
-const TONES = {
-  neutral: { bg: '#F8FAFC', border: '#E2E8F0', value: '#0F172A' },
-  positive: { bg: '#E3FCEF', border: '#ABF5D1', value: '#00875A' },
-  warning: { bg: '#FFFBEB', border: '#FCD34D', value: '#B45309' },
-  info: { bg: '#DEEBFF', border: '#B3D4FF', value: '#0052CC' },
-};
+// Màu chữ chỉ dùng để nhấn nhẹ giá trị; nền luôn trắng, viền 1px.
+const VALUE_COLOR = { neutral: C.text, positive: C.ok, warning: '#B45309', info: C.accent };
 
-/** The so lieu tom tat phia tren bieu do (Story Points, Scope change, Issues Done...). */
+/** Thẻ số liệu tóm tắt phía trên biểu đồ: nhãn 12px muted, giá trị 20px. */
 export default function ReportMetricCard({ label, value, sub, tone = 'neutral' }) {
-  const t = TONES[tone] || TONES.neutral;
   return (
     <div
       style={{
@@ -17,15 +12,13 @@ export default function ReportMetricCard({ label, value, sub, tone = 'neutral' }
         minWidth: 150,
         padding: '12px 14px',
         borderRadius: 8,
-        backgroundColor: t.bg,
-        border: `1px solid ${t.border}`,
+        backgroundColor: '#FFFFFF',
+        border: `1px solid ${C.border}`,
       }}
     >
-      <div style={{ fontSize: 11, fontWeight: 600, color: SURFACE.textMuted, textTransform: 'uppercase', letterSpacing: 0.3 }}>
-        {label}
-      </div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: t.value, marginTop: 4 }}>{value}</div>
-      {sub && <div style={{ fontSize: 11, color: SURFACE.textMuted, marginTop: 2 }}>{sub}</div>}
+      <div style={{ fontSize: 12, color: C.muted }}>{label}</div>
+      <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.01em', color: VALUE_COLOR[tone] || C.text, marginTop: 2 }}>{value}</div>
+      {sub && <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{sub}</div>}
     </div>
   );
 }

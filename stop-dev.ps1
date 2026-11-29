@@ -4,7 +4,7 @@
 #   .\stop-dev.ps1
 # ==============================================================================
 
-$ports = @(8081, 8082, 8083, 8087, 9994, 5173)
+$ports = @(8081, 8082, 8083, 8087, 9994, 8084, 5173)
 
 Write-Host "Dang kiem tra va dung cac tien trinh dang chiem cac cong: $($ports -join ', ')..." -ForegroundColor Cyan
 

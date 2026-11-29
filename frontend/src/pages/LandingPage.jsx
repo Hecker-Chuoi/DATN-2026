@@ -48,20 +48,20 @@ export default function LandingPage() {
         }}>
           <div style={{ background: 'rgba(255,255,255,0.05)', padding: 24, borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)' }}>
             <KeyRound color="#38bdf8" size={24} style={{ marginBottom: 12 }} />
-            <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Bảo mật & Phân quyền tập trung</h3>
-            <p style={{ fontSize: 13, color: '#94a3b8' }}>Bảo mật đa tầng, đăng nhập an toàn tiện lợi qua Google và tài khoản doanh nghiệp.</p>
+            <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Bảo mật & Phân quyền tập trung</h3>
+            <p style={{ fontSize: 13, color: '#6B6F76' }}>Bảo mật đa tầng, đăng nhập an toàn tiện lợi qua Google và tài khoản doanh nghiệp.</p>
           </div>
 
           <div style={{ background: 'rgba(255,255,255,0.05)', padding: 24, borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)' }}>
             <Server color="#38bdf8" size={24} style={{ marginBottom: 12 }} />
-            <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Điều phối & Vận hành mượt mà</h3>
-            <p style={{ fontSize: 13, color: '#94a3b8' }}>Hạ tầng ổn định, tốc độ xử lý tức thì, đảm bảo dữ liệu luôn xuyên suốt giữa các nhóm công tác.</p>
+            <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Điều phối & Vận hành mượt mà</h3>
+            <p style={{ fontSize: 13, color: '#6B6F76' }}>Hạ tầng ổn định, tốc độ xử lý tức thì, đảm bảo dữ liệu luôn xuyên suốt giữa các nhóm công tác.</p>
           </div>
 
           <div style={{ background: 'rgba(255,255,255,0.05)', padding: 24, borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)' }}>
             <LayoutDashboard color="#38bdf8" size={24} style={{ marginBottom: 12 }} />
-            <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Quản lý Người dùng</h3>
-            <p style={{ fontSize: 13, color: '#94a3b8' }}>Giao diện quản lý người dùng, tìm kiếm và phân quyền vai trò linh hoạt.</p>
+            <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>Quản lý Người dùng</h3>
+            <p style={{ fontSize: 13, color: '#6B6F76' }}>Giao diện quản lý người dùng, tìm kiếm và phân quyền vai trò linh hoạt.</p>
           </div>
         </div>
       </main>

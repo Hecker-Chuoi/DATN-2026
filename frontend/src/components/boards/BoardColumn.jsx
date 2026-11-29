@@ -1,12 +1,12 @@
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { statusToken, SURFACE } from '../../constants/jiraTokens.js';
+import { C } from '../ui/tokens.js';
 
 /**
- * Mot cot tren Board: header co dem WIP + vung tha.
+ * Một cột trên bảng: tên cột + số lượng (kèm giới hạn WIP) + vùng thả.
  *
- * `forbidden` = the dang keo khong the chuyen sang cot nay (quy trinh khong cho phep).
- * Khi do vung tha bi VO HIEU HOA han - trung thuc hon la de nguoi dung tha roi moi bao loi.
+ * `forbidden` = thẻ đang kéo không thể chuyển sang cột này (quy trình không cho phép).
+ * Khi đó vùng thả bị VÔ HIỆU HOÁ hẳn - trung thực hơn là để người dùng thả rồi mới báo lỗi.
  */
 export default function BoardColumn({
   column,
@@ -19,8 +19,6 @@ export default function BoardColumn({
   const droppableId = laneKey ? `col:${column.id}|lane:${laneKey}` : `col:${column.id}`;
   const { setNodeRef, isOver } = useDroppable({ id: droppableId, disabled: forbidden });
 
-  const category = column.statuses?.[0]?.category || 'TODO';
-  const token = statusToken(category);
   const overMax = column.maxWipLimit != null && items.length > column.maxWipLimit;
 
   return (
@@ -29,28 +27,18 @@ export default function BoardColumn({
         display: 'flex',
         flexDirection: 'column',
         minWidth: 280,
-        backgroundColor: isOver ? '#F0F7FF' : SURFACE.subtle,
-        border: `1px solid ${overMax ? '#FCA5A5' : isOver ? '#93C5FD' : 'transparent'}`,
+        backgroundColor: isOver ? '#F4F5FB' : '#F7F7F9',
+        border: `1px solid ${overMax ? C.danger : isOver ? C.accent : 'transparent'}`,
         borderRadius: 8,
         transition: 'background-color .15s ease, border-color .15s ease',
         opacity: forbidden ? 0.45 : 1,
       }}
     >
-      {/* Header */}
-      <div style={{ padding: '10px 12px 8px 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span
-          style={{
-            fontSize: 11, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase',
-            color: token.color, backgroundColor: token.bg,
-            padding: '2px 8px', borderRadius: 4,
-          }}
-        >
-          {column.name}
-        </span>
+      <div style={{ padding: '10px 12px 8px 12px', display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600, color: C.text }}>{column.name}</h3>
         <WipBadge current={items.length} max={column.maxWipLimit} min={column.minWipLimit} />
       </div>
 
-      {/* Vung tha */}
       <div
         ref={setNodeRef}
         style={{
@@ -65,12 +53,7 @@ export default function BoardColumn({
       >
         <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
           {items.length === 0 ? (
-            <div
-              style={{
-                padding: '18px 10px', textAlign: 'center', fontSize: 11, fontStyle: 'italic',
-                color: SURFACE.textLight, border: `1px dashed ${SURFACE.borderStrong}`, borderRadius: 6,
-              }}
-            >
+            <div style={{ padding: '16px 8px', fontSize: 12, color: C.muted }}>
               {forbidden ? 'Không thể chuyển sang cột này' : 'Chưa có công việc'}
             </div>
           ) : (
@@ -82,15 +65,11 @@ export default function BoardColumn({
   );
 }
 
-/** Hien "(3)" hoac "(2/4 WIP Limit)" theo dung mo ta trong UI spec. */
+/** Hiện "3" hoặc "2/4" (số việc / giới hạn WIP); quá giới hạn thì chữ đỏ, dưới mức tối thiểu thì chữ cam. */
 export function WipBadge({ current, max, min }) {
   const overMax = max != null && current > max;
   const belowMin = min != null && current < min;
-
-  let color = SURFACE.textMuted;
-  let bg = 'transparent';
-  if (overMax) { color = '#DC2626'; bg = '#FEF2F2'; }
-  else if (belowMin) { color = '#B45309'; bg = '#FFFBEB'; }
+  const color = overMax ? C.danger : belowMin ? '#B45309' : C.muted;
 
   return (
     <span
@@ -101,12 +80,9 @@ export function WipBadge({ current, max, min }) {
             ? `Dưới giới hạn việc đang làm tối thiểu: ${min}`
             : undefined
       }
-      style={{
-        fontSize: 11, fontWeight: 600, color, backgroundColor: bg,
-        padding: bg === 'transparent' ? 0 : '1px 6px', borderRadius: 4,
-      }}
+      style={{ fontSize: 12, color }}
     >
-      {max != null ? `(${current}/${max} Giới hạn)` : `(${current})`}
+      {max != null ? `${current}/${max}${overMax ? ' · vượt giới hạn' : ''}` : current}
     </span>
   );
 }

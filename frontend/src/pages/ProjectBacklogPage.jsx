@@ -17,7 +17,7 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { CheckCircle2, ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -25,7 +25,8 @@ import { useProjectContext } from '../context/ProjectContext.jsx';
 import { useProjectBacklog } from '../hooks/useProjectBacklog.js';
 import { sprintApi, workItemApi } from '../api.js';
 import { computeMove, revertMove } from '../utils/optimisticMove.js';
-import { SURFACE } from '../constants/jiraTokens.js';
+import { C } from '../components/ui/tokens.js';
+import { PrimaryButton, Spinner } from '../components/ui/kit.jsx';
 import BacklogToolbar from '../components/backlog/BacklogToolbar.jsx';
 import SprintAccordion from '../components/backlog/SprintAccordion.jsx';
 import BacklogIssueRow from '../components/backlog/BacklogIssueRow.jsx';
@@ -250,12 +251,16 @@ export default function ProjectBacklogPage() {
   // ───────────────────────── Render ─────────────────────────
 
   if (loading) {
-    return <div style={centered}>Đang tải kho công việc & kế hoạch...</div>;
+    return (
+      <div role="status" style={{ ...centered, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <Spinner /> Đang tải…
+      </div>
+    );
   }
   if (error) {
     return (
-      <div style={centered}>
-        Không tải được kho công việc & kế hoạch.{' '}
+      <div role="alert" style={{ ...centered, color: C.danger }}>
+        Không tải được kho việc & kế hoạch.
         <button onClick={() => reload()} style={linkBtn}>Thử lại</button>
       </div>
     );
@@ -291,9 +296,7 @@ export default function ProjectBacklogPage() {
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px 40px 24px' }}>
       <style>{`
-        .blg-row .blg-actions { opacity: 0; transition: opacity .12s ease; }
-        .blg-row:hover { background-color: #F8FAFC !important; }
-        .blg-row:hover .blg-actions { opacity: 1; }
+        .blg-row:hover { background-color: #F4F4F7 !important; }
       `}</style>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
@@ -304,11 +307,7 @@ export default function ProjectBacklogPage() {
           members={members || []}
           currentUserId={currentUserId}
         />
-        {canManage && (
-          <button onClick={() => setCreateOpen(true)} style={createSprintBtn}>
-            <Plus size={14} /> Tạo chu kỳ
-          </button>
-        )}
+        {canManage && <PrimaryButton onClick={() => setCreateOpen(true)}>Tạo chu kỳ</PrimaryButton>}
       </div>
 
       {!hasAnySprint && (
@@ -338,7 +337,7 @@ export default function ProjectBacklogPage() {
 
         <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.18,0.67,0.6,1.22)' }}>
           {activeItem ? (
-            <div style={{ boxShadow: '0 10px 20px rgba(0,0,0,0.15)', borderRadius: 6, backgroundColor: '#FFFFFF' }}>
+            <div style={{ boxShadow: '0 0 0 2px rgba(37,99,235,0.35)', borderRadius: 6, backgroundColor: '#FFFFFF' }}>
               <BacklogIssueRow item={activeItem} />
             </div>
           ) : null}
@@ -468,15 +467,12 @@ function ClosedSprintsSection({ groups, onSelectItem, onOpenReport }) {
     <section ref={setNodeRef} style={{ marginBottom: 14 }}>
       <button type="button" onClick={() => setOpen((o) => !o)} style={closedHeaderBtn} aria-expanded={open}>
         {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-        <CheckCircle2 size={15} color="#00875A" />
-        <span style={{ fontWeight: 700, fontSize: 14, color: SURFACE.text }}>{title}</span>
-        <span style={{ fontSize: 12, color: SURFACE.textMuted }}>({groups.length})</span>
-        <span style={{ fontSize: 12, color: SURFACE.textLight, fontWeight: 400 }}>
-          — chỉ để xem lại; công việc và số liệu được giữ nguyên cho Báo cáo
-        </span>
+        <span style={{ fontWeight: 600, fontSize: 14, color: C.text }}>{title}</span>
+        <span style={{ fontSize: 12, color: C.muted }}>{groups.length}</span>
+        <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>Chỉ để xem lại, số liệu được giữ cho Báo cáo</span>
       </button>
       {open && (
-        <div style={{ marginLeft: 7, paddingLeft: 12, borderLeft: '2px solid #ABF5D1' }}>
+        <div style={{ marginLeft: 7, paddingLeft: 12, borderLeft: `1px solid ${C.border}` }}>
           {groups.map((g) => (
             <SprintAccordion
               key={g.sprintId}
@@ -553,18 +549,13 @@ function matches(item, f, currentUserId) {
   return true;
 }
 
-const centered = { padding: 48, textAlign: 'center', color: SURFACE.textMuted, fontSize: 13 };
-const linkBtn = { border: 'none', background: 'transparent', color: '#2563EB', cursor: 'pointer', fontSize: 13 };
-const createSprintBtn = {
-  display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 6,
-  border: 'none', backgroundColor: '#2563EB', color: '#FFFFFF', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-};
+const centered = { padding: '32px 24px', color: C.muted, fontSize: 13 };
+const linkBtn = { marginLeft: 8, border: 0, background: 'transparent', color: C.accent, cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' };
 const closedHeaderBtn = {
   display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', width: '100%',
   padding: '6px 2px', marginBottom: 8, border: 'none', background: 'transparent',
-  color: SURFACE.textMuted, cursor: 'pointer', textAlign: 'left',
+  color: C.muted, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
 };
 const emptyHint = {
-  padding: '12px 14px', borderRadius: 8, backgroundColor: '#EFF6FF',
-  color: '#1D4ED8', fontSize: 13, marginBottom: 14,
+  padding: '10px 14px', borderRadius: 8, border: `1px solid ${C.border}`, color: C.muted, fontSize: 13, marginBottom: 14,
 };

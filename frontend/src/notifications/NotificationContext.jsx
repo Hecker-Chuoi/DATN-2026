@@ -127,8 +127,8 @@ export function NotificationProvider({ children }) {
           toast(plainTitle(n.title), {
             id: `notif-${n.id}`,
             duration: 6000,
-            icon: urgent ? '⛔' : '📌',
-            style: { borderLeft: `4px solid ${urgent ? SEVERITY_META.URGENT.color : ACTION_COLOR.color}`, fontSize: 13 },
+            icon: null,
+            style: { borderLeft: `3px solid ${urgent ? SEVERITY_META.URGENT.color : ACTION_COLOR.color}`, fontSize: 13 },
           });
         }
         break;
@@ -240,7 +240,7 @@ export function NotificationProvider({ children }) {
           <button
             type="button"
             onClick={() => { toast.dismiss(t.id); restore(n); }}
-            style={{ border: 'none', background: 'none', color: '#2563EB', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: 13 }}
+            style={{ border: 'none', background: 'none', color: '#2563EB', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 13 }}
           >
             Hoàn tác
           </button>

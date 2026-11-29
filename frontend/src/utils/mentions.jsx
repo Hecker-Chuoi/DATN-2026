@@ -69,7 +69,7 @@ export function renderMentions(body, myId) {
         title={isMe ? 'Bạn được nhắc đến' : undefined}
         style={{
           color: isMe ? '#7C2D12' : '#1D4ED8',
-          background: isMe ? '#FFEDD5' : '#EFF6FF',
+          background: isMe ? '#FFEDD5' : '#F4F5FB',
           borderRadius: 4,
           padding: '0 3px',
           fontWeight: 600,

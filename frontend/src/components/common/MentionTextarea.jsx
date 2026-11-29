@@ -155,9 +155,9 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
             ...menuStyle,
             zIndex: 10050,
             background: '#FFFFFF',
-            border: '1px solid #E2E8F0',
+            border: '1px solid #E6E6EA',
             borderRadius: 8,
-            boxShadow: '0 10px 28px rgba(15, 23, 42, 0.16)',
+            boxShadow: 'none',
             padding: 4,
             maxHeight: MENU_HEIGHT,
             overflowY: 'auto',
@@ -179,20 +179,20 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
                 onMouseEnter={() => setActive(i)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 6, cursor: 'pointer',
-                  background: selected ? '#EFF6FF' : 'transparent',
+                  background: selected ? '#F4F4F7' : 'transparent',
                 }}
               >
                 <span style={{
-                  width: 24, height: 24, borderRadius: '50%', background: '#DBEAFE', color: '#1D4ED8', fontSize: 11, fontWeight: 700,
+                  width: 24, height: 24, borderRadius: '50%', background: '#F4F4F7', color: '#2563EB', fontSize: 11, fontWeight: 600,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                 }}
                 >
                   {name.charAt(0).toUpperCase()}
                 </span>
                 <span style={{ minWidth: 0, flex: 1 }}>
-                  <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+                  <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#1B1B1F', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
                   {(m.email || m.username) && (
-                    <span style={{ display: 'block', fontSize: 11, color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.email || m.username}</span>
+                    <span style={{ display: 'block', fontSize: 11, color: '#6B6F76', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.email || m.username}</span>
                   )}
                 </span>
               </div>

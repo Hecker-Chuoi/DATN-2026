@@ -1,8 +1,8 @@
 ﻿# ==============================================================================
 # Script khởi chạy toàn bộ Backend Services (và tùy chọn Frontend) cho DATN-2026
 # Sử dụng:
-#   .\start-dev.ps1                 # Chạy cả 5 backend services (bật 5 cửa sổ riêng)
-#   .\start-dev.ps1 -WithFrontend   # Chạy 5 backend services + Frontend (bật 6 cửa sổ riêng)
+#   .\start-dev.ps1                 # Chạy cả 6 backend services (bật 6 cửa sổ riêng)
+#   .\start-dev.ps1 -WithFrontend   # Chạy 6 backend services + Frontend (bật 7 cửa sổ riêng)
 # ==============================================================================
 
 param(
@@ -18,7 +18,8 @@ $services = @(
     @{ Name = "Identity Service"; Port = 8082; Module = "identity-service" },
     @{ Name = "Workspace Service"; Port = 8087; Module = "workspace-service" },
     @{ Name = "Work Service"; Port = 8083; Module = "work-service" },
-    @{ Name = "Notification Service"; Port = 9994; Module = "notification-service" }
+    @{ Name = "Notification Service"; Port = 9994; Module = "notification-service" },
+    @{ Name = "AI Service"; Port = 8084; Module = "ai-service" }
 )
 
 function Wait-PortOpen([string]$server, [int]$port, [int]$maxWaitSeconds = 25) {

@@ -48,8 +48,8 @@ export default function GitHubCallback() {
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: '100vh',
-        backgroundColor: '#0F172A',
-        color: '#F8FAFC',
+        backgroundColor: '#1B1B1F',
+        color: '#FAFAFB',
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         padding: 24,
         textAlign: 'center',
@@ -57,30 +57,30 @@ export default function GitHubCallback() {
     >
       <div
         style={{
-          background: '#1E293B',
+          background: '#1B1B1F',
           borderRadius: 16,
           padding: '36px 32px',
           maxWidth: 420,
           width: '100%',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.4)',
-          border: '1px solid #334155',
+          boxShadow: 'none',
+          border: '1px solid #3C3F45',
         }}
       >
         {status === 'processing' && (
           <>
-            <Loader2 size={48} className="animate-spin" style={{ color: '#3B82F6', margin: '0 auto 16px' }} />
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 8px' }}>Đang xác thực với GitHub...</h2>
-            <p style={{ fontSize: 13, color: '#94A3B8', margin: 0 }}>Vui lòng đợi trong giây lát</p>
+            <Loader2 size={48} className="animate-spin" style={{ color: '#2563EB', margin: '0 auto 16px' }} />
+            <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 8px' }}>Đang xác thực với GitHub...</h2>
+            <p style={{ fontSize: 13, color: '#6B6F76', margin: 0 }}>Vui lòng đợi trong giây lát</p>
           </>
         )}
 
         {status === 'success' && (
           <>
-            <CheckCircle size={48} style={{ color: '#10B981', margin: '0 auto 16px' }} />
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 8px', color: '#10B981' }}>
+            <CheckCircle size={48} style={{ color: '#2E9E5B', margin: '0 auto 16px' }} />
+            <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 8px', color: '#2E9E5B' }}>
               Xác thực thành công!
             </h2>
-            <p style={{ fontSize: 13, color: '#94A3B8', margin: 0 }}>
+            <p style={{ fontSize: 13, color: '#6B6F76', margin: 0 }}>
               Đang chuyển hướng dữ liệu về hệ thống. Cửa sổ này sẽ tự đóng...
             </p>
           </>
@@ -88,17 +88,17 @@ export default function GitHubCallback() {
 
         {status === 'error' && (
           <>
-            <AlertCircle size={48} style={{ color: '#EF4444', margin: '0 auto 16px' }} />
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: '0 0 8px', color: '#EF4444' }}>
+            <AlertCircle size={48} style={{ color: '#B42318', margin: '0 auto 16px' }} />
+            <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 8px', color: '#B42318' }}>
               Xác thực thất bại
             </h2>
-            <p style={{ fontSize: 13, color: '#94A3B8', margin: '0 0 16px' }}>
+            <p style={{ fontSize: 13, color: '#6B6F76', margin: '0 0 16px' }}>
               {errorDescription || error || 'Không tìm thấy mã xác thực từ GitHub.'}
             </p>
             <button
               onClick={() => window.close()}
               style={{
-                backgroundColor: '#334155',
+                backgroundColor: '#3C3F45',
                 color: '#FFFFFF',
                 border: 'none',
                 padding: '8px 16px',

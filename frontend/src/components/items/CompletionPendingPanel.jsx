@@ -31,19 +31,19 @@ export default function CompletionPendingPanel({
       style={{
         borderRadius: 8,
         border: '1px solid #FCD34D',
-        backgroundColor: '#FFFBEB',
+        backgroundColor: '#F4F4F7',
         padding: '12px',
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#B45309', fontWeight: 700, fontSize: 13 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#B45309', fontWeight: 600, fontSize: 13 }}>
         <Hourglass size={15} />
         <span>Tạm hoàn thành – chờ Admin xác nhận</span>
       </div>
 
-      <div style={{ fontSize: 12, color: '#78350F', lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12, color: '#3C3F45', lineHeight: 1.5 }}>
         <strong>{request.requestedByName || 'Thành viên'}</strong> báo hoàn thành
         {request.requestedAt ? ` lúc ${formatDateTime(request.requestedAt)}` : ''}
         {request.targetStatusName ? (
@@ -60,9 +60,9 @@ export default function CompletionPendingPanel({
         <div
           style={{
             fontSize: 12,
-            color: '#57534E',
+            color: '#3C3F45',
             backgroundColor: '#FFFFFF',
-            border: '1px solid #FDE68A',
+            border: '1px solid #DCDCE1',
             borderRadius: 6,
             padding: '6px 8px',
             whiteSpace: 'pre-wrap',
@@ -88,38 +88,38 @@ export default function CompletionPendingPanel({
                 padding: '6px 8px',
                 fontSize: 12,
                 borderRadius: 6,
-                border: '1px solid #FCA5A5',
+                border: '1px solid #DCDCE1',
                 resize: 'vertical',
                 fontFamily: 'inherit',
                 outline: 'none',
               }}
             />
             <div style={{ display: 'flex', gap: 6 }}>
-              <button type="button" disabled={busy} onClick={onReject} style={btn('#DC2626', '#FFFFFF', '#DC2626', busy)}>
+              <button type="button" disabled={busy} onClick={onReject} style={btn('#B42318', '#FFFFFF', '#B42318', busy)}>
                 Gửi từ chối
               </button>
-              <button type="button" disabled={busy} onClick={() => onToggleRejectForm(false)} style={btn('#FFFFFF', '#475569', '#CBD5E1', busy)}>
+              <button type="button" disabled={busy} onClick={() => onToggleRejectForm(false)} style={btn('#FFFFFF', '#3C3F45', '#DCDCE1', busy)}>
                 Hủy
               </button>
             </div>
           </div>
         ) : (
           <div style={{ display: 'flex', gap: 6 }}>
-            <button type="button" disabled={busy} onClick={onApprove} style={btn('#16A34A', '#FFFFFF', '#16A34A', busy)}>
+            <button type="button" disabled={busy} onClick={onApprove} style={btn('#2E9E5B', '#FFFFFF', '#2E9E5B', busy)}>
               <ShieldCheck size={14} /> Xác nhận hoàn thành
             </button>
-            <button type="button" disabled={busy} onClick={() => onToggleRejectForm(true)} style={btn('#FFFFFF', '#DC2626', '#FCA5A5', busy)}>
+            <button type="button" disabled={busy} onClick={() => onToggleRejectForm(true)} style={btn('#FFFFFF', '#B42318', '#DCDCE1', busy)}>
               <X size={14} /> Từ chối
             </button>
           </div>
         )
       ) : (
         <>
-          <div style={{ fontSize: 11, color: '#92400E' }}>
+          <div style={{ fontSize: 11, color: '#B45309' }}>
             Chỉ Admin dự án mới xác nhận được. Điểm đóng góp chỉ được ghi khi công việc được xác nhận.
           </div>
           {isRequester && (
-            <button type="button" disabled={busy} onClick={onCancel} style={btn('#FFFFFF', '#92400E', '#FCD34D', busy)}>
+            <button type="button" disabled={busy} onClick={onCancel} style={btn('#FFFFFF', '#B45309', '#FCD34D', busy)}>
               <Undo2 size={14} /> Rút lại yêu cầu
             </button>
           )}
@@ -141,7 +141,7 @@ const btn = (bg, color, border, disabled) => ({
   backgroundColor: bg,
   color,
   fontSize: 12,
-  fontWeight: 700,
+  fontWeight: 600,
   cursor: disabled ? 'not-allowed' : 'pointer',
   opacity: disabled ? 0.6 : 1,
 });

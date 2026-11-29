@@ -1,24 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useOutletContext, useSearchParams, NavLink, Outlet } from 'react-router-dom';
-import {
-  FolderKanban,
-  Kanban,
-  ListTodo,
-  Layers,
-  Sparkles,
-  Users,
-  ShieldCheck,
-  Settings,
-  GitBranch,
-  BarChart3,
-  Star,
-  MoreHorizontal,
-  Link2,
-  SlidersHorizontal,
-  Plus,
-  Trash2,
-  BookmarkPlus,
-} from 'lucide-react';
+import { MoreHorizontal, Link2, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { projectApi, sprintApi } from '../api.js';
 import { useProjectPermission } from '../hooks/useProjectPermission.js';
@@ -29,9 +11,10 @@ import { wsPath } from '../utils/workspacePath.js';
 import CreateWorkItemModal from '../components/items/CreateWorkItemModal.jsx';
 import WorkItemDetailModal from '../components/items/WorkItemDetailModal.jsx';
 import DeleteProjectModal from '../components/project/DeleteProjectModal.jsx';
-import SaveAsTemplateModal from '../components/template/SaveAsTemplateModal.jsx';
 import AccessDenied from '../components/common/AccessDenied.jsx';
 import ProjectMuteButton from '../notifications/ProjectMuteButton.jsx';
+import { C } from '../components/ui/tokens.js';
+import { PrimaryButton, Spinner } from '../components/ui/kit.jsx';
 
 export default function ProjectDetailPage() {
   const { projectId, workspaceId } = useParams();
@@ -39,7 +22,6 @@ export default function ProjectDetailPage() {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorStatus, setErrorStatus] = useState(null); // 403 / 404 từ GET /projects/{id}
-  const [isStarred, setIsStarred] = useState(false);
   const [members, setMembers] = useState([]);
   const [sprints, setSprints] = useState([]);
 
@@ -63,7 +45,6 @@ export default function ProjectDetailPage() {
   // Project Action Menu & Delete Modal State
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false);
   const actionMenuRef = useRef(null);
 
   const { isAdmin, canCreateIssue, canManageSprint, permissions, forbidden, notFound } = useProjectPermission(projectId);
@@ -118,8 +99,10 @@ export default function ProjectDetailPage() {
 
   useEffect(() => {
     if (projectId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchProject();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
   const handleOpenDetailModal = (itemId) => {
@@ -145,11 +128,11 @@ export default function ProjectDetailPage() {
     setIsCreateItemModalOpen(true);
   };
 
-  const handleItemCreated = (newItem) => {
+  const handleItemCreated = () => {
     setBoardRefreshKey((prev) => prev + 1);
   };
 
-  const handleItemUpdated = (updatedItem) => {
+  const handleItemUpdated = () => {
     setBoardRefreshKey((prev) => prev + 1);
   };
 
@@ -178,6 +161,7 @@ export default function ProjectDetailPage() {
     <div
       style={{
         backgroundColor: '#FFFFFF',
+        color: C.text,
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -186,185 +170,55 @@ export default function ProjectDetailPage() {
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
-      {/* ─── Top Header Breadcrumbs Bar ─── */}
-      <div
-        style={{
-          height: 48,
-          minHeight: 48,
-          padding: '0 24px',
-          borderBottom: '1px solid #F1F5F9',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: '#FFFFFF',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: 6,
-              backgroundColor: '#EFF6FF',
-              color: '#2563EB',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <FolderKanban size={14} />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700, color: '#0F172A' }}>
-            <span>{project?.name || 'Chi tiết dự án'}</span>
-            {project?.key && (
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: '#2563EB',
-                  backgroundColor: '#EFF6FF',
-                  padding: '1px 6px',
-                  borderRadius: 4,
-                }}
-              >
-                {project.key}
-              </span>
-            )}
-            {project?.isTemplate && (
-              <span
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  color: '#B45309',
-                  backgroundColor: '#FFFBEB',
-                  border: '1px solid #FDE68A',
-                  padding: '1px 6px',
-                  borderRadius: 4,
-                }}
-                title="Dự án mẫu: dùng làm bản thiết kế, không thể kích hoạt chu kỳ"
-              >
-                MẪU
-              </span>
-            )}
-          </div>
-          <button
-            onClick={() => setIsStarred(!isStarred)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              color: isStarred ? '#EAB308' : '#94A3B8',
-              padding: 2,
-              display: 'flex',
-              alignItems: 'center',
-            }}
-            title={isStarred ? 'Bỏ yêu thích' : 'Yêu thích'}
-          >
-            <Star size={15} fill={isStarred ? '#EAB308' : 'none'} />
-          </button>
+      <style>{`
+        .pd-icon{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:${C.muted};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+        .pd-icon:hover,.pd-icon[aria-expanded="true"]{background:#F1F1F4}
+        .pd-tab{height:30px;padding:0 10px;border-radius:6px;font:13px Inter,system-ui,sans-serif;color:${C.muted};text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+        .pd-tab:hover{background:#F4F4F7}
+        .pd-tab.active{background:#F0F0F3;color:${C.text};font-weight:500}
+        .pd-tab:focus-visible,.pd-icon:focus-visible,.pd-mi:focus-visible{outline:2px solid ${C.accent};outline-offset:-2px}
+        .pd-mi{width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;font:13px Inter,system-ui,sans-serif;color:${C.text};display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
+        .pd-mi:hover{background:#F4F4F7}.pd-mi.danger{color:${C.danger}}.pd-mi.danger:hover{background:${C.dangerBg}}
+      `}</style>
+
+      {/* ─── Tiêu đề dự án ─── */}
+      <div style={{ minHeight: 48, padding: '8px 24px', borderBottom: `1px solid ${C.divider}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 240px' }}>
+          <h1 style={{ margin: 0, fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {project?.name || 'Chi tiết dự án'}
+          </h1>
+          {project?.key && <span style={{ fontSize: 12, color: C.muted }}>{project.key}</span>}
+          {project?.isTemplate && (
+            <span title="Dự án mẫu: dùng làm bản thiết kế, không thể kích hoạt chu kỳ" style={{ fontSize: 12, color: C.muted, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#D97706' }} /> Dự án mẫu
+            </span>
+          )}
           {project && <ProjectMuteButton projectId={projectId} projectName={project.name} />}
           {canDelete && (
             <div style={{ position: 'relative' }} ref={actionMenuRef}>
               <button
                 type="button"
+                className="pd-icon"
+                aria-label="Tùy chọn dự án"
+                aria-haspopup="menu"
+                aria-expanded={isActionMenuOpen}
                 onClick={() => setIsActionMenuOpen(!isActionMenuOpen)}
-                style={{
-                  background: isActionMenuOpen ? '#F1F5F9' : 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: isActionMenuOpen ? '#0F172A' : '#94A3B8',
-                  padding: 4,
-                  borderRadius: 4,
-                  display: 'flex',
-                  alignItems: 'center',
-                  transition: 'all 0.15s ease',
-                }}
-                title="Tùy chọn dự án"
+                onKeyDown={(e) => e.key === 'Escape' && setIsActionMenuOpen(false)}
               >
                 <MoreHorizontal size={16} />
               </button>
-
               {isActionMenuOpen && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '100%',
-                    left: 0,
-                    marginTop: 6,
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: 8,
-                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)',
-                    border: '1px solid #E2E8F0',
-                    minWidth: 200,
-                    zIndex: 50,
-                    overflow: 'hidden',
-                    padding: '4px',
-                  }}
-                >
-                  {(isAdmin || isSystemAdmin) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsActionMenuOpen(false);
-                        setIsSaveTemplateOpen(true);
-                      }}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: 6,
-                        border: 'none',
-                        backgroundColor: 'transparent',
-                        color: '#0F172A',
-                        fontSize: 13,
-                        fontWeight: 500,
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        textAlign: 'left',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = '#F1F5F9';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = 'transparent';
-                      }}
-                    >
-                      <BookmarkPlus size={14} color="#D97706" />
-                      <span>Lưu thành dự án mẫu</span>
-                    </button>
-                  )}
+                <div role="menu" style={{ position: 'absolute', top: 36, left: 0, zIndex: 50, width: 220, background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 8, padding: 4 }}>
                   <button
                     type="button"
+                    role="menuitem"
+                    className="pd-mi danger"
                     onClick={() => {
                       setIsActionMenuOpen(false);
                       setIsDeleteModalOpen(true);
                     }}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: 6,
-                      border: 'none',
-                      backgroundColor: 'transparent',
-                      color: '#EF4444',
-                      fontSize: 13,
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      textAlign: 'left',
-                      transition: 'all 0.15s ease',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#FEF2F2';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
                   >
-                    <Trash2 size={14} color="#EF4444" />
-                    <span>Xóa dự án (Thùng rác)</span>
+                    <Trash2 size={14} aria-hidden="true" /> Xóa dự án
                   </button>
                 </div>
               )}
@@ -372,113 +226,48 @@ export default function ProjectDetailPage() {
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {/* Nút Tạo Issue nổi bật trên Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <button
-            onClick={() => handleOpenCreateItem()}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              backgroundColor: '#2563EB',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: 6,
-              padding: '5px 12px',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              boxShadow: '0 1px 2px rgba(37,99,235,0.2)',
-              transition: 'all 0.15s ease',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1D4ED8')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
-          >
-            <Plus size={14} />
-            <span>Tạo công việc</span>
-          </button>
-
-          <button
+            type="button"
+            className="pd-icon"
+            aria-label="Sao chép liên kết"
+            title="Sao chép liên kết"
             onClick={() => {
               navigator.clipboard.writeText(window.location.href);
               toast.success('Đã sao chép liên kết');
             }}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              color: '#64748B',
-              padding: 6,
-              borderRadius: 4,
-              display: 'flex',
-              alignItems: 'center',
-            }}
-            title="Sao chép liên kết"
           >
             <Link2 size={16} />
           </button>
+          <PrimaryButton onClick={() => handleOpenCreateItem()}>Tạo công việc</PrimaryButton>
         </div>
       </div>
 
-      {/* ─── Subheader / Navigation Tabs Bar ─── */}
-      <div
-        style={{
-          padding: '12px 24px 8px 24px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 12,
-        }}
-      >
-        {/* Navigation Pills - dieu huong bang nested route de deep-link va nut Back hoat dong */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {[
-            { to: 'board', label: 'Bảng tiến độ', icon: Kanban, visible: true },
-            { to: 'backlog', label: 'Kho việc & Kế hoạch', icon: ListTodo, visible: isScrumProject(project) },
-            { to: 'members', label: 'Thành viên & Vai trò', icon: Users, visible: true },
-            // "Báo cáo" gop ca Dong gop lan Tien do (2 tab ben trong ProjectReportsPage).
-            { to: 'reports', label: 'Báo cáo', icon: BarChart3, visible: true },
-            { to: 'workflow', label: 'Cấu hình Dự án', icon: Settings, visible: true },
-            // Chỉ người quản trị dự án (Leader, Admin dự án/workspace) mới cấu hình GitHub: khớp PROJECT_ADMIN ở backend
-            { to: 'github', label: 'Tích hợp GitHub', icon: GitBranch, visible: isAdmin },
-          ]
-            .filter((tab) => tab.visible)
-            .map((tab) => {
-              const TabIcon = tab.icon;
-              return (
-                <NavLink
-                  key={tab.to}
-                  to={tab.to}
-                  style={({ isActive }) => ({
-                    padding: '6px 14px',
-                    borderRadius: 20,
-                    fontSize: 13,
-                    fontWeight: isActive ? 600 : 500,
-                    border: 'none',
-                    cursor: 'pointer',
-                    textDecoration: 'none',
-                    backgroundColor: isActive ? '#F1F5F9' : 'transparent',
-                    color: isActive ? '#0F172A' : '#64748B',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    transition: 'all 0.15s ease',
-                  })}
-                >
-                  <TabIcon size={14} />
-                  <span>{tab.label}</span>
-                </NavLink>
-              );
-            })}
-        </div>
-      </div>
+      {/* ─── Điều hướng tab: nested route để deep-link và nút Back hoạt động ─── */}
+      <nav aria-label="Các mục của dự án" style={{ padding: '8px 24px', display: 'flex', alignItems: 'center', gap: 2, overflowX: 'auto' }}>
+        {[
+          { to: 'board', label: 'Bảng tiến độ', visible: true },
+          { to: 'backlog', label: 'Kho việc & Kế hoạch', visible: isScrumProject(project) },
+          { to: 'members', label: 'Thành viên & Vai trò', visible: true },
+          // "Báo cáo" gộp cả Đóng góp lẫn Tiến độ (2 tab bên trong ProjectReportsPage).
+          { to: 'reports', label: 'Báo cáo', visible: true },
+          { to: 'workflow', label: 'Cấu hình Dự án', visible: true },
+          // Chỉ người quản trị dự án (Leader, Admin dự án/workspace) mới cấu hình GitHub: khớp PROJECT_ADMIN ở backend
+          { to: 'github', label: 'Tích hợp GitHub', visible: isAdmin },
+        ]
+          .filter((tab) => tab.visible)
+          .map((tab) => (
+            <NavLink key={tab.to} to={tab.to} className={({ isActive }) => `pd-tab${isActive ? ' active' : ''}`}>
+              {tab.label}
+            </NavLink>
+          ))}
+      </nav>
 
       {/* ─── Body Content: cac tab con render qua <Outlet/> ─── */}
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {(loading && !project) ? (
-          <div style={{ padding: 48, textAlign: 'center', color: '#64748B', fontSize: 13 }}>
-            Đang tải thông tin dự án...
+          <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '32px 24px', color: C.muted, fontSize: 13 }}>
+            <Spinner /> Đang tải dự án…
           </div>
         ) : (
           <ProjectProvider value={projectContextValue}>
@@ -536,15 +325,6 @@ export default function ProjectDetailPage() {
         project={project}
         onDeleted={() => {
           navigate(wsPath(workspaceId, '/projects'));
-        }}
-      />
-
-      <SaveAsTemplateModal
-        isOpen={isSaveTemplateOpen}
-        onClose={() => setIsSaveTemplateOpen(false)}
-        project={project}
-        onSaved={(tpl) => {
-          if (tpl?.id) navigate(wsPath(workspaceId, `/projects/${tpl.id}`));
         }}
       />
     </div>

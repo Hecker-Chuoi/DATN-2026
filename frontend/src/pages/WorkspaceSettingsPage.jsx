@@ -1,36 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, Save, Settings, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { workspaceApi } from '../api/workspaceServiceApi';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { useWorkspaceRole } from '../hooks/useWorkspaceRole';
-
-const inputStyle = {
-  width: '100%',
-  padding: '8px 12px',
-  borderRadius: 6,
-  border: '1px solid #CBD5E1',
-  fontSize: 13,
-  color: '#0F172A',
-  outline: 'none',
-};
-
-const labelStyle = {
-  display: 'block',
-  fontSize: 13,
-  fontWeight: 600,
-  color: '#334155',
-  marginBottom: 6,
-};
-
-const panelStyle = {
-  background: '#FFFFFF',
-  border: '1px solid #E2E8F0',
-  borderRadius: 10,
-  padding: 24,
-  width: '100%',
-};
+import { C } from '../components/ui/tokens.js';
+import { Section, Card, Row, PrimaryButton, SecondaryButton, ConfirmBar, Spinner } from '../components/ui/kit.jsx';
 
 /**
  * Route /w/:workspaceId/settings - đổi tên/mô tả workspace và vùng nguy hiểm.
@@ -49,16 +24,22 @@ export default function WorkspaceSettingsPage() {
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setName(currentWorkspace?.name || '');
     setDescription(currentWorkspace?.description || '');
   }, [currentWorkspace]);
 
+  const dirty =
+    name.trim() !== (currentWorkspace?.name || '') || description.trim() !== (currentWorkspace?.description || '');
+
   const handleSave = async (e) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('Tên không gian làm việc không được để trống');
+      setError('Tên không được để trống.');
       return;
     }
     try {
@@ -79,180 +60,122 @@ export default function WorkspaceSettingsPage() {
   };
 
   const handleDelete = async () => {
-    const confirmText = currentWorkspace?.name || 'không gian làm việc này';
-    if (!window.confirm(`Chuyển "${confirmText}" vào thùng rác? Toàn bộ nhóm và dự án bên trong sẽ không còn truy cập được.`)) {
-      return;
-    }
     try {
+      setDeleting(true);
       await workspaceApi.delete(workspaceId);
       toast.success('Đã chuyển không gian làm việc vào thùng rác');
       await refreshWorkspaces();
       navigate('/workspaces');
     } catch (err) {
       setError(err.body?.message || err.message);
+      setConfirmDelete(false);
+    } finally {
+      setDeleting(false);
     }
   };
 
   if (roleLoading) {
     return (
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32, fontSize: 13, color: '#94A3B8' }}>
-        Đang tải...
+      <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: 40, fontSize: 13, color: C.muted }}>
+        <Spinner /> Đang tải…
       </div>
     );
   }
 
   if (!canManageWorkspace) {
     return (
-      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', padding: '32px 40px', width: '100%' }}>
-        <div style={{ ...panelStyle, maxWidth: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
-          <AlertCircle size={18} color="#B45309" />
-          <span style={{ fontSize: 13, color: '#475569' }}>
-            Bạn cần vai trò Quản trị viên trở lên để xem cài đặt không gian làm việc.
-          </span>
-        </div>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: '40px 16px', fontSize: 13, color: C.muted }}>
+        Bạn cần vai trò Quản trị viên trở lên để xem cài đặt không gian làm việc.
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        flex: 1,
-        overflowY: 'auto',
-        backgroundColor: '#FFFFFF',
-        minHeight: '100%',
-        width: '100%',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 1100,
-          width: '100%',
-          margin: '0 auto',
-          padding: '32px 40px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-          <Settings size={20} color="#2563EB" />
-          <h1 style={{ fontSize: 20, fontWeight: 700, color: '#0F172A', margin: 0 }}>
-            Cài đặt không gian làm việc
-          </h1>
-        </div>
-        <p style={{ fontSize: 13, color: '#64748B', margin: '0 0 24px' }}>
-          Thông tin chung của không gian làm việc. Mã định danh URL không đổi được sau khi tạo.
-        </p>
+    <div style={{ height: '100%', overflowY: 'auto', background: '#FFFFFF', color: C.text, fontSize: 14, lineHeight: 1.45 }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: '40px 16px 96px', display: 'flex', flexDirection: 'column', gap: 32 }}>
+        <header>
+          <div style={{ fontSize: 12, color: C.muted }}>{currentWorkspace?.name}</div>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em' }}>Cài đặt không gian</h1>
+        </header>
 
-        <form onSubmit={handleSave} style={{ ...panelStyle, marginBottom: 24 }}>
-          {error && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 14px',
-                borderRadius: 6,
-                background: '#FEF2F2',
-                border: '1px solid #FEE2E2',
-                color: '#DC2626',
-                fontSize: 13,
-                marginBottom: 16,
-              }}
-            >
-              <AlertCircle size={16} />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <div style={{ marginBottom: 16 }}>
-            <label style={labelStyle}>
-              Tên không gian làm việc <span style={{ color: '#EF4444' }}>*</span>
+        <Section title="Thông tin chung">
+          <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <label className="wsx-f">
+              Tên
+              <input
+                className="wsx-in"
+                value={name}
+                aria-invalid={error && !name.trim() ? 'true' : undefined}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (error) setError('');
+                }}
+                required
+              />
             </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (error) setError('');
-              }}
-              style={inputStyle}
-            />
-          </div>
-
-          <div style={{ marginBottom: 16 }}>
-            <label style={labelStyle}>Đường dẫn (slug)</label>
-            <input
-              type="text"
-              value={currentWorkspace?.slug || ''}
-              disabled
-              style={{ ...inputStyle, background: '#F8FAFC', color: '#94A3B8' }}
-            />
-          </div>
-
-          <div style={{ marginBottom: 20 }}>
-            <label style={labelStyle}>Mô tả</label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              style={{ ...inputStyle, resize: 'vertical', fontFamily: 'inherit' }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={saving || !name.trim()}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              background: saving || !name.trim() ? '#94A3B8' : '#2563EB',
-              color: '#FFFFFF',
-              border: 'none',
-              padding: '8px 16px',
-              borderRadius: 6,
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: saving || !name.trim() ? 'not-allowed' : 'pointer',
-            }}
-          >
-            <Save size={14} />
-            <span>{saving ? 'Đang lưu...' : 'Lưu thay đổi'}</span>
-          </button>
-        </form>
+            <label className="wsx-f">
+              Đường dẫn
+              <input className="wsx-in" value={currentWorkspace?.slug || ''} disabled />
+              <span className="wsx-h">Không đổi được sau khi tạo.</span>
+            </label>
+            <label className="wsx-f">
+              Mô tả
+              <textarea className="wsx-in" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} style={{ height: 'auto', padding: '8px 10px', resize: 'vertical' }} />
+            </label>
+            {error && <div role="alert" style={{ fontSize: 12, color: C.danger }}>{error}</div>}
+            <div style={{ display: 'flex', gap: 8 }}>
+              <PrimaryButton type="submit" disabled={saving || !dirty || !name.trim()}>
+                {saving ? 'Đang lưu…' : 'Lưu thay đổi'}
+              </PrimaryButton>
+              {dirty && (
+                <SecondaryButton
+                  onClick={() => {
+                    setName(currentWorkspace?.name || '');
+                    setDescription(currentWorkspace?.description || '');
+                    setError('');
+                  }}
+                >
+                  Hoàn tác
+                </SecondaryButton>
+              )}
+            </div>
+          </form>
+        </Section>
 
         {/* Vùng nguy hiểm: chỉ OWNER. Xóa là SOFT delete nên còn phục hồi được. */}
         {canDeleteWorkspace && (
-          <div style={{ ...panelStyle, border: '1px solid #FEE2E2', backgroundColor: '#FFF5F5' }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: '#DC2626', marginBottom: 6 }}>
-              Vùng nguy hiểm
-            </div>
-            <p style={{ fontSize: 12, color: '#64748B', margin: '0 0 16px' }}>
-              Xóa không gian làm việc sẽ chuyển nó vào thùng rác. Toàn bộ nhóm, dự án và công việc bên trong
-              không còn truy cập được. Danh sách thành viên vẫn được giữ để có thể phục hồi.
-            </p>
-            <button
-              type="button"
-              onClick={handleDelete}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                background: '#FEF2F2',
-                color: '#DC2626',
-                border: '1px solid #FEE2E2',
-                padding: '8px 14px',
-                borderRadius: 6,
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <Trash2 size={14} />
-              <span>Xóa không gian làm việc</span>
-            </button>
-          </div>
+          <Section title="Xóa không gian">
+            <Card>
+              <Row>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div>Chuyển vào thùng rác</div>
+                  <div style={{ fontSize: 12, color: C.muted }}>Dự án và công việc bên trong sẽ không truy cập được. Danh sách thành viên được giữ để phục hồi.</div>
+                </div>
+                <SecondaryButton danger onClick={() => setConfirmDelete(true)}>
+                  Xóa
+                </SecondaryButton>
+              </Row>
+              {confirmDelete && (
+                <ConfirmBar
+                  text={`Chuyển "${currentWorkspace?.name || 'không gian này'}" vào thùng rác?`}
+                  actionLabel="Xóa không gian"
+                  busy={deleting}
+                  onCancel={() => setConfirmDelete(false)}
+                  onConfirm={handleDelete}
+                />
+              )}
+            </Card>
+          </Section>
         )}
       </div>
+      <style>{`
+        .wsx-f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+        .wsx-h{font-size:12px;font-weight:400;color:${C.muted}}
+        .wsx-in{height:36px;width:100%;padding:0 10px;border:1px solid #DCDCE1;border-radius:6px;font:14px Inter,system-ui,sans-serif;color:${C.text};background:#fff;box-sizing:border-box}
+        .wsx-in:disabled{background:#F4F4F7;color:${C.muted}}
+        .wsx-in[aria-invalid="true"]{border-color:${C.danger}}
+        .wsx-in:focus-visible{outline:2px solid ${C.accent};outline-offset:-1px}
+      `}</style>
     </div>
   );
 }

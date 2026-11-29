@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { User, Check, ChevronDown, Search, X } from 'lucide-react';
 
 const AVATAR_COLORS = [
-  '#2563EB', '#7C3AED', '#DB2777', '#EA580C', '#059669', '#0891B2', '#4F46E5', '#D97706'
+  '#2563EB', '#7C3AED', '#DB2777', '#B45309', '#2E9E5B', '#0891B2', '#2563EB', '#B45309'
 ];
 
 function getAvatarColor(name = '') {
@@ -61,7 +61,7 @@ export default function MemberSelect({
           justifyContent: 'space-between',
           padding: '7px 10px',
           borderRadius: 8,
-          border: `1px solid ${isOpen ? '#2563EB' : '#CBD5E1'}`,
+          border: `1px solid ${isOpen ? '#2563EB' : '#DCDCE1'}`,
           backgroundColor: '#FFFFFF',
           cursor: disabled ? 'not-allowed' : 'pointer',
           outline: 'none',
@@ -83,34 +83,34 @@ export default function MemberSelect({
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: 11,
-                fontWeight: 700,
+                fontWeight: 400,
                 flexShrink: 0,
               }}
             >
               {(selectedMember.fullName || selectedMember.username || 'U').charAt(0).toUpperCase()}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', overflow: 'hidden', textAlign: 'left' }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#0F172A', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+              <span style={{ fontSize: 13, fontWeight: 400, color: '#1B1B1F', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                 {selectedMember.fullName || selectedMember.username || selectedMember.email}
               </span>
               {selectedMember.username && (
-                <span style={{ fontSize: 11, color: '#64748B', lineHeight: 1 }}>@{selectedMember.username}</span>
+                <span style={{ fontSize: 11, color: '#6B6F76', lineHeight: 1 }}>@{selectedMember.username}</span>
               )}
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#64748B' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#6B6F76' }}>
             <div
               style={{
                 width: 24,
                 height: 24,
                 borderRadius: '50%',
-                backgroundColor: '#F1F5F9',
-                border: '1px dashed #94A3B8',
+                backgroundColor: '#F0F0F3',
+                border: '1px dashed #6B6F76',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#94A3B8',
+                color: '#6B6F76',
               }}
             >
               <User size={12} />
@@ -119,7 +119,7 @@ export default function MemberSelect({
           </div>
         )}
 
-        <ChevronDown size={15} color="#94A3B8" style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
+        <ChevronDown size={15} color="#6B6F76" style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
       </button>
 
       {/* Dropdown Menu */}
@@ -133,8 +133,8 @@ export default function MemberSelect({
             marginTop: 4,
             backgroundColor: '#FFFFFF',
             borderRadius: 8,
-            border: '1px solid #E2E8F0',
-            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+            border: '1px solid #E6E6EA',
+            boxShadow: 'none',
             zIndex: 9999,
             overflow: 'hidden',
             animation: 'modalSlideIn 0.15s ease',
@@ -142,8 +142,8 @@ export default function MemberSelect({
         >
           {/* Search box inside dropdown */}
           {members.length > 4 && (
-            <div style={{ padding: '8px 10px', borderBottom: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Search size={13} color="#94A3B8" />
+            <div style={{ padding: '8px 10px', borderBottom: '1px solid #F0F0F3', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Search size={13} color="#6B6F76" />
               <input
                 type="text"
                 value={searchTerm}
@@ -155,14 +155,14 @@ export default function MemberSelect({
                   outline: 'none',
                   fontSize: 12,
                   width: '100%',
-                  color: '#0F172A',
+                  color: '#1B1B1F',
                 }}
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, color: '#94A3B8' }}
+                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, color: '#6B6F76' }}
                 >
                   <X size={12} />
                 </button>
@@ -185,11 +185,11 @@ export default function MemberSelect({
                 padding: '7px 10px',
                 borderRadius: 6,
                 cursor: 'pointer',
-                backgroundColor: !value ? '#EFF6FF' : 'transparent',
+                backgroundColor: !value ? '#F4F4F7' : 'transparent',
                 transition: 'background-color 0.1s ease',
               }}
               onMouseEnter={(e) => {
-                if (value) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                if (value) e.currentTarget.style.backgroundColor = '#FAFAFB';
               }}
               onMouseLeave={(e) => {
                 if (value) e.currentTarget.style.backgroundColor = 'transparent';
@@ -201,17 +201,17 @@ export default function MemberSelect({
                     width: 24,
                     height: 24,
                     borderRadius: '50%',
-                    backgroundColor: '#F1F5F9',
-                    border: '1px dashed #94A3B8',
+                    backgroundColor: '#F0F0F3',
+                    border: '1px dashed #6B6F76',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#94A3B8',
+                    color: '#6B6F76',
                   }}
                 >
                   <User size={12} />
                 </div>
-                <span style={{ fontSize: 13, color: '#64748B' }}>Chưa phân công</span>
+                <span style={{ fontSize: 13, color: '#6B6F76' }}>Chưa phân công</span>
               </div>
               {!value && <Check size={14} color="#2563EB" strokeWidth={2.5} />}
             </div>
@@ -235,11 +235,11 @@ export default function MemberSelect({
                     padding: '7px 10px',
                     borderRadius: 6,
                     cursor: 'pointer',
-                    backgroundColor: isSelected ? '#EFF6FF' : 'transparent',
+                    backgroundColor: isSelected ? '#F4F4F7' : 'transparent',
                     transition: 'background-color 0.1s ease',
                   }}
                   onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                    if (!isSelected) e.currentTarget.style.backgroundColor = '#FAFAFB';
                   }}
                   onMouseLeave={(e) => {
                     if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent';
@@ -257,17 +257,17 @@ export default function MemberSelect({
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 12,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         flexShrink: 0,
                       }}
                     >
                       {initial}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#0F172A', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                      <span style={{ fontSize: 13, fontWeight: 400, color: '#1B1B1F', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                         {m.fullName || m.username || m.email}
                       </span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#64748B' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#6B6F76' }}>
                         {m.username && <span>@{m.username}</span>}
                         {m.username && m.email && <span>•</span>}
                         {m.email && <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.email}</span>}

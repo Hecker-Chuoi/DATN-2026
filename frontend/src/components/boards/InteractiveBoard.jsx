@@ -162,10 +162,9 @@ export default function InteractiveBoard({
   return (
     <>
       <style>{`
-        .bd-card .bd-actions { opacity: 0; transition: opacity .12s ease; }
-        .bd-card:hover .bd-actions { opacity: 1; }
+        .bd-card:hover { border-color: #DCDCE1 !important; background: #FCFCFD !important; }
         .bd-scroll::-webkit-scrollbar { height: 9px; width: 9px; }
-        .bd-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9px; }
+        .bd-scroll::-webkit-scrollbar-thumb { background: #DCDCE1; border-radius: 9px; }
       `}</style>
 
       {unmappedStatuses.length > 0 && (
@@ -296,8 +295,8 @@ function handleMoveError(err, item, column, onReload, onResolveSubtasks) {
 const warnBox = {
   padding: '10px 12px',
   borderRadius: 8,
-  backgroundColor: '#FFFBEB',
-  border: '1px solid #FCD34D',
+  backgroundColor: '#FFFFFF',
+  border: '1px solid #E6E6EA',
   color: '#B45309',
   fontSize: 12,
   marginBottom: 12,

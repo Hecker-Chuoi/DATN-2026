@@ -26,7 +26,7 @@ export default function BrowseItemRedirect() {
     return (
       <div style={pageStyle}>
         <Loader2 size={20} color="#2563EB" style={{ animation: 'spin 1s linear infinite' }} />
-        <span style={{ fontSize: 13, color: '#64748B' }}>Đang mở công việc {code}…</span>
+        <span style={{ fontSize: 13, color: '#6B6F76' }}>Đang mở công việc {code}…</span>
       </div>
     );
   }
@@ -35,13 +35,13 @@ export default function BrowseItemRedirect() {
   const Icon = forbidden ? ShieldAlert : SearchX;
   return (
     <div style={pageStyle}>
-      <div style={{ width: 52, height: 52, borderRadius: 12, background: forbidden ? '#FEE2E2' : '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon size={24} color={forbidden ? '#DC2626' : '#B45309'} />
+      <div style={{ width: 52, height: 52, borderRadius: 12, background: forbidden ? '#DCDCE1' : '#F4F4F7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon size={24} color={forbidden ? '#B42318' : '#B45309'} />
       </div>
-      <h2 style={{ fontSize: 17, fontWeight: 700, color: '#0F172A', margin: 0 }}>
+      <h2 style={{ fontSize: 17, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
         {forbidden ? 'Bạn không có quyền xem công việc này' : 'Không mở được công việc'}
       </h2>
-      <p style={{ fontSize: 13, color: '#64748B', margin: 0, maxWidth: 440, textAlign: 'center' }}>{error.friendlyMessage}</p>
+      <p style={{ fontSize: 13, color: '#6B6F76', margin: 0, maxWidth: 440, textAlign: 'center' }}>{error.friendlyMessage}</p>
       <button
         type="button"
         onClick={() => navigate('/', { replace: true })}
@@ -60,7 +60,7 @@ const pageStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: 12,
-  background: '#F8FAFC',
+  background: '#FAFAFB',
   fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   padding: 16,
 };

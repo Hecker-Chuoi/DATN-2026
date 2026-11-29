@@ -76,7 +76,7 @@ export default function Sidebar({
         minWidth: 256,
         height: '100%',
         backgroundColor: '#FFFFFF',
-        borderRight: '1px solid #E2E8F0',
+        borderRight: '1px solid #E6E6EA',
         display: 'flex',
         flexDirection: 'column',
         userSelect: 'none',
@@ -89,7 +89,7 @@ export default function Sidebar({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid #F1F5F9',
+          borderBottom: '1px solid #F0F0F3',
           position: 'relative',
         }}
       >
@@ -113,17 +113,17 @@ export default function Sidebar({
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: '#64748B',
+              color: '#6B6F76',
               transition: 'all 0.15s ease',
               flexShrink: 0,
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#F1F5F9';
-              e.currentTarget.style.color = '#0F172A';
+              e.currentTarget.style.backgroundColor = '#F0F0F3';
+              e.currentTarget.style.color = '#1B1B1F';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = '#64748B';
+              e.currentTarget.style.color = '#6B6F76';
             }}
           >
             <Plus size={16} />
@@ -147,10 +147,10 @@ export default function Sidebar({
         />
         <NavItem
           to={ws('/notifications')}
-          icon={<Bell size={17} color="#DC2626" />}
+          icon={<Bell size={17} color="#B42318" />}
           label="Thông báo"
           badge={notificationCounts.total}
-          badgeColor="#DC2626"
+          badgeColor="#B42318"
           active={location.pathname === ws('/notifications')}
         />
         <NavItem
@@ -169,14 +169,14 @@ export default function Sidebar({
         {canManageWorkspace && (
           <NavItem
             to={ws('/settings')}
-            icon={<Settings size={17} color="#64748B" />}
+            icon={<Settings size={17} color="#6B6F76" />}
             label="Cài đặt không gian"
             active={location.pathname === ws('/settings')}
           />
         )}
       </div>
 
-      <div style={{ margin: '8px 16px', height: 1, backgroundColor: '#F1F5F9' }} />
+      <div style={{ margin: '8px 16px', height: 1, backgroundColor: '#F0F0F3' }} />
 
       {/* ─── 3. Projects Section (Direct Workspace Projects) ─── */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '0 12px' }}>
@@ -187,9 +187,8 @@ export default function Sidebar({
             alignItems: 'center',
             justifyContent: 'space-between',
             fontSize: 11,
-            fontWeight: 700,
-            color: '#64748B',
-            textTransform: 'uppercase',
+            fontWeight: 600,
+            color: '#6B6F76',
             letterSpacing: '0.05em',
           }}
         >
@@ -202,13 +201,13 @@ export default function Sidebar({
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                color: '#94A3B8',
+                color: '#6B6F76',
                 display: 'flex',
                 alignItems: 'center',
                 padding: 2,
               }}
               onMouseEnter={(e) => (e.currentTarget.style.color = '#2563EB')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#94A3B8')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#6B6F76')}
             >
               <Plus size={14} />
             </button>
@@ -216,9 +215,9 @@ export default function Sidebar({
         </div>
 
         {loading ? (
-          <div style={{ padding: '12px 8px', fontSize: 12, color: '#94A3B8' }}>Đang tải danh sách dự án...</div>
+          <div style={{ padding: '12px 8px', fontSize: 12, color: '#6B6F76' }}>Đang tải danh sách dự án...</div>
         ) : projects.length === 0 ? (
-          <div style={{ padding: '12px 8px', fontSize: 12, color: '#94A3B8' }}>
+          <div style={{ padding: '12px 8px', fontSize: 12, color: '#6B6F76' }}>
             Chưa có dự án nào.{' '}
             {canCreateProject && (
               <span
@@ -249,13 +248,13 @@ export default function Sidebar({
                       borderRadius: 6,
                       fontSize: 13,
                       fontWeight: 600,
-                      color: isCurrentProject ? '#0F172A' : '#334155',
-                      backgroundColor: isCurrentProject ? '#F1F5F9' : 'transparent',
+                      color: isCurrentProject ? '#1B1B1F' : '#3C3F45',
+                      backgroundColor: isCurrentProject ? '#F0F0F3' : 'transparent',
                       cursor: 'pointer',
                       transition: 'background-color 0.15s ease',
                     }}
                     onMouseEnter={(e) => {
-                      if (!isCurrentProject) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                      if (!isCurrentProject) e.currentTarget.style.backgroundColor = '#FAFAFB';
                     }}
                     onMouseLeave={(e) => {
                       if (!isCurrentProject) e.currentTarget.style.backgroundColor = 'transparent';
@@ -277,8 +276,8 @@ export default function Sidebar({
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <span style={{ fontSize: 11, color: '#94A3B8' }}>{project.key || ''}</span>
-                      {isExpanded ? <ChevronDown size={14} color="#94A3B8" /> : <ChevronRight size={14} color="#94A3B8" />}
+                      <span style={{ fontSize: 11, color: '#6B6F76' }}>{project.key || ''}</span>
+                      {isExpanded ? <ChevronDown size={14} color="#6B6F76" /> : <ChevronRight size={14} color="#6B6F76" />}
                     </div>
                   </div>
 
@@ -318,7 +317,7 @@ export default function Sidebar({
       <div
         style={{
           padding: '10px 12px',
-          borderTop: '1px solid #F1F5F9',
+          borderTop: '1px solid #F0F0F3',
           display: 'flex',
           alignItems: 'center',
           gap: 6,
@@ -336,12 +335,12 @@ export default function Sidebar({
             padding: '6px 8px',
             borderRadius: 8,
             cursor: 'pointer',
-            backgroundColor: location.pathname === ws('/profile') ? '#EFF6FF' : 'transparent',
+            backgroundColor: location.pathname === ws('/profile') ? '#F4F5FB' : 'transparent',
             transition: 'all 0.15s ease',
           }}
           onMouseEnter={(e) => {
             if (location.pathname !== ws('/profile')) {
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
+              e.currentTarget.style.backgroundColor = '#FAFAFB';
             }
           }}
           onMouseLeave={(e) => {
@@ -355,13 +354,13 @@ export default function Sidebar({
               width: 32,
               height: 32,
               borderRadius: '50%',
-              backgroundColor: '#E2E8F0',
+              backgroundColor: '#E6E6EA',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 600,
               fontSize: 13,
-              color: '#334155',
+              color: '#3C3F45',
               flexShrink: 0,
             }}
           >
@@ -372,7 +371,7 @@ export default function Sidebar({
               style={{
                 fontSize: 12,
                 fontWeight: 600,
-                color: location.pathname === ws('/profile') ? '#2563EB' : '#0F172A',
+                color: location.pathname === ws('/profile') ? '#2563EB' : '#1B1B1F',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -383,7 +382,7 @@ export default function Sidebar({
             <div
               style={{
                 fontSize: 11,
-                color: '#94A3B8',
+                color: '#6B6F76',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -402,7 +401,7 @@ export default function Sidebar({
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#64748B',
+                color: '#6B6F76',
                 cursor: 'pointer',
                 padding: '6px',
                 borderRadius: 6,
@@ -413,12 +412,12 @@ export default function Sidebar({
                 transition: 'all 0.15s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#FEE2E2';
-                e.currentTarget.style.color = '#DC2626';
+                e.currentTarget.style.backgroundColor = '#F3D6D3';
+                e.currentTarget.style.color = '#B42318';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.color = '#64748B';
+                e.currentTarget.style.color = '#6B6F76';
               }}
             >
               <LogOut size={16} />
@@ -442,21 +441,21 @@ function NavItem({ to, icon, label, active, badge = 0, badgeColor = '#F59E0B' })
         borderRadius: 6,
         fontSize: 13,
         fontWeight: active ? 600 : 500,
-        color: active ? '#2563EB' : '#475569',
-        backgroundColor: active ? '#EFF6FF' : 'transparent',
+        color: active ? '#2563EB' : '#3C3F45',
+        backgroundColor: active ? '#F4F5FB' : 'transparent',
         textDecoration: 'none',
         transition: 'all 0.15s ease',
       }}
       onMouseEnter={(e) => {
         if (!active) {
-          e.currentTarget.style.backgroundColor = '#F8FAFC';
-          e.currentTarget.style.color = '#0F172A';
+          e.currentTarget.style.backgroundColor = '#FAFAFB';
+          e.currentTarget.style.color = '#1B1B1F';
         }
       }}
       onMouseLeave={(e) => {
         if (!active) {
           e.currentTarget.style.backgroundColor = 'transparent';
-          e.currentTarget.style.color = '#475569';
+          e.currentTarget.style.color = '#3C3F45';
         }
       }}
     >
@@ -466,7 +465,7 @@ function NavItem({ to, icon, label, active, badge = 0, badgeColor = '#F59E0B' })
         <span
           style={{
             fontSize: 11,
-            fontWeight: 700,
+            fontWeight: 600,
             backgroundColor: badgeColor,
             color: '#FFFFFF',
             padding: '1px 7px',
@@ -492,13 +491,13 @@ function SubNavItem({ to, icon, label, active }) {
         borderRadius: 5,
         fontSize: 12,
         fontWeight: active ? 600 : 400,
-        color: active ? '#2563EB' : '#64748B',
-        backgroundColor: active ? '#EFF6FF' : 'transparent',
+        color: active ? '#2563EB' : '#6B6F76',
+        backgroundColor: active ? '#F4F5FB' : 'transparent',
         textDecoration: 'none',
         transition: 'all 0.15s ease',
       }}
       onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.backgroundColor = '#F8FAFC';
+        if (!active) e.currentTarget.style.backgroundColor = '#FAFAFB';
       }}
       onMouseLeave={(e) => {
         if (!active) e.currentTarget.style.backgroundColor = 'transparent';

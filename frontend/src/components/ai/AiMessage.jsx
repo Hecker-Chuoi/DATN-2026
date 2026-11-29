@@ -18,7 +18,7 @@ function renderInline(text, onOpenCode) {
       parts.push(<strong key={k++}>{tok.slice(2, -2)}</strong>);
     } else if (tok.startsWith('`')) {
       parts.push(
-        <code key={k++} style={{ background: '#E2E8F0', borderRadius: 4, padding: '0 4px', fontSize: 12 }}>
+        <code key={k++} style={{ background: '#F0F0F3', borderRadius: 4, padding: '0 4px', fontSize: 12 }}>
           {tok.slice(1, -1)}
         </code>
       );
@@ -28,7 +28,7 @@ function renderInline(text, onOpenCode) {
           key={k++}
           type="button"
           onClick={() => onOpenCode && onOpenCode(tok)}
-          style={{ background: 'none', border: 'none', padding: 0, color: '#2563EB', fontWeight: 600, cursor: 'pointer', fontSize: 'inherit' }}
+          style={{ background: 'none', border: 'none', padding: 0, color: '#2563EB', fontWeight: 500, cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' }}
         >
           {tok}
         </button>
@@ -56,7 +56,7 @@ function renderMarkdown(text, onOpenCode) {
     }
     list = null;
     const heading = /^#{1,4}\s+(.*)$/.exec(line);
-    if (heading) blocks.push(<div key={i} style={{ fontWeight: 700, marginTop: 6 }}>{renderInline(heading[1], onOpenCode)}</div>);
+    if (heading) blocks.push(<div key={i} style={{ fontWeight: 600, marginTop: 6 }}>{renderInline(heading[1], onOpenCode)}</div>);
     else if (!line.trim()) blocks.push(<div key={i} style={{ height: 6 }} />);
     else blocks.push(<div key={i}>{renderInline(line, onOpenCode)}</div>);
   });
@@ -78,9 +78,9 @@ function ToolChip({ tool }) {
     tool.ok === null || tool.ok === undefined ? (
       <Loader2 size={12} className="ai-spin" />
     ) : tool.ok ? (
-      <Check size={12} color="#059669" />
+      <Check size={12} color="#2E9E5B" />
     ) : (
-      <X size={12} color="#DC2626" />
+      <X size={12} color="#B42318" />
     );
   return (
     <span
@@ -89,12 +89,12 @@ function ToolChip({ tool }) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: 4,
-        fontSize: 11,
+        fontSize: 12,
         padding: '2px 8px',
-        borderRadius: 999,
-        background: '#fff',
-        border: '1px solid #E2E8F0',
-        color: '#334155',
+        borderRadius: 6,
+        background: '#FFFFFF',
+        border: '1px solid #E6E6EA',
+        color: '#3C3F45',
       }}
     >
       {icon}
@@ -113,9 +113,9 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
       <div
         style={{
           maxWidth: '90%',
-          background: isUser ? '#2563EB' : '#F1F5F9',
-          color: isUser ? '#FFFFFF' : '#0F172A',
-          borderRadius: 12,
+          background: isUser ? '#2563EB' : '#F4F4F7',
+          color: isUser ? '#FFFFFF' : '#1B1B1F',
+          borderRadius: 8,
           padding: '8px 12px',
           fontSize: 13,
           lineHeight: 1.5,
@@ -137,13 +137,13 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
         ) : null}
 
         {!isUser && empty && busy && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#64748B', fontSize: 12 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#6B6F76', fontSize: 12 }}>
             <Loader2 size={13} className="ai-spin" /> Đang suy nghĩ…
           </span>
         )}
 
         {message.notices?.map((n, i) => (
-          <div key={i} style={{ fontStyle: 'italic', color: '#475569', fontSize: 12, marginTop: 4 }}>
+          <div key={i} style={{ color: '#6B6F76', fontSize: 12, marginTop: 4 }}>
             {n}
           </div>
         ))}
@@ -169,7 +169,7 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
         )}
 
         {message.error && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B91C1C', fontSize: 12, marginTop: 4 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>
             <AlertCircle size={12} /> {message.error}
           </div>
         )}

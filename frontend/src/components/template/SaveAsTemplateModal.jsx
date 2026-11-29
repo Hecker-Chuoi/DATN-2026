@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import { X, BookmarkPlus, AlertTriangle, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { templateApi } from '../../api.js';
 import { generateProjectKey, sanitizeProjectKey, validateProjectForm } from '../../utils/projectValidation.js';
 import { TEMPLATE_CATEGORIES, formatIntegrityMessage } from '../../constants/templateConstants.js';
 import CustomSelect from '../common/CustomSelect.jsx';
-import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
+import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
+import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
+import { C } from '../ui/tokens.js';
 
 /**
  * Lưu dự án hiện tại thành một dự án mẫu mới (dự án nguồn giữ nguyên).
  * Mẫu giữ nguyên mốc thời gian của nguồn; sprint về FUTURE, công việc về trạng thái khởi tạo.
  */
 export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved }) {
-  const backdropProps = useModalBackdrop(onClose);
   const [form, setForm] = useState({ name: '', key: '', description: '', templateCategory: 'SOFTWARE' });
   const [options, setOptions] = useState({ includeSprints: true, includeWorkItems: true, includeVersions: true });
   const [warnings, setWarnings] = useState([]);
@@ -66,203 +66,80 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-        padding: 16,
-      }}
-      {...backdropProps}
+    <ModalShell
+      title="Lưu thành dự án mẫu"
+      size="lg"
+      onClose={onClose}
+      busy={submitting}
+      zIndex={9999}
+      footer={
+        <ModalFooter start={`Từ dự án ${project.name} (${project.key})`}>
+          <SecondaryButton onClick={onClose} disabled={submitting}>Hủy</SecondaryButton>
+          <PrimaryButton type="submit" form="save-template-form" disabled={submitting}>
+            {submitting ? 'Đang lưu…' : 'Lưu thành mẫu'}
+          </PrimaryButton>
+        </ModalFooter>
+      }
     >
-      <form
-        onSubmit={handleSubmit}
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 12,
-          width: '100%',
-          maxWidth: 520,
-          maxHeight: '90vh',
-          overflowY: 'auto',
-          boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
-        }}
-      >
-        <div style={{ padding: '18px 22px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 8,
-              backgroundColor: '#FFFBEB',
-              color: '#D97706',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <BookmarkPlus size={18} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0F172A' }}>Lưu thành dự án mẫu</h2>
-            <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748B' }}>Từ dự án {project.name} ({project.key})</p>
-          </div>
-          <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}>
-            <X size={18} />
-          </button>
-        </div>
-
-        <div style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Field label="Tên mẫu" error={errors.name}>
+      <form id="save-template-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <Field label="Tên mẫu" htmlFor="tpl-name" error={errors.name}>
+          <input id="tpl-name" className="ms-in" data-autofocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={!!errors.name} />
+        </Field>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <Field label="Mã mẫu" htmlFor="tpl-key" error={errors.key}>
             <input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              style={input(errors.name)}
+              id="tpl-key"
+              className="ms-in"
+              value={form.key}
+              maxLength={10}
+              onChange={(e) => setForm({ ...form, key: sanitizeProjectKey(e.target.value) })}
+              aria-invalid={!!errors.key}
             />
           </Field>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <Field label="Mã mẫu" error={errors.key}>
-              <input
-                value={form.key}
-                maxLength={10}
-                onChange={(e) => setForm({ ...form, key: sanitizeProjectKey(e.target.value) })}
-                style={{ ...input(errors.key), fontWeight: 700, color: '#2563EB' }}
-              />
-            </Field>
-            <Field label="Phân loại">
-              <CustomSelect
-                value={form.templateCategory}
-                onChange={(val) => setForm({ ...form, templateCategory: val })}
-                options={Object.entries(TEMPLATE_CATEGORIES).map(([k, v]) => ({
-                  value: k,
-                  label: v.label,
-                }))}
-              />
-            </Field>
-          </div>
-          <Field label="Mô tả">
-            <textarea
-              rows={3}
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              style={{ ...input(), resize: 'vertical', fontFamily: 'inherit' }}
+          <Field label="Phân loại">
+            <CustomSelect
+              value={form.templateCategory}
+              onChange={(val) => setForm({ ...form, templateCategory: val })}
+              options={Object.entries(TEMPLATE_CATEGORIES).map(([k, v]) => ({ value: k, label: v.label }))}
             />
           </Field>
+        </div>
+        <Field label="Mô tả" htmlFor="tpl-desc">
+          <textarea id="tpl-desc" className="ms-in" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        </Field>
 
-          <div style={{ padding: '10px 12px', backgroundColor: '#F8FAFC', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ fontSize: 12, color: '#64748B' }}>
-              Cấu hình (trạng thái, quy trình làm việc, bảng làm việc, loại công việc, phân quyền) luôn được sao chép. Thành viên, bình
-              luận, tệp đính kèm không được sao chép.
-            </div>
+        <fieldset style={{ margin: 0, padding: 0, border: 0 }}>
+          <legend style={{ fontSize: 12, color: C.muted, padding: 0, marginBottom: 6 }}>Nội dung sao chép kèm theo</legend>
+          <div style={{ border: `1px solid ${C.border}`, borderRadius: 8 }}>
             {[
-              ['includeSprints', 'Chu kỳ làm việc (đặt lại thành Dự kiến)'],
-              ['includeWorkItems', 'Công việc (về trạng thái khởi tạo, bỏ người được giao)'],
-              ['includeVersions', 'Phiên bản'],
-            ].map(([k, label]) => (
-              <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#334155', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={options[k]}
-                  onChange={(e) => setOptions({ ...options, [k]: e.target.checked })}
-                  style={{ accentColor: '#2563EB' }}
-                />
-                {label}
+              ['includeSprints', 'Chu kỳ làm việc', 'Đặt lại thành Dự kiến'],
+              ['includeWorkItems', 'Công việc', 'Về trạng thái khởi tạo, bỏ người được giao'],
+              ['includeVersions', 'Phiên bản', ''],
+            ].map(([k, label, hint], i) => (
+              <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 40, padding: '6px 12px', borderTop: i === 0 ? 0 : `1px solid ${C.divider}`, fontSize: 13, cursor: 'pointer' }}>
+                <input type="checkbox" checked={options[k]} onChange={(e) => setOptions({ ...options, [k]: e.target.checked })} style={{ accentColor: C.accent, width: 14, height: 14 }} />
+                <span style={{ flex: 1 }}>{label}</span>
+                {hint && <span style={{ fontSize: 12, color: C.muted }}>{hint}</span>}
               </label>
             ))}
           </div>
+          <div style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>
+            Cấu hình (trạng thái, quy trình, bảng, loại công việc, phân quyền) luôn được sao chép. Thành viên, bình luận và tệp đính kèm thì không.
+          </div>
+        </fieldset>
 
-          {warnings.length > 0 && (
-            <div
-              style={{
-                padding: '10px 12px',
-                borderRadius: 8,
-                backgroundColor: '#FFFBEB',
-                border: '1px solid #FDE68A',
-                color: '#92400E',
-                fontSize: 12,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
-                <AlertTriangle size={14} /> Lưu ý về cấu hình hiện tại
-              </div>
-              <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-                {warnings.slice(0, 6).map((w, i) => (
-                  <li key={i}>{formatIntegrityMessage(w)}</li>
-                ))}
-                {warnings.length > 6 && <li>… và {warnings.length - 6} lưu ý khác</li>}
-              </ul>
-            </div>
-          )}
-        </div>
-
-        <div style={{ padding: '14px 22px', borderTop: '1px solid #E2E8F0', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            style={{
-              padding: '8px 16px',
-              borderRadius: 8,
-              border: '1px solid #CBD5E1',
-              backgroundColor: '#FFFFFF',
-              color: '#475569',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Hủy
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            style={{
-              padding: '8px 18px',
-              borderRadius: 8,
-              border: 'none',
-              backgroundColor: submitting ? '#93C5FD' : '#2563EB',
-              color: '#FFFFFF',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: submitting ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {submitting ? 'Đang lưu mẫu...' : 'Lưu thành mẫu'}
-          </button>
-        </div>
+        {warnings.length > 0 && (
+          <div style={{ padding: '10px 12px', borderRadius: 8, background: '#FAFAFB', border: `1px solid ${C.border}`, fontSize: 12, color: C.textSoft }}>
+            <div style={{ fontWeight: 600 }}>Lưu ý về cấu hình hiện tại</div>
+            <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: C.muted }}>
+              {warnings.slice(0, 6).map((w, i) => (
+                <li key={i}>{formatIntegrityMessage(w)}</li>
+              ))}
+              {warnings.length > 6 && <li>… và {warnings.length - 6} lưu ý khác</li>}
+            </ul>
+          </div>
+        )}
       </form>
-    </div>
+    </ModalShell>
   );
-}
-
-function Field({ label, error, children }) {
-  return (
-    <div>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#334155', marginBottom: 6 }}>{label}</label>
-      {children}
-      {error && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#EF4444', fontSize: 12, marginTop: 4 }}>
-          <AlertCircle size={13} /> {error}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function input(error) {
-  return {
-    width: '100%',
-    padding: '8px 12px',
-    borderRadius: 8,
-    border: `1px solid ${error ? '#EF4444' : '#CBD5E1'}`,
-    fontSize: 13,
-    color: '#0F172A',
-    outline: 'none',
-    boxSizing: 'border-box',
-    backgroundColor: '#FFFFFF',
-  };
 }

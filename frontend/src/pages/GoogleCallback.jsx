@@ -57,14 +57,14 @@ export default function GoogleCallback({ onLoginSuccess }) {
     return (
       <div className="auth-wrapper">
         <div className="auth-card" style={{ maxWidth: 500, minHeight: 300, padding: 40, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-          <ShieldCheck size={48} color="#0070f3" style={{ marginBottom: 16 }} />
-          <h2 style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--font-heading)', marginBottom: 8 }}>
+          <ShieldCheck size={48} color="#2563EB" style={{ marginBottom: 16 }} />
+          <h2 style={{ fontSize: 22, fontWeight: 600, fontFamily: 'var(--font-heading)', marginBottom: 8 }}>
             Đang Xử Lý Đăng Nhập Google
           </h2>
-          <p style={{ color: '#64748b', fontSize: 14, marginBottom: 24 }}>
+          <p style={{ color: '#6B6F76', fontSize: 14, marginBottom: 24 }}>
             Vui lòng chờ trong giây lát để hệ thống xác thực tài khoản...
           </p>
-          <RefreshCw size={32} className="spin" color="#0070f3" />
+          <RefreshCw size={32} className="spin" color="#2563EB" />
         </div>
       </div>
     );
@@ -73,11 +73,11 @@ export default function GoogleCallback({ onLoginSuccess }) {
   return (
     <div className="auth-wrapper">
       <div className="auth-card" style={{ maxWidth: 500, minHeight: 300, padding: 40, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-        <AlertCircle size={48} color="#dc2626" style={{ marginBottom: 16 }} />
-        <h2 style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--font-heading)', color: '#dc2626', marginBottom: 8 }}>
+        <AlertCircle size={48} color="#B42318" style={{ marginBottom: 16 }} />
+        <h2 style={{ fontSize: 22, fontWeight: 600, fontFamily: 'var(--font-heading)', color: '#B42318', marginBottom: 8 }}>
           Đăng Nhập Thất Bại
         </h2>
-        <div style={{ background: '#fef2f2', color: '#dc2626', padding: '12px 16px', borderRadius: 8, fontSize: 13, margin: '16px 0 24px 0', width: '100%' }}>
+        <div style={{ background: '#FDF6F5', color: '#B42318', padding: '12px 16px', borderRadius: 8, fontSize: 13, margin: '16px 0 24px 0', width: '100%' }}>
           {errorMsg}
         </div>
         <button

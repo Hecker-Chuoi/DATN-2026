@@ -44,8 +44,8 @@ export default class ErrorBoundary extends React.Component {
               width: 56,
               height: 56,
               borderRadius: 16,
-              backgroundColor: '#FEF2F2',
-              color: '#DC2626',
+              backgroundColor: '#FDF6F5',
+              color: '#B42318',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -55,10 +55,10 @@ export default class ErrorBoundary extends React.Component {
             <AlertTriangle size={28} />
           </div>
 
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#0F172A', margin: '0 0 8px 0' }}>
+          <h2 style={{ fontSize: 18, fontWeight: 600, color: '#1B1B1F', margin: '0 0 8px 0' }}>
             Đã xảy ra lỗi khi hiển thị nội dung
           </h2>
-          <p style={{ fontSize: 13, color: '#64748B', maxWidth: 440, margin: '0 0 24px 0', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13, color: '#6B6F76', maxWidth: 440, margin: '0 0 24px 0', lineHeight: 1.5 }}>
             Ứng dụng gặp sự cố ngoài dự kiến trong thành phần này. Bạn có thể tải lại trang hoặc quay về trang chủ.
           </p>
 
@@ -92,8 +92,8 @@ export default class ErrorBoundary extends React.Component {
                 alignItems: 'center',
                 gap: 6,
                 backgroundColor: '#FFFFFF',
-                color: '#334155',
-                border: '1px solid #CBD5E1',
+                color: '#3C3F45',
+                border: '1px solid #DCDCE1',
                 padding: '9px 18px',
                 borderRadius: 8,
                 fontSize: 13,
@@ -116,7 +116,7 @@ export default class ErrorBoundary extends React.Component {
                 borderRadius: 8,
                 maxWidth: 600,
                 textAlign: 'left',
-                color: '#B91C1C',
+                color: '#B42318',
                 fontSize: 12,
                 fontFamily: 'monospace',
                 overflowX: 'auto',

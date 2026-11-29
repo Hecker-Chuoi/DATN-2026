@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Trash2, Pencil, Check, X } from 'lucide-react';
 import { aiApi } from '../../api.js';
+import ConfirmModal from '../modals/ConfirmModal.jsx';
 
 const CATEGORY_LABEL = { PREFERENCE: 'Sở thích', CONTEXT: 'Bối cảnh', HABIT: 'Thói quen' };
 
@@ -11,6 +12,7 @@ export default function AiMemoryPanel() {
   const [items, setItems] = useState([]);
   const [editId, setEditId] = useState(null);
   const [draft, setDraft] = useState('');
+  const [deleteId, setDeleteId] = useState(null);
 
   const load = async () => {
     try {
@@ -48,7 +50,7 @@ export default function AiMemoryPanel() {
   };
 
   const remove = async (id) => {
-    if (!window.confirm('Xóa mục ghi nhớ này?')) return;
+    setDeleteId(null);
     try {
       await aiApi.deleteMemory(id);
       setItems((prev) => prev.filter((m) => m.id !== id));
@@ -63,15 +65,15 @@ export default function AiMemoryPanel() {
         <input type="checkbox" checked={enabled} onChange={toggle} />
         <span style={{ fontWeight: 600 }}>Cho phép trợ lý ghi nhớ sở thích của tôi</span>
       </label>
-      <p style={{ color: '#64748B', fontSize: 12, marginTop: 0 }}>
+      <p style={{ color: '#6B6F76', fontSize: 12, marginTop: 0 }}>
         Trợ lý chỉ lưu khi bạn yêu cầu rõ (ví dụ “nhớ là tôi phụ trách backend”). Các mục này được đưa vào ngữ cảnh mỗi lần chat.
       </p>
 
-      {items.length === 0 && <div style={{ color: '#94A3B8', fontStyle: 'italic' }}>Chưa có mục ghi nhớ nào.</div>}
+      {items.length === 0 && <div style={{ color: '#6B6F76', fontStyle: 'italic' }}>Chưa có mục ghi nhớ nào.</div>}
 
       {items.map((m) => (
-        <div key={m.id} style={{ border: '1px solid #E2E8F0', borderRadius: 8, padding: 8, marginBottom: 8 }}>
-          <div style={{ fontSize: 11, color: '#64748B', marginBottom: 4 }}>
+        <div key={m.id} style={{ border: '1px solid #E6E6EA', borderRadius: 8, padding: 8, marginBottom: 8 }}>
+          <div style={{ fontSize: 11, color: '#6B6F76', marginBottom: 4 }}>
             {CATEGORY_LABEL[m.category] || m.category} · {m.scope === 'PROJECT' ? 'Theo dự án' : 'Chung'}
           </div>
           {editId === m.id ? (
@@ -80,11 +82,11 @@ export default function AiMemoryPanel() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && save(m.id)}
-                style={{ flex: 1, fontSize: 13, padding: '4px 6px', borderRadius: 6, border: '1px solid #CBD5E1' }}
+                style={{ flex: 1, fontSize: 13, padding: '4px 6px', borderRadius: 6, border: '1px solid #DCDCE1' }}
                 autoFocus
               />
               <button type="button" onClick={() => save(m.id)} title="Lưu" style={iconBtn}>
-                <Check size={14} color="#059669" />
+                <Check size={14} color="#2E9E5B" />
               </button>
               <button type="button" onClick={() => setEditId(null)} title="Huỷ" style={iconBtn}>
                 <X size={14} />
@@ -104,15 +106,23 @@ export default function AiMemoryPanel() {
               >
                 <Pencil size={14} />
               </button>
-              <button type="button" onClick={() => remove(m.id)} title="Xóa" style={iconBtn}>
-                <Trash2 size={14} color="#DC2626" />
+              <button type="button" onClick={() => setDeleteId(m.id)} title="Xóa" style={iconBtn}>
+                <Trash2 size={14} color="#B42318" />
               </button>
             </div>
           )}
         </div>
       ))}
+      <ConfirmModal
+        isOpen={deleteId !== null}
+        title="Xóa ghi nhớ"
+        message="Xóa mục ghi nhớ này?"
+        confirmText="Xóa"
+        onConfirm={() => remove(deleteId)}
+        onCancel={() => setDeleteId(null)}
+      />
     </div>
   );
 }
 
-const iconBtn = { background: 'none', border: 'none', cursor: 'pointer', padding: 2, color: '#64748B' };
+const iconBtn = { background: 'none', border: 'none', cursor: 'pointer', padding: 2, color: '#6B6F76' };
