@@ -1897,313 +1897,141 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
         </ModalShell>
       )}
 
-      {/* ─── MODAL 3: Create / Edit Work Item Type ─── */}
+      {/* ─── Thêm / sửa loại công việc ─── */}
       {isTypeModalOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(20, 20, 26, 0.32)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: 16,
-          }}
+        <ModalShell
+          title={editingType ? 'Sửa loại công việc' : 'Thêm loại công việc'}
+          top="8vh"
+          onClose={() => setIsTypeModalOpen(false)}
+          busy={submittingType}
+          zIndex={9999}
+          footer={
+            <ModalFooter>
+              <SecondaryButton onClick={() => setIsTypeModalOpen(false)} disabled={submittingType}>Hủy</SecondaryButton>
+              <PrimaryButton type="submit" form="type-form" disabled={submittingType}>
+                {submittingType ? 'Đang lưu…' : editingType ? 'Cập nhật' : 'Tạo'}
+              </PrimaryButton>
+            </ModalFooter>
+          }
         >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: 12,
-              width: '100%',
-              maxWidth: 540,
-              boxShadow: 'none',
-              overflow: 'hidden',
-            }}
-          >
-            {/* Modal Header */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '16px 20px',
-                borderBottom: '1px solid #E6E6EA',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
-                    backgroundColor: `${typeFormData.colorHex}20`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {renderTypeIcon(typeFormData.iconName, typeFormData.colorHex, 18)}
-                </div>
-                <h3 style={{ fontSize: 16, fontWeight: 600, color: '#1B1B1F', margin: 0 }}>
-                  {editingType ? 'Chỉnh Sửa Loại Công Việc' : 'Thêm Loại Công Việc Mới'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsTypeModalOpen(false)}
-                style={{ border: 'none', background: 'transparent', color: '#6B6F76', cursor: 'pointer', padding: 4 }}
-              >
-                <X size={18} />
-              </button>
-            </div>
+          <style>{`
+            .wt-level{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border:1px solid #E6E6EA;border-radius:8px;background:#FFFFFF;cursor:pointer;font-family:inherit}
+            .wt-level:hover{background:#F4F4F7}
+            .wt-level[aria-checked="true"]{border-color:#2563EB;background:#F4F5FB}
+            .wt-level:focus-visible,.wt-sw:focus-visible,.wt-ic:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+            .wt-sw{width:24px;height:24px;border-radius:50%;border:1px solid #DCDCE1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+            .wt-ic{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid #E6E6EA;border-radius:6px;background:#FFFFFF;cursor:pointer;font-family:inherit}
+            .wt-ic:hover{background:#F4F4F7}
+            .wt-ic[aria-checked="true"]{border-color:#2563EB;background:#F4F5FB}
+          `}</style>
+          <form id="type-form" onSubmit={handleSaveType} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <Field label="Tên loại công việc" htmlFor="ty-name" required>
+              <input
+                id="ty-name"
+                className="ms-in"
+                type="text"
+                required
+                data-autofocus
+                placeholder="Ví dụ: Nghiệm thu, Yêu cầu"
+                value={typeFormData.name}
+                onChange={(e) => setTypeFormData({ ...typeFormData, name: e.target.value })}
+              />
+            </Field>
 
-            {/* Modal Form */}
-            <form onSubmit={handleSaveType} style={{ padding: 20, maxHeight: '80vh', overflowY: 'auto' }}>
-              {/* Name (mã loại được tự sinh/giữ nguyên, không hiển thị) */}
-              <div style={{ marginBottom: 14 }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                    Tên Loại Công Việc *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="VD: Nghiệm thu, Yêu cầu,..."
-                    value={typeFormData.name}
-                    onChange={(e) => setTypeFormData({ ...typeFormData, name: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: 6,
-                      border: '1px solid #DCDCE1',
-                      fontSize: 13,
-                      outline: 'none',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Hierarchy Level Selection */}
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Cấp bậc phân cấp *
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-                  {/* Level 1: Epic */}
-                  <div
-                    onClick={() => setTypeFormData({ ...typeFormData, hierarchyLevel: 1 })}
-                    style={{
-                      padding: '10px',
-                      borderRadius: 8,
-                      border: `1.5px solid ${typeFormData.hierarchyLevel === 1 ? '#9333EA' : '#E6E6EA'}`,
-                      backgroundColor: typeFormData.hierarchyLevel === 1 ? '#F4F4F7' : '#FAFAFB',
-                      cursor: 'pointer',
-                      textAlign: 'center',
-                      transition: 'all 0.15s ease',
-                    }}
+            <Field label="Cấp bậc" required>
+              <div role="radiogroup" aria-label="Cấp bậc" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                {[
+                  [1, 'Cấp 3 · Hạng mục lớn', 'Cấp cao nhất'],
+                  [0, 'Cấp 2 · Tiêu chuẩn', 'Thuộc hạng mục lớn hoặc độc lập'],
+                  [-1, 'Cấp 1 · Công việc con', 'Bắt buộc thuộc công việc Cấp 2'],
+                ].map(([lv, title, hint]) => (
+                  <button
+                    key={lv}
+                    type="button"
+                    role="radio"
+                    aria-checked={typeFormData.hierarchyLevel === lv}
+                    className="wt-level"
+                    onClick={() => setTypeFormData({ ...typeFormData, hierarchyLevel: lv })}
                   >
-                    <div style={{ fontSize: 13, fontWeight: 600, color: '#9333EA', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                      <Zap size={14} /> Cấp 3
-                    </div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: '#3C3F45', marginTop: 2 }}>Hạng mục lớn</div>
-                    <div style={{ fontSize: 10, color: '#3C3F45', marginTop: 4 }}>Công việc cấp cao nhất</div>
-                  </div>
-
-                  {/* Level 0: Standard */}
-                  <div
-                    onClick={() => setTypeFormData({ ...typeFormData, hierarchyLevel: 0 })}
-                    style={{
-                      padding: '10px',
-                      borderRadius: 8,
-                      border: `1.5px solid ${typeFormData.hierarchyLevel === 0 ? '#2563EB' : '#E6E6EA'}`,
-                      backgroundColor: typeFormData.hierarchyLevel === 0 ? '#F4F4F7' : '#FAFAFB',
-                      cursor: 'pointer',
-                      textAlign: 'center',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    <div style={{ fontSize: 13, fontWeight: 600, color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                      <CheckSquare size={14} /> Cấp 2
-                    </div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: '#2563EB', marginTop: 2 }}>Tiêu chuẩn</div>
-                    <div style={{ fontSize: 10, color: '#2563EB', marginTop: 4 }}>Trực thuộc hạng mục lớn hoặc độc lập</div>
-                  </div>
-
-                  {/* Level -1: Subtask */}
-                  <div
-                    onClick={() => setTypeFormData({ ...typeFormData, hierarchyLevel: -1 })}
-                    style={{
-                      padding: '10px',
-                      borderRadius: 8,
-                      border: `1.5px solid ${typeFormData.hierarchyLevel === -1 ? '#0284C7' : '#E6E6EA'}`,
-                      backgroundColor: typeFormData.hierarchyLevel === -1 ? '#F4F4F7' : '#FAFAFB',
-                      cursor: 'pointer',
-                      textAlign: 'center',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    <div style={{ fontSize: 13, fontWeight: 600, color: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                      <GitCommit size={14} /> Cấp 1
-                    </div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: '#3C3F45', marginTop: 2 }}>Nhiệm vụ con</div>
-                    <div style={{ fontSize: 10, color: '#3C3F45', marginTop: 4 }}>Bắt buộc trực thuộc công việc Cấp 2</div>
-                  </div>
-                </div>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>{title}</span>
+                    <span style={{ fontSize: 12, color: '#6B6F76', lineHeight: 1.35 }}>{hint}</span>
+                  </button>
+                ))}
               </div>
+            </Field>
 
-              {/* Description (Describe) */}
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Mô tả mục đích sử dụng
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Mô tả ý nghĩa, tiêu chuẩn và hướng dẫn sử dụng loại công việc này..."
-                  value={typeFormData.description}
-                  onChange={(e) => setTypeFormData({ ...typeFormData, description: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: 6,
-                    border: '1px solid #DCDCE1',
-                    fontSize: 13,
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                    resize: 'vertical',
-                    fontFamily: 'inherit',
-                  }}
-                />
-              </div>
+            <Field label="Mô tả" htmlFor="ty-desc">
+              <textarea
+                id="ty-desc"
+                className="ms-in"
+                rows={3}
+                placeholder="Ý nghĩa, tiêu chuẩn và cách dùng loại công việc này"
+                value={typeFormData.description}
+                onChange={(e) => setTypeFormData({ ...typeFormData, description: e.target.value })}
+              />
+            </Field>
 
-              {/* Color Hex & Presets */}
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Màu Sắc Nhận Diện
-                </label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
-                  {COLOR_PRESETS.map((col) => (
+            <Field label="Màu nhận diện">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                {COLOR_PRESETS.map((col) => {
+                  const on = typeFormData.colorHex?.toUpperCase() === col;
+                  return (
                     <button
                       key={col}
                       type="button"
+                      className="wt-sw"
+                      aria-label={`Màu ${col}`}
+                      aria-pressed={on}
                       onClick={() => setTypeFormData({ ...typeFormData, colorHex: col })}
-                      style={{
-                        width: 26,
-                        height: 26,
-                        borderRadius: '50%',
-                        backgroundColor: col,
-                        border: typeFormData.colorHex?.toUpperCase() === col ? '2.5px solid #1B1B1F' : '2px solid #FFFFFF',
-                        cursor: 'pointer',
-                        boxShadow: 'none',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
+                      style={{ backgroundColor: col, outline: on ? '2px solid #1B1B1F' : 'none', outlineOffset: 1 }}
                     >
-                      {typeFormData.colorHex?.toUpperCase() === col && <Check size={13} color="#FFFFFF" />}
+                      {on && <Check size={12} color="#FFFFFF" aria-hidden="true" />}
                     </button>
-                  ))}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
-                    <input
-                      type="color"
-                      value={typeFormData.colorHex}
-                      onChange={(e) => setTypeFormData({ ...typeFormData, colorHex: e.target.value })}
-                      style={{ width: 32, height: 32, border: 'none', borderRadius: 4, cursor: 'pointer' }}
-                    />
-                    <input
-                      type="text"
-                      value={typeFormData.colorHex}
-                      onChange={(e) => setTypeFormData({ ...typeFormData, colorHex: e.target.value })}
-                      style={{
-                        width: 80,
-                        padding: '6px 8px',
-                        borderRadius: 6,
-                        border: '1px solid #DCDCE1',
-                        fontSize: 12,
-                        textAlign: 'center',
-                        fontWeight: 600,
-                      }}
-                    />
-                  </div>
+                  );
+                })}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
+                  <input
+                    type="color"
+                    aria-label="Chọn màu tùy ý"
+                    value={typeFormData.colorHex}
+                    onChange={(e) => setTypeFormData({ ...typeFormData, colorHex: e.target.value })}
+                    style={{ width: 32, height: 32, padding: 0, border: '1px solid #DCDCE1', borderRadius: 6, background: '#FFFFFF', cursor: 'pointer' }}
+                  />
+                  <input
+                    className="ms-in"
+                    type="text"
+                    aria-label="Mã màu"
+                    value={typeFormData.colorHex}
+                    onChange={(e) => setTypeFormData({ ...typeFormData, colorHex: e.target.value })}
+                    style={{ width: 84, textAlign: 'center' }}
+                  />
                 </div>
               </div>
+            </Field>
 
-              {/* Icon Selector */}
-              <div style={{ marginBottom: 18 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3C3F45', marginBottom: 6 }}>
-                  Biểu tượng hiển thị
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
-                  {ICON_PRESETS.map((ic) => {
-                    const isSelected = typeFormData.iconName === ic.name;
-                    return (
-                      <button
-                        key={ic.name}
-                        type="button"
-                        title={ic.label}
-                        onClick={() => setTypeFormData({ ...typeFormData, iconName: ic.name })}
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          gap: 4,
-                          padding: '8px 4px',
-                          borderRadius: 6,
-                          border: `1px solid ${isSelected ? typeFormData.colorHex : '#E6E6EA'}`,
-                          backgroundColor: isSelected ? `${typeFormData.colorHex}15` : '#FAFAFB',
-                          cursor: 'pointer',
-                          transition: 'all 0.1s ease',
-                        }}
-                      >
-                        {renderTypeIcon(ic.name, isSelected ? typeFormData.colorHex : '#6B6F76', 18)}
-                        <span style={{ fontSize: 10, color: isSelected ? typeFormData.colorHex : '#6B6F76', fontWeight: isSelected ? 700 : 500 }}>
-                          {ic.short}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+            <Field label="Biểu tượng">
+              <div role="radiogroup" aria-label="Biểu tượng" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
+                {ICON_PRESETS.map((ic) => {
+                  const isSelected = typeFormData.iconName === ic.name;
+                  return (
+                    <button
+                      key={ic.name}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      className="wt-ic"
+                      title={ic.label}
+                      onClick={() => setTypeFormData({ ...typeFormData, iconName: ic.name })}
+                    >
+                      {renderTypeIcon(ic.name, isSelected ? typeFormData.colorHex : '#6B6F76', 18)}
+                      <span style={{ fontSize: 11, color: '#6B6F76' }}>{ic.short}</span>
+                    </button>
+                  );
+                })}
               </div>
-
-              {/* Form Actions */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 12, borderTop: '1px solid #E6E6EA' }}>
-                <button
-                  type="button"
-                  onClick={() => setIsTypeModalOpen(false)}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: 6,
-                    border: '1px solid #DCDCE1',
-                    backgroundColor: '#FFFFFF',
-                    color: '#3C3F45',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingType}
-                  style={{
-                    padding: '8px 18px',
-                    borderRadius: 6,
-                    border: 'none',
-                    backgroundColor: '#2563EB',
-                    color: '#FFFFFF',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: submittingType ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  {submittingType ? 'Đang lưu...' : editingType ? 'Cập Nhật' : 'Tạo Mới'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            </Field>
+          </form>
+        </ModalShell>
       )}
 
       {/* ─── MODAL 4: Presets / Mẫu Cấu Hình Gợi Ý ─── */}
