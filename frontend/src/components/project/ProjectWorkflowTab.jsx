@@ -586,7 +586,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
   const transitions = workflowDetail?.transitions || [];
 
   return (
-    <div style={{ padding: '16px 24px 96px', maxWidth: 880, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
+    <div style={{ padding: '16px 24px 96px', maxWidth: 1040, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
       {/* ─── Điều hướng tab con ─── */}
       <div style={{ marginBottom: 16 }}>
         <SegmentedTabs
@@ -600,138 +600,165 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
       </div>
 
       {/* ─── Tab Quy trình & Trạng thái ─── */}
-      {activeSubTab === 'diagram' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-              <div style={{ fontSize: 14, fontWeight: 500, color: '#1B1B1F' }}>
-                {workflowDetail?.name || 'Quy trình làm việc'}
-                {workflowDetail?.isDefault && <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 400, color: '#6B6F76' }}>Mặc định</span>}
+      {activeSubTab === 'diagram' && (() => {
+        const lanes = [
+          ['TODO', 'Cần làm', todoStatuses],
+          ['IN_PROGRESS', 'Đang thực hiện', inProgressStatuses],
+          ['DONE', 'Hoàn thành', doneStatuses],
+        ];
+        const colorOf = (name) => allStatuses.find((x) => x.name === name)?.colorHex || '#A0A3AA';
+        // Nhóm bước chuyển theo trạng thái xuất phát, theo thứ tự các cột ở trên.
+        const orderedNames = allStatuses.map((x) => x.name);
+        const groups = [];
+        const byFrom = new Map();
+        transitions.forEach((t) => {
+          const k = t.fromStatusName || '';
+          if (!byFrom.has(k)) byFrom.set(k, []);
+          byFrom.get(k).push(t);
+        });
+        orderedNames.forEach((n) => { if (byFrom.has(n)) groups.push([n, byFrom.get(n)]); });
+        [...byFrom.keys()].filter((k) => k && !orderedNames.includes(k)).forEach((k) => groups.push([k, byFrom.get(k)]));
+        if (byFrom.has('')) groups.push(['', byFrom.get('')]);
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+            <style>{`
+              .wf-lane{display:flex;flex-direction:column;gap:6px;min-width:0}
+              .wf-chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border:1px solid #E6E6EA;border-radius:8px;background:#FFFFFF}
+              .wf-tr{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 4px 4px 12px}
+              .wf-tr + .wf-tr{border-top:1px solid #ECECEF}
+            `}</style>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+                <div style={{ fontSize: 14, fontWeight: 500, color: '#1B1B1F' }}>
+                  {workflowDetail?.name || 'Quy trình làm việc'}
+                  {workflowDetail?.isDefault && <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 400, color: '#6B6F76' }}>Mặc định</span>}
+                </div>
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6B6F76', lineHeight: 1.5 }}>
+                  Công việc đi từ trái sang phải qua các nhóm trạng thái; bước chuyển quy định được phép đi từ trạng thái nào sang trạng thái nào.
+                </p>
               </div>
-              <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6B6F76', lineHeight: 1.5 }}>
-                {workflowDetail?.description || 'Kiểm soát vòng đời và các bước chuyển trạng thái của công việc trong dự án.'}
-              </p>
-            </div>
-            {isAdmin && (
-              <>
-                <SecondaryButton onClick={() => handleOpenCreateStatus()}>
-                  <Plus size={14} color="#6B6F76" aria-hidden="true" /> Thêm trạng thái
-                </SecondaryButton>
+              {isAdmin && (
                 <PrimaryButton onClick={() => handleOpenCreateTransition()}>
                   <Plus size={14} aria-hidden="true" /> Thêm bước chuyển
                 </PrimaryButton>
-              </>
-            )}
-          </div>
+              )}
+            </div>
 
-          <Section title="Trạng thái" aside={<span style={{ fontSize: 12, color: '#6B6F76' }}>{allStatuses.length} trạng thái</span>}>
-            <Card>
-              {[
-                ['TODO', 'Cần làm', todoStatuses],
-                ['IN_PROGRESS', 'Đang thực hiện', inProgressStatuses],
-                ['DONE', 'Hoàn thành', doneStatuses],
-              ].map(([cat, label, list], gi) => (
-                <div key={cat} style={{ borderTop: gi === 0 ? 0 : '1px solid #ECECEF' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', background: '#FAFAFB', borderRadius: gi === 0 ? '8px 8px 0 0' : 0 }}>
-                    <span style={{ flex: 1, fontSize: 12, color: '#6B6F76' }}>{label} · {list.length}</span>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => handleOpenCreateStatus(cat)}
-                        style={{ border: 0, background: 'none', padding: 0, color: '#2563EB', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}
-                      >
-                        Thêm
-                      </button>
-                    )}
-                  </div>
-                  {list.length === 0 ? (
-                    <Row><span style={{ fontSize: 12, color: '#6B6F76' }}>Chưa có trạng thái nào.</span></Row>
-                  ) : (
-                    list.map((st) => {
+            {/* 1. Trạng thái: 3 cột theo vòng đời */}
+            <Section title="Trạng thái theo vòng đời" aside={<span style={{ fontSize: 12, color: '#6B6F76' }}>{allStatuses.length} trạng thái</span>}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, alignItems: 'start' }}>
+                {lanes.map(([cat, label, list], idx) => (
+                  <div key={cat} className="wf-lane">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 2px 2px' }}>
+                      <span style={{ flex: 1, fontSize: 12, color: '#6B6F76' }}>{idx + 1}. {label} · {list.length}</span>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCreateStatus(cat)}
+                          aria-label={`Thêm trạng thái vào nhóm ${label}`}
+                          style={{ border: 0, background: 'none', padding: 0, color: '#2563EB', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}
+                        >
+                          + Thêm
+                        </button>
+                      )}
+                    </div>
+                    {list.length === 0 && <div style={{ fontSize: 12, color: '#6B6F76', padding: '8px 2px' }}>Chưa có trạng thái.</div>}
+                    {list.map((st) => {
                       const canDelete = list.length > 1;
                       const key = `s-${st.id}`;
                       const menuOpen = openTypeMenuId === key;
                       return (
-                        <div key={st.id} style={{ borderTop: '1px solid #ECECEF' }}>
-                          <Row>
-                            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: st.colorHex || '#A0A3AA', flexShrink: 0 }} />
-                            <span style={{ flex: '0 1 200px', minWidth: 0, fontSize: 14, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={st.name}>
+                        <div key={st.id} className="wf-chip">
+                          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: st.colorHex || '#A0A3AA', flexShrink: 0 }} />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={st.name}>
                               {getStatusDisplayName(st.name)}
-                            </span>
-                            <span style={{ flex: 1, minWidth: 0, fontSize: 12, color: '#6B6F76', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={st.description || ''}>
-                              {st.description || (cat === 'TODO' ? 'Trạng thái khởi tạo' : '')}
-                            </span>
+                            </div>
+                            {(st.description || cat === 'TODO') && (
+                              <div style={{ fontSize: 12, color: '#6B6F76', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={st.description || ''}>
+                                {st.description || 'Trạng thái khởi tạo'}
+                              </div>
+                            )}
+                          </div>
+                          {isAdmin && (
+                            <Menu
+                              label={`Thao tác với trạng thái ${st.name}`}
+                              open={menuOpen}
+                              onToggle={() => setOpenTypeMenuId(menuOpen ? null : key)}
+                              items={[
+                                { label: 'Sửa', onClick: () => { setOpenTypeMenuId(null); handleOpenEditStatus(st); } },
+                                {
+                                  label: canDelete ? 'Xóa' : 'Xóa (cần giữ tối thiểu 1 trạng thái cho nhóm này)',
+                                  danger: canDelete,
+                                  onClick: () => { setOpenTypeMenuId(null); handleDeleteStatus(st); },
+                                },
+                              ]}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </Section>
+
+            {/* 2. Bước chuyển: nhóm theo trạng thái xuất phát */}
+            <Section title="Bước chuyển được phép" aside={<span style={{ fontSize: 12, color: '#6B6F76' }}>{transitions.length} bước</span>}>
+              {groups.length === 0 ? (
+                <div style={{ fontSize: 12, color: '#6B6F76' }}>Chưa có bước chuyển nào được thiết lập.</div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 12, alignItems: 'start' }}>
+                  {groups.map(([from, list]) => (
+                    <div key={from || '__any'} style={{ border: '1px solid #E6E6EA', borderRadius: 8, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: '#FAFAFB', borderBottom: '1px solid #ECECEF', borderRadius: '8px 8px 0 0' }}>
+                        <span style={{ fontSize: 12, color: '#6B6F76' }}>Từ</span>
+                        <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: from ? colorOf(from) : '#A0A3AA' }} />
+                        <span style={{ flex: 1, fontSize: 13, fontWeight: 500 }}>{from ? getStatusDisplayName(from) : 'Bất kỳ trạng thái'}</span>
+                        <span style={{ fontSize: 12, color: '#6B6F76' }}>{list.length}</span>
+                      </div>
+                      {list.map((t) => {
+                        const hasConditions = Array.isArray(t.conditionsConfig) && t.conditionsConfig.length > 0;
+                        const hasValidators = Array.isArray(t.validatorsConfig) && t.validatorsConfig.length > 0;
+                        const rules = [hasConditions && 'có điều kiện', hasValidators && 'có kiểm tra'].filter(Boolean).join(', ');
+                        const key = `t-${t.id}`;
+                        const menuOpen = openTypeMenuId === key;
+                        return (
+                          <div key={t.id} className="wf-tr">
+                            <ArrowRight size={14} color="#A0A3AA" aria-hidden="true" style={{ flexShrink: 0 }} />
+                            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: colorOf(t.toStatusName), flexShrink: 0 }} />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontSize: 13, color: '#1B1B1F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {getStatusDisplayName(t.toStatusName)}
+                              </div>
+                              <div style={{ fontSize: 12, color: '#6B6F76', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={t.name}>
+                                Nút “{t.name}”{rules ? ` · ${rules}` : ''}
+                              </div>
+                            </div>
                             {isAdmin && (
                               <Menu
-                                label={`Thao tác với trạng thái ${st.name}`}
+                                label={`Thao tác với bước chuyển ${t.name}`}
                                 open={menuOpen}
                                 onToggle={() => setOpenTypeMenuId(menuOpen ? null : key)}
                                 items={[
-                                  { label: 'Sửa', onClick: () => { setOpenTypeMenuId(null); handleOpenEditStatus(st); } },
-                                  {
-                                    label: canDelete ? 'Xóa' : 'Xóa (cần giữ tối thiểu 1 trạng thái cho nhóm này)',
-                                    danger: canDelete,
-                                    onClick: () => { setOpenTypeMenuId(null); handleDeleteStatus(st); },
-                                  },
+                                  { label: 'Sửa', onClick: () => { setOpenTypeMenuId(null); handleOpenEditTransition(t); } },
+                                  { label: 'Xóa', danger: true, onClick: () => { setOpenTypeMenuId(null); handleDeleteTransition(t.id); } },
                                 ]}
                               />
                             )}
-                          </Row>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              ))}
-            </Card>
-          </Section>
-
-          <Section title="Bước chuyển" aside={<span style={{ fontSize: 12, color: '#6B6F76' }}>{transitions.length} bước</span>}>
-            <Card>
-              {transitions.length === 0 ? (
-                <Row><span style={{ fontSize: 12, color: '#6B6F76' }}>Chưa có bước chuyển nào được thiết lập.</span></Row>
-              ) : (
-                transitions.map((t, i) => {
-                  const hasConditions = Array.isArray(t.conditionsConfig) && t.conditionsConfig.length > 0;
-                  const hasValidators = Array.isArray(t.validatorsConfig) && t.validatorsConfig.length > 0;
-                  const colorOf = (name) => allStatuses.find((x) => x.name === name)?.colorHex || '#A0A3AA';
-                  const rules = [hasConditions && 'Có điều kiện', hasValidators && 'Có kiểm tra hợp lệ'].filter(Boolean).join(' · ') || 'Không ràng buộc';
-                  const key = `t-${t.id}`;
-                  const menuOpen = openTypeMenuId === key;
-                  return (
-                    <div key={t.id} style={{ borderTop: i === 0 ? 0 : '1px solid #ECECEF' }}>
-                      <Row wrap>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, minWidth: 0 }}>
-                          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: colorOf(t.fromStatusName), flexShrink: 0 }} />
-                          <span style={{ whiteSpace: 'nowrap' }}>{t.fromStatusName ? getStatusDisplayName(t.fromStatusName) : 'Bất kỳ'}</span>
-                          <ArrowRight size={13} color="#A0A3AA" aria-hidden="true" />
-                          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: colorOf(t.toStatusName), flexShrink: 0 }} />
-                          <span style={{ whiteSpace: 'nowrap' }}>{getStatusDisplayName(t.toStatusName)}</span>
-                        </span>
-                        <span style={{ flex: '1 1 160px', minWidth: 0, fontSize: 13, fontWeight: 500, color: '#2563EB', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={t.name}>
-                          {t.name}
-                        </span>
-                        <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap' }}>{rules}</span>
-                        {isAdmin && (
-                          <Menu
-                            label={`Thao tác với bước chuyển ${t.name}`}
-                            open={menuOpen}
-                            onToggle={() => setOpenTypeMenuId(menuOpen ? null : key)}
-                            items={[
-                              { label: 'Sửa', onClick: () => { setOpenTypeMenuId(null); handleOpenEditTransition(t); } },
-                              { label: 'Xóa', danger: true, onClick: () => { setOpenTypeMenuId(null); handleDeleteTransition(t.id); } },
-                            ]}
-                          />
-                        )}
-                      </Row>
+                          </div>
+                        );
+                      })}
                     </div>
-                  );
-                })
+                  ))}
+                </div>
               )}
-            </Card>
-          </Section>
-        </div>
-      )}
+            </Section>
+          </div>
+        );
+      })()}
 
       {/* ─── Tab Loại công việc ─── */}
       {activeSubTab === 'scheme' && (
