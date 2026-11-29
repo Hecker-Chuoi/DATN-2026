@@ -124,7 +124,6 @@ export default function ProjectSettingsPage() {
     <div style={{ height: '100%', overflowY: 'auto', background: '#FFFFFF', color: C.text, fontSize: 14, lineHeight: 1.45 }}>
       <div style={{ maxWidth: 1040, margin: '0 auto', padding: '24px 24px 96px', display: 'flex', flexDirection: 'column', gap: 32 }}>
         <header style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ fontSize: 12, color: C.muted }}>{project.key}</div>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em' }}>Cài đặt</h1>
           <p style={{ margin: 0, color: C.muted }}>Thông tin dự án và kết nối với các công cụ bên ngoài.</p>
         </header>
