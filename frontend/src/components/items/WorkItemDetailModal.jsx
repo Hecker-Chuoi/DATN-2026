@@ -53,14 +53,15 @@ import { getPriorityConfig, PRIORITY_CONFIG } from '../../utils/priorityConfig.j
 import { getStatusDisplayName, getTypeDisplayName } from '../../constants/workConstants.js';
 import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
 import MentionTextarea from '../common/MentionTextarea.jsx';
+import ConfirmModal from '../modals/ConfirmModal.jsx';
 import { renderMentions } from '../../utils/mentions.jsx';
 
 const TYPE_ICONS = {
   EPIC: { icon: Bookmark, color: '#6554C0', label: 'Hạng mục lớn' },
   STORY: { icon: Bookmark, color: '#36B37E', label: 'Yêu cầu' },
-  TASK: { icon: CheckSquare, color: '#0052CC', label: 'Công việc' },
-  BUG: { icon: CircleDot, color: '#E5493A', label: 'Sự cố' },
-  SUBTASK: { icon: GitCommitHorizontal, color: '#4C9AFF', label: 'Công việc con' },
+  TASK: { icon: CheckSquare, color: '#2563EB', label: 'Công việc' },
+  BUG: { icon: CircleDot, color: '#B42318', label: 'Sự cố' },
+  SUBTASK: { icon: GitCommitHorizontal, color: '#2563EB', label: 'Công việc con' },
 };
 
 // Loại liên kết + mô tả ngắn (khớp hành vi backend WorkItemLinkServiceImpl / WorkflowEngineServiceImpl)
@@ -90,6 +91,13 @@ const LINK_TYPE_OPTIONS = [
 
 export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onClose, onItemUpdated, members = [], sprints = [], canManageSprint = true, focusCommentId = null }) {
   const { handleBackdropClick } = useModalBackdrop();
+  // Hộp xác nhận thay cho window.confirm: askConfirm trả về Promise<boolean>.
+  const [confirmReq, setConfirmReq] = useState(null);
+  const askConfirm = (opts) => new Promise((resolve) => setConfirmReq({ ...opts, resolve }));
+  const closeConfirm = (value) => {
+    confirmReq?.resolve(value);
+    setConfirmReq(null);
+  };
   const [currentId, setCurrentId] = useState(initialItemId);
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -172,8 +180,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     const prev = { boxShadow: el.style.boxShadow, backgroundColor: el.style.backgroundColor, transition: el.style.transition };
     el.style.transition = 'box-shadow 0.4s ease, background-color 0.4s ease';
-    el.style.boxShadow = '0 0 0 2px #F59E0B';
-    el.style.backgroundColor = '#FFFBEB';
+    el.style.boxShadow = '0 0 0 2px #B45309';
+    el.style.backgroundColor = '#F4F4F7';
     setTimeout(() => {
       el.style.boxShadow = prev.boxShadow;
       el.style.backgroundColor = prev.backgroundColor;
@@ -549,7 +557,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   };
 
   const handleDeleteComment = async (commentId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa bình luận này?')) return;
+    if (!(await askConfirm({ title: 'Xóa bình luận', message: 'Bạn có chắc chắn muốn xóa bình luận này?', confirmText: 'Xóa' }))) return;
     try {
       await workItemApi.deleteComment(currentId, commentId);
       toast.success('Đã xóa bình luận');
@@ -583,7 +591,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   };
 
   const handleDeleteAttachment = async (attachmentId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa tệp đính kèm này?')) return;
+    if (!(await askConfirm({ title: 'Xóa tệp đính kèm', message: 'Bạn có chắc chắn muốn xóa tệp đính kèm này?', confirmText: 'Xóa' }))) return;
     try {
       await workItemApi.deleteAttachment(currentId, attachmentId);
       toast.success('Đã xóa tệp đính kèm');
@@ -679,7 +687,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   };
 
   const handleDeleteLink = async (linkId) => {
-    if (!window.confirm('Bạn có chắc muốn gỡ bỏ liên kết này?')) return;
+    if (!(await askConfirm({ title: 'Gỡ liên kết', message: 'Bạn có chắc muốn gỡ bỏ liên kết này?', confirmText: 'Gỡ bỏ' }))) return;
     try {
       await workItemApi.deleteLink(currentId, linkId);
       toast.success('Đã xóa liên kết');
@@ -783,10 +791,10 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               const isPr = gh.linkType === 'PULL_REQUEST';
               // OPEN: xanh lá · MERGED: tím · CLOSED: xám
               const tone = gh.status === 'MERGED'
-                ? { bg: '#F5F3FF', border: '#DDD6FE', fg: '#7C3AED', chip: '#EDE9FE' }
+                ? { bg: '#F4F4F7', border: '#DCDCE1', fg: '#7C3AED', chip: '#F4F4F7' }
                 : gh.status === 'CLOSED'
                   ? { bg: '#F0F0F3', border: '#DCDCE1', fg: '#6B6F76', chip: '#E6E6EA' }
-                  : { bg: '#ECFDF5', border: '#A7F3D0', fg: '#059669', chip: '#D1FAE5' };
+                  : { bg: '#F4F4F7', border: '#DCDCE1', fg: '#059669', chip: '#F4F4F7' };
               return (
               <a
                 key={gh.id || `${gh.linkType}-${gh.githubNumber}`}
@@ -865,8 +873,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   gap: 4,
                   fontSize: 11,
                   color: '#6554C0',
-                  backgroundColor: '#F3F0FF',
-                  border: '1px solid #E9D5FF',
+                  backgroundColor: '#F4F4F7',
+                  border: '1px solid #DCDCE1',
                   padding: '2px 8px',
                   borderRadius: 4,
                   fontWeight: 600,
@@ -974,9 +982,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   style={{
                     padding: '12px 16px',
                     backgroundColor: '#FDF6F5',
-                    border: '1px solid #FCA5A5',
+                    border: '1px solid #DCDCE1',
                     borderRadius: 8,
-                    color: '#991B1B',
+                    color: '#B42318',
                     fontSize: 13,
                     display: 'flex',
                     flexDirection: 'column',
@@ -1000,7 +1008,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             padding: '3px 8px',
                             borderRadius: 6,
                             backgroundColor: '#FFFFFF',
-                            border: '1px solid #F3D6D3',
+                            border: '1px solid #DCDCE1',
                             color: '#B42318',
                             fontWeight: 600,
                             fontSize: 12,
@@ -1024,19 +1032,19 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <div
                   style={{
                     padding: '12px 16px',
-                    backgroundColor: '#FFFBEB',
-                    border: '1px solid #FCD34D',
+                    backgroundColor: '#F4F4F7',
+                    border: '1px solid #DCDCE1',
                     borderRadius: 8,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 12,
-                    color: '#92400E',
+                    color: '#B45309',
                     fontSize: 13,
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <AlertTriangle size={18} color="#D97706" style={{ flexShrink: 0 }} />
+                    <AlertTriangle size={18} color="#B45309" style={{ flexShrink: 0 }} />
                     <div>
                       <strong>Cảnh báo lệch hạn: </strong>
                       <span>{item.timelineConflictMessage || 'Hạn chót của công việc con vượt quá hạn chót của công việc cha'}</span>
@@ -1058,7 +1066,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       style={{
                         padding: '5px 12px',
                         borderRadius: 6,
-                        border: '1px solid #F59E0B',
+                        border: '1px solid #B45309',
                         backgroundColor: '#FFFFFF',
                         color: '#B45309',
                         fontSize: 12,
@@ -1078,13 +1086,13 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <div
                   style={{
                     padding: '10px 16px',
-                    backgroundColor: '#F4F5FB',
-                    border: '1px solid #BFDBFE',
+                    backgroundColor: '#F4F4F7',
+                    border: '1px solid #DCDCE1',
                     borderRadius: 8,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
-                    color: '#1E40AF',
+                    color: '#2563EB',
                     fontSize: 13,
                   }}
                 >
@@ -1236,7 +1244,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Link2 size={16} color="#2563EB" />
                       <span style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45' }}>Công việc liên kết</span>
-                      <span style={{ fontSize: 11, backgroundColor: '#F4F5FB', color: '#2563EB', padding: '1px 6px', borderRadius: 10, fontWeight: 600 }}>
+                      <span style={{ fontSize: 11, backgroundColor: '#F4F4F7', color: '#2563EB', padding: '1px 6px', borderRadius: 10, fontWeight: 600 }}>
                         {links.length}
                       </span>
                     </div>
@@ -1286,7 +1294,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                               }}
                             >
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
-                                <LIcon size={15} color={lnk.linkedItemTypeColor || '#0052CC'} />
+                                <LIcon size={15} color={lnk.linkedItemTypeColor || '#2563EB'} />
                                 <span
                                   onClick={() => setCurrentId(lnk.linkedItemId)}
                                   style={{
@@ -1319,7 +1327,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                     fontWeight: 600,
                                     padding: '2px 8px',
                                     borderRadius: 4,
-                                    backgroundColor: lnk.linkedItemStatusColorHex ? `${lnk.linkedItemStatusColorHex}15` : '#F4F5FB',
+                                    backgroundColor: lnk.linkedItemStatusColorHex ? `${lnk.linkedItemStatusColorHex}15` : '#F4F4F7',
                                     color: lnk.linkedItemStatusColorHex || '#2563EB',
                                   }}
                                 >
@@ -1397,7 +1405,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         style={{
                           width: `${progressPercent}%`,
                           height: '100%',
-                          backgroundColor: '#10B981',
+                          backgroundColor: '#2E9E5B',
                           transition: 'width 0.3s ease',
                         }}
                       />
@@ -1424,7 +1432,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             <CheckCircle2
                               size={16}
-                              color={isDone ? '#10B981' : '#6B6F76'}
+                              color={isDone ? '#2E9E5B' : '#6B6F76'}
                               style={{ cursor: 'pointer' }}
                             />
                             <span
@@ -1534,7 +1542,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         style={{
                           width: `${Math.min(100, Math.round(((item.doneStoryPoints || 0) / item.totalStoryPoints) * 100))}%`,
                           height: '100%',
-                          backgroundColor: '#10B981',
+                          backgroundColor: '#2E9E5B',
                           transition: 'width 0.3s ease',
                         }}
                       />
@@ -1568,7 +1576,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                   width: 14,
                                   height: 14,
                                   borderRadius: 3,
-                                  backgroundColor: cs.typeColor || '#3B82F6',
+                                  backgroundColor: cs.typeColor || '#2563EB',
                                   flexShrink: 0,
                                   display: 'inline-block',
                                 }}
@@ -1587,7 +1595,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               {cs.storyPoints != null && (
-                                <span style={{ fontSize: 11, fontWeight: 600, padding: '1px 7px', borderRadius: 999, backgroundColor: '#F4F5FB', color: '#1D4ED8', border: '1px solid #BFDBFE' }}>
+                                <span style={{ fontSize: 11, fontWeight: 600, padding: '1px 7px', borderRadius: 999, backgroundColor: '#F4F4F7', color: '#2563EB', border: '1px solid #DCDCE1' }}>
                                   {cs.storyPoints} điểm
                                 </span>
                               )}
@@ -1861,7 +1869,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
                             {/* Inline Reply Form */}
                             {replyParentId === c.id && (
-                              <div style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid #BFDBFE' }}>
+                              <div style={{ marginTop: 10, paddingLeft: 12, borderLeft: '2px solid #DCDCE1' }}>
                                 <MentionTextarea
                                   rows={2}
                                   value={replyDraft}
@@ -1936,7 +1944,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                             width: 22,
                                             height: 22,
                                             borderRadius: 11,
-                                            backgroundColor: '#3B82F6',
+                                            backgroundColor: '#2563EB',
                                             color: '#FFF',
                                             display: 'flex',
                                             alignItems: 'center',
@@ -1992,7 +2000,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       onClick={() => fileInputRef.current?.click()}
                       style={{
                         border: `2px dashed ${isDraggingOver ? '#2563EB' : '#DCDCE1'}`,
-                        backgroundColor: isDraggingOver ? '#F4F5FB' : '#FAFAFB',
+                        backgroundColor: isDraggingOver ? '#F4F4F7' : '#FAFAFB',
                         borderRadius: 8,
                         padding: '24px 16px',
                         textAlign: 'center',
@@ -2170,7 +2178,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                               </>
                             )}
                             <span>thành</span>
-                            <span style={{ color: '#059669', fontWeight: 600, backgroundColor: '#ECFDF5', padding: '1px 6px', borderRadius: 4 }}>
+                            <span style={{ color: '#059669', fontWeight: 600, backgroundColor: '#F4F4F7', padding: '1px 6px', borderRadius: 4 }}>
                               {log.newValue || '(trống)'}
                             </span>
                           </div>
@@ -2442,7 +2450,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         fontWeight: 600,
                         color: '#B42318',
                         backgroundColor: '#FDF6F5',
-                        border: '1px solid #F3D6D3',
+                        border: '1px solid #DCDCE1',
                         padding: '1px 6px',
                         borderRadius: 4,
                       }}
@@ -2462,7 +2470,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     padding: '8px 12px',
                     borderRadius: 6,
                     border: `1px solid ${isOverdue ? '#B42318' : '#DCDCE1'}`,
-                    backgroundColor: isOverdue ? '#FFF5F5' : '#FFFFFF',
+                    backgroundColor: isOverdue ? '#FDF6F5' : '#FFFFFF',
                     fontSize: 13,
                     fontWeight: 600,
                     color: isOverdue ? '#B42318' : '#1B1B1F',
@@ -2494,7 +2502,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         fontSize: 13,
                         fontWeight: 600,
                         color: '#6554C0',
-                        backgroundColor: '#F3F0FF',
+                        backgroundColor: '#F4F4F7',
                         cursor: 'not-allowed',
                         boxSizing: 'border-box',
                       }}
@@ -2526,7 +2534,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     </strong>
                   </div>
                   {item?.subtasks && item.subtasks.length > 0 && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, color: '#0284C7' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, color: '#2563EB' }}>
                       <span>Tổng cộng dồn (Gồm công việc con):</span>
                       <strong>
                         {Math.round(((item?.totalTimeSpentSeconds || 0) / 3600) * 10) / 10} giờ
@@ -2556,9 +2564,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     style={{
                       marginTop: 6,
                       padding: '8px 12px',
-                      backgroundColor: '#F4F5FB',
+                      backgroundColor: '#F4F4F7',
                       borderRadius: 6,
-                      border: '1px solid #BFDBFE',
+                      border: '1px solid #DCDCE1',
                       fontSize: 13,
                       fontWeight: 600,
                       color: '#2563EB',
@@ -2585,8 +2593,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                   fontWeight: 600,
                                   padding: '1px 6px',
                                   borderRadius: 999,
-                                  backgroundColor: sp.state === 'ACTIVE' ? '#DCFCE7' : '#FEF3C7',
-                                  color: sp.state === 'ACTIVE' ? '#15803D' : '#B45309',
+                                  backgroundColor: sp.state === 'ACTIVE' ? '#F4F4F7' : '#F4F4F7',
+                                  color: sp.state === 'ACTIVE' ? '#3C3F45' : '#B45309',
                                 }}
                               >
                                 {sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}
@@ -2712,11 +2720,11 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             padding: '6px 8px',
                             borderRadius: 6,
                             cursor: 'pointer',
-                            backgroundColor: active ? '#F4F5FB' : 'transparent',
+                            backgroundColor: active ? '#F4F4F7' : 'transparent',
                             borderLeft: `3px solid ${active ? '#2563EB' : 'transparent'}`,
                           }}
                         >
-                          <div style={{ fontSize: 12, fontWeight: 600, color: active ? '#1D4ED8' : '#1B1B1F' }}>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: active ? '#2563EB' : '#1B1B1F' }}>
                             {opt.label}
                           </div>
                           <div style={{ fontSize: 11, lineHeight: 1.45, color: opt.warning ? '#B45309' : '#6B6F76', marginTop: 1 }}>
@@ -2783,7 +2791,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             justifyContent: 'space-between',
                             fontSize: 12,
                             cursor: 'pointer',
-                            backgroundColor: isSelected ? '#F4F5FB' : 'transparent',
+                            backgroundColor: isSelected ? '#F4F4F7' : 'transparent',
                             borderBottom: '1px solid #F0F0F3',
                           }}
                         >
@@ -2800,7 +2808,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               </div>
 
               {selectedTargetItem && (
-                <div style={{ padding: 10, backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 6, fontSize: 12, color: '#166534' }}>
+                <div style={{ padding: 10, backgroundColor: '#F4F4F7', border: '1px solid #DCDCE1', borderRadius: 6, fontSize: 12, color: '#3C3F45' }}>
                   Đã chọn: <b>{selectedTargetItem.code}</b> - {selectedTargetItem.summary}
                 </div>
               )}
@@ -2843,6 +2851,15 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             </div>
           </div>
         )}
+
+        <ConfirmModal
+          isOpen={!!confirmReq}
+          title={confirmReq?.title}
+          message={confirmReq?.message}
+          confirmText={confirmReq?.confirmText}
+          onConfirm={() => closeConfirm(true)}
+          onCancel={() => closeConfirm(false)}
+        />
 
         {/* ─── Resolve Subtasks Modal (Step 5.5) ─── */}
         <ResolveSubtasksModal
