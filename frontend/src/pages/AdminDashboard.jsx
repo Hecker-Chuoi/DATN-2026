@@ -283,8 +283,8 @@ export default function AdminDashboard({ onLogout }) {
       return <span style={{ color: '#6B6F76', marginLeft: 6, fontSize: '11px', fontWeight: 'normal' }}>⇅</span>;
     }
     return currentDir === 'asc' ?
-      <span style={{ color: 'var(--accent, #ea580c)', marginLeft: 6, fontSize: '11px' }}>▲</span> :
-      <span style={{ color: 'var(--accent, #ea580c)', marginLeft: 6, fontSize: '11px' }}>▼</span>;
+      <span style={{ color: 'var(--accent, #B45309)', marginLeft: 6, fontSize: '11px' }}>▲</span> :
+      <span style={{ color: 'var(--accent, #B45309)', marginLeft: 6, fontSize: '11px' }}>▼</span>;
   };
 
   return (
@@ -390,8 +390,8 @@ export default function AdminDashboard({ onLogout }) {
                 gap: 6,
                 padding: '6px 14px',
                 borderRadius: 8,
-                border: '1px solid #F3D6D3',
-                backgroundColor: '#fff5f5',
+                border: '1px solid #DCDCE1',
+                backgroundColor: '#FDF6F5',
                 color: '#B42318',
                 cursor: 'pointer',
                 fontSize: 13,
@@ -399,12 +399,12 @@ export default function AdminDashboard({ onLogout }) {
                 transition: 'all 0.15s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#F3D6D3';
-                e.currentTarget.style.borderColor = '#fca5a5';
+                e.currentTarget.style.backgroundColor = '#DCDCE1';
+                e.currentTarget.style.borderColor = '#DCDCE1';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#fff5f5';
-                e.currentTarget.style.borderColor = '#F3D6D3';
+                e.currentTarget.style.backgroundColor = '#FDF6F5';
+                e.currentTarget.style.borderColor = '#DCDCE1';
               }}
             >
               <LogOut size={14} />
@@ -427,7 +427,7 @@ export default function AdminDashboard({ onLogout }) {
                   borderRadius: 12,
                   fontSize: 14,
                   marginBottom: 24,
-                  border: '1px solid #F3D6D3',
+                  border: '1px solid #DCDCE1',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12
@@ -456,7 +456,7 @@ export default function AdminDashboard({ onLogout }) {
                   <div style={{ display: 'flex', gap: 12 }}>
                     <button
                       className="btn-primary"
-                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 16px', height: 38, fontSize: 13, cursor: 'pointer', border: 'none', borderRadius: 8, background: 'var(--accent, #ea580c)', color: '#fff', fontWeight: 600 }}
+                      style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 16px', height: 38, fontSize: 13, cursor: 'pointer', border: 'none', borderRadius: 8, background: 'var(--accent, #B45309)', color: '#fff', fontWeight: 600 }}
                       onClick={() => setShowCreateModal(true)}
                     >
                       <UserPlus size={15} />
@@ -501,7 +501,7 @@ export default function AdminDashboard({ onLogout }) {
                             <tr key={user.id}>
                               <td>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                  <div className="user-avatar-small" style={{ background: '#0070f3' }}>
+                                  <div className="user-avatar-small" style={{ background: '#2563EB' }}>
                                     {user.username ? user.username.charAt(0).toUpperCase() : 'U'}
                                   </div>
                                   <div>
@@ -543,9 +543,9 @@ export default function AdminDashboard({ onLogout }) {
                                   fontSize: '11px',
                                   fontWeight: 600,
                                   letterSpacing: '0.05em',
-                                  backgroundColor: user.status === 'ACTIVE' ? '#ECFDF5' : '#FDF6F5',
-                                  color: user.status === 'ACTIVE' ? '#10B981' : '#B42318',
-                                  border: `1px solid ${user.status === 'ACTIVE' ? '#A7F3D0' : '#FCA5A5'}`,
+                                  backgroundColor: user.status === 'ACTIVE' ? '#F4F4F7' : '#FDF6F5',
+                                  color: user.status === 'ACTIVE' ? '#2E9E5B' : '#B42318',
+                                  border: `1px solid ${user.status === 'ACTIVE' ? '#DCDCE1' : '#DCDCE1'}`,
                                   minWidth: '65px',
                                   textAlign: 'center'
                                 }}>
@@ -572,15 +572,15 @@ export default function AdminDashboard({ onLogout }) {
                                       width: '32px',
                                       height: '32px',
                                       borderRadius: '6px',
-                                      border: '1px solid #DBEAFE',
+                                      border: '1px solid #F4F4F7',
                                       backgroundColor: '#FFFFFF',
-                                      color: '#3B82F6',
+                                      color: '#2563EB',
                                       cursor: 'pointer',
                                       transition: 'all 0.15s ease',
                                     }}
                                     onClick={() => handleOpenRoleModal(user)}
-                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F4F5FB'; e.currentTarget.style.borderColor = '#BFDBFE'; }}
-                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#DBEAFE'; }}
+                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F4F4F7'; e.currentTarget.style.borderColor = '#DCDCE1'; }}
+                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#F4F4F7'; }}
                                   >
                                     <Edit3 size={15} />
                                   </button>
@@ -593,15 +593,15 @@ export default function AdminDashboard({ onLogout }) {
                                       width: '32px',
                                       height: '32px',
                                       borderRadius: '6px',
-                                      border: '1px solid #E0F2FE',
+                                      border: '1px solid #F4F4F7',
                                       backgroundColor: '#FFFFFF',
-                                      color: '#0EA5E9',
+                                      color: '#2563EB',
                                       cursor: 'pointer',
                                       transition: 'all 0.15s ease',
                                     }}
                                     onClick={() => { setResetUser(user); setNewPassword(''); }}
-                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F0F9FF'; e.currentTarget.style.borderColor = '#BAE6FD'; }}
-                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#E0F2FE'; }}
+                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F4F4F7'; e.currentTarget.style.borderColor = '#DCDCE1'; }}
+                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#F4F4F7'; }}
                                   >
                                     <Key size={15} />
                                   </button>
@@ -614,15 +614,15 @@ export default function AdminDashboard({ onLogout }) {
                                       width: '32px',
                                       height: '32px',
                                       borderRadius: '6px',
-                                      border: '1px solid #F3D6D3',
+                                      border: '1px solid #DCDCE1',
                                       backgroundColor: '#FFFFFF',
                                       color: '#B42318',
                                       cursor: 'pointer',
                                       transition: 'all 0.15s ease',
                                     }}
                                     onClick={() => handleDeleteUser(user)}
-                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#FDF6F5'; e.currentTarget.style.borderColor = '#FCA5A5'; }}
-                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#F3D6D3'; }}
+                                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#FDF6F5'; e.currentTarget.style.borderColor = '#DCDCE1'; }}
+                                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#DCDCE1'; }}
                                   >
                                     <Trash2 size={15} />
                                   </button>
@@ -696,7 +696,7 @@ export default function AdminDashboard({ onLogout }) {
                               alignItems: 'center',
                               justifyContent: 'center',
                               borderRadius: 6,
-                              background: page === i ? 'var(--accent, #ea580c)' : '#fff',
+                              background: page === i ? 'var(--accent, #B45309)' : '#fff',
                               color: page === i ? '#fff' : '#6B6F76',
                               border: page === i ? 'none' : '1px solid #DCDCE1',
                               cursor: 'pointer',
@@ -743,7 +743,7 @@ export default function AdminDashboard({ onLogout }) {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Shield color="#0070f3" size={22} />
+                <Shield color="#2563EB" size={22} />
                 <h3 className="modal-title">Phân Quyền Người Dùng</h3>
               </div>
               <button className="close-btn" onClick={() => setSelectedUser(null)}>
@@ -762,7 +762,7 @@ export default function AdminDashboard({ onLogout }) {
             )}
 
             {modalSuccess && (
-              <div style={{ background: '#f0fdf4', color: '#16a34a', padding: 10, borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
+              <div style={{ background: '#F4F4F7', color: '#2E9E5B', padding: 10, borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
                 {modalSuccess}
               </div>
             )}
@@ -825,7 +825,7 @@ export default function AdminDashboard({ onLogout }) {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <UserPlus color="#ea580c" size={22} />
+                <UserPlus color="#B45309" size={22} />
                 <h3 className="modal-title">Thêm Người Dùng Mới</h3>
               </div>
               <button className="close-btn" onClick={() => setShowCreateModal(false)}>
@@ -870,7 +870,7 @@ export default function AdminDashboard({ onLogout }) {
 
               <button
                 className="btn-primary"
-                style={{ padding: '0 20px', height: 40, fontSize: 14, background: 'var(--accent, #ea580c)', border: 'none', color: '#fff', cursor: 'pointer', borderRadius: 8, fontWeight: 600 }}
+                style={{ padding: '0 20px', height: 40, fontSize: 14, background: 'var(--accent, #B45309)', border: 'none', color: '#fff', cursor: 'pointer', borderRadius: 8, fontWeight: 600 }}
                 onClick={handleCreateUser}
                 disabled={creatingUser}
               >
@@ -887,7 +887,7 @@ export default function AdminDashboard({ onLogout }) {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Key color="#0ea5e9" size={22} />
+                <Key color="#2563EB" size={22} />
                 <h3 className="modal-title">Đặt Lại Mật Khẩu</h3>
               </div>
               <button className="close-btn" onClick={() => setResetUser(null)}>
@@ -924,7 +924,7 @@ export default function AdminDashboard({ onLogout }) {
 
               <button
                 className="btn-primary"
-                style={{ padding: '0 20px', height: 40, fontSize: 14, background: '#0ea5e9', border: 'none', color: '#fff', cursor: 'pointer', borderRadius: 8, fontWeight: 600 }}
+                style={{ padding: '0 20px', height: 40, fontSize: 14, background: '#2563EB', border: 'none', color: '#fff', cursor: 'pointer', borderRadius: 8, fontWeight: 600 }}
                 onClick={handleResetPassword}
                 disabled={resettingPassword}
               >

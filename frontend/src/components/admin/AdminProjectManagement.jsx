@@ -217,7 +217,7 @@ export default function AdminProjectManagement() {
                 width: 38,
                 height: 38,
                 borderRadius: 10,
-                background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                background: 'linear-gradient(135deg, #2563EB 0%, #0369a1 100%)',
                 color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
@@ -274,7 +274,7 @@ export default function AdminProjectManagement() {
               alignItems: 'center',
               gap: 6,
               padding: '9px 18px',
-              backgroundColor: '#0284c7',
+              backgroundColor: '#2563EB',
               border: 'none',
               borderRadius: 8,
               fontSize: 13,
@@ -285,7 +285,7 @@ export default function AdminProjectManagement() {
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#0369a1')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#0284c7')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#2563EB')}
           >
             <Plus size={16} />
             <span>Tạo Dự Án / Mẫu Mới</span>
@@ -305,9 +305,9 @@ export default function AdminProjectManagement() {
         <StatCard
           label="Tổng Số Dự Án"
           value={stats.total}
-          icon={<FolderKanban size={18} color="#0284c7" />}
-          bgColor="#f0f9ff"
-          borderColor="#bae6fd"
+          icon={<FolderKanban size={18} color="#2563EB" />}
+          bgColor="#F4F4F7"
+          borderColor="#DCDCE1"
           onClick={() => {
             setTemplateFilter('ALL');
             setStatusFilter('ALL');
@@ -318,9 +318,9 @@ export default function AdminProjectManagement() {
         <StatCard
           label="Dự Án Mẫu (Templates)"
           value={stats.templates}
-          icon={<Sparkles size={18} color="#d97706" />}
-          bgColor="#fffbeb"
-          borderColor="#fde68a"
+          icon={<Sparkles size={18} color="#B45309" />}
+          bgColor="#F4F4F7"
+          borderColor="#DCDCE1"
           highlight
           badgeText="Nổi bật"
           onClick={() => setTemplateFilter(templateFilter === 'TEMPLATE_ONLY' ? 'ALL' : 'TEMPLATE_ONLY')}
@@ -330,9 +330,9 @@ export default function AdminProjectManagement() {
         <StatCard
           label="Đang Hoạt Động"
           value={stats.active}
-          icon={<Clock size={18} color="#16a34a" />}
-          bgColor="#f0fdf4"
-          borderColor="#bbf7d0"
+          icon={<Clock size={18} color="#2E9E5B" />}
+          bgColor="#F4F4F7"
+          borderColor="#DCDCE1"
           onClick={() => setStatusFilter(statusFilter === 'ACTIVE' ? 'ALL' : 'ACTIVE')}
           active={statusFilter === 'ACTIVE'}
         />
@@ -340,9 +340,9 @@ export default function AdminProjectManagement() {
         <StatCard
           label="Đang Lập Kế Hoạch"
           value={stats.planning}
-          icon={<Calendar size={18} color="#4f46e5" />}
-          bgColor="#eef2ff"
-          borderColor="#c7d2fe"
+          icon={<Calendar size={18} color="#2563EB" />}
+          bgColor="#F4F4F7"
+          borderColor="#DCDCE1"
           onClick={() => setStatusFilter(statusFilter === 'PLANNING' ? 'ALL' : 'PLANNING')}
           active={statusFilter === 'PLANNING'}
         />
@@ -350,9 +350,9 @@ export default function AdminProjectManagement() {
         <StatCard
           label="Đã Hoàn Thành"
           value={stats.completed}
-          icon={<CheckCircle2 size={18} color="#0d9488" />}
-          bgColor="#f0fdfa"
-          borderColor="#99f6e4"
+          icon={<CheckCircle2 size={18} color="#2563EB" />}
+          bgColor="#F4F4F7"
+          borderColor="#DCDCE1"
           onClick={() => setStatusFilter(statusFilter === 'COMPLETED' ? 'ALL' : 'COMPLETED')}
           active={statusFilter === 'COMPLETED'}
         />
@@ -430,32 +430,27 @@ export default function AdminProjectManagement() {
                   transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                   backgroundColor:
                     templateFilter === 'TEMPLATE_ONLY'
-                      ? '#f59e0b'
-                      : '#fffbeb',
+                      ? '#B45309'
+                      : '#F4F4F7',
                   color:
                     templateFilter === 'TEMPLATE_ONLY'
                       ? '#ffffff'
                       : '#b45309',
                   border:
                     templateFilter === 'TEMPLATE_ONLY'
-                      ? '1px solid #d97706'
-                      : '1px solid #fde68a',
-                  boxShadow:
-                    templateFilter === 'TEMPLATE_ONLY'
-                      ? '0 3px 10px rgba(245, 158, 11, 0.4)'
-                      : '0 1px 2px rgba(245, 158, 11, 0.1)',
-                  transform: templateFilter === 'TEMPLATE_ONLY' ? 'scale(1.03)' : 'scale(1)',
+                      ? '1px solid #B45309'
+                      : '1px solid #DCDCE1',
                 }}
               >
                 <Sparkles
                   size={15}
-                  color={templateFilter === 'TEMPLATE_ONLY' ? '#ffffff' : '#d97706'}
+                  color={templateFilter === 'TEMPLATE_ONLY' ? '#ffffff' : '#B45309'}
                 />
                 <span>Chỉ Dự Án Mẫu</span>
                 <span
                   style={{
-                    backgroundColor: templateFilter === 'TEMPLATE_ONLY' ? 'rgba(255,255,255,0.25)' : '#fef3c7',
-                    color: templateFilter === 'TEMPLATE_ONLY' ? '#ffffff' : '#92400e',
+                    backgroundColor: templateFilter === 'TEMPLATE_ONLY' ? 'rgba(255,255,255,0.25)' : '#F4F4F7',
+                    color: templateFilter === 'TEMPLATE_ONLY' ? '#ffffff' : '#B45309',
                     fontSize: 11,
                     fontWeight: 600,
                     padding: '1px 7px',
@@ -474,7 +469,7 @@ export default function AdminProjectManagement() {
                   borderRadius: 20,
                   fontSize: 13,
                   fontWeight: templateFilter === 'STANDARD_ONLY' ? 600 : 500,
-                  backgroundColor: templateFilter === 'STANDARD_ONLY' ? '#0284c7' : '#F0F0F3',
+                  backgroundColor: templateFilter === 'STANDARD_ONLY' ? '#2563EB' : '#F0F0F3',
                   color: templateFilter === 'STANDARD_ONLY' ? '#ffffff' : '#3C3F45',
                   border: '1px solid transparent',
                   cursor: 'pointer',
@@ -536,7 +531,7 @@ export default function AdminProjectManagement() {
                   transition: 'all 0.15s ease',
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = '#0284c7';
+                  e.target.style.borderColor = '#2563EB';
                   e.target.style.backgroundColor = '#ffffff';
                   e.target.style.boxShadow = '0 0 0 3px rgba(2, 132, 199, 0.1)';
                 }}
@@ -624,7 +619,7 @@ export default function AdminProjectManagement() {
         {/* ─── Table Content ─── */}
         {loading ? (
           <div style={{ padding: '80px 20px', textAlign: 'center', color: '#6B6F76' }}>
-            <RefreshCw size={28} className="spin" style={{ margin: '0 auto 12px auto', color: '#0284c7' }} />
+            <RefreshCw size={28} className="spin" style={{ margin: '0 auto 12px auto', color: '#2563EB' }} />
             <div style={{ fontSize: 14, fontWeight: 500 }}>Đang tải danh sách dự án...</div>
           </div>
         ) : projects.length === 0 ? (
@@ -661,7 +656,7 @@ export default function AdminProjectManagement() {
                   padding: '8px 16px',
                   borderRadius: 6,
                   border: 'none',
-                  backgroundColor: '#0284c7',
+                  backgroundColor: '#2563EB',
                   color: '#ffffff',
                   fontSize: 13,
                   fontWeight: 600,
@@ -701,9 +696,9 @@ export default function AdminProjectManagement() {
                               width: 36,
                               height: 36,
                               borderRadius: 8,
-                              backgroundColor: isTpl ? '#fef3c7' : '#e0f2fe',
-                              border: isTpl ? '1px solid #fde68a' : '1px solid #bae6fd',
-                              color: isTpl ? '#d97706' : '#0284c7',
+                              backgroundColor: isTpl ? '#F4F4F7' : '#F4F4F7',
+                              border: isTpl ? '1px solid #DCDCE1' : '1px solid #DCDCE1',
+                              color: isTpl ? '#B45309' : '#2563EB',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -720,9 +715,9 @@ export default function AdminProjectManagement() {
                                 style={{
                                   fontSize: 11,
                                   fontWeight: 600,
-                                  color: '#0284c7',
-                                  backgroundColor: '#f0f9ff',
-                                  border: '1px solid #e0f2fe',
+                                  color: '#2563EB',
+                                  backgroundColor: '#F4F4F7',
+                                  border: '1px solid #F4F4F7',
                                   padding: '1px 6px',
                                   borderRadius: 4,
                                   fontFamily: 'monospace',
@@ -739,7 +734,7 @@ export default function AdminProjectManagement() {
                                   cursor: 'pointer',
                                   textDecoration: 'none',
                                 }}
-                                onMouseEnter={(e) => (e.target.style.color = '#0284c7')}
+                                onMouseEnter={(e) => (e.target.style.color = '#2563EB')}
                                 onMouseLeave={(e) => (e.target.style.color = '#1B1B1F')}
                                 title="Bấm để xem bảng công việc"
                               >
@@ -778,13 +773,13 @@ export default function AdminProjectManagement() {
                               fontWeight: 600,
                               padding: '3px 9px',
                               borderRadius: 12,
-                              backgroundColor: '#fef3c7',
+                              backgroundColor: '#F4F4F7',
                               color: '#b45309',
-                              border: '1px solid #fde68a',
+                              border: '1px solid #DCDCE1',
                               boxShadow: 'none',
                             }}
                           >
-                            <Sparkles size={12} color="#d97706" />
+                            <Sparkles size={12} color="#B45309" />
                             <span>DỰ ÁN MẪU</span>
                           </span>
                         ) : (
@@ -833,7 +828,7 @@ export default function AdminProjectManagement() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#6B6F76' }}>
                             {project.isPublic ? (
                               <>
-                                <Globe size={11} color="#16a34a" />
+                                <Globe size={11} color="#2E9E5B" />
                                 <span>Công khai</span>
                               </>
                             ) : (
@@ -862,7 +857,7 @@ export default function AdminProjectManagement() {
                             border: '1px solid #E6E6EA',
                           }}
                         >
-                          <Layers size={13} color="#0284c7" />
+                          <Layers size={13} color="#2563EB" />
                           <span>{project.taskCount || 0}</span>
                         </span>
                       </td>
@@ -887,14 +882,14 @@ export default function AdminProjectManagement() {
                               borderRadius: 6,
                               border: '1px solid #E6E6EA',
                               backgroundColor: '#ffffff',
-                              color: '#0284c7',
+                              color: '#2563EB',
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               gap: 4,
                               fontSize: 12,
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f0f9ff')}
+                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F4F4F7')}
                             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
                           >
                             <ExternalLink size={13} />
@@ -910,14 +905,14 @@ export default function AdminProjectManagement() {
                               borderRadius: 6,
                               border: '1px solid #E6E6EA',
                               backgroundColor: '#ffffff',
-                              color: '#d97706',
+                              color: '#B45309',
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               gap: 4,
                               fontSize: 12,
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fffbeb')}
+                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F4F4F7')}
                             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
                           >
                             <Copy size={13} />
@@ -954,7 +949,7 @@ export default function AdminProjectManagement() {
                             style={{
                               padding: '5px 8px',
                               borderRadius: 6,
-                              border: '1px solid #F3D6D3',
+                              border: '1px solid #DCDCE1',
                               backgroundColor: '#ffffff',
                               color: '#B42318',
                               cursor: 'pointer',
@@ -1063,8 +1058,8 @@ export default function AdminProjectManagement() {
                         minWidth: 32,
                         height: 32,
                         borderRadius: 6,
-                        border: pIdx === page ? '1px solid #0284c7' : '1px solid #DCDCE1',
-                        backgroundColor: pIdx === page ? '#0284c7' : '#ffffff',
+                        border: pIdx === page ? '1px solid #2563EB' : '1px solid #DCDCE1',
+                        backgroundColor: pIdx === page ? '#2563EB' : '#ffffff',
                         color: pIdx === page ? '#ffffff' : '#3C3F45',
                         fontWeight: pIdx === page ? 700 : 500,
                         cursor: 'pointer',
@@ -1157,7 +1152,7 @@ export default function AdminProjectManagement() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Edit3 color="#0284c7" size={20} />
+                <Edit3 color="#2563EB" size={20} />
                 <h3 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#1B1B1F' }}>
                   Chỉnh Sửa Dự Án & Cấu Hình
                 </h3>
@@ -1262,8 +1257,8 @@ export default function AdminProjectManagement() {
                 style={{
                   padding: 12,
                   borderRadius: 8,
-                  backgroundColor: editingProject.isTemplate ? '#fffbeb' : '#FAFAFB',
-                  border: editingProject.isTemplate ? '1px solid #fde68a' : '1px solid #E6E6EA',
+                  backgroundColor: editingProject.isTemplate ? '#F4F4F7' : '#FAFAFB',
+                  border: editingProject.isTemplate ? '1px solid #DCDCE1' : '1px solid #E6E6EA',
                   display: 'flex',
                   alignItems: 'flex-start',
                   gap: 10,
@@ -1279,8 +1274,8 @@ export default function AdminProjectManagement() {
                   style={{ marginTop: 2, cursor: 'pointer' }}
                 />
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#92400e', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Sparkles size={14} color="#d97706" />
+                  <div style={{ fontSize: 13, fontWeight: 600, color: '#B45309', display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <Sparkles size={14} color="#B45309" />
                     <span>Đặt làm Dự án mẫu</span>
                   </div>
                   <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 2 }}>
@@ -1311,7 +1306,7 @@ export default function AdminProjectManagement() {
                 />
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: '#3C3F45', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Globe size={14} color="#16a34a" />
+                    <Globe size={14} color="#2E9E5B" />
                     <span>Dự án công khai</span>
                   </div>
                 </div>
@@ -1342,7 +1337,7 @@ export default function AdminProjectManagement() {
                     padding: '8px 20px',
                     borderRadius: 8,
                     border: 'none',
-                    backgroundColor: '#0284c7',
+                    backgroundColor: '#2563EB',
                     color: '#ffffff',
                     fontSize: 13,
                     fontWeight: 600,
@@ -1404,7 +1399,7 @@ export default function AdminProjectManagement() {
                   width: 40,
                   height: 40,
                   borderRadius: 10,
-                  backgroundColor: '#F3D6D3',
+                  backgroundColor: '#DCDCE1',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1473,14 +1468,13 @@ function StatCard({ label, value, icon, bgColor, borderColor, highlight, badgeTe
       style={{
         backgroundColor: active ? '#ffffff' : bgColor,
         borderRadius: 10,
-        border: active ? `2px solid ${highlight ? '#f59e0b' : '#0284c7'}` : `1px solid ${borderColor}`,
+        border: active ? `2px solid ${highlight ? '#B45309' : '#2563EB'}` : `1px solid ${borderColor}`,
         padding: '14px 16px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         cursor: 'pointer',
-        boxShadow: active ? '0 4px 12px rgba(2, 132, 199, 0.12)' : '0 1px 2px rgba(0,0,0,0.02)',
-        transition: 'all 0.15s ease',
+                transition: 'all 0.15s ease',
       }}
     >
       <div>
@@ -1491,7 +1485,7 @@ function StatCard({ label, value, icon, bgColor, borderColor, highlight, badgeTe
               style={{
                 fontSize: 10,
                 fontWeight: 600,
-                backgroundColor: '#fef3c7',
+                backgroundColor: '#F4F4F7',
                 color: '#b45309',
                 padding: '1px 5px',
                 borderRadius: 4,
@@ -1528,13 +1522,13 @@ function StatCard({ label, value, icon, bgColor, borderColor, highlight, badgeTe
 function getStatusBadgeStyle(status) {
   switch (status) {
     case 'ACTIVE':
-      return { bg: '#f0fdf4', text: '#16a34a', border: '#bbf7d0' };
+      return { bg: '#F4F4F7', text: '#2E9E5B', border: '#DCDCE1' };
     case 'PLANNING':
-      return { bg: '#eef2ff', text: '#4f46e5', border: '#c7d2fe' };
+      return { bg: '#F4F4F7', text: '#2563EB', border: '#DCDCE1' };
     case 'COMPLETED':
-      return { bg: '#f0fdfa', text: '#0d9488', border: '#99f6e4' };
+      return { bg: '#F4F4F7', text: '#2563EB', border: '#DCDCE1' };
     case 'ON_HOLD':
-      return { bg: '#fffbeb', text: '#d97706', border: '#fde68a' };
+      return { bg: '#F4F4F7', text: '#B45309', border: '#DCDCE1' };
     default:
       return { bg: '#F0F0F3', text: '#6B6F76', border: '#E6E6EA' };
   }
