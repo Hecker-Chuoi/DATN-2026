@@ -317,14 +317,14 @@ export default function AdminDashboard({ onLogout }) {
             <span>Quản Lý Người Dùng</span>
           </button>
 
-          <a href="#keycloak" className="nav-item" onClick={(e) => { e.preventDefault(); alert('Trang cấu hình xác thực tập trung'); }}>
+          <span className="nav-item" aria-disabled="true" title="Chưa có" style={{ opacity: 0.45, cursor: 'not-allowed' }}>
             <KeyRound size={18} />
             <span>Bảo mật & Xác thực</span>
-          </a>
-          <a href="#gateway" className="nav-item" onClick={(e) => { e.preventDefault(); alert('Trang thông số cổng điều phối'); }}>
+          </span>
+          <span className="nav-item" aria-disabled="true" title="Chưa có" style={{ opacity: 0.45, cursor: 'not-allowed' }}>
             <Server size={18} />
             <span>Nhật ký Cổng kết nối</span>
-          </a>
+          </span>
         </nav>
 
         <div className="sidebar-footer">
