@@ -2,6 +2,8 @@ package com.datn.workspaceservice.controller;
 
 import com.datn.common.dto.ApiResponse;
 import com.datn.workspaceservice.dto.request.EnsureWorkspaceMemberRequest;
+import com.datn.workspaceservice.dto.request.SeedWorkspaceRequest;
+import com.datn.workspaceservice.service.impl.WorkspaceSeedService;
 import com.datn.workspaceservice.dto.response.WorkspaceResponse;
 import com.datn.workspaceservice.enums.WorkspaceRole;
 import com.datn.workspaceservice.service.WorkspaceMemberService;
@@ -37,6 +39,7 @@ public class InternalWorkspaceController {
 
     private final WorkspaceMemberService memberService;
     private final WorkspaceService workspaceService;
+    private final WorkspaceSeedService seedService;
 
     /**
      * Vai trò của user trong workspace.
@@ -63,6 +66,12 @@ public class InternalWorkspaceController {
     @GetMapping("/{workspaceId}/exists")
     public ResponseEntity<ApiResponse<Boolean>> exists(@PathVariable UUID workspaceId) {
         return ResponseEntity.ok(ApiResponse.success(workspaceService.existsActive(workspaceId)));
+    }
+
+    /** Seed workspace cố định (dev / kiểm thử), idempotent theo slug. Trả về id workspace. */
+    @PostMapping("/seed")
+    public ResponseEntity<ApiResponse<UUID>> seedWorkspace(@Valid @RequestBody SeedWorkspaceRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(seedService.seed(request)));
     }
 
     /** Tự động khởi tạo default workspace cho user mới */

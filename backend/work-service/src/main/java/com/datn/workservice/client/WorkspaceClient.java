@@ -46,6 +46,10 @@ public interface WorkspaceClient {
     @GetMapping("/internal/workspaces/{workspaceId}/exists")
     ApiResponse<Boolean> exists(@PathVariable("workspaceId") UUID workspaceId);
 
+    /** Seed workspace cố định (dev / kiểm thử), idempotent theo slug; trả về id workspace. */
+    @PostMapping("/internal/workspaces/seed")
+    ApiResponse<UUID> seedWorkspace(@RequestBody java.util.Map<String, Object> request);
+
     /** Tự động đảm bảo user là thành viên của workspace (Smart Auto-Cascade) */
     @PostMapping("/internal/workspaces/{workspaceId}/members/ensure")
     ApiResponse<Void> ensureMember(@PathVariable("workspaceId") UUID workspaceId,

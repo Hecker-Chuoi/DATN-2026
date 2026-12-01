@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useOutletContext, useSearchParams, NavLink, Outlet } from 'react-router-dom';
-import { MoreHorizontal, Link2, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Link2, Trash2, ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { projectApi, sprintApi } from '../api.js';
 import { useProjectPermission } from '../hooks/useProjectPermission.js';
@@ -16,7 +16,11 @@ import ProjectMuteButton from '../notifications/ProjectMuteButton.jsx';
 import { C } from '../components/ui/tokens.js';
 import { PrimaryButton, Spinner } from '../components/ui/kit.jsx';
 
-export default function ProjectDetailPage() {
+/**
+ * @param {{ adminTemplate?: boolean }} props adminTemplate: màn soạn mẫu trong cổng quản trị (/admin/templates/:projectId),
+ *   chỉ giữ tab Kho việc và Cấu hình, có nút quay lại danh sách mẫu, không có tắt tiếng / xóa dự án.
+ */
+export default function ProjectDetailPage({ adminTemplate = false }) {
   const { projectId, workspaceId } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
@@ -186,6 +190,11 @@ export default function ProjectDetailPage() {
       {/* ─── Tiêu đề dự án ─── */}
       <div style={{ minHeight: 48, padding: '8px 24px', borderBottom: `1px solid ${C.divider}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 240px' }}>
+          {adminTemplate && (
+            <button type="button" className="pd-icon" aria-label="Quay lại danh sách mẫu" title="Quay lại danh sách mẫu" onClick={() => navigate('/admin')}>
+              <ArrowLeft size={16} />
+            </button>
+          )}
           <h1 style={{ margin: 0, fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {project?.name || 'Chi tiết dự án'}
           </h1>
@@ -195,8 +204,8 @@ export default function ProjectDetailPage() {
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#D97706' }} /> Dự án mẫu
             </span>
           )}
-          {project && <ProjectMuteButton projectId={projectId} projectName={project.name} />}
-          {canDelete && (
+          {project && !adminTemplate && <ProjectMuteButton projectId={projectId} projectName={project.name} />}
+          {canDelete && !adminTemplate && (
             <div style={{ position: 'relative' }} ref={actionMenuRef}>
               <button
                 type="button"
@@ -247,7 +256,10 @@ export default function ProjectDetailPage() {
 
       {/* ─── Điều hướng tab: nested route để deep-link và nút Back hoạt động ─── */}
       <nav aria-label="Các mục của dự án" style={{ padding: '8px 24px', display: 'flex', alignItems: 'center', gap: 2, overflowX: 'auto' }}>
-        {[
+        {(adminTemplate ? [
+          { to: 'backlog', label: 'Kho việc', visible: true },
+          { to: 'workflow', label: 'Cấu hình', visible: true },
+        ] : [
           { to: 'board', label: 'Bảng tiến độ', visible: true },
           { to: 'backlog', label: 'Kho việc & Kế hoạch', visible: isScrumProject(project) },
           { to: 'members', label: 'Thành viên & Vai trò', visible: true },
@@ -256,7 +268,7 @@ export default function ProjectDetailPage() {
           { to: 'workflow', label: 'Cấu hình Dự án', visible: true },
           // Cài đặt chung của dự án (hiện có Tích hợp GitHub). Chỉ quản trị dự án: khớp PROJECT_ADMIN ở backend
           { to: 'settings', label: 'Cài đặt', visible: isAdmin },
-        ]
+        ])
           .filter((tab) => tab.visible)
           .map((tab) => (
             <NavLink key={tab.to} to={tab.to} className={({ isActive }) => `pd-tab${isActive ? ' active' : ''}`}>

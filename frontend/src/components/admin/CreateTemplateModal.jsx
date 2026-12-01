@@ -92,7 +92,7 @@ export default function CreateTemplateModal({ onClose, onCreated }) {
       onClose={onClose}
       busy={submitting}
       footer={
-        <ModalFooter start="Sau khi tạo, mở mẫu để cấu hình quy trình và công việc mẫu">
+        <ModalFooter start="Tạo xong sẽ mở màn soạn mẫu">
           <SecondaryButton onClick={onClose} disabled={submitting}>Hủy</SecondaryButton>
           <PrimaryButton type="submit" form="create-template-form" disabled={submitting || wsLoading || noWorkspace}>
             {submitting ? 'Đang tạo…' : 'Tạo mẫu'}

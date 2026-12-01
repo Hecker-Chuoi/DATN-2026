@@ -25,4 +25,6 @@ public interface WorkspaceRepository extends JpaRepository<Workspace, UUID> {
     boolean existsByIdAndDeletedAtIsNull(UUID id);
 
     boolean existsBySlug(String slug);
+
+    Optional<Workspace> findBySlug(String slug);
 }
