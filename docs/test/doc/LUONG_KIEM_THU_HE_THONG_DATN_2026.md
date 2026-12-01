@@ -89,7 +89,7 @@ Ký hiệu `(*)` ở cuối kết quả mong đợi nghĩa là ca được suy r
 | identity-service | 8082 | 9992 | Đăng ký, đăng nhập, người dùng |
 | work-service | 8083 | 9993 | Dự án, công việc, sprint, board, báo cáo, GitHub |
 | workspace-service | 8087 | 9997 | Không gian làm việc, thành viên, lời mời |
-| notification-service | 9994 | 9994 | Chuông thông báo, email, WebSocket |
+| notification-service | 9994 | 9994 | Thông báo trong ứng dụng, email, WebSocket |
 | ai-service | (theo route `/ai/api/**`) | — | Trợ lý AI, SSE |
 | Keycloak | 8088 | 9998 | Realm `datn-realm` |
 | Mailpit (email dev) | 8025 | 8025 | SMTP 1025; xem thư tại http://localhost:8025 |
@@ -120,7 +120,7 @@ Dữ liệu nền:
 - Mỗi dự án có đủ loại công việc mặc định: Epic (cấp 1), Story/Task/Bug (cấp 0), Sub-task (cấp -1).
 - Ít nhất 1 Epic, 3 Story, 2 Task, 1 Bug, 2 Sub-task; một số công việc đã gán người thực hiện.
 - Dự án mẫu (`is_template=true`) có sẵn từ Flyway V7 (seed mẫu mặc định).
-- Hộp thư Mailpit đang chạy; Kafka và notification-service đang chạy để kiểm thử chuông.
+- Hộp thư Mailpit đang chạy; Kafka và notification-service đang chạy để kiểm thử thông báo.
 
 ## 0.6. Ma trận quyền mặc định của dự án (nền cho mọi ca QH)
 
@@ -403,14 +403,14 @@ Quy tắc quyết định (`hasPermission`): Lead/người tạo có mọi quy�
 
 **Màn hình:** `/w/:id/members` (WorkspaceMembersPage), `/w/:id/invitations` (InvitationsPage), `WorkspaceListPage` (lời mời cho user chưa có workspace).
 **API:** `POST /workspaces/{id}/members` (mời), `GET /workspaces/{id}/members/invitations` (ADMIN xem lời mời chờ), `PUT /members/{userId}/role`, `DELETE /members/{userId}`, `GET /workspace-invitations/my`, `POST /workspace-invitations/{id}/accept|decline`, `DELETE /workspace-invitations/{id}`.
-**Cơ chế:** Mời **không** thêm trực tiếp mà tạo lời mời (`workspace_invitations`); chấp nhận mới có `workspace_members`. Lời mời phát thông báo G8 (chuông + email, link `/invitations`).
+**Cơ chế:** Mời **không** thêm trực tiếp mà tạo lời mời (`workspace_invitations`); chấp nhận mới có `workspace_members`. Lời mời phát thông báo G8 (thông báo trong ứng dụng + email, link `/invitations`).
 
 ## F06.1. Luồng chính
 
 | Bước | Hành động | Kết quả mong đợi |
 |---|---|---|
 | 1 | ADMIN/OWNER vào Thành viên, bấm Mời, nhập email hoặc username, chọn vai trò | Tạo lời mời trạng thái chờ; hiện trong danh sách "lời mời chờ" |
-| 2 | Người được mời đăng nhập | Chuông có thông báo + email; mục Lời mời có 1 lời mời Workspace |
+| 2 | Người được mời đăng nhập | Tab Thông báo có thông báo mới (badge tăng) + email; mục Lời mời có 1 lời mời Workspace |
 | 3 | Bấm Chấp nhận | Trở thành thành viên với đúng vai trò; workspace xuất hiện trong danh sách |
 | 4 | ADMIN đổi vai trò thành viên | Cập nhật thành công; thông báo đổi vai trò gửi cho người đó |
 | 5 | ADMIN xóa thành viên | Thành viên mất quyền truy cập; nhận thông báo bị xóa |
@@ -536,7 +536,7 @@ Khi tạo, hệ thống seed: 3 vai trò (ADMINISTRATOR/MEMBER/VIEWER) + bảng 
 
 **Màn hình:** `/w/:id/projects/:pid/members` (ProjectMembersTab), `/w/:id/invitations` (InvitationsPage).
 **API:** `GET /projects/{id}/members`, `POST /projects/{id}/members` (tạo lời mời), `PUT /members/{userId}/role`, `DELETE /members/{userId}`, `GET /projects/{id}/roles`, `GET /projects/{id}/permissions/my`, `GET /work/invitations/my`, `POST /invitations/{id}/accept|decline`, `DELETE /invitations/{id}`.
-**Cơ chế:** Mời tạo lời mời (bảng `invitations`), **chấp nhận mới có `role_assignments`**. Phát thông báo G1 (chuông + email).
+**Cơ chế:** Mời tạo lời mời (bảng `invitations`), **chấp nhận mới có `role_assignments`**. Phát thông báo G1 (thông báo trong ứng dụng + email).
 
 ## F08.1. Luồng chính
 
@@ -733,7 +733,7 @@ Khi tạo, hệ thống seed: 3 vai trò (ADMINISTRATOR/MEMBER/VIEWER) + bảng 
 |---|---|---|
 | 1 | Mở chi tiết công việc chưa giao | Hiện "Chưa gán" |
 | 2 | Chọn thành viên | Lưu; avatar/tên hiện trên thẻ; lịch sử có dòng "Người thực hiện: (trống) → Tên" |
-| 3 | Người được giao | Nhận thông báo A1 (chuông + email) |
+| 3 | Người được giao | Nhận thông báo A1 (trong ứng dụng + email) |
 | 4 | Chọn "Chưa gán" | Hủy giao; lịch sử "Tên → (trống)"; người cũ nhận A2 |
 
 ## F11.2. Bảng ca kiểm thử
@@ -967,7 +967,7 @@ Mỗi validator cần ít nhất 1 ca **đạt** và 1 ca **không đạt**:
 | TC-F15-01 | HL | MEMBER | Bình luận văn bản | Thành công; tăng bộ đếm tab | P0 |
 | TC-F15-02 | ÂM | Nội dung rỗng/khoảng trắng | Gửi | Chặn; BE 400 "Nội dung bình luận không được để trống" | P0 |
 | TC-F15-03 | HL | Gõ `@` | Chọn người từ gợi ý | Lưu `@[Tên](sub)`; hiển thị là tên được tô nổi bật | P0 |
-| TC-F15-04 | HL | Có nhắc tên | Gửi | Người nhắc nhận D1 (chuông + email); đường dẫn `?comment=` cuộn đúng bình luận | P0 |
+| TC-F15-04 | HL | Có nhắc tên | Gửi | Người nhắc nhận D1 (trong ứng dụng + email); đường dẫn `?comment=` cuộn đúng bình luận | P0 |
 | TC-F15-05 | HL | Trả lời bình luận | Gửi | Gắn đúng `parentCommentId`; thông báo D3 cho tác giả bình luận gốc | P1 |
 | TC-F15-06 | ÂM | `parentCommentId` thuộc công việc khác (API) | Gửi | 400 "Bình luận cha không thuộc về công việc này" | P2 |
 | TC-F15-07 | HL | Tác giả có COMMENT_EDIT_OWN | Sửa bình luận mình | Thành công; thông báo nhắc tên cho người mới nhắc | P1 |
@@ -980,7 +980,7 @@ Mỗi validator cần ít nhất 1 ca **đạt** và 1 ca **không đạt**:
 | TC-F15-14 | ÂM | Công việc đã xóa | Bình luận | 400 "Không thể bình luận trên công việc đã bị xóa" | P1 |
 | TC-F15-15 | UI | Bình luận dài, nhiều dòng, emoji, Unicode | Gửi | Hiển thị đúng, không vỡ layout | P2 |
 | TC-F15-16 | UI | Bình luận chứa `<script>` | Gửi | Hiển thị dạng văn bản thuần | P1 |
-| TC-F15-17 | HL | Người dùng tắt nhóm thông báo "Bình luận" | Có bình luận mới | Không vào chuông; nhắc tên (D1) vẫn vào | P1 |
+| TC-F15-17 | HL | Người dùng tắt nhóm thông báo "Bình luận" | Có bình luận mới | Không vào danh sách Thông báo; nhắc tên (D1) vẫn vào | P1 |
 | TC-F15-18 | ĐT | Hai người bình luận cùng lúc | Gửi | Cả hai đều lưu, đúng thứ tự thời gian | P2 |
 
 ## F15.3. Bảng ca kiểm thử — Tệp đính kèm
@@ -1333,8 +1333,8 @@ Dữ liệu chuẩn bị: Sprint ACTIVE có 4 việc: A (DONE, 5 điểm), B (DO
 
 # F21. THÔNG BÁO
 
-**Mục tiêu:** Thông báo trong ứng dụng (chuông + trang Thông báo) và email cho 53 loại sự kiện, 9 nhóm; cài đặt bật/tắt theo nhóm × kênh; tắt tiếng dự án.
-**Màn hình:** Chuông ở thanh trên (`NotificationProvider` đặt trong `AuthedShell`), `/w/:id/notifications` (NotificationsPage: tab "Danh sách" và tab "Cài đặt" `?tab=settings`), Mailpit.
+**Mục tiêu:** Thông báo trong ứng dụng (tab Thông báo ở sidebar kèm badge số chưa đọc, và trang Thông báo) và email cho 53 loại sự kiện, 9 nhóm; cài đặt bật/tắt theo nhóm × kênh; tắt tiếng dự án.
+**Màn hình:** Tab "Thông báo" ở sidebar (biểu tượng chuông, badge số chưa đọc; `NotificationProvider` đặt trong `AuthedShell`; không còn dropdown chuông ở header), `/w/:id/notifications` (NotificationsPage: tab "Danh sách" và tab "Cài đặt" `?tab=settings`), Mailpit.
 **API:** `GET /notification/api/v1/notifications` (+ `/unread-count`), `PATCH /{id}` (đọc/chưa đọc), `POST /read-all`, `DELETE /{id}` (xóa mềm), `POST /{id}/restore`; `GET/PUT /notifications/preferences`; `PUT/DELETE /preferences/projects/{pid}/mute`; WebSocket STOMP `/user/queue/notifications`.
 **Luồng kỹ thuật:** nghiệp vụ ghi `outbox_events` **cùng transaction** → `OutboxRelay` (mỗi giây) → Kafka `notification-events` → notification-service lưu DB, đẩy WebSocket, gửi email. Lỗi lặp lại → `notification-events.DLT`.
 
@@ -1358,20 +1358,20 @@ Mức độ: INFO (xanh dương) · SUCCESS (xanh lá) · WARNING (cam) · URGEN
 
 | Bước | Hành động | Kết quả mong đợi |
 |---|---|---|
-| 1 | User A giao việc cho B | B: số trên chuông tăng (qua WebSocket, không cần tải lại); có email A1 trong Mailpit |
-| 2 | B mở chuông, bấm thông báo | Chuyển tới `/browse/{mã}` → mở đúng công việc; thông báo đánh dấu đã đọc |
-| 3 | B bấm "Đánh dấu tất cả đã đọc" | Số chuông về 0; mọi thông báo ở trạng thái đã đọc |
+| 1 | User A giao việc cho B | B: badge ở tab Thông báo tăng (qua WebSocket, không cần tải lại); có email A1 trong Mailpit |
+| 2 | B mở tab Thông báo, bấm một thông báo | Chuyển tới `/browse/{mã}` → mở đúng công việc; thông báo đánh dấu đã đọc |
+| 3 | B bấm "Đánh dấu tất cả đã đọc" | Badge về 0; mọi thông báo ở trạng thái đã đọc |
 | 4 | B xóa một thông báo | Biến mất (xóa mềm) kèm "Hoàn tác" |
-| 5 | B vào tab Cài đặt, tắt nhóm "Bình luận" | Bình luận mới không vào chuông; nhắc tên vẫn vào |
+| 5 | B vào tab Cài đặt, tắt nhóm "Bình luận" | Bình luận mới không vào danh sách Thông báo; nhắc tên vẫn vào |
 
 ## F21.3. Bảng ca kiểm thử — Hiển thị và thao tác
 
 | Mã | Loại | Điều kiện / Dữ liệu | Thao tác | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|
-| TC-F21-01 | HL | A giao việc cho B, B đang mở app | Giao | Chuông B tăng ngay (realtime) trong vài giây; nội dung tiếng Việt đúng mẫu "**An** đã giao cho bạn **MOC-2** · ..." | P0 |
+| TC-F21-01 | HL | A giao việc cho B, B đang mở app | Giao | Badge tab Thông báo của B tăng ngay và thông báo hiện ở đầu danh sách (realtime) trong vài giây; nội dung tiếng Việt đúng mẫu "**An** đã giao cho bạn **MOC-2** · ..." | P0 |
 | TC-F21-02 | HL | B chưa đăng nhập | Giao, sau đó B đăng nhập | Thông báo vẫn có (lưu DB) | P0 |
 | TC-F21-03 | HL | Thông báo có link | Bấm | Điều hướng đúng; đánh dấu đã đọc; link công việc `/browse/{mã}` và `?comment=` cuộn tới bình luận | P0 |
-| TC-F21-04 | HL | Nhiều thông báo | Bấm "Đọc tất cả" | Chuông về 0; tab khác đồng bộ (WebSocket) | P0 |
+| TC-F21-04 | HL | Nhiều thông báo | Bấm "Đọc tất cả" | Badge về 0; tab khác đồng bộ (WebSocket) | P0 |
 | TC-F21-05 | HL | Đọc/chưa đọc từng cái | Chuyển đổi (`PATCH`) | Đếm chưa đọc đúng | P1 |
 | TC-F21-06 | HL | Thông báo bất kỳ | Xóa rồi Hoàn tác | Xóa mềm; Hoàn tác khôi phục (`restore`) | P1 |
 | TC-F21-07 | HL | Có thông báo đã đọc | "Xóa mọi thông báo đã đọc" | Chỉ xóa đã đọc, giữ chưa đọc | P1 |
@@ -1402,7 +1402,7 @@ Mức độ: INFO (xanh dương) · SUCCESS (xanh lá) · WARNING (cam) · URGEN
 | TC-F21-27 | HL | Bắt đầu/hoàn tất Sprint | Thao tác | Thành viên nhận E1/E2; người còn việc dở nhận dòng riêng | P1 |
 | TC-F21-28 | HL | Sprint đang chạy quá ngày kết thúc | Chờ job | Quản lý nhận E3 (URGENT) | P1 |
 | TC-F21-29 | HL | Sprint kết thúc trong 24h | Chờ job | QL + NTH còn việc dở nhận E4 | P2 |
-| TC-F21-30 | HL | Việc hạn là ngày mai (ưu tiên Cao: thêm mốc trước 3 ngày) | Chạy job 08:00 | NTH nhận F1 (chuông + email) | P0 |
+| TC-F21-30 | HL | Việc hạn là ngày mai (ưu tiên Cao: thêm mốc trước 3 ngày) | Chạy job 08:00 | NTH nhận F1 (trong ứng dụng + email) | P0 |
 | TC-F21-31 | HL | Việc hạn là hôm nay | Chạy job | NTH nhận F2 | P0 |
 | TC-F21-32 | HL | Việc quá hạn 1, 3, 7 ngày | Chạy job | Nhận F3 đúng các mốc này (email ở ngày thứ 1); các ngày khác không gửi | P0 |
 | TC-F21-33 | HL | Dự án có số liệu khác 0 | Chạy job | QL nhận F4 tổng hợp; số liệu 0 thì **không** gửi | P1 |
@@ -1414,14 +1414,14 @@ Mức độ: INFO (xanh dương) · SUCCESS (xanh lá) · WARNING (cam) · URGEN
 
 ## F21.5. Bảng ca kiểm thử — Cài đặt và tắt tiếng
 
-Quy tắc khóa: không cho tắt trong ứng dụng của 6 loại "Cần xử lý" (C1, C4, E3, E6, G1, G8) và nhóm Thành viên & quyền (bị xóa, đổi vai trò); với D1 (nhắc tên) và A1 (được giao) chỉ cho tắt **email**, vẫn hiện chuông.
+Quy tắc khóa: không cho tắt trong ứng dụng của 6 loại "Cần xử lý" (C1, C4, E3, E6, G1, G8) và nhóm Thành viên & quyền (bị xóa, đổi vai trò); với D1 (nhắc tên) và A1 (được giao) chỉ cho tắt **email**, vẫn hiện trong ứng dụng.
 
 | Mã | Loại | Điều kiện | Thao tác | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|
 | TC-F21-39 | HL | Chưa có cài đặt | Mở tab Cài đặt | Bảng 9 nhóm × 2 kênh theo mặc định danh mục (trong ứng dụng bật hết; email chỉ 7 loại) | P0 |
-| TC-F21-40 | HL | Tắt nhóm "Bình luận" – trong ứng dụng | Có bình luận mới | Không vào chuông (D2); **nhắc tên D1 vẫn vào** | P0 |
-| TC-F21-41 | HL | Tắt email nhóm Công việc | Được giao việc | Không có thư; vẫn có chuông | P0 |
-| TC-F21-42 | HL | Tắt chuông nhưng bật email | Phát sự kiện | Có email; không hiện chuông, không đếm, không đẩy WebSocket; vẫn có bản ẩn để chống gửi trùng khi Kafka giao lại | P1 |
+| TC-F21-40 | HL | Tắt nhóm "Bình luận" – trong ứng dụng | Có bình luận mới | Không vào danh sách Thông báo (D2); **nhắc tên D1 vẫn vào** | P0 |
+| TC-F21-41 | HL | Tắt email nhóm Công việc | Được giao việc | Không có thư; vẫn có thông báo trong ứng dụng | P0 |
+| TC-F21-42 | HL | Tắt kênh trong ứng dụng nhưng bật email | Phát sự kiện | Có email; không hiện trong danh sách, không tăng badge, không đẩy WebSocket; vẫn có bản ẩn để chống gửi trùng khi Kafka giao lại | P1 |
 | TC-F21-43 | UI | Dòng bị khóa | Xem | Biểu tượng ổ khóa và chú thích lý do; công tắc không bật/tắt được | P0 |
 | TC-F21-44 | ÂM | Gọi API tắt trong ứng dụng của nhóm bị khóa | `PUT preferences` | Bị bỏ qua/giữ nguyên bật (không cho tắt) | P1 |
 | TC-F21-45 | HL | Tắt tiếng dự án P | Có nhắc hạn/đổi trạng thái/bình luận mới ở P | Không thông báo | P0 |
@@ -1599,7 +1599,7 @@ Mỗi kịch bản chạy liền mạch, nhiều vai trò, kiểm tra đồng th
 | 6 | U-NEW | Tạo Epic, 3 Story, Sub-task; ước lượng điểm | Mã MOC-1…; phân cấp đúng; roll-up Epic |
 | 7 | U-NEW | Tạo "Giai đoạn 1" (2 tuần), kéo 4 việc vào | Backlog |
 | 8 | U-NEW | Bắt đầu Giai đoạn 1 | E1 cho cả nhóm; Board hiện việc |
-| 9 | member01 | Tự nhận việc, chuyển Đang thực hiện; bình luận nhắc `@owner` | Chuông owner có D1; lịch sử đúng |
+| 9 | member01 | Tự nhận việc, chuyển Đang thực hiện; bình luận nhắc `@owner` | Owner có thông báo D1 (badge tab Thông báo tăng); lịch sử đúng |
 | 10 | viewer01 | Thử sửa/kéo/bình luận | Mọi thao tác ghi bị chặn |
 | 11 | member01 | Chuyển việc vào Hoàn thành | Không đổi trạng thái; nhãn "Chờ duyệt HT"; owner nhận C1 |
 | 12 | U-NEW | Xác nhận hoàn thành | DONE; điểm đóng góp ghi cho member01; member01 nhận C2 |
@@ -1650,7 +1650,7 @@ Mỗi kịch bản chạy liền mạch, nhiều vai trò, kiểm tra đồng th
 | Bước | Hành động | Kiểm tra |
 |---|---|---|
 | 1 | Tạo việc hạn ngày mai, giao cho member | A1 |
-| 2 | Chạy tay job nhắc hạn (Admin) | F1 chuông + email |
+| 2 | Chạy tay job nhắc hạn (Admin) | F1 trong ứng dụng + email |
 | 3 | Chạy lại job | Không trùng (`dedupKey`) |
 | 4 | member tắt tiếng dự án rồi chạy job | Không có nhắc hạn; vẫn nhận được nếu bị nhắc tên |
 
@@ -1672,6 +1672,119 @@ Mỗi kịch bản chạy liền mạch, nhiều vai trò, kiểm tra đồng th
 | 2 | Từ chối | Không có công việc mới |
 | 3 | Đồng ý | Công việc tạo đúng; lịch sử ghi người dùng thật |
 | 4 | Viewer nhờ AI tạo việc rồi duyệt | 403, AI báo không đủ quyền |
+
+## E2E-13. Vòng đời dự án thực tế: từ mẫu → tuỳ biến → vận hành nhiều giai đoạn → kết thúc
+
+**Mục tiêu:** Mô phỏng một nhóm thật dùng hệ thống từ ngày đầu đến ngày chốt dự án: dựng dự án từ mẫu có sẵn, tuỳ biến trước khi tạo, mời nhóm, chạy **cả 3 giai đoạn (Sprint)** của mẫu với nhiều người cùng làm, có thay đổi phạm vi giữa chừng, có bị chặn / bị từ chối / mở lại, rồi chốt báo cáo, lưu thành mẫu và kết thúc dự án. Đây là kịch bản dài nhất, chạy riêng, không gộp vào các luồng khác.
+
+**Phạm vi "kết thúc dự án" (hiện trạng, đã đối chiếu mã):** hệ thống **chưa có trạng thái "Hoàn thành dự án"** và chưa có nút "Lưu trữ". Dự án được coi là kết thúc khi: mọi công việc (kể cả Epic) ở nhóm DONE, mọi giai đoạn đã Hoàn tất, báo cáo đã chốt, rồi Admin dự án **xóa mềm** dự án (thông điệp API: "Dự án đã được lưu trữ / chuyển vào thùng rác"; phát thông báo H1 "đã lưu trữ"). **Khôi phục** (`POST /projects/{id}/restore`, thông báo H2) hiện **chỉ có API, không có nút trên giao diện**. Kết quả khác tài liệu ở các điểm này ghi **QUAN SÁT**, không phải FAIL.
+
+**Dữ liệu và phiên:**
+- Mẫu dùng: "Xây dựng Cửa hàng F&B (Nhà hàng - Quán Café)" (nhóm BUSINESS, loại Scrum; 5 Epic, 3 giai đoạn đặt tên "Giai đoạn 1/2/3: …", các trạng thái "Cần làm / Đang thực hiện / Nghiệm thu / Đánh giá / Hoàn thành"). Nếu mẫu này không còn, chọn mẫu Scrum khác có ≥ 3 giai đoạn và ghi rõ trong log.
+- Workspace `WS-Test`. Tên dự án `E2E-<RUNID> Cửa hàng F&B`, mã `E2E` + `<HHmm>` (ví dụ `E2E2325`; mã không trùng với dự án nào, kể cả đã xóa).
+- Phiên: **A** `padmin01` (Admin dự án, Lead), **B** `member01`, **C** `member02`, **D** `viewer01`. Nếu chỉ có 1 phiên, đăng nhập lần lượt từng người; các điểm kiểm tra "thấy ngay không cần tải lại" chuyển thành QUAN SÁT.
+- Ngày bắt đầu khi tạo = **hôm nay** (để hạn các việc nằm trong tương lai → ghi công đúng hạn). Không chỉnh giờ hệ thống, không sửa DB.
+- Ghi vào log sau mỗi **Pha** một dòng "Điểm đối chiếu" gồm: số việc DONE, tổng điểm DONE, điểm đóng góp của từng người. Các con số này được dùng ở Pha 8.
+
+### Pha 1 — Tạo dự án từ mẫu và tuỳ biến (phiên A)
+
+| Bước | Phiên | Hành động | Kiểm tra |
+|---|---|---|---|
+| 1 | A | Ở danh sách dự án bấm "Tạo dự án", chọn tab "Từ mẫu có sẵn" | Thư viện mẫu hiện theo nhóm; có mẫu F&B |
+| 2 | A | Chọn mẫu → bấm "Xem trước" (sau khi tuỳ chỉnh nút đổi thành "Tùy chỉnh") | Modal có 4 tab: Tổng quan, Trạng thái & Quy trình, Chu kỳ & Công việc, Phân quyền; số liệu tab Tổng quan khớp số hiển thị ở thẻ mẫu (TC-F07-20) |
+| 3 | A | Tab "Trạng thái & Quy trình": đổi tên trạng thái "Nghiệm thu / Đánh giá" thành "Nghiệm thu nội bộ" | Có nút "Khôi phục về tên gốc"; tên mới được giữ |
+| 4 | A | Tab "Chu kỳ & Công việc": bấm biểu tượng thùng rác ("Bỏ qua công việc này") ở **một** Task bất kỳ; đổi tên một công việc khác (thêm hậu tố ` (E2E)`) | Mục bị bỏ hiện trạng thái đã loại, có nút "Khôi phục"; ghi lại **tên Task bị bỏ** để kiểm tra ở bước 7 |
+| 5 | A | Bấm "Dùng mẫu này (n tùy chỉnh)" | Modal đóng, form tạo dự án còn nguyên, banner mẫu hiện số tùy chỉnh |
+| 6 | A | Nhập tên, mã, ngày bắt đầu = hôm nay; để nguyên 3 ô "Sao chép từ mẫu" (Chu kỳ làm việc, Công việc, Phiên bản); bấm Tạo | 201; vào trang dự án; ghi lại mã và id dự án |
+| 7 | A | Kiểm tra dự án vừa tạo: Kho việc & Kế hoạch, Cấu hình, Thành viên | Có đúng 3 giai đoạn, đều ở trạng thái chưa bắt đầu ("Dự kiến"), **ngày dời theo ngày bắt đầu mới**; Task bị bỏ ở bước 4 **không** có; tên trạng thái/việc đã đổi hiện đúng; không có yêu cầu "Chờ duyệt" nào; mã việc theo mã dự án mới; A là ADMINISTRATOR (TC-F07-17, 18) |
+| 8 | A | Thử tạo dự án thứ hai với **cùng mã** (rồi hủy) | 400 "Mã dự án '...' đã tồn tại trong hệ thống" (TC-F07-19) |
+
+### Pha 2 — Dựng nhóm và cấu hình (phiên A, B, C, D)
+
+| Bước | Phiên | Hành động | Kiểm tra |
+|---|---|---|---|
+| 9 | A | Tab "Thành viên & Vai trò": mời `member01` (MEMBER), `viewer01` (VIEWER) bằng email `@local.com` | Lời mời, không thêm trực tiếp; email G1 trong Mailpit |
+| 10 | B, D | Đăng nhập, chấp nhận lời mời | B, D vào được dự án; tab Thông báo của A có thông báo chấp nhận |
+| 11 | A | Cấu hình: thêm 1 Component và 1 Nhãn mới; xem lại quy trình, đảm bảo có đường chuyển tới "Hoàn thành" | Lưu thành công; mục mới dùng được khi tạo việc |
+| 12 | D | Thử tạo/sửa việc, bình luận, kéo thẻ, mở Cài đặt | Mọi thao tác ghi bị chặn (API 403). Nút "Tạo công việc" còn hiện với VIEWER là lỗi đã biết, chỉ ghi QUAN SÁT |
+
+### Pha 3 — Giai đoạn 1: vận hành đầy đủ (A, B, D; C chưa là thành viên)
+
+| Bước | Phiên | Hành động | Kiểm tra |
+|---|---|---|---|
+| 13 | A | Mở Kho việc, xem Giai đoạn 1; bấm "Bắt đầu giai đoạn", **xóa trắng** ô Ngày kết thúc (form tự điền sẵn bắt đầu + 14 ngày) rồi xác nhận | Form báo "Ngày kết thúc là bắt buộc để theo dõi biểu đồ tiến độ" (TC-F16-14 nhánh âm) |
+| 14 | A | Nhập ngày bắt đầu hôm nay, ngày kết thúc (chọn nhanh "3 tuần" hoặc nhập tay), bắt đầu | Giai đoạn 1 ở trạng thái đang chạy; Board hiện đúng các việc; thông báo E1 tới thành viên |
+| 15 | A | Thử bắt đầu **Giai đoạn 2** khi Giai đoạn 1 đang chạy | 409 "Dự án đã có Sprint đang chạy..." (mỗi dự án chỉ một giai đoạn chạy) |
+| 16 | A | Giao 3 Task của Giai đoạn 1 cho B (qua ô Người thực hiện) | B nhận A1 (thông báo + email); lịch sử ghi giao việc |
+| 17 | B | Nhận thông báo → mở đúng công việc qua link; chuyển một Task sang "Đang thực hiện"; thêm bình luận nhắc `@padmin` có đính kèm 1 tệp nhỏ (do tester tạo ở thư mục tạm) | Chuyển trạng thái thành công (không cần duyệt vì chưa vào DONE); A nhận D1; tệp tải xuống được; Lịch sử có dòng mới |
+| 18 | A | Tạo liên kết "Cản trở": Task X **chặn** Task Y (cả hai cùng giai đoạn, Y của B) | B nhận B1 |
+| 19 | B | Chuyển Task Y sang "Đang thực hiện" | Bị chặn: "...đang bị chặn bởi: X" |
+| 20 | B | Hoàn thành việc X (đã giao cho B): chọn "Hoàn thành" trong modal chi tiết (không dùng kéo thả, do TC-F17-10 đang FAIL; nếu kéo thả hoạt động thì ghi QUAN SÁT) | Thẻ **ở lại** cột cũ, nhãn "Chờ duyệt HT"; A nhận C1 |
+| 21 | A | Mở "Chờ xác nhận HT", **Từ chối** kèm lý do "Thiếu biên bản" | X giữ nguyên trạng thái; lý do hiện thành bình luận; B nhận C3 |
+| 22 | B | Bổ sung bình luận rồi gửi lại yêu cầu hoàn thành X | PENDING mới |
+| 23 | A | **Xác nhận** | X → Hoàn thành; điểm ghi cho B (đúng hạn = 100% điểm); B nhận C2; B nhận B2 vì Y hết bị chặn |
+| 24 | B | Chuyển Y sang "Đang thực hiện" rồi "Nghiệm thu nội bộ" (tên trạng thái đã đổi ở bước 3), gửi hoàn thành Y; A xác nhận | Y DONE; điểm ghi cho B |
+| 25 | A | **Mở lại** Y (bước chuyển "Mở lại công việc": Hoàn thành → Đang thực hiện) rồi đưa về Hoàn thành lại | Có bút toán âm "Bị mở lại" rồi bút toán "Hoàn thành lại"; tổng ròng đúng, không cộng đôi (TC-F19-06, 07) |
+| 26 | A | Cho các việc còn lại của Giai đoạn 1 về Hoàn thành (A chuyển trực tiếp, chỉ để dọn việc); tạo thêm **1 Story mới ngoài mẫu** (thay đổi phạm vi, 3 điểm, giao B) và để nó **chưa xong** | Admin chuyển trực tiếp không sinh yêu cầu; mã việc mới nối tiếp, không trùng |
+| 27 | A | Xem tab Báo cáo → "Tiến độ chu kỳ" (Burndown) giữa chừng | Đường thực tế phản ánh điểm đã duyệt; phạm vi tăng đúng 3 điểm tại ngày thêm |
+| 28 | A | **Hoàn tất giai đoạn** 1, chọn đích chuyển việc dở = **Giai đoạn 2** | Modal nêu "Còn 1 công việc chưa xong"; nút là "Đóng chu kỳ"; sau đó Giai đoạn 1 đã đóng, việc DONE ở lại, Story dở sang Giai đoạn 2 (TC-F16-31); snapshot đúng |
+| 29 | A | Thử sửa/xóa Giai đoạn 1 đã đóng | Từ chối: "Không thể chỉnh sửa một Sprint đã đóng" / "...Sprint đã đóng phải giữ lại để lưu vết báo cáo" |
+
+**Điểm đối chiếu Pha 3:** ghi số việc DONE, tổng điểm DONE, điểm đóng góp của B. 
+
+### Pha 4 — Giai đoạn 2: thêm người, nhiều người cùng làm, đồng thời
+
+| Bước | Phiên | Hành động | Kiểm tra |
+|---|---|---|---|
+| 30 | A | Mời thêm `member02` (MEMBER) vào dự án giữa chừng (Workspace đã có C); C chấp nhận | C vào được dự án; trong báo cáo đóng góp C có 0 điểm (không được tính công cho việc đã xong trước đó) |
+| 31 | A | Bắt đầu Giai đoạn 2 (đã có Story dở từ Giai đoạn 1); giao việc xen kẽ cho B và C; giao lại 1 việc từ B sang C | Cả B, C nhận A1; việc giao lại: B nhận thông báo bị bỏ giao, lịch sử ghi đủ |
+| 32 | B, C | Cùng làm việc song song: mỗi người chuyển trạng thái, bình luận (C nhắc `@member01`), gửi hoàn thành ít nhất 2 việc | Thông báo/đếm cập nhật ≤ 5 giây không cần tải lại (nếu đủ 2 phiên); không lẫn việc của nhau |
+| 33 | B, C | **Cùng sửa tiêu đề** một việc rồi lưu lần lượt | Người lưu sau nhận 409, không đè mất thay đổi của người trước (TC-F28 chống ghi đè) |
+| 34 | A | Duyệt hàng loạt các yêu cầu chờ: xác nhận một số, từ chối một số | Điểm chỉ ghi cho yêu cầu đã **xác nhận**, ghi cho **người thực hiện**; C2/C3 gửi đúng người |
+| 35 | A | Điều chỉnh thủ công **+2** cho C kèm lý do; thử nhập +9 | +2 có bút toán MANUAL_ADJUSTMENT, C nhận I1; +9 bị chặn 400 "Biên độ điều chỉnh điểm tối đa là từ -8 đến +8 điểm" |
+| 36 | A | Thêm một Sub-task vào việc đang dở, rồi **Hoàn tất giai đoạn** 2 khi cố ý còn 1 việc **có Sub-task đã DONE** chưa xong, đích = Giai đoạn 3 | Sub-task DONE **đi theo cha** sang Giai đoạn 3 (TC-F16-32); Giai đoạn 2 đóng; snapshot đúng |
+| 37 | A | Xem Velocity | Có **2 cột** (Giai đoạn 1, 2) với cam kết/hoàn thành khớp snapshot |
+
+**Điểm đối chiếu Pha 4:** ghi số việc DONE, tổng điểm DONE, điểm của B, C.
+
+### Pha 5 — Giai đoạn 3: chốt dự án
+
+| Bước | Phiên | Hành động | Kiểm tra |
+|---|---|---|---|
+| 38 | A | Bắt đầu Giai đoạn 3 | Việc chuyển từ Giai đoạn 2 hiện đủ |
+| 39 | B, C | Hoàn thành phần việc của mình (gửi → A xác nhận); không còn yêu cầu nào ở trạng thái chờ | Danh sách "Chờ xác nhận HT" rỗng |
+| 40 | A | Đưa **mọi Epic** và việc còn lại về Hoàn thành (Epic đóng sau khi việc con đã xong); kiểm tra tiến độ Epic | Roll-up Epic 100%; không còn việc nào ngoài nhóm DONE ở cả Kho việc lẫn Giai đoạn |
+| 41 | A | **Hoàn tất giai đoạn** 3 | Modal báo toàn bộ việc đã hoàn thành, nút là "Hoàn tất chu kỳ" (không phải "Đóng chu kỳ"); đóng thành công, không còn giai đoạn đang chạy |
+
+### Pha 6 — Báo cáo cuối dự án
+
+| Bước | Phiên | Hành động | Kiểm tra |
+|---|---|---|---|
+| 42 | A | Tab Báo cáo: Burndown của từng giai đoạn, Phân bổ luồng trạng thái, Năng suất làm việc | Burndown mỗi giai đoạn đã đóng lấy từ snapshot; Velocity có **3 cột**; không có lỗi console |
+| 43 | A | "Quản lý đóng góp": bảng tổng quan, Sổ ghi công, chi tiết B và C, biểu đồ theo tuần | Mỗi thành viên có điểm, số việc hoàn thành, tỷ lệ đúng hạn, số lần mở lại (Y của B có 1 lần mở lại); Sổ ghi công liệt kê đủ bút toán gồm hoàn thành, bị mở lại, điều chỉnh tay |
+| 44 | A | Bấm Xuất báo cáo đóng góp | Tải được tệp; số liệu khớp bảng |
+| 45 | B | Xem đóng góp của **chính mình** và thử xem của C | Xem được của mình; xem của C bị 403 "Thành viên chỉ được quyền xem chi tiết đóng góp của chính mình" |
+| 46 | A | **Đối chiếu tổng:** tổng điểm đóng góp của mọi thành viên = tổng điểm các việc DONE đã duyệt ± điều chỉnh tay; số cột Velocity = số giai đoạn đã đóng | Khớp. Lệch là lỗi mức **Cao** (nghi ghi công sai hoặc thiếu) |
+
+### Pha 7 — Lưu thành mẫu và kết thúc dự án
+
+| Bước | Phiên | Hành động | Kiểm tra |
+|---|---|---|---|
+| 47 | A | Menu dự án → "Lưu thành mẫu" (đặt tên `E2E-<RUNID> Mẫu F&B sau triển khai`) | Mẫu mới ở thư viện đúng nhóm; **không** chứa thành viên, bình luận, tệp, yêu cầu chờ duyệt; trạng thái giai đoạn đặt lại; `template-check` không lỗi (TC-F07-29, 32) |
+| 48 | A | Cài đặt dự án → "Xóa dự án": nhập sai mã, rồi nhập đúng mã dự án | Sai mã: nút Xóa vô hiệu; đúng mã: nút sáng; xóa mềm thành công, thông điệp "Dự án đã được lưu trữ / chuyển vào thùng rác" (TC-F07-24, 25) |
+| 49 | A, B, C, D | Kiểm tra sau khi xóa | Dự án biến mất khỏi danh sách của mọi người; B, C, D nhận H1 (thông báo + email); mở trực tiếp URL dự án hoặc gọi API tạo việc/giai đoạn: 404 hoặc "Dự án đã bị lưu trữ/đã bị xóa" (TC-F07-28) |
+| 50 | A | Mở lại "Mẫu F&B sau triển khai" trong thư viện và tạo thử một dự án **mới** từ chính mẫu đó (mã khác) rồi xóa mềm dự án thử | Dự án thử có đủ cấu trúc, **ngày dời theo ngày bắt đầu mới**, không dính dữ liệu dự án cũ |
+| 51 | A | (Tuỳ chọn, chỉ API) `POST /projects/{id}/restore` cho dự án đã kết thúc, bằng phiên A (đọc, không in token) | (*) 200 "Khôi phục dự án thành công" và H2 tới thành viên; hoặc từ chối vì dự án đã xóa không qua được kiểm tra quyền → ghi **QUAN SÁT**. Khôi phục xong **phải xóa mềm lại** để trả đúng trạng thái kết thúc |
+
+### Pha 8 — Đối chiếu cuối và dọn
+
+| Bước | Hành động | Kiểm tra |
+|---|---|---|
+| 52 | So sánh các "Điểm đối chiếu" ở Pha 3, 4, 5, 6 | Số liệu tăng dần hợp lý; không giảm bất thường (trừ bước mở lại Y và điều chỉnh âm nếu có) |
+| 53 | Liệt kê dữ liệu đã tạo: dự án (đã xóa mềm), mẫu mới, dự án thử, tệp đính kèm | Ghi vào log để người dùng quyết định dọn; **không tự xóa mẫu hay dự án thêm** |
+| 54 | Đăng xuất mọi phiên phụ | Về `/login`; nút Back không vào lại được |
+
+**Tiêu chí đạt E2E-13:** cả 8 pha chạy hết; các điểm đánh dấu **P0** gồm bước 7, 13–15, 20–25, 28, 34, 36, 41, 46, 48, 49. Một bước P0 lỗi ở Pha 1 (không tạo được dự án từ mẫu) là lỗi **chặn nhánh**: thử dựng lại bằng "Lưu thành mẫu" từ dự án E2E-01 hoặc tạo dự án Scrum trống rồi báo các pha sau là BLOCKED một phần (không dừng toàn bộ).
 
 ---
 
@@ -1719,10 +1832,10 @@ Mỗi kịch bản chạy liền mạch, nhiều vai trò, kiểm tra đồng th
 
 | Thành phần | Cơ chế hiện có (đã đối chiếu mã) | Độ trễ mong đợi | Ghi chú khi test |
 |---|---|---|---|
-| Chuông thông báo | WebSocket STOMP `/notification/ws`, kênh `/user/queue/notifications`; heartbeat 10 giây; tự nối lại (3 giây, tăng dần); dự phòng **polling số đếm 30 giây** và nạp lại khi tab hiện lại | WebSocket: vài giây; dự phòng: tối đa 30 giây | Mở bằng `localhost`, không dùng `127.0.0.1` (CORS) |
+| Thông báo trong ứng dụng (badge tab Thông báo) | WebSocket STOMP `/notification/ws`, kênh `/user/queue/notifications`; heartbeat 10 giây; tự nối lại (3 giây, tăng dần); dự phòng **polling số đếm 30 giây** và nạp lại khi tab hiện lại | WebSocket: vài giây; dự phòng: tối đa 30 giây | Mở bằng `localhost`, không dùng `127.0.0.1` (CORS) |
 | Đọc/xóa thông báo giữa nhiều tab của cùng một người | Đồng bộ qua WebSocket (`UPDATED`/`DELETED`) | Vài giây | Cùng tài khoản, hai tab |
 | Modal chi tiết công việc | **Polling 5 giây** cho Bình luận, Tệp đính kèm, Lịch sử; dừng khi tab ẩn, tải lại ngay khi tab hiện lại | ≤ 5 giây | **Các trường chính** của công việc (trạng thái, người thực hiện, ưu tiên…) **không** tự làm mới |
-| Lời mời (chuông Lời mời, `WorkspaceLayout`) | Polling 30 giây và làm mới ngay khi nhận thông báo loại `*INVITATION*` | Vài giây (có thông báo) / 30 giây | Danh sách dự án/workspace cũng làm mới khi có thông báo thêm/xóa thành viên |
+| Lời mời (mục "Lời mời" và badge ở sidebar, `WorkspaceLayout`) | Polling 30 giây và làm mới ngay khi nhận thông báo loại `*INVITATION*` | Vài giây (có thông báo) / 30 giây | Danh sách dự án/workspace cũng làm mới khi có thông báo thêm/xóa thành viên |
 | Bảng tiến độ, Kho việc, danh sách dự án | **Không tự làm mới**; chỉ làm mới khi người dùng thao tác/tải lại; chống ghi đè bằng `version` (409) | Không có | Đây là hành vi hiện tại, không phải lỗi; ghi nhận để so sánh khi nâng lên realtime |
 | WebSocket nghiệp vụ `/work/ws-work` | **Chưa triển khai** (chỉ có route gateway; kế hoạch ở `docs/services/work_service/realtime/myapp`) | — | Khi triển khai: bổ sung ca xác nhận topic `/topic/projects/{id}`, `seq`, `originClientId`, kiểm quyền khi SUBSCRIBE |
 | Nhiều instance notification-service | Redis Pub/Sub đẩy WebSocket (`app.cluster.redis-enabled=true`), khóa job `ClusterJobLock` | Vài giây | Chỉ test khi chạy ≥ 2 instance |
@@ -1747,7 +1860,7 @@ Ghi lại mốc thời gian (giây) mỗi lần thao tác ở phiên A để đo
 
 | Mã | Loại | Phiên | Điều kiện | Thao tác | Kết quả mong đợi | Ưu tiên |
 |---|---|---|---|---|---|---|
-| TC-F28-01 | HL | A→B | B đang mở app (tab hiện) | A giao việc cho B | Chuông B tăng ≤ 5 giây, không cần tải lại; có toast nếu mức URGENT/Cần xử lý | P0 |
+| TC-F28-01 | HL | A→B | B đang mở app (tab hiện) | A giao việc cho B | Badge tab Thông báo của B tăng ≤ 5 giây, không cần tải lại; có toast nếu mức URGENT/Cần xử lý | P0 |
 | TC-F28-02 | HL | A→B | B đã đăng xuất | A giao việc cho B, sau đó B đăng nhập | Thông báo có sẵn (đã lưu DB); số đếm đúng | P0 |
 | TC-F28-03 | HL | A→B | B mở tab nền (ẩn) | A giao việc, sau đó B chuyển lại tab | Khi tab hiện lại số đếm được cập nhật ngay | P1 |
 | TC-F28-04 | HL | A→B, A→C | B và C cùng online | A nhắc tên cả B và C trong một bình luận | Cả hai nhận D1 gần như đồng thời; mỗi người một thông báo, không trùng | P0 |
@@ -1757,9 +1870,9 @@ Ghi lại mốc thời gian (giây) mỗi lần thao tác ở phiên A để đo
 | TC-F28-08 | HL | A→B | B đang mở trang Thông báo (danh sách) | A tạo sự kiện mới | Danh sách B chèn thêm dòng mới ở đầu, không nhảy vị trí cuộn đột ngột | P1 |
 | TC-F28-09 | HL | A→B | Thông báo "Cần xử lý" C1 gửi cho Admin A | B (Member) gửi yêu cầu hoàn thành | A nhận C1 realtime; sau khi A duyệt, thông báo tự chuyển "Đã xử lý" ở **mọi tab** của A | P0 |
 | TC-F28-10 | HL | A, A2 | Hai Admin cùng nhận C1 (A và E đều Admin dự án) | A duyệt | Thông báo C1 của **E cũng** chuyển "Đã xử lý" (đóng "Cần xử lý" cho mọi người nhận) (*) | P1 |
-| TC-F28-11 | HL | A→B | B tắt nhóm "Công việc" trong Cài đặt | A đổi trạng thái việc của B | B **không** nhận chuông; A và C không bị ảnh hưởng | P0 |
+| TC-F28-11 | HL | A→B | B tắt nhóm "Công việc" trong Cài đặt | A đổi trạng thái việc của B | B **không** nhận thông báo trong ứng dụng; A và C không bị ảnh hưởng | P0 |
 | TC-F28-12 | HL | A→B | B tắt tiếng dự án | A bình luận (D2) rồi A nhắc tên B (D1) | D2 không đến B; D1 vẫn đến B | P0 |
-| TC-F28-13 | HL | A→B | Lời mời dự án | A mời B vào dự án | B nhận G1 realtime; chuông "Lời mời" của B hiện đủ trong ≤ 5 giây (nhờ thông báo) | P0 |
+| TC-F28-13 | HL | A→B | Lời mời dự án | A mời B vào dự án | B nhận G1 realtime; badge mục "Lời mời" của B hiện đủ trong ≤ 5 giây (nhờ thông báo) | P0 |
 | TC-F28-14 | HL | A→B | B đã mở danh sách dự án | A thêm B vào dự án (B chấp nhận ở phiên khác) hoặc xóa B khỏi dự án | Danh sách dự án/Sidebar của B tự làm mới khi nhận thông báo thành viên | P1 |
 | TC-F28-15 | HL | A→B | Hai người cùng bị nhắc tên liên tục | A gửi 10 bình luận nhanh | B nhận đủ 10, đúng thứ tự, không mất, không trùng | P1 |
 | TC-F28-16 | ÂM | A→B | B mất mạng 60 giây | A giao 3 việc cho B, B có mạng lại | B tự nối lại WebSocket (backoff); nạp lại danh sách/số đếm đủ 3 thông báo | P0 |
@@ -1911,7 +2024,7 @@ Ghi lại mốc thời gian (giây) mỗi lần thao tác ở phiên A để đo
 |---|---|---|---|
 | 1 | B | Ngắt mạng | — |
 | 2 | A | Giao 3 việc, bình luận nhắc B, mời B vào dự án khác | Dữ liệu lưu |
-| 3 | B | Bật mạng | WebSocket nối lại; chuông có đủ 5 thông báo; lời mời hiện; modal đồng bộ |
+| 3 | B | Bật mạng | WebSocket nối lại; tab Thông báo có đủ 5 thông báo; lời mời hiện; modal đồng bộ |
 | 4 | B | Thao tác trên Board cũ | 409 nếu thẻ đã đổi; tải lại đúng |
 
 ---
@@ -1929,7 +2042,7 @@ Ghi lại mốc thời gian (giây) mỗi lần thao tác ở phiên A để đo
 | 5 | Tạo và bắt đầu Sprint | TC-F16-01, 14 |
 | 6 | Kéo thẻ trên Board | TC-F17-10 |
 | 7 | Member gửi, Admin xác nhận hoàn thành | TC-F13-12, 14 |
-| 8 | Bình luận có nhắc tên → chuông + email | TC-F15-04 |
+| 8 | Bình luận có nhắc tên → thông báo trong ứng dụng + email | TC-F15-04 |
 | 9 | Hoàn tất Sprint | TC-F16-30 |
 | 10 | Burndown/Velocity hiển thị | TC-F18-01, 08 |
 | 11 | Viewer bị chặn ghi | TC-F25-01 |
@@ -1966,6 +2079,7 @@ Các điểm sau xuất phát từ việc đọc mã/tài liệu; cần người
 | 8 | Identity ghi đè `keycloak_id` khi email khớp tài khoản Keycloak khác → dữ liệu gắn `sub` cũ bị mồ côi | Cao | TC-F03-02, TC-F25-09 |
 | 9 | CORS gateway chỉ cho `localhost:5173/3000`; mở bằng `127.0.0.1` thì request ghi và WebSocket bị 403 | Thấp (đã biết) | TC-F02-20 |
 | 10 | Các compose **dev** không có work-service/workspace-service; chỉ `docker-compose.prod.yml` có đủ 5 service | Thông tin | TC-F27-26 |
+| 11 | Dự án **chưa có trạng thái "Hoàn thành" hay nút "Lưu trữ"**; "kết thúc" chỉ là xóa mềm (H1 "đã lưu trữ"). Khôi phục (`POST /projects/{id}/restore`) chỉ có API, không có nút giao diện | Thông tin | E2E-13 bước 48–51, TC-F07-24, 27 |
 
 ## D. Tiêu chí nghiệm thu
 
@@ -2038,5 +2152,5 @@ Các điểm sau xuất phát từ việc đọc mã/tài liệu; cần người
 | Tương thích | 1 |
 | Ngôn ngữ | 1 |
 
-Ngoài ra có **12 kịch bản E2E** (E2E-01…08 ở F26, E2E-09…12 ở F28); các ca F27 và F28 đã tính ở bảng trên.
+Ngoài ra có **13 kịch bản E2E** (E2E-01…08 và E2E-13 ở F26, E2E-09…12 ở F28); các ca F27 và F28 đã tính ở bảng trên.
 

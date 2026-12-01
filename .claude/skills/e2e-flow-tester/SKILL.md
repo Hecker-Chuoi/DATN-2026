@@ -15,6 +15,7 @@ Người dùng có thể nói:
 - `all` → chạy toàn bộ theo thứ tự phụ thuộc (mục 4), ưu tiên P0 trước, rồi P1, rồi P2.
 - Mã ca: `TC-F13-14` → chạy đúng ca đó (kèm các bước tiên quyết).
 - `multi` hoặc `F28` → chạy luồng đa người dùng/thời gian thực (mục 7).
+- `E2E-13`, `vòng đời`, `dự án thật`, `từ mẫu đến hết dự án` → chạy kịch bản vòng đời dự án thực tế (mục 7A).
 
 Nếu yêu cầu mơ hồ (không rõ phạm vi), chọn **smoke**, nói rõ lựa chọn rồi chạy; không hỏi lại trừ khi thiếu thông tin bắt buộc (mục 2).
 
@@ -61,7 +62,7 @@ Nếu yêu cầu mơ hồ (không rõ phạm vi), chọn **smoke**, nói rõ l�
 
 Quy tắc thao tác chung:
 - Luôn mở bằng `localhost`, **không** `127.0.0.1`.
-- Sau mỗi thao tác ghi, **chờ** phản hồi (toast, đổi giao diện, request xong) rồi mới kiểm tra. Với dữ liệu đồng bộ qua polling, chờ tối đa 6 giây (modal công việc) / 35 giây (chuông dự phòng, lời mời) trước khi kết luận "không đồng bộ".
+- Sau mỗi thao tác ghi, **chờ** phản hồi (toast, đổi giao diện, request xong) rồi mới kiểm tra. Với dữ liệu đồng bộ qua polling, chờ tối đa 6 giây (modal công việc) / 35 giây (đếm thông báo dự phòng ở tab Thông báo, lời mời) trước khi kết luận "không đồng bộ".
 - Ưu tiên chọn phần tử theo nhãn tiếng Việt hiển thị, `aria-label`, `role`. Không dựa vào tọa độ pixel nếu có cách khác.
 - Kiểm tra kết quả bằng **3 lớp** khi có thể: (1) giao diện (thông báo, trạng thái), (2) mạng (mã HTTP, thông điệp phản hồi trong tab Network/công cụ mạng), (3) console trình duyệt (lỗi JS đỏ). Lỗi JS không bắt được hoặc 5xx là lỗi dù giao diện trông bình thường.
 - Chụp ảnh màn hình **khi lỗi** và tại các điểm mốc quan trọng của ca P0 (trước/sau thao tác chính).
@@ -156,6 +157,22 @@ Quy trình cho mỗi ca đa phiên:
 8. Ghi nhận rõ trong log các hành vi **hiện tại** của hệ thống mà tài liệu đã nêu (ví dụ Board không tự làm mới) là QUAN SÁT/PASS theo kỳ vọng hiện tại, không phải lỗi.
 
 Kết thúc luồng đa người dùng: đăng xuất/đóng các phiên phụ, ghi số phiên đã dùng.
+
+## 7A. Kịch bản vòng đời dự án thực tế (E2E-13)
+
+Nguồn: mục **E2E-13** trong tài liệu (F26), 54 bước, 8 pha. Đây là kịch bản dài nhất; chỉ chạy khi người dùng yêu cầu (mục 0), **không** nằm trong `smoke` hoặc `all` trừ khi nói rõ. Đọc đúng mục E2E-13 (và các ca TC-F07/F13/F16/F19 được dẫn) trước khi bắt đầu.
+
+Quy tắc riêng:
+1. **Chạy đúng thứ tự pha 1 → 8**, ghi log ngay sau từng pha, kèm dòng "Điểm đối chiếu" (số việc DONE, tổng điểm DONE, điểm từng người). Pha 8 và bước 46 dùng các số này, không ước chừng.
+2. **Phiên:** A `padmin01`, B `member01`, C `member02`, D `viewer01`. Không tạo được nhiều phiên tách biệt thì đăng nhập tuần tự (đăng xuất rồi đăng nhập lại); chỉ các điểm "thấy ngay không cần tải lại" mới chuyển thành QUAN SÁT. Không bỏ cả kịch bản.
+3. **Mẫu và tên:** dùng mẫu "Xây dựng Cửa hàng F&B (Nhà hàng - Quán Café)"; tên dự án `E2E-<RUNID> Cửa hàng F&B`, mã `E2E<HHmm>`. Ngày bắt đầu = **hôm nay**. Không chỉnh giờ hệ thống, không sửa DB; ca cần thời gian trôi thì ghi `SKIP: cần can thiệp DB`.
+4. **Giao diện dùng từ "giai đoạn" hoặc "chu kỳ"** tuỳ tên Sprint của mẫu (nút "Bắt đầu giai đoạn" / "Hoàn tất giai đoạn"; khi còn việc dở nút là "Đóng chu kỳ", khi hết việc là "Hoàn tất chu kỳ"). Chọn phần tử theo nhãn đang hiển thị.
+5. **Thao tác bằng modal, không kéo thả** cho MEMBER khi hoàn thành việc (TC-F17-10 từng FAIL); kéo thả chạy được thì ghi QUAN SÁT. Nút "Tạo công việc" còn hiện với VIEWER cũng là lỗi đã biết (QUAN SÁT).
+6. **Hệ thống chưa có trạng thái "Hoàn thành dự án"/nút "Lưu trữ":** "kết thúc" = mọi việc DONE + mọi giai đoạn đã Hoàn tất + xóa mềm dự án. Khôi phục chỉ có API (bước 51 tuỳ chọn, ghi QUAN SÁT nếu bị từ chối); khôi phục xong phải xóa mềm lại. Xóa dự án chỉ ở **dự án E2E của chính lần chạy này**, nhập đúng mã dự án vào ô xác nhận; tuyệt đối không xóa dự án khác.
+7. **Tệp đính kèm** là tệp văn bản nhỏ do bạn tạo ở thư mục tạm của phiên; không đính kèm dữ liệu thật.
+8. **Kiểm tra mạng/console** ở các bước P0 (bước 7, 13–15, 20–25, 28, 34, 36, 41, 46, 48, 49) bằng 3 lớp như mục 3. Chụp ảnh trước/sau ở: bước 6, 7, 28, 41, 43, 46, 49.
+9. **Quyết định khi lỗi (mục 6):** Pha 1 lỗi = chặn nhánh: thử dựng dự án bằng dự án Scrum trống một lần, các pha sau chạy tiếp ở mức có thể và ghi BLOCKED phần phụ thuộc mẫu. Một giai đoạn không đóng được = chặn nhánh các pha sau (giai đoạn sau không bắt đầu được vì chỉ có một giai đoạn chạy); ghi BLOCKED và chạy Pha 6–7 trên dữ liệu hiện có. Lệch số ở bước 46 là lỗi mức Cao.
+10. **Dọn dẹp:** dữ liệu tạo ra (dự án đã xóa mềm, mẫu "Mẫu F&B sau triển khai", dự án thử, tệp) chỉ liệt kê vào log, chờ người dùng đồng ý mới dọn (mục 8).
 
 ## 8. Kết thúc lần chạy
 
