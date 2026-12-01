@@ -1,0 +1,4561 @@
+{
+ "identity": [
+  {
+   "cls": "User",
+   "table": "users",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "keycloakId",
+     "column": "keycloak_id",
+     "jtype": "String",
+     "sql": "varchar(36)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "username",
+     "column": "username",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "email",
+     "column": "email",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "firstName",
+     "column": "first_name",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "lastName",
+     "column": "last_name",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "roles",
+     "column": "role",
+     "jtype": "Set<String>",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "status",
+     "column": "status",
+     "jtype": "UserStatus",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "User.java"
+  },
+  {
+   "cls": "VerificationToken",
+   "table": "verification_tokens",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "token",
+     "column": "token",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": false,
+     "nullable": false,
+     "unique": true
+    },
+    {
+     "name": "type",
+     "column": "type",
+     "jtype": "Type",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "expiresAt",
+     "column": "expires_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "usedAt",
+     "column": "used_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "VerificationToken.java"
+  }
+ ],
+ "workspace": [
+  {
+   "cls": "Workspace",
+   "table": "workspaces",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "slug",
+     "column": "slug",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "avatarUrl",
+     "column": "avatar_url",
+     "jtype": "String",
+     "sql": "varchar(500)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdBy",
+     "column": "created_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "deletedAt",
+     "column": "deleted_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "Workspace.java"
+  },
+  {
+   "cls": "WorkspaceInvitation",
+   "table": "workspace_invitations",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workspaceId",
+     "column": "workspace_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "inviteeUserId",
+     "column": "invitee_user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "invitedBy",
+     "column": "invited_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "role",
+     "column": "role",
+     "jtype": "WorkspaceRole",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "status",
+     "column": "status",
+     "jtype": "InvitationStatus",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "respondedAt",
+     "column": "responded_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "WorkspaceInvitation.java"
+  },
+  {
+   "cls": "WorkspaceMember",
+   "table": "workspace_members",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workspaceId",
+     "column": "workspace_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "role",
+     "column": "role",
+     "jtype": "WorkspaceRole",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "invitedBy",
+     "column": "invited_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "joinedAt",
+     "column": "joined_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "WorkspaceMember.java"
+  }
+ ],
+ "work": [
+  {
+   "cls": "AutomationRule",
+   "table": "automation_rules",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "triggerType",
+     "column": "trigger_type",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "conditionsConfig",
+     "column": "conditions_config",
+     "jtype": "Object",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "actionsConfig",
+     "column": "actions_config",
+     "jtype": "Object",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "isActive",
+     "column": "is_active",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "AutomationRule.java"
+  },
+  {
+   "cls": "Board",
+   "table": "boards",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "type",
+     "column": "type",
+     "jtype": "BoardType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "filterJql",
+     "column": "filter_jql",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "Board.java"
+  },
+  {
+   "cls": "BoardColumn",
+   "table": "board_columns",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "boardId",
+     "column": "board_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(150)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "columnOrder",
+     "column": "column_order",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "minWipLimit",
+     "column": "min_wip_limit",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "maxWipLimit",
+     "column": "max_wip_limit",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "BoardColumn.java"
+  },
+  {
+   "cls": "BoardColumnStatus",
+   "table": "board_column_statuses",
+   "fields": [
+    {
+     "name": "columnId",
+     "column": "column_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "statusId",
+     "column": "status_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "columnId",
+     "column": "column_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "statusId",
+     "column": "status_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "BoardColumnStatus.java"
+  },
+  {
+   "cls": "BoardSwimlane",
+   "table": "board_swimlanes",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "boardId",
+     "column": "board_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(150)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "strategy",
+     "column": "strategy",
+     "jtype": "SwimlaneStrategy",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "customJql",
+     "column": "custom_jql",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "swimlaneOrder",
+     "column": "swimlane_order",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "BoardSwimlane.java"
+  },
+  {
+   "cls": "Component",
+   "table": "components",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "leadUserId",
+     "column": "lead_user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "Component.java"
+  },
+  {
+   "cls": "ContributionLedgerEntry",
+   "table": "contribution_ledger_entries",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "sprintId",
+     "column": "sprint_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "points",
+     "column": "points",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "entryType",
+     "column": "entry_type",
+     "jtype": "String",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "note",
+     "column": "note",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "actorId",
+     "column": "actor_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "OffsetDateTime",
+     "sql": "timestamptz",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "ContributionLedgerEntry.java"
+  },
+  {
+   "cls": "CustomFieldDefinition",
+   "table": "custom_field_definitions",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "fieldKey",
+     "column": "field_key",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "fieldType",
+     "column": "field_type",
+     "jtype": "CustomFieldType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "options",
+     "column": "options",
+     "jtype": "Object",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "validationRules",
+     "column": "validation_rules",
+     "jtype": "Object",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "applicableTypeIds",
+     "column": "applicable_type_ids",
+     "jtype": "UUID[]",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "CustomFieldDefinition.java"
+  },
+  {
+   "cls": "Invitation",
+   "table": "invitations",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "type",
+     "column": "type",
+     "jtype": "InvitationType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "targetId",
+     "column": "target_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "inviteeUserId",
+     "column": "invitee_user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "invitedBy",
+     "column": "invited_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectRoleId",
+     "column": "project_role_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "status",
+     "column": "status",
+     "jtype": "InvitationStatus",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "respondedAt",
+     "column": "responded_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "Invitation.java"
+  },
+  {
+   "cls": "Label",
+   "table": "labels",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "colorHex",
+     "column": "color_hex",
+     "jtype": "String",
+     "sql": "varchar(20)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "Label.java"
+  },
+  {
+   "cls": "OutboxEvent",
+   "table": "outbox_events",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "aggregateType",
+     "column": "aggregate_type",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "aggregateId",
+     "column": "aggregate_id",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "eventType",
+     "column": "event_type",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "payload",
+     "column": "payload",
+     "jtype": "Map<String,Object>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "status",
+     "column": "status",
+     "jtype": "OutboxStatus",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "retryCount",
+     "column": "retry_count",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "processedAt",
+     "column": "processed_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "OutboxEvent.java"
+  },
+  {
+   "cls": "PermissionSchemeEntry",
+   "table": "permission_scheme_entries",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "roleId",
+     "column": "role_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "permissionKey",
+     "column": "permission_key",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "PermissionSchemeEntry.java"
+  },
+  {
+   "cls": "Project",
+   "table": "projects",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workspaceId",
+     "column": "workspace_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "key",
+     "column": "key",
+     "jtype": "String",
+     "sql": "varchar(20)",
+     "pk": false,
+     "nullable": false,
+     "unique": true
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "iconUrl",
+     "column": "icon_url",
+     "jtype": "String",
+     "sql": "varchar(500)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "leadUserId",
+     "column": "lead_user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "defaultAssigneeType",
+     "column": "default_assignee_type",
+     "jtype": "DefaultAssigneeType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectType",
+     "column": "project_type",
+     "jtype": "ProjectType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "isTemplate",
+     "column": "is_template",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "templateCategory",
+     "column": "template_category",
+     "jtype": "TemplateCategory",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "startDate",
+     "column": "start_date",
+     "jtype": "LocalDate",
+     "sql": "date",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "endDate",
+     "column": "end_date",
+     "jtype": "LocalDate",
+     "sql": "date",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdBy",
+     "column": "created_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "deletedAt",
+     "column": "deleted_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "Project.java"
+  },
+  {
+   "cls": "ProjectClone",
+   "table": "project_clones",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "sourceProjectId",
+     "column": "source_project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "clonedProjectId",
+     "column": "cloned_project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "clonedBy",
+     "column": "cloned_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "cloneType",
+     "column": "clone_type",
+     "jtype": "CloneType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "dateOffsetDays",
+     "column": "date_offset_days",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "cloneOptions",
+     "column": "clone_options",
+     "jtype": "Map<String,Object>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "cloneStats",
+     "column": "clone_stats",
+     "jtype": "Map<String,Object>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "clonedAt",
+     "column": "cloned_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "ProjectClone.java"
+  },
+  {
+   "cls": "ProjectGitHubRepo",
+   "table": "project_github_repos",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "repoOwner",
+     "column": "repo_owner",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "repoName",
+     "column": "repo_name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "repoFullName",
+     "column": "repo_full_name",
+     "jtype": "String",
+     "sql": "varchar(512)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "repoUrl",
+     "column": "repo_url",
+     "jtype": "String",
+     "sql": "varchar(512)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "defaultBranch",
+     "column": "default_branch",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "webhookId",
+     "column": "webhook_id",
+     "jtype": "Long",
+     "sql": "bigint",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "webhookSecret",
+     "column": "webhook_secret",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "syncIssuesEnabled",
+     "column": "sync_issues_enabled",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "autoMoveInReviewOnPr",
+     "column": "auto_move_in_review_on_pr",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "autoCloseTaskOnPrMerge",
+     "column": "auto_close_task_on_pr_merge",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "autoCloseGithubIssueOnDone",
+     "column": "auto_close_github_issue_on_done",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "autoCloseTaskOnIssueClose",
+     "column": "auto_close_task_on_issue_close",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "prCloseKeywords",
+     "column": "pr_close_keywords",
+     "jtype": "String",
+     "sql": "varchar(500)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "connectedByUserId",
+     "column": "connected_by_user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "lastSyncedAt",
+     "column": "last_synced_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "ProjectGitHubRepo.java"
+  },
+  {
+   "cls": "ProjectRole",
+   "table": "project_roles",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "ProjectRole.java"
+  },
+  {
+   "cls": "RoleAssignment",
+   "table": "role_assignments",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "roleId",
+     "column": "role_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "assignedAt",
+     "column": "assigned_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "RoleAssignment.java"
+  },
+  {
+   "cls": "SavedFilter",
+   "table": "saved_filters",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "jqlQuery",
+     "column": "jql_query",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "ownerId",
+     "column": "owner_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "isShared",
+     "column": "is_shared",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "SavedFilter.java"
+  },
+  {
+   "cls": "Sprint",
+   "table": "sprints",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "goal",
+     "column": "goal",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "state",
+     "column": "state",
+     "jtype": "SprintState",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "startDate",
+     "column": "start_date",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "endDate",
+     "column": "end_date",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "completedDate",
+     "column": "completed_date",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "version",
+     "column": "version",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "Sprint.java"
+  },
+  {
+   "cls": "SprintContributionSnapshot",
+   "table": "sprint_contribution_snapshots",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "sprintId",
+     "column": "sprint_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "totalPoints",
+     "column": "total_points",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "contributionPercentage",
+     "column": "contribution_percentage",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "completedTasks",
+     "column": "completed_tasks",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "discussionCount",
+     "column": "discussion_count",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "bugsReported",
+     "column": "bugs_reported",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "onTimeRate",
+     "column": "on_time_rate",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "reopenedCount",
+     "column": "reopened_count",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "frozenAt",
+     "column": "frozen_at",
+     "jtype": "OffsetDateTime",
+     "sql": "timestamptz",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "SprintContributionSnapshot.java"
+  },
+  {
+   "cls": "SprintReportSnapshot",
+   "table": "sprint_report_snapshots",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "sprintId",
+     "column": "sprint_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": true
+    },
+    {
+     "name": "totalStoryPoints",
+     "column": "total_story_points",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "completedStoryPoints",
+     "column": "completed_story_points",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "incompleteStoryPoints",
+     "column": "incomplete_story_points",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "totalItems",
+     "column": "total_items",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "completedItems",
+     "column": "completed_items",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "snapshotData",
+     "column": "snapshot_data",
+     "jtype": "Map<String,Object>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "closedBy",
+     "column": "closed_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "closedAt",
+     "column": "closed_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "SprintReportSnapshot.java"
+  },
+  {
+   "cls": "Status",
+   "table": "statuses",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "category",
+     "column": "category",
+     "jtype": "StatusCategory",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "colorHex",
+     "column": "color_hex",
+     "jtype": "String",
+     "sql": "varchar(20)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "Status.java"
+  },
+  {
+   "cls": "UserGitHubToken",
+   "table": "user_github_tokens",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": true
+    },
+    {
+     "name": "githubUserId",
+     "column": "github_user_id",
+     "jtype": "Long",
+     "sql": "bigint",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "githubUsername",
+     "column": "github_username",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "githubAvatarUrl",
+     "column": "github_avatar_url",
+     "jtype": "String",
+     "sql": "varchar(512)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "accessTokenEncrypted",
+     "column": "access_token_encrypted",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "refreshTokenEncrypted",
+     "column": "refresh_token_encrypted",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "expiresAt",
+     "column": "expires_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "refreshTokenExpiresAt",
+     "column": "refresh_token_expires_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "UserGitHubToken.java"
+  },
+  {
+   "cls": "Version",
+   "table": "versions",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "releaseDate",
+     "column": "release_date",
+     "jtype": "LocalDate",
+     "sql": "date",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "isReleased",
+     "column": "is_released",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "isArchived",
+     "column": "is_archived",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "Version.java"
+  },
+  {
+   "cls": "WorkItem",
+   "table": "work_items",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "typeId",
+     "column": "type_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "statusId",
+     "column": "status_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "parentId",
+     "column": "parent_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "sprintId",
+     "column": "sprint_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "code",
+     "column": "code",
+     "jtype": "String",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "summary",
+     "column": "summary",
+     "jtype": "String",
+     "sql": "varchar(500)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "priority",
+     "column": "priority",
+     "jtype": "WorkItemPriority",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "resolution",
+     "column": "resolution",
+     "jtype": "WorkItemResolution",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "reporterId",
+     "column": "reporter_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "assigneeId",
+     "column": "assignee_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "storyPoints",
+     "column": "story_points",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "originalEstimateSeconds",
+     "column": "original_estimate_seconds",
+     "jtype": "Long",
+     "sql": "bigint",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "remainingEstimateSeconds",
+     "column": "remaining_estimate_seconds",
+     "jtype": "Long",
+     "sql": "bigint",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "timeSpentSeconds",
+     "column": "time_spent_seconds",
+     "jtype": "Long",
+     "sql": "bigint",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "rank",
+     "column": "rank",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "componentId",
+     "column": "component_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "fixVersionId",
+     "column": "fix_version_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "customFields",
+     "column": "custom_fields",
+     "jtype": "Map<String,Object>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "startDate",
+     "column": "start_date",
+     "jtype": "LocalDate",
+     "sql": "date",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "dueDate",
+     "column": "due_date",
+     "jtype": "LocalDate",
+     "sql": "date",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "resolvedAt",
+     "column": "resolved_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "version",
+     "column": "version",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "deletedAt",
+     "column": "deleted_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "WorkItem.java"
+  },
+  {
+   "cls": "WorkItemAttachment",
+   "table": "work_item_attachments",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "fileName",
+     "column": "file_name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "fileUrl",
+     "column": "file_url",
+     "jtype": "String",
+     "sql": "varchar(1000)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "fileSize",
+     "column": "file_size",
+     "jtype": "Long",
+     "sql": "bigint",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "contentType",
+     "column": "content_type",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "uploadedBy",
+     "column": "uploaded_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "uploadedAt",
+     "column": "uploaded_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemAttachment.java"
+  },
+  {
+   "cls": "WorkItemChangelog",
+   "table": "work_item_changelogs",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "fieldName",
+     "column": "field_name",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "oldValue",
+     "column": "old_value",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "newValue",
+     "column": "new_value",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "changedBy",
+     "column": "changed_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "changedAt",
+     "column": "changed_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemChangelog.java"
+  },
+  {
+   "cls": "WorkItemComment",
+   "table": "work_item_comments",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "parentCommentId",
+     "column": "parent_comment_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "authorId",
+     "column": "author_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "body",
+     "column": "body",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "deletedAt",
+     "column": "deleted_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemComment.java"
+  },
+  {
+   "cls": "WorkItemCompletionRequest",
+   "table": "work_item_completion_requests",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "transitionId",
+     "column": "transition_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "targetStatusId",
+     "column": "target_status_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "resolution",
+     "column": "resolution",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "resolveAllSubtasks",
+     "column": "resolve_all_subtasks",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "requestNote",
+     "column": "request_note",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "status",
+     "column": "status",
+     "jtype": "CompletionRequestStatus",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "requestedBy",
+     "column": "requested_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "requestedAt",
+     "column": "requested_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "decidedBy",
+     "column": "decided_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "decidedAt",
+     "column": "decided_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "decisionNote",
+     "column": "decision_note",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemCompletionRequest.java"
+  },
+  {
+   "cls": "WorkItemComponentMap",
+   "table": "work_item_component_maps",
+   "fields": [
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "componentId",
+     "column": "component_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "componentId",
+     "column": "component_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemComponentMap.java"
+  },
+  {
+   "cls": "WorkItemGitHubLink",
+   "table": "work_item_github_links",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "linkType",
+     "column": "link_type",
+     "jtype": "GitHubLinkType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "githubId",
+     "column": "github_id",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "githubNumber",
+     "column": "github_number",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "title",
+     "column": "title",
+     "jtype": "String",
+     "sql": "varchar(512)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "url",
+     "column": "url",
+     "jtype": "String",
+     "sql": "varchar(512)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "status",
+     "column": "status",
+     "jtype": "String",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "authorName",
+     "column": "author_name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "authorAvatarUrl",
+     "column": "author_avatar_url",
+     "jtype": "String",
+     "sql": "varchar(512)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemGitHubLink.java"
+  },
+  {
+   "cls": "WorkItemLabelMap",
+   "table": "work_item_label_maps",
+   "fields": [
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "labelId",
+     "column": "label_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workItemId",
+     "column": "work_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "labelId",
+     "column": "label_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemLabelMap.java"
+  },
+  {
+   "cls": "WorkItemLink",
+   "table": "work_item_links",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "sourceItemId",
+     "column": "source_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "targetItemId",
+     "column": "target_item_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "linkType",
+     "column": "link_type",
+     "jtype": "LinkType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdBy",
+     "column": "created_by",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemLink.java"
+  },
+  {
+   "cls": "WorkItemType",
+   "table": "work_item_types",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "code",
+     "column": "code",
+     "jtype": "String",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "iconName",
+     "column": "icon_name",
+     "jtype": "String",
+     "sql": "varchar(100)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "colorHex",
+     "column": "color_hex",
+     "jtype": "String",
+     "sql": "varchar(20)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "hierarchyLevel",
+     "column": "hierarchy_level",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "isSubtask",
+     "column": "is_subtask",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "isSystemDefault",
+     "column": "is_system_default",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "WorkItemType.java"
+  },
+  {
+   "cls": "Workflow",
+   "table": "workflows",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "isDefault",
+     "column": "is_default",
+     "jtype": "Boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "Workflow.java"
+  },
+  {
+   "cls": "WorkflowScheme",
+   "table": "workflow_schemes",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "description",
+     "column": "description",
+     "jtype": "String",
+     "sql": "text",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "LocalDateTime",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "WorkflowScheme.java"
+  },
+  {
+   "cls": "WorkflowSchemeMapping",
+   "table": "workflow_scheme_mappings",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "schemeId",
+     "column": "scheme_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workItemTypeId",
+     "column": "work_item_type_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workflowId",
+     "column": "workflow_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "WorkflowSchemeMapping.java"
+  },
+  {
+   "cls": "WorkflowTransition",
+   "table": "workflow_transitions",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workflowId",
+     "column": "workflow_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "fromStatusId",
+     "column": "from_status_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "toStatusId",
+     "column": "to_status_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "name",
+     "column": "name",
+     "jtype": "String",
+     "sql": "varchar(150)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "conditionsConfig",
+     "column": "conditions_config",
+     "jtype": "List<Map<String,Object>>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "validatorsConfig",
+     "column": "validators_config",
+     "jtype": "List<Map<String,Object>>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "postFunctionsConfig",
+     "column": "post_functions_config",
+     "jtype": "List<Map<String,Object>>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "WorkflowTransition.java"
+  }
+ ],
+ "notification": [
+  {
+   "cls": "Notification",
+   "table": "notifications",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "recipientId",
+     "column": "recipient_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "type",
+     "column": "type",
+     "jtype": "String",
+     "sql": "varchar(60)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "category",
+     "column": "category",
+     "jtype": "NotificationCategory",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "severity",
+     "column": "severity",
+     "jtype": "NotificationSeverity",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "actionRequired",
+     "column": "action_required",
+     "jtype": "boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "actionResolvedAt",
+     "column": "action_resolved_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "title",
+     "column": "title",
+     "jtype": "String",
+     "sql": "varchar(500)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "body",
+     "column": "body",
+     "jtype": "String",
+     "sql": "varchar(1000)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "link",
+     "column": "link",
+     "jtype": "String",
+     "sql": "varchar(500)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "workspaceId",
+     "column": "workspace_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "entityType",
+     "column": "entity_type",
+     "jtype": "String",
+     "sql": "varchar(30)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "entityId",
+     "column": "entity_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "actorId",
+     "column": "actor_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "actorCount",
+     "column": "actor_count",
+     "jtype": "int",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "data",
+     "column": "data",
+     "jtype": "Map<String,Object>",
+     "sql": "jsonb",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "groupKey",
+     "column": "group_key",
+     "jtype": "String",
+     "sql": "varchar(200)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "dedupKey",
+     "column": "dedup_key",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "sourceEventId",
+     "column": "source_event_id",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "readAt",
+     "column": "read_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "deletedAt",
+     "column": "deleted_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "Notification.java"
+  },
+  {
+   "cls": "NotificationPreference",
+   "table": "notification_preferences",
+   "fields": [
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "category",
+     "column": "category",
+     "jtype": "NotificationCategory",
+     "sql": "varchar(50)",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "inApp",
+     "column": "in_app",
+     "jtype": "boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "email",
+     "column": "email",
+     "jtype": "boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "category",
+     "column": "category",
+     "jtype": "NotificationCategory",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "NotificationPreference.java"
+  },
+  {
+   "cls": "ProjectMute",
+   "table": "notification_project_mutes",
+   "fields": [
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectName",
+     "column": "project_name",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "mutedUntil",
+     "column": "muted_until",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "ProjectMute.java"
+  }
+ ],
+ "ai": [
+  {
+   "cls": "AiConversation",
+   "table": "ai_conversations",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "workspaceId",
+     "column": "workspace_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "title",
+     "column": "title",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "summary",
+     "column": "summary",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "summarySeq",
+     "column": "summary_seq",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "status",
+     "column": "status",
+     "jtype": "ConversationStatus",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "AiConversation.java"
+  },
+  {
+   "cls": "AiMessage",
+   "table": "ai_messages",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "conversationId",
+     "column": "conversation_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "seq",
+     "column": "seq",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "role",
+     "column": "role",
+     "jtype": "MessageRole",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "content",
+     "column": "content",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "inputTokens",
+     "column": "input_tokens",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "outputTokens",
+     "column": "output_tokens",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "AiMessage.java"
+  },
+  {
+   "cls": "AiPendingInteraction",
+   "table": "ai_pending_interactions",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "conversationId",
+     "column": "conversation_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "messageId",
+     "column": "message_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "callId",
+     "column": "call_id",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "callIndex",
+     "column": "call_index",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "toolName",
+     "column": "tool_name",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "type",
+     "column": "type",
+     "jtype": "InteractionType",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "payload",
+     "column": "payload",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "status",
+     "column": "status",
+     "jtype": "InteractionStatus",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "response",
+     "column": "response",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "resolvedAt",
+     "column": "resolved_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "AiPendingInteraction.java"
+  },
+  {
+   "cls": "AiUsageLog",
+   "table": "ai_usage_logs",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "conversationId",
+     "column": "conversation_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "model",
+     "column": "model",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "inputTokens",
+     "column": "input_tokens",
+     "jtype": "int",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "outputTokens",
+     "column": "output_tokens",
+     "jtype": "int",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "thinkingTokens",
+     "column": "thinking_tokens",
+     "jtype": "int",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "cachedTokens",
+     "column": "cached_tokens",
+     "jtype": "int",
+     "sql": "int",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "costUsd",
+     "column": "cost_usd",
+     "jtype": "BigDecimal",
+     "sql": "numeric",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "AiUsageLog.java"
+  },
+  {
+   "cls": "AiUserMemory",
+   "table": "ai_user_memories",
+   "fields": [
+    {
+     "name": "id",
+     "column": "id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "scope",
+     "column": "scope",
+     "jtype": "MemoryScope",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "projectId",
+     "column": "project_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "category",
+     "column": "category",
+     "jtype": "MemoryCategory",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "content",
+     "column": "content",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "sourceConversationId",
+     "column": "source_conversation_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "createdAt",
+     "column": "created_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "deletedAt",
+     "column": "deleted_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    }
+   ],
+   "file": "AiUserMemory.java"
+  },
+  {
+   "cls": "AiUserSettings",
+   "table": "ai_user_settings",
+   "fields": [
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "String",
+     "sql": "varchar(64)",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "memoryEnabled",
+     "column": "memory_enabled",
+     "jtype": "boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "dailyRequestLimit",
+     "column": "daily_request_limit",
+     "jtype": "Integer",
+     "sql": "int",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "updatedAt",
+     "column": "updated_at",
+     "jtype": "Instant",
+     "sql": "timestamp",
+     "pk": false,
+     "nullable": false,
+     "unique": false
+    }
+   ],
+   "file": "AiUserSettings.java"
+  }
+ ]
+}
