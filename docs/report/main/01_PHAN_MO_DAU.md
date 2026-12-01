@@ -108,30 +108,31 @@ Chúng em xin chân thành cảm ơn!
 | Bảng 2.14 | Tùy chỉnh được trước khi tạo dự án từ mẫu | |
 | Bảng 3.1 | Bảng yêu cầu chức năng | |
 | Bảng 3.2 | Bảng yêu cầu phi chức năng | |
-| Bảng 3.3 | Danh sách Actor | |
-| Bảng 3.4 | Danh sách Use Case | |
-| Bảng 3.5 | Công nghệ và trách nhiệm của từng dịch vụ | |
-| Bảng 3.6 | Định tuyến tại cổng giao tiếp API | |
-| Bảng 3.7 | Các nhóm dữ liệu theo dịch vụ | |
-| Bảng 3.8 | Nhóm phân quyền và thành viên | |
-| Bảng 3.9 | Nhóm dự án, loại công việc, trạng thái và quy trình | |
-| Bảng 3.10 | Nhóm công việc và tùy biến | |
-| Bảng 3.11 | Nhóm giai đoạn, bảng tiến độ, đóng góp và tiến độ | |
-| Bảng 3.12 | Nhóm mẫu dự án, thông báo và GitHub | |
-| Bảng 3.13 | Nhóm giao diện lập trình theo dịch vụ | |
-| Bảng 3.14 | Chức năng giao diện lập trình của dịch vụ thông báo | |
-| Bảng 4.1 | Môi trường và công cụ | |
-| Bảng 4.2 | Các công việc của quy trình CI/CD | |
-| Bảng 4.3 | Thống kê nhóm chức năng và số test case hệ thống | |
-| Bảng 4.4 | Kịch bản kiểm thử xác thực và phân quyền | |
-| Bảng 4.5 | Kịch bản kiểm thử công việc, workflow, phân cấp | |
-| Bảng 4.6 | Kịch bản kiểm thử Sprint, Board và báo cáo | |
-| Bảng 4.7 | Kịch bản kiểm thử hoàn thành, đóng góp và thông báo | |
-| Bảng 4.8 | Kịch bản kiểm thử dự án mẫu | |
-| Bảng 4.9 | Tóm tắt kết quả khảo sát đa ngành | |
-| Bảng 4.10 | Các đơn vị được chọn kiểm thử | |
-| Bảng 4.11 | Một số bài kiểm thử đơn vị tiêu biểu | |
-| Bảng 4.12 | Tổng hợp kết quả kiểm thử đơn vị | |
+| Bảng 3.3 | Bảng danh sách use case trong hệ thống | |
+| Bảng 3.4 | Bảng mô tả kịch bản Khách đăng ký tài khoản và xác thực thư điện tử | |
+| Bảng 3.5 | Bảng mô tả kịch bản Thành viên tạo dự án từ mẫu | |
+| Bảng 3.6 | Bảng mô tả kịch bản Thành viên tạo và giao công việc | |
+| Bảng 3.7 | Bảng mô tả kịch bản Chuyển trạng thái và xác nhận hoàn thành | |
+| Bảng 3.8 | Bảng mô tả kịch bản Liên kết công việc | |
+| Bảng 3.9 | Bảng mô tả kịch bản Tích hợp GitHub | |
+| Bảng 3.10 | Bảng mô tả kịch bản Nhận thông báo | |
+| Bảng 3.11 | Bảng mô tả kịch bản Trò chuyện với trợ lý AI | |
+| Bảng 3.12 | Công nghệ sử dụng trong các dịch vụ của hệ thống | |
+| Bảng 3.13 | Định tuyến tại cổng giao tiếp API | |
+| Bảng 3.14 | Bảng tổng hợp thực thể hệ thống | |
+| Bảng 3.15 | Nhóm giao diện lập trình theo dịch vụ | |
+| Bảng 4.1 | Môi trường và công cụ sử dụng | |
+| Bảng 4.2 | Các thành phần hạ tầng trong Docker Compose | |
+| Bảng 4.3 | Các công việc của quy trình CI/CD | |
+| Bảng 4.4 | Bảng thống kê số lượng test case hệ thống | |
+| Bảng 4.5 | Các kịch bản kiểm thử xác thực và phân quyền | |
+| Bảng 4.6 | Các kịch bản kiểm thử công việc, quy trình, phân cấp | |
+| Bảng 4.7 | Các kịch bản kiểm thử giai đoạn, hoàn thành, thông báo và dự án mẫu | |
+| Bảng 4.8 | Các đơn vị được chọn kiểm thử | |
+| Bảng 4.9 | Một số bài kiểm thử đơn vị tiêu biểu | |
+| Bảng 4.10 | Bảng tổng hợp kết quả kiểm thử đơn vị | |
+| Bảng 4.11 | Độ phủ mã nguồn theo dịch vụ | |
+| Bảng 4.12 | Độ phủ dòng của một số lớp cốt lõi | |
 | Bảng 4.13 | Đối chiếu mục tiêu và kết quả | |
 | Bảng 4.14 | So sánh với các công cụ quản lý công việc phổ biến | |
 
@@ -143,43 +144,66 @@ Chúng em xin chân thành cảm ơn!
 
 | Hình | Tên hình | Trang |
 | :--- | :--- | :-: |
-| Hình 1.1 | Kiến trúc Microservice của hệ thống (nên thêm vào mục 1.2.1, có thể dùng lại Hình 3.10) | |
-| Hình 3.1 | Biểu đồ Use Case tổng quan | |
-| Hình 3.2 | Sơ đồ tuần tự đăng ký, xác thực thư điện tử | |
-| Hình 3.3 | Sơ đồ tuần tự đăng nhập, quên và đặt lại mật khẩu | |
-| Hình 3.4 | Sơ đồ tuần tự tạo dự án từ mẫu và cấu hình dự án | |
-| Hình 3.5 | Sơ đồ tuần tự tạo, chỉnh sửa và giao công việc | |
-| Hình 3.6 | Sơ đồ tuần tự liên kết công việc | |
-| Hình 3.7 | Sơ đồ tuần tự chuyển trạng thái và xác nhận hoàn thành | |
-| Hình 3.8 | Sơ đồ tuần tự bảng tiến độ và báo cáo tiến độ | |
-| Hình 3.9 | Sơ đồ tuần tự nhận thông báo | |
-| Hình 3.10 | Sơ đồ tuần tự tích hợp GitHub | |
-| Hình 3.11 | Tổng quan kiến trúc hệ thống | |
-| Hình 3.12 | Sơ đồ lớp: dự án, công việc, loại, trạng thái, quy trình | |
-| Hình 3.13 | Sơ đồ lớp: giai đoạn, bảng tiến độ, hoàn thành, đóng góp | |
-| Hình 3.14 | Sơ đồ lớp: không gian làm việc, phân quyền, lời mời | |
-| Hình 3.15 | Sơ đồ lớp: mẫu dự án, thông báo, GitHub | |
-| Hình 3.16 | Sơ đồ thực thể và quan hệ của dịch vụ công việc | |
-| Hình 3.17 | Sơ đồ điều hướng màn hình | |
+| Hình 1.1 | Kiến trúc Microservice của hệ thống (nên thêm vào mục 1.2.1, có thể dùng lại Hình 3.22) | |
+| Hình 3.1 | Biểu đồ use case tổng quan | |
+| Hình 3.2 | Biểu đồ use case đăng ký, xác thực thư điện tử | |
+| Hình 3.3 | Biểu đồ use case đăng nhập, quên và đặt lại mật khẩu | |
+| Hình 3.4 | Biểu đồ use case tạo và cấu hình dự án | |
+| Hình 3.5 | Biểu đồ use case tạo, chỉnh sửa và giao công việc | |
+| Hình 3.6 | Biểu đồ use case liên kết công việc | |
+| Hình 3.7 | Biểu đồ use case chuyển trạng thái và xác nhận hoàn thành | |
+| Hình 3.8 | Biểu đồ use case bảng tiến độ và báo cáo tiến độ | |
+| Hình 3.9 | Biểu đồ use case nhận thông báo | |
+| Hình 3.10 | Biểu đồ use case tích hợp GitHub | |
+| Hình 3.11 | Biểu đồ use case trò chuyện với trợ lý AI | |
+| Hình 3.12 | Biểu đồ hoạt động quy trình đăng ký, xác thực thư điện tử | |
+| Hình 3.13 | Biểu đồ hoạt động quy trình đăng nhập | |
+| Hình 3.14 | Biểu đồ hoạt động quy trình tạo dự án từ mẫu | |
+| Hình 3.15 | Biểu đồ hoạt động quy trình tạo và giao công việc | |
+| Hình 3.16 | Biểu đồ hoạt động quy trình liên kết công việc | |
+| Hình 3.17 | Biểu đồ hoạt động quy trình chuyển trạng thái và xác nhận hoàn thành | |
+| Hình 3.18 | Biểu đồ hoạt động quy trình bảng tiến độ và báo cáo tiến độ | |
+| Hình 3.19 | Biểu đồ hoạt động quy trình nhận thông báo | |
+| Hình 3.20 | Biểu đồ hoạt động quy trình tích hợp GitHub | |
+| Hình 3.21 | Biểu đồ hoạt động quy trình trò chuyện với trợ lý AI | |
+| Hình 3.22 | Tổng quan thiết kế kiến trúc hệ thống | |
+| Hình 3.23 | Sơ đồ lớp pha thiết kế: dự án, công việc và quy trình | |
+| Hình 3.24 | Sơ đồ lớp pha thiết kế: giai đoạn, bảng tiến độ, hoàn thành và đóng góp | |
+| Hình 3.25 | Sơ đồ lớp pha thiết kế: không gian làm việc, phân quyền và lời mời | |
+| Hình 3.26 | Sơ đồ lớp pha thiết kế: mẫu dự án, GitHub, bộ lọc và hộp thư sự kiện | |
+| Hình 3.27 | Sơ đồ lớp pha thiết kế: thông báo và trợ lý AI | |
+| Hình 3.28 | Cơ sở dữ liệu: định danh, không gian làm việc và thông báo | |
+| Hình 3.29 | Cơ sở dữ liệu: dự án và phân quyền | |
+| Hình 3.30 | Cơ sở dữ liệu: loại công việc, trạng thái và quy trình | |
+| Hình 3.31 | Cơ sở dữ liệu: công việc | |
+| Hình 3.32 | Cơ sở dữ liệu: giai đoạn, bảng tiến độ, hoàn thành và đóng góp | |
+| Hình 3.33 | Cơ sở dữ liệu: mẫu dự án, GitHub, bộ lọc và hộp thư sự kiện | |
+| Hình 3.34 | Cơ sở dữ liệu: trợ lý AI | |
+| Hình 3.35 | Sơ đồ điều hướng màn hình | |
 | Hình 4.1 | Quy trình CI/CD và kiến trúc máy chủ triển khai | |
-| Hình 4.2 | Trang giới thiệu | |
-| Hình 4.3 | Đăng ký và đăng nhập | |
-| Hình 4.4 | Thư xác thực email trong Mailpit | |
-| Hình 4.5 | Danh sách Workspace và lời mời Workspace | |
-| Hình 4.6 | Thành viên Workspace và cài đặt Workspace | |
-| Hình 4.7 | Danh sách dự án, thư viện mẫu và xem trước mẫu | |
-| Hình 4.8 | Backlog | |
-| Hình 4.9 | Hộp thoại hoàn tất Sprint | |
-| Hình 4.10 | Board Scrum/Kanban | |
-| Hình 4.11 | Chi tiết công việc | |
-| Hình 4.12 | Khung "Tạm hoàn thành" và nút "Chờ xác nhận HT" | |
-| Hình 4.13 | Trang cấu hình quy trình | |
-| Hình 4.14 | Báo cáo Burndown | |
-| Hình 4.15 | Báo cáo Velocity và CFD | |
-| Hình 4.16 | Báo cáo đóng góp và sổ ghi công | |
-| Hình 4.17 | Thành viên dự án và ma trận quyền | |
-| Hình 4.18 | Chuông thông báo | |
-| Hình 4.19 | Trang thông báo và cài đặt thông báo | |
-| Hình 4.20 | Trang Lời mời | |
-| Hình 4.21 | Tích hợp GitHub | |
-| Hình 4.22 | Trang quản trị hệ thống | |
+| Hình 4.2 | Test case thành công: chụp số liệu giai đoạn trước khi di chuyển công việc | |
+| Hình 4.3 | Test case ngoại lệ: phát hiện chu trình phụ thuộc nhiều nút | |
+| Hình 4.4 | Test case bảo mật: người ngoài dự án nhận tập quyền rỗng | |
+| Hình 4.5 | Kết quả chạy kiểm thử đơn vị của các dịch vụ (trích từ Maven) | |
+| Hình 4.6 | Giao diện trang giới thiệu | |
+| Hình 4.7 | Giao diện đăng ký và đăng nhập | |
+| Hình 4.8 | Thư xác thực tài khoản trong Mailpit | |
+| Hình 4.9 | Giao diện danh sách không gian làm việc và lời mời | |
+| Hình 4.10 | Giao diện thành viên và cài đặt không gian làm việc | |
+| Hình 4.11 | Giao diện danh sách dự án và thư viện mẫu | |
+| Hình 4.12 | Giao diện Backlog và giai đoạn | |
+| Hình 4.13 | Hộp thoại hoàn tất giai đoạn | |
+| Hình 4.14 | Giao diện bảng tiến độ | |
+| Hình 4.15 | Giao diện chi tiết công việc | |
+| Hình 4.16 | Giao diện "Tạm hoàn thành" chờ xác nhận | |
+| Hình 4.17 | Giao diện cấu hình quy trình | |
+| Hình 4.18 | Giao diện báo cáo Burndown | |
+| Hình 4.19 | Giao diện báo cáo Velocity và CFD | |
+| Hình 4.20 | Giao diện báo cáo đóng góp và sổ ghi công | |
+| Hình 4.21 | Giao diện thành viên dự án và ma trận quyền | |
+| Hình 4.22 | Giao diện chuông thông báo | |
+| Hình 4.23 | Giao diện trang thông báo và cài đặt thông báo | |
+| Hình 4.24 | Giao diện trang Lời mời | |
+| Hình 4.25 | Giao diện tích hợp GitHub | |
+| Hình 4.26 | Giao diện trợ lý AI | |
+| Hình 4.27 | Giao diện quản trị hệ thống | |

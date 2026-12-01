@@ -19,7 +19,6 @@ import WorkspaceSwitcher from '../workspace/WorkspaceSwitcher.jsx';
 import { useWorkspaceRole } from '../../hooks/useWorkspaceRole.js';
 import { wsPath } from '../../utils/workspacePath.js';
 import { isScrumProject } from '../../utils/projectType.js';
-import NotificationBell from '../../notifications/NotificationBell.jsx';
 import { useNotifications } from '../../notifications/NotificationContext.jsx';
 
 const PROJECT_COLORS = [
@@ -96,8 +95,6 @@ export default function Sidebar({
         <div style={{ flex: 1, minWidth: 0 }}>
           <WorkspaceSwitcher currentUser={currentUser} onLogout={onLogout} />
         </div>
-
-        <NotificationBell />
 
         {canCreateProject && (
           <button

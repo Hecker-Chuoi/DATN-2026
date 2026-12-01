@@ -105,14 +105,16 @@
 - 3.1.2. Yêu cầu phi chức năng
 - 3.1.3. Xác định và mô tả các Actor
 - 3.1.4. Xác định và mô tả các Use Case
-- 3.1.5. Một số Use Case tính năng chính
+- 3.1.5. Một số use case tính năng chính
 
 ### 3.2. Phân tích hệ thống
+- 3.2.1. Một số kịch bản chính
+- 3.2.2. Phân tích luồng nghiệp vụ chính
 
 ### 3.3. Thiết kế hệ thống
 - 3.3.1. Thiết kế kiến trúc hệ thống
 - 3.3.2. Sơ đồ lớp pha thiết kế
-- 3.3.3. Thiết kế cơ sở dữ liệu toàn hệ thống
+- 3.3.3. Thiết kế cơ sở dữ liệu cho toàn hệ thống
 - 3.3.4. Thiết kế giao diện lập trình
 - 3.3.5. Thiết kế giao diện người dùng
 
@@ -121,6 +123,8 @@
 - 3.4.2. Module báo cáo tiến độ và đóng góp
 - 3.4.3. Module dự án mẫu
 - 3.4.4. Module tích hợp GitHub
+- 3.4.5. Module trợ lý AI
+- Kết luận chương
 
 ---
 
@@ -128,18 +132,18 @@
 
 ### 4.1. Cài đặt hệ thống
 - 4.1.1. Môi trường phát triển và công cụ sử dụng
-- 4.1.2. Cài đặt các thành phần hạ tầng bằng Docker Compose
+- 4.1.2. Cài đặt các thành phần hạ tầng với Docker Compose
 - 4.1.3. Cài đặt và chạy ứng dụng Backend và Frontend
-- 4.1.4. Triển khai production và quy trình CI/CD (GitHub Actions, Docker Hub, AWS EC2)
+- 4.1.4. Triển khai production và quy trình CI/CD
 
 ### 4.2. Kiểm thử hệ thống
 - 4.2.1. Môi trường kiểm thử
 - 4.2.2. Các chức năng được kiểm thử
-- 4.2.3. Một số test case hệ thống chi tiết (xác thực/phân quyền; quản lý công việc; Sprint, Board; hoàn thành và thông báo)
-- 4.2.4. Kịch bản kiểm thử đa ngành (quán cà phê, blog, phần mềm)
+- 4.2.3. Một số test case hệ thống chi tiết
+- 4.2.4. Kịch bản kiểm thử đa ngành
 
 ### 4.3. Kiểm thử đơn vị
-- 4.3.1. Các đơn vị và hàm được chọn kiểm thử
+- 4.3.1. Các đơn vị và các hàm được chọn kiểm thử
 - 4.3.2. Phương pháp kiểm thử đơn vị
 - 4.3.3. Một số test case chính
 - 4.3.4. Ví dụ kịch bản kiểm thử mẫu
@@ -147,16 +151,17 @@
 - 4.3.6. Độ phủ kiểm thử
 
 ### 4.4. Demo và minh họa
-- 4.4.1. Giao diện đăng nhập, đăng ký, Workspace
-- 4.4.2. Giao diện dự án: Backlog, Board, chi tiết công việc, Workflow
-- 4.4.3. Giao diện báo cáo, đóng góp, thành viên và thông báo
+- 4.4.1. Giao diện đăng nhập, đăng ký và không gian làm việc
+- 4.4.2. Giao diện dự án: Backlog, bảng tiến độ, chi tiết công việc, quy trình
+- 4.4.3. Giao diện báo cáo, đóng góp, thành viên, thông báo và trợ lý AI
 - 4.4.4. Giao diện quản trị hệ thống
 
 ### 4.5. Đánh giá hệ thống
-- 4.5.1. Đánh giá giao diện
-- 4.5.2. Đánh giá tính năng
+- 4.5.1. Đánh giá giao diện hệ thống
+- 4.5.2. Đánh giá tính năng hệ thống
 - 4.5.3. So sánh với Jira, Trello, ClickUp
 - 4.5.4. Hạn chế
+- Kết luận chương
 
 ---
 

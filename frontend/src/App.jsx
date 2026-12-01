@@ -335,6 +335,15 @@ function App() {
             )
           }
         />
+        {/* Soạn mẫu: tái dùng layout dự án nhưng chỉ có tab Kho việc + Cấu hình (token admin theo path /admin) */}
+        <Route
+          path="/admin/templates/:projectId"
+          element={isAdminAuth ? <ProjectDetailPage adminTemplate /> : <Navigate to="/admin/login" replace />}
+        >
+          <Route index element={<Navigate to="backlog" replace />} />
+          <Route path="backlog" element={<ProjectBacklogPage />} />
+          <Route path="workflow" element={<ProjectWorkflowPage />} />
+        </Route>
         <Route
           path="/admin/register"
           element={<Navigate to="/register" replace />}

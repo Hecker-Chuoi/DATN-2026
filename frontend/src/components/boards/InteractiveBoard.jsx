@@ -11,6 +11,7 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import toast from 'react-hot-toast';
+import ConfirmModal from '../modals/ConfirmModal.jsx';
 
 import { boardApi } from '../../api.js';
 import { computeMove, revertMove, patchItem } from '../../utils/optimisticMove.js';
@@ -19,6 +20,39 @@ import BoardColumn from './BoardColumn.jsx';
 import BoardSwimlane from './BoardSwimlane.jsx';
 
 const keyOf = (c) => `col:${c.id}`;
+
+const isEpicCard = (c) => c.hierarchyLevel === 1 || c.typeCode === 'EPIC';
+
+/** Noi dung hop xac nhan khi keo Epic vao / ra nhom Hoan thanh. */
+function epicConfirmMessage(cfg, isAdmin) {
+  if (!cfg) return '';
+  const head = `${cfg.item.code} · ${cfg.item.summary}`;
+  if (cfg.kind === 'done') {
+    return (
+      <>
+        <strong>{head}</strong>
+        <br />
+        Chuyển sang cột "{cfg.column.name}". Hạng mục lớn chỉ hoàn thành được khi mọi công việc trực thuộc (Yêu cầu, Công việc, Việc con) đã xong.
+        Nếu còn việc chưa xong, bạn sẽ được hỏi có đóng đồng loạt hay không.
+        {!isAdmin && (
+          <>
+            <br />
+            <br />
+            Bạn không phải Admin dự án nên thẻ sẽ <strong>ở lại cột hiện tại</strong> và tạo yêu cầu "Tạm hoàn thành" chờ Admin xác nhận.
+          </>
+        )}
+      </>
+    );
+  }
+  return (
+    <>
+      <strong>{head}</strong>
+      <br />
+      Chuyển từ Hoàn thành về cột "{cfg.column.name}". Các công việc trực thuộc <strong>vẫn giữ trạng thái hiện tại</strong> (không tự mở lại).
+      Hệ thống sẽ từ chối nếu hạng mục này thuộc chu kỳ đã đóng.
+    </>
+  );
+}
 
 /**
  * Bo may Board dung chung cho ca Scrum va Kanban.
@@ -32,6 +66,7 @@ export default function InteractiveBoard({
   swimlanes = [],
   unmappedStatuses = [],
   canTransition,
+  isAdmin = false,
   forbiddenColumnIds,
   onSelectItem,
   onApplyColumns,
@@ -39,6 +74,14 @@ export default function InteractiveBoard({
   onResolveSubtasks,
 }) {
   const [activeCard, setActiveCard] = useState(null);
+  // Hop xac nhan truoc khi keo Hang muc lon (Epic) vao / ra nhom Hoan thanh: { kind, item, column, resolve }
+  const [epicConfirm, setEpicConfirm] = useState(null);
+  const askEpicConfirm = (kind, item, column) =>
+    new Promise((resolve) => setEpicConfirm({ kind, item, column, resolve }));
+  const closeEpicConfirm = (ok) => {
+    epicConfirm?.resolve(ok);
+    setEpicConfirm(null);
+  };
 
   const sensors = useSensors(
     // 6px: the co onClick mo modal chi tiet, khong duoc nuot cu bam.
@@ -88,6 +131,17 @@ export default function InteractiveBoard({
 
     const dragged = columns.flatMap((c) => c.items).find((i) => i.id === active.id);
     if (!dragged) return;
+
+    // Hang muc lon (Epic) keo sang cot KHAC: neu di vao / ra khoi nhom Hoan thanh thi phai xac nhan,
+    // vi anh huong ca cum cong viec truc thuoc (xem noi dung hop xac nhan).
+    if (isEpicCard(dragged) && fromKey !== toKey) {
+      const toDone = (toColumn.statuses || []).some((s) => s.category === 'DONE');
+      const fromDone = dragged.statusCategory === 'DONE';
+      if (toDone !== fromDone) {
+        const ok = await askEpicConfirm(toDone ? 'done' : 'reopen', dragged, toColumn);
+        if (!ok) return;
+      }
+    }
 
     const result = computeMove(columns, {
       itemId: active.id,
@@ -215,6 +269,16 @@ export default function InteractiveBoard({
           {activeCard ? <BoardCard item={activeCard} isOverlay /> : null}
         </DragOverlay>
       </DndContext>
+
+      <ConfirmModal
+        isOpen={Boolean(epicConfirm)}
+        type="warning"
+        title={epicConfirm?.kind === 'done' ? 'Hoàn thành hạng mục lớn?' : 'Mở lại hạng mục lớn?'}
+        message={epicConfirmMessage(epicConfirm, isAdmin)}
+        confirmText={epicConfirm?.kind === 'done' ? (isAdmin ? 'Chuyển sang Hoàn thành' : 'Gửi yêu cầu xác nhận') : 'Mở lại'}
+        onConfirm={() => closeEpicConfirm(true)}
+        onCancel={() => closeEpicConfirm(false)}
+      />
     </>
   );
 }
@@ -250,7 +314,8 @@ function BoardGrid({ columns, laneKey, forbidden, onSelectItem, renderCard }) {
 
 /** Boc useSortable quanh the trinh bay. */
 function SortableCard({ item, onSelect }) {
-  const isEpic = item.hierarchyLevel === 1 || item.typeCode === 'EPIC' || item.typeName?.toLowerCase()?.includes('hạng mục');
+  // Epic THAT keo duoc; Epic "ao" (chi dung de gom nhom, trang thai hien thi la gia) thi khong.
+  const isEpic = item.isSynthetic === true;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
     disabled: isEpic,

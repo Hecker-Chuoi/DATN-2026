@@ -10,7 +10,7 @@ import { usePermission } from '../context/PermissionContext';
  * @returns {{
  *   loading: boolean, status: string, forbidden: boolean, notFound: boolean, error: any,
  *   role: string|null, isLead: boolean, isGlobalAdmin: boolean, isAdmin: boolean,
- *   canCreateIssue: boolean, canManageSprint: boolean, permissions: string[],
+ *   canCreateIssue: boolean, canTransitionIssue: boolean, canManageSprint: boolean, permissions: string[],
  *   can: (permissionCode: string) => boolean, refresh: () => Promise<any>
  * }}
  */
@@ -47,6 +47,7 @@ export const useProjectPermission = (projectId) => {
     isGlobalAdmin,
     isAdmin,
     canCreateIssue: can('ISSUE_CREATE'),
+    canTransitionIssue: can('ISSUE_TRANSITION'),
     canManageSprint: can('SPRINT_MANAGE'),
     permissions,
     can,

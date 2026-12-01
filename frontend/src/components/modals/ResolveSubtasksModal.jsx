@@ -39,8 +39,8 @@ export default function ResolveSubtasksModal({
       <div style={{ marginBottom: 12 }}>
         <ModalNotice tone="warning">
           {isEpic
-            ? <>Hạng mục lớn chỉ hoàn thành được khi mọi công việc trực thuộc đã xong. Nếu tiếp tục, <strong style={{ fontWeight: 600 }}>tất cả {incomplete.length} công việc bên dưới sẽ bị đóng đồng loạt</strong>.</>
-            : <>Công việc cha chỉ hoàn thành được khi mọi công việc con đã xong. Nếu tiếp tục, <strong style={{ fontWeight: 600 }}>tất cả {incomplete.length} công việc bên dưới sẽ bị đóng đồng loạt</strong>.</>}
+            ? <>Hạng mục lớn chỉ hoàn thành được khi mọi công việc trực thuộc đã xong. Nếu tiếp tục, <strong style={{ fontWeight: 600 }}>tất cả {incomplete.length} công việc bên dưới sẽ bị đóng đồng loạt</strong>. Điểm đóng góp được ghi cho người thực hiện từng việc; muốn hoàn tác phải mở lại từng việc.</>
+            : <>Công việc cha chỉ hoàn thành được khi mọi công việc con đã xong. Nếu tiếp tục, <strong style={{ fontWeight: 600 }}>tất cả {incomplete.length} công việc bên dưới sẽ bị đóng đồng loạt</strong>. Điểm đóng góp được ghi cho người thực hiện từng việc; muốn hoàn tác phải mở lại từng việc.</>}
         </ModalNotice>
       </div>
 

@@ -88,6 +88,14 @@ public class KeycloakService {
     }
 
     /**
+     * Tìm id Keycloak theo username (khớp chính xác); trả về empty nếu chưa có.
+     */
+    public Optional<String> findUserIdByUsername(String username) {
+        List<UserRepresentation> found = getRealmResource().users().searchByUsername(username, true);
+        return found.stream().map(UserRepresentation::getId).findFirst();
+    }
+
+    /**
      * Assigns a set of realm roles to a Keycloak user.
      * Roles that don't exist in the realm are silently ignored.
      */

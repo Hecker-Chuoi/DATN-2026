@@ -140,7 +140,7 @@ export default function AdminProjectManagement() {
     }
   };
 
-  const openProject = (p) => navigate(wsPath(p.workspaceId, `/projects/${p.id}`));
+  const openProject = (p) => navigate(p.isTemplate ? `/admin/templates/${p.id}` : wsPath(p.workspaceId, `/projects/${p.id}`));
 
   return (
     <div style={{ position: 'absolute', inset: '16px 24px 0', display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
@@ -212,7 +212,7 @@ export default function AdminProjectManagement() {
               const menuOpen = openMenuId === p.id;
               return (
                 <div key={p.id} className="ap-row" style={{ borderTop: '1px solid #ECECEF' }}>
-                  <button type="button" className="ap-open" onClick={() => openProject(p)} title="Mở dự án">
+                  <button type="button" className="ap-open" onClick={() => openProject(p)} title={p.isTemplate ? 'Soạn mẫu' : 'Mở dự án'}>
                     <span style={{ display: 'block', fontSize: 13, fontWeight: 500, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
                     <span style={{ display: 'block', fontSize: 12, color: C.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.key}</span>
                   </button>
@@ -230,7 +230,7 @@ export default function AdminProjectManagement() {
                     open={menuOpen}
                     onToggle={() => setOpenMenuId(menuOpen ? null : p.id)}
                     items={[
-                      { label: 'Mở', onClick: () => { setOpenMenuId(null); openProject(p); } },
+                      { label: p.isTemplate ? 'Soạn mẫu' : 'Mở', onClick: () => { setOpenMenuId(null); openProject(p); } },
                       { label: 'Sửa', onClick: () => { setOpenMenuId(null); setEditingProject({ ...p }); } },
                       { label: 'Xóa', danger: true, onClick: () => { setOpenMenuId(null); setDeletingProject(p); } },
                     ]}
@@ -252,7 +252,11 @@ export default function AdminProjectManagement() {
       {creatingTemplate && (
         <CreateTemplateModal
           onClose={() => setCreatingTemplate(false)}
-          onCreated={() => {
+          onCreated={(created) => {
+            if (created?.id) {
+              navigate(`/admin/templates/${created.id}`);
+              return;
+            }
             setKind('TEMPLATE_ONLY');
             fetchTemplateCount();
             fetchProjects(0);
