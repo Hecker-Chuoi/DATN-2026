@@ -51,7 +51,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const actionMenuRef = useRef(null);
 
-  const { isAdmin, canCreateIssue, canManageSprint, permissions, forbidden, notFound } = useProjectPermission(projectId);
+  const { isAdmin, canCreateIssue, canTransitionIssue, canManageSprint, permissions, forbidden, notFound } = useProjectPermission(projectId);
 
   const isSystemAdmin = currentUser?.roles?.includes('ADMIN') || currentUser?.roles?.includes('ROLE_ADMIN');
   // leadUserId / createdBy là Keycloak sub; currentUser (từ /users/me) mang users.id riêng kèm keycloakId
@@ -152,6 +152,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
     permissions,
     isAdmin,
     canCreateIssue,
+    canTransitionIssue,
     canManageSprint,
     refreshKey: boardRefreshKey,
     bumpRefresh: () => setBoardRefreshKey((prev) => prev + 1),
@@ -250,7 +251,9 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
           >
             <Link2 size={16} />
           </button>
-          <PrimaryButton onClick={() => handleOpenCreateItem()}>Tạo công việc</PrimaryButton>
+          {(canCreateIssue || isAdmin) && (
+            <PrimaryButton onClick={() => handleOpenCreateItem()}>Tạo công việc</PrimaryButton>
+          )}
         </div>
       </div>
 

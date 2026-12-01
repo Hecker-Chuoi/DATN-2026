@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 
 import { useProjectContext } from '../context/ProjectContext.jsx';
 import { useBoardData } from '../hooks/useBoardData.js';
-import { boardApi, sprintApi } from '../api.js';
+import { boardApi, sprintApi, workItemApi } from '../api.js';
 import { C } from '../components/ui/tokens.js';
 import { Spinner } from '../components/ui/kit.jsx';
 import { getTypeDisplayName } from '../constants/workConstants.js';
@@ -14,6 +14,7 @@ import BoardListView from '../components/boards/BoardListView.jsx';
 import SprintStateBadge from '../components/sprints/SprintStateBadge.jsx';
 import CompleteSprintModal from '../components/sprints/CompleteSprintModal.jsx';
 import PendingCompletionsButton from '../components/boards/PendingCompletionsButton.jsx';
+import ResolveSubtasksModal from '../components/modals/ResolveSubtasksModal.jsx';
 
 /**
  * Route /board. Hỗ trợ 2 chế độ hiển thị:
@@ -88,6 +89,49 @@ export default function ProjectBoardPage() {
 
   const board = useBoardData(projectId, boardId);
   const { data, columns, loading, error, reload, forbiddenColumnIds, setData } = board;
+
+  // Keo cong viec cha (Epic / Story) vao Hoan thanh khi con viec truc thuoc chua xong:
+  // server tu choi -> hoi nguoi dung co dong dong loat khong, roi gui lai kem resolveAllSubtasks.
+  const [resolvePrompt, setResolvePrompt] = useState(null); // { item, column, descendants }
+  const [resolving, setResolving] = useState(false);
+
+  const openResolveSubtasks = async (item, column) => {
+    try {
+      const res = await workItemApi.getById(item.id);
+      const detail = res?.data || {};
+      const list = detail.descendants?.length ? detail.descendants : detail.subtasks || [];
+      setResolvePrompt({ item: { ...item, hierarchyLevel: detail.hierarchyLevel ?? item.hierarchyLevel }, column, descendants: list });
+    } catch (err) {
+      console.warn('Không tải được công việc trực thuộc:', err);
+    }
+  };
+
+  const confirmResolveSubtasks = async () => {
+    if (!resolvePrompt) return;
+    const { item, column } = resolvePrompt;
+    setResolving(true);
+    try {
+      const res = await boardApi.moveCard(
+        boardId,
+        item.id,
+        { targetColumnId: column.id, clientVersion: item.version, resolveAllSubtasks: true },
+        { skipErrorToast: true }
+      );
+      toast.success(
+        res?.data?.completionPending
+          ? 'Đã gửi yêu cầu xác nhận hoàn thành. Việc trực thuộc sẽ được đóng khi Admin xác nhận.'
+          : 'Đã hoàn thành công việc cùng các việc trực thuộc.',
+        { duration: 5000 }
+      );
+      setResolvePrompt(null);
+    } catch (err) {
+      toast.error(err?.message || 'Không thể hoàn thành đồng loạt');
+    } finally {
+      setResolving(false);
+      reload({ silent: true });
+      bumpRefresh?.();
+    }
+  };
 
   // Đồng bộ lại khi công việc được tạo/sửa ở nơi khác (modal chi tiết, tạo nhanh...).
   useEffect(() => {
@@ -355,10 +399,12 @@ export default function ProjectBoardPage() {
           swimlanes={data?.swimlanes || []}
           unmappedStatuses={data?.unmappedStatuses || []}
           canTransition={canTransitionIssue || isAdmin}
+          isAdmin={isAdmin}
           forbiddenColumnIds={forbiddenColumnIds}
           onSelectItem={openItemDetail}
           onApplyColumns={applyColumns}
           onReload={reload}
+          onResolveSubtasks={openResolveSubtasks}
         />
       ) : (
         <BoardListView
@@ -371,6 +417,16 @@ export default function ProjectBoardPage() {
           isBusiness={isBusiness}
         />
       )}
+
+      <ResolveSubtasksModal
+        isOpen={Boolean(resolvePrompt)}
+        parentCode={resolvePrompt?.item?.code}
+        parentHierarchyLevel={resolvePrompt?.item?.hierarchyLevel}
+        subtasks={resolvePrompt?.descendants || []}
+        loading={resolving}
+        onConfirm={confirmResolveSubtasks}
+        onCancel={() => setResolvePrompt(null)}
+      />
 
       <CompleteSprintModal
         isOpen={completeOpen}

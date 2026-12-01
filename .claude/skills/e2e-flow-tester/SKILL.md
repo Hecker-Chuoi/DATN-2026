@@ -32,7 +32,7 @@ Nếu yêu cầu mơ hồ (không rõ phạm vi), chọn **smoke**, nói rõ l�
    - Được phép tự chạy: `docker compose ... up -d` trong `infrastructure/`, `start-dev.ps1`, `npm run dev` (theo CLAUDE.md "trong phạm vi repo và container dev").
    - **Không** cài đặt/gỡ phần mềm, sửa PATH/registry, xóa volume/image, `docker system prune`, reset DB. Việc đó chỉ đưa lệnh cho người dùng.
    - Vẫn không lên được → ghi log `BLOCKED-ENV` và dừng (mục 6).
-3. **Tài khoản kiểm thử (mặc định có sẵn trong skill).** Dùng bảng dưới; chỉ khi đăng nhập bằng mật khẩu mặc định thất bại hoặc có tệp `D:\DATN-2026	ests\e2eccounts.local.md` thì ưu tiên tệp đó (ghi đè bảng). **Không ghi mật khẩu, token, cookie vào log/báo cáo/commit** (log chỉ ghi username).
+3. **Tài khoản kiểm thử (mặc định có sẵn trong skill).** Dùng bảng dưới; chỉ khi đăng nhập bằng mật khẩu mặc định thất bại hoặc có tệp `D:\DATN-2026\tests\e2e\accounts.local.md` thì ưu tiên tệp đó (ghi đè bảng). **Không ghi mật khẩu, token, cookie vào log/báo cáo/commit** (log chỉ ghi username).
 
    Mật khẩu chung mặc định: `Test@12345` (chỉ dùng cho môi trường dev/local).
 
@@ -47,7 +47,7 @@ Nếu yêu cầu mơ hồ (không rõ phạm vi), chọn **smoke**, nói rõ l�
    | `viewer01` | MEMBER workspace, VIEWER dự án | D | Chỉ đọc |
    | `outsider01` | Không thuộc workspace/dự án nào | — | Truy cập trái phép |
 
-   Email mặc định `<username>@test.local` (thư xem ở Mailpit). Dữ liệu nền kỳ vọng: workspace `WS-Test` (`owner01` là OWNER), dự án `SCR` (Scrum) và `KAN` (Kanban), các tài khoản trên đã là thành viên đúng vai trò. Tài khoản còn thiếu hoặc chưa được mời vào đúng vai trò: nếu có `owner01`/`admin_test` thì tự tạo/mời/chấp nhận qua giao diện (F01, F05, F06, F08); không được thì ghi `BLOCKED-ENV` ca liên quan và nói rõ tài khoản nào thiếu. Tài khoản người dùng mới (U-NEW) tự đăng ký qua F01 với tên `e2e_<runid>`.
+   Email của tài khoản seed hiện là `<username>@local.com` (đã xác nhận ở RUN_20261201-2325; thư xem ở Mailpit); tài khoản tự đăng ký dùng `@test.local`. Dữ liệu nền kỳ vọng: workspace `WS-Test` (`owner01` là OWNER), dự án `SCR` (Scrum) và `KAN` (Kanban), các tài khoản trên đã là thành viên đúng vai trò. Tài khoản còn thiếu hoặc chưa được mời vào đúng vai trò: nếu có `owner01`/`admin_test` thì tự tạo/mời/chấp nhận qua giao diện (F01, F05, F06, F08); không được thì ghi `BLOCKED-ENV` ca liên quan và nói rõ tài khoản nào thiếu. Tài khoản người dùng mới (U-NEW) tự đăng ký qua F01 với tên `e2e_<runid>`.
 4. **Mã lần chạy** `RUNID = yyyyMMdd-HHmm`. Mọi dữ liệu do bạn tạo phải có tiền tố `E2E-<RUNID>` (tên workspace, dự án, công việc) để dễ nhận biết và dọn.
 5. **Tạo tệp log** ngay từ đầu (mục 5) để lỗi môi trường cũng được ghi lại.
 

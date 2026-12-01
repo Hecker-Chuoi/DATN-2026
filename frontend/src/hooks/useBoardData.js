@@ -139,6 +139,8 @@ function enrichBoardDataWithEpics(boardData) {
           projectId: card.projectId,
           projectKey: card.projectKey,
           isVirtual: false,
+          // Thẻ dựng để gom nhóm (Epic không thuộc chu kỳ đang chạy): trạng thái hiển thị là GIẢ, không được kéo thả
+          isSynthetic: true,
         });
       }
     }
