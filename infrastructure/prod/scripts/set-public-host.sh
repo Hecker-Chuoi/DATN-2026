@@ -26,12 +26,13 @@ sed -i -E \
   -e "s#^SCHEME=.*#SCHEME=$SCHEME#" \
   -e "s#^APP_HOST=.*#APP_HOST=app.$DOMAIN#" \
   -e "s#^SSO_HOST=.*#SSO_HOST=sso.$DOMAIN#" \
+  -e "s#^PGADMIN_HOST=.*#PGADMIN_HOST=pgadmin.$DOMAIN#" \
   -e "s#^REGISTRY=.*#REGISTRY=docker.io/$DH_USER#" \
   -e "s#^COOKIE_SECURE=.*#COOKIE_SECURE=$COOKIE_SECURE#" \
   "$FILE"
 
 echo "== $FILE"
-grep -E '^(SCHEME|APP_HOST|SSO_HOST|REGISTRY|COOKIE_SECURE)=' "$FILE"
+grep -E '^(SCHEME|APP_HOST|SSO_HOST|PGADMIN_HOST|REGISTRY|COOKIE_SECURE)=' "$FILE"
 echo
 echo "Cần có DNS: app.$DOMAIN và sso.$DOMAIN cùng trỏ về Elastic IP của server ứng dụng (sslip.io tự phân giải, không cần cấu hình)."
 echo "Giá trị này KHÔNG bí mật, commit được. Commit TRƯỚC khi chạy CI build (frontend nhúng URL Keycloak lúc build)."
