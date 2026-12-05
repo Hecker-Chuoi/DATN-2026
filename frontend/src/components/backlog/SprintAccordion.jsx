@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import SprintStateBadge from '../sprints/SprintStateBadge.jsx';
-import BacklogIssueRow from './BacklogIssueRow.jsx';
+import BacklogIssueRow, { BACKLOG_COLUMNS } from './BacklogIssueRow.jsx';
+import { getStatusDisplayName } from '../../constants/workConstants.js';
 import InlineCreateIssueRow from './InlineCreateIssueRow.jsx';
 import { C } from '../ui/tokens.js';
 import { Menu } from '../ui/kit.jsx';
@@ -11,7 +12,7 @@ import { Menu } from '../ui/kit.jsx';
  * Hỗ trợ hiển thị dạng cây phân cấp:
  * Hạng mục lớn (Epic Header) -> Các công việc con thụt lề (Indented child rows).
  *
- * readOnly: khối chu kỳ / giai đoạn đã hoàn tất (CLOSED) - chỉ xem lại, không tạo việc mới;
+ * readOnly: khối giai đoạn đã hoàn tất (CLOSED) - chỉ xem lại, không tạo việc mới;
  * hiện ngày hoàn tất, số liệu chốt lúc đóng và nút "Xem báo cáo" (onOpenReport).
  */
 export default function SprintAccordion({
@@ -35,23 +36,25 @@ export default function SprintAccordion({
 }) {
   const isBacklog = group.sprintId == null;
   const isClosed = group.state === 'CLOSED';
-  const term = group.name?.toLowerCase()?.includes('giai đoạn') ? 'giai đoạn' : 'chu kỳ';
   const [open, setOpen] = useState(defaultOpen);
   const [creating, setCreating] = useState(false);
   const [collapsedEpics, setCollapsedEpics] = useState({});
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Gom nhóm các công việc theo Hạng mục cha (Epic)
+  // Cây: Hạng mục lớn (Epic) → công việc → công việc con.
+  // Epic thuộc khối này luôn hiện, kể cả khi chưa có việc nào bên dưới.
   const groupedSections = useMemo(() => {
     const rawItems = (group.items || []).filter((i) => i.hierarchyLevel !== 1);
-    if (!rawItems.length) return [];
-
-    const hasAnyEpic = rawItems.some((i) => i.epicId || i.parentId || i.epicCode || i.parentCode);
-    if (!hasAnyEpic) {
-      return [{ key: '__flat__', epic: null, items: rawItems }];
-    }
+    const ownEpics = new Map((group.epicItems || []).map((e) => [e.id, e]));
 
     const map = new Map();
+    for (const epic of ownEpics.values()) {
+      map.set(epic.id, {
+        key: epic.id,
+        epic: { id: epic.id, code: epic.code, summary: epic.summary, color: epic.typeColor || '#7C3AED', item: epic },
+        items: [],
+      });
+    }
     for (const item of rawItems) {
       const eId = item.epicId || item.parentId || '__no_epic__';
       if (!map.has(eId)) {
@@ -72,7 +75,25 @@ export default function SprintAccordion({
       map.get(eId).items.push(item);
     }
     return Array.from(map.values());
-  }, [group.items]);
+  }, [group.items, group.epicItems]);
+
+  const subsByParent = useMemo(() => {
+    const map = new Map();
+    for (const sub of group.subItems || []) {
+      if (!map.has(sub.parentId)) map.set(sub.parentId, []);
+      map.get(sub.parentId).push(sub);
+    }
+    return map;
+  }, [group.subItems]);
+
+  const renderItem = (item, isChild) => (
+    <div key={item.id}>
+      {renderRow ? renderRow(item, group, isChild) : <BacklogIssueRow item={item} onSelect={onSelectItem} isChild={isChild} />}
+      {(subsByParent.get(item.id) || []).map((sub) => (
+        <BacklogIssueRow key={sub.id} item={sub} onSelect={onSelectItem} depth={isChild ? 2 : 1} />
+      ))}
+    </div>
+  );
 
   const toggleEpicCollapse = (epicKey) => {
     setCollapsedEpics((prev) => ({ ...prev, [epicKey]: !prev[epicKey] }));
@@ -80,8 +101,8 @@ export default function SprintAccordion({
 
   const hasEpics = groupedSections.some((s) => s.epic != null);
 
-  const startLabel = term === 'giai đoạn' ? 'Bắt đầu giai đoạn' : 'Bắt đầu chu kỳ';
-  const completeLabel = term === 'giai đoạn' ? 'Hoàn tất giai đoạn' : 'Hoàn tất chu kỳ';
+  const startLabel = 'Bắt đầu giai đoạn';
+  const completeLabel = 'Hoàn tất giai đoạn';
   const canEditFuture = !isBacklog && canManageSprint && group.state === 'FUTURE';
   const totalItems = groupedSections.reduce((acc, s) => acc + s.items.length, 0);
   const points = [
@@ -94,7 +115,7 @@ export default function SprintAccordion({
     <div
       {...droppableProps}
       style={{
-        border: `1px solid ${isOver ? C.accent : C.border}`,
+        border: `1px solid ${isOver || group.state === 'ACTIVE' ? C.accent : C.border}`,
         borderRadius: 8,
         marginBottom: 14,
         backgroundColor: isOver ? '#F4F5FB' : '#FFFFFF',
@@ -116,14 +137,14 @@ export default function SprintAccordion({
       `}</style>
 
       {/* ─── Đầu khối: tên, trạng thái, số liệu, thao tác ─── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', minHeight: 48, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', minHeight: 48, borderRadius: '8px 8px 0 0', background: group.state === 'ACTIVE' ? '#F4F5FB' : isClosed ? '#F4F4F7' : '#FAFAFB' }}>
         <button type="button" className="sa-tg" aria-expanded={open} aria-label={open ? `Thu gọn ${group.name}` : `Mở ${group.name}`} onClick={() => setOpen((o) => !o)}>
           {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         </button>
 
-        <span style={{ fontWeight: 600, fontSize: 14 }}>{group.name}</span>
+        <span title={group.name} style={{ fontWeight: 600, fontSize: 14, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{group.name}</span>
         {!isBacklog && <SprintStateBadge state={group.state} />}
-        <span style={{ fontSize: 12, color: C.muted }}>{totalItems} công việc</span>
+        <span style={{ fontSize: 12, color: C.muted, whiteSpace: 'nowrap' }}>{totalItems} công việc</span>
 
         {!isBacklog && (group.startDate || group.endDate) && (
           <span style={{ fontSize: 12, color: C.muted }}>{formatRange(group.startDate, group.endDate)}</span>
@@ -154,12 +175,12 @@ export default function SprintAccordion({
           </button>
         )}
         {!isBacklog && canManageSprint && group.state === 'ACTIVE' && (
-          <button type="button" className="sa-btn" disabled={busy} onClick={() => onComplete?.(group)}>
+          <button type="button" className={`sa-btn${group.itemCount > 0 && group.doneCount === group.itemCount ? ' p' : ''}`} disabled={busy} onClick={() => onComplete?.(group)}>
             {completeLabel}
           </button>
         )}
         {isClosed && onOpenReport && (
-          <button type="button" className="sa-btn" onClick={() => onOpenReport(group)} title={`Mở báo cáo tiến độ của ${term} này`}>
+          <button type="button" className="sa-btn" onClick={() => onOpenReport(group)} title={`Mở báo cáo tiến độ của giai đoạn này`}>
             Xem báo cáo
           </button>
         )}
@@ -179,6 +200,18 @@ export default function SprintAccordion({
       {/* ─── Danh sách công việc dạng cây ─── */}
       {open && (
         <div>
+          {/* Bảng cuộn ngang khi màn hẹp; hàng tạo việc nằm ngoài để danh sách xổ xuống không bị cắt */}
+          <div style={{ overflowX: 'auto' }}>
+          <div style={{ minWidth: groupedSections.length ? 780 : 0 }}>
+          {groupedSections.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: BACKLOG_COLUMNS, alignItems: 'center', minHeight: 32, padding: '0 14px', borderTop: `1px solid ${C.divider}`, fontSize: 12, color: C.muted }}>
+              <span>Công việc</span>
+              <span>Trạng thái</span>
+              <span>Ưu tiên</span>
+              <span>Người thực hiện</span>
+              <span style={{ textAlign: 'right' }}>Ước lượng</span>
+            </div>
+          )}
           {groupedSections.length ? (
             groupedSections.map((section) => {
               if (!section.epic) {
@@ -190,9 +223,7 @@ export default function SprintAccordion({
                         <span style={{ marginLeft: 'auto' }}>{section.items.length} việc</span>
                       </div>
                     )}
-                    {section.items.map((item) =>
-                      renderRow ? renderRow(item, group, false) : <BacklogIssueRow key={item.id} item={item} onSelect={onSelectItem} isChild={false} />
-                    )}
+                    {section.items.map((item) => renderItem(item, false))}
                   </div>
                 );
               }
@@ -216,25 +247,27 @@ export default function SprintAccordion({
                     <button type="button" className="sa-link" style={{ fontWeight: 500, fontSize: 13 }} title="Mở chi tiết hạng mục lớn" onClick={() => onSelectItem?.(section.epic.id)}>
                       {section.epic.summary || 'Hạng mục lớn'}
                     </button>
-                    <span style={{ fontSize: 12, color: C.muted, marginLeft: 'auto', flexShrink: 0 }}>{section.items.length} việc</span>
+                    <span style={{ fontSize: 12, color: C.muted, marginLeft: 'auto', flexShrink: 0 }}>
+                      {section.epic.item ? `${getStatusDisplayName(section.epic.item.statusName)} · ` : ''}
+                      {section.items.length} việc
+                    </span>
                   </div>
 
-                  {!isCollapsed &&
-                    section.items.map((item) =>
-                      renderRow ? renderRow(item, group, true) : <BacklogIssueRow key={item.id} item={item} onSelect={onSelectItem} isChild />
-                    )}
+                  {!isCollapsed && section.items.map((item) => renderItem(item, true))}
                 </div>
               );
             })
           ) : (
             <div style={{ padding: '14px 14px', fontSize: 13, color: C.muted, borderTop: `1px solid ${C.divider}` }}>
               {isBacklog
-                ? 'Kho việc đang trống. Tạo công việc mới bên dưới.'
+                ? 'Kho công việc đang trống. Tạo công việc mới bên dưới.'
                 : isClosed
-                  ? `Không còn công việc nào trong ${term} này (việc chưa xong đã được chuyển đi khi hoàn tất).`
-                  : 'Kéo công việc từ Kho việc vào đây.'}
+                  ? `Không còn công việc nào trong giai đoạn này (việc chưa xong đã được chuyển đi khi hoàn tất).`
+                  : 'Kéo công việc từ Kho công việc vào đây.'}
             </div>
           )}
+          </div>
+          </div>
 
           {readOnly ? null : creating ? (
             <InlineCreateIssueRow

@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * work-service. {@code @EnableScheduling} cho OutboxRelay (gửi sự kiện lên Kafka mỗi giây)
- * và các job thông báo theo lịch (nhắc hạn, chu kỳ quá hạn, tổng hợp hằng ngày).
+ * và các job thông báo theo lịch (nhắc hạn, giai đoạn quá hạn, tổng hợp hằng ngày).
  */
 @SpringBootApplication
 @EnableFeignClients

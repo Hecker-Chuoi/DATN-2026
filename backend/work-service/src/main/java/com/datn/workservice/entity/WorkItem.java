@@ -46,6 +46,11 @@ public class WorkItem {
     @Column(name = "sprint_id")
     private UUID sprintId;
 
+    /** Chỉ có nghĩa khi không thuộc giai đoạn: true = nằm trong Kho việc, false = hiện trên bảng. */
+    @Column(name = "in_backlog", nullable = false)
+    @Builder.Default
+    private boolean inBacklog = false;
+
     @Column(nullable = false, length = 50)
     private String code; // VD: 'AUTH-1'
 
@@ -130,4 +135,14 @@ public class WorkItem {
     @Transient
     @Builder.Default
     private boolean completionApprovalRequested = false;
+
+    /** Mọi đường đưa việc ra khỏi giai đoạn đều trả nó về Kho việc; vào giai đoạn thì rời Kho việc. */
+    public void setSprintId(UUID sprintId) {
+        if (sprintId != null) {
+            this.inBacklog = false;
+        } else if (this.sprintId != null) {
+            this.inBacklog = true;
+        }
+        this.sprintId = sprintId;
+    }
 }

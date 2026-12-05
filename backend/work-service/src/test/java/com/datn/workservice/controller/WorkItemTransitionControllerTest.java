@@ -94,6 +94,7 @@ class WorkItemTransitionControllerTest {
                 .requiredFields(List.of())
                 .build();
 
+        when(workflowEngineService.canChangeStatus(eq(workItemId), any(UUID.class))).thenReturn(true);
         when(workflowEngineService.getAvailableTransitions(eq(workItemId), any(UUID.class)))
                 .thenReturn(List.of(transition));
 

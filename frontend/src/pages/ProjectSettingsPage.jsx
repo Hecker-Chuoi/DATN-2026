@@ -9,7 +9,7 @@ import { C } from '../components/ui/tokens.js';
 import { Section, Card, StatusDot, PrimaryButton, SecondaryButton, Spinner } from '../components/ui/kit.jsx';
 
 const dateOnly = (v) => (v ? String(v).slice(0, 10) : '');
-const typeLabel = (t) => (t === 'SOFTWARE_SCRUM' ? 'Theo chu kỳ, giai đoạn' : 'Bảng công việc liên tục');
+const typeLabel = (t) => (t === 'SOFTWARE_SCRUM' ? 'Theo giai đoạn' : 'Bảng công việc liên tục');
 
 /**
  * Cài đặt dự án (chỉ quản trị dự án, khớp PROJECT_ADMIN ở backend cho cả sửa và xóa):
@@ -205,7 +205,7 @@ export default function ProjectSettingsPage() {
               <span style={{ flex: '1 1 320px', minWidth: 0 }}>
                 <span style={{ display: 'block', fontWeight: 500 }}>Xóa dự án</span>
                 <span style={{ display: 'block', fontSize: 12, color: C.muted }}>
-                  Dự án và toàn bộ công việc, chu kỳ, lịch sử sẽ bị ẩn khỏi không gian làm việc. Bạn phải nhập mã dự án để xác nhận.
+                  Dự án và toàn bộ công việc, giai đoạn, lịch sử sẽ bị ẩn khỏi không gian làm việc. Bạn phải nhập mã dự án để xác nhận.
                 </span>
               </span>
               <button type="button" className="ps-danger" onClick={requestDeleteProject}>

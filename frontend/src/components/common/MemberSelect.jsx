@@ -38,6 +38,7 @@ export default function MemberSelect({
   }, []);
 
   const filteredMembers = members.filter((m) => {
+    if (m.roleName === 'VIEWER') return false;
     if (!searchTerm.trim()) return true;
     const term = searchTerm.toLowerCase();
     return (

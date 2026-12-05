@@ -187,7 +187,8 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     private InvitationResponse toResponse(Invitation inv) {
-        String targetName = projectRepository.findById(inv.getTargetId()).map(Project::getName).orElse(null);
+        Project target = projectRepository.findById(inv.getTargetId()).orElse(null);
+        String targetName = target != null ? target.getName() : null;
         String roleName = inv.getProjectRoleId() == null ? null
                 : projectRoleRepository.findById(inv.getProjectRoleId()).map(ProjectRole::getName).orElse(null);
 
@@ -198,6 +199,7 @@ public class InvitationServiceImpl implements InvitationService {
                 .type(inv.getType())
                 .targetId(inv.getTargetId())
                 .targetName(targetName)
+                .workspaceId(target != null ? target.getWorkspaceId() : null)
                 .roleName(roleName)
                 .status(inv.getStatus())
                 .invitedBy(inv.getInvitedBy())

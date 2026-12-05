@@ -12,7 +12,7 @@ const formatDateTime = (value) => {
 };
 
 /**
- * Nút "Chờ xác nhận (n)": các công việc đang "Tạm hoàn thành" của dự án (cả trong chu kỳ lẫn kho việc).
+ * Nút "Chờ xác nhận (n)": các công việc đang "Tạm hoàn thành" của dự án (cả trong giai đoạn lẫn kho việc).
  * Bấm một dòng để mở chi tiết — Admin dự án xác nhận / từ chối ngay trong modal.
  * Ẩn khi không có yêu cầu nào.
  */

@@ -482,6 +482,7 @@ export const workItemApi = {
       typeof data === 'string' ? { rank: data } : data
     ),
   delete: (id) => apiClient.delete(`${WORK_BASE}/items/${id}`),
+  listMine: (workspaceId) => apiClient.get(`${WORK_BASE}/items/my`, { params: { workspaceId } }),
   getSubtasks: (id) => apiClient.get(`${WORK_BASE}/items/${id}/subtasks`),
   createSubtask: (parentId, data) =>
     apiClient.post(`${WORK_BASE}/items/${parentId}/subtasks`, data),

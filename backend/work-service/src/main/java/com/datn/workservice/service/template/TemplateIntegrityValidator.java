@@ -195,7 +195,7 @@ public final class TemplateIntegrityValidator {
     private static void checkSprints(ProjectBlueprint bp, TemplateIntegrityReport report) {
         Project project = bp.project();
         if (project.getProjectType() == ProjectType.SOFTWARE_KANBAN && !bp.sprints().isEmpty()) {
-            report.warning("KANBAN_WITH_SPRINTS", "Dự án Kanban nhưng mẫu có Sprint");
+            report.warning("KANBAN_WITH_SPRINTS", "Dự án Kanban nhưng mẫu có giai đoạn");
         }
 
         List<Sprint> dated = new ArrayList<>();
@@ -247,7 +247,7 @@ public final class TemplateIntegrityValidator {
                 report.error("ITEM_FOREIGN_TYPE", code + ": loại công việc không thuộc dự án");
             }
             if (item.getSprintId() != null && !sprints.containsKey(item.getSprintId())) {
-                report.error("ITEM_FOREIGN_SPRINT", code + ": sprint không thuộc dự án");
+                report.error("ITEM_FOREIGN_SPRINT", code + ": giai đoạn không thuộc dự án");
             }
             if (type != null) {
                 WorkItem parent = item.getParentId() == null ? null : items.get(item.getParentId());

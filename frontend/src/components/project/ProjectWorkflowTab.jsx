@@ -1321,7 +1321,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                         </h4>
                       </div>
                       <p style={{ fontSize: 13, color: '#3C3F45', margin: '0 0 10px 0', lineHeight: 1.5 }}>
-                        Đại diện cho mục tiêu dài hạn, cụm tính năng lớn, gói thầu trọng điểm hoặc sáng kiến chiến lược kéo dài qua nhiều tháng hoặc nhiều chu kỳ làm việc.
+                        Đại diện cho mục tiêu dài hạn, cụm tính năng lớn, gói thầu trọng điểm hoặc sáng kiến chiến lược kéo dài qua nhiều tháng hoặc nhiều giai đoạn làm việc.
                       </p>
                       <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: '#3C3F45', lineHeight: 1.6 }}>
                         <li><strong>Vị trí cây phân cấp:</strong> Là cấp cao nhất trong dự án (Tuyệt đối <strong>không được phép có công việc cha</strong>).</li>
@@ -1348,7 +1348,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                         </h4>
                       </div>
                       <p style={{ fontSize: 13, color: '#2563EB', margin: '0 0 10px 0', lineHeight: 1.5 }}>
-                        Là đơn vị công việc trọng tâm phục vụ lập kế hoạch chu kỳ, phân công thành viên phụ trách và theo dõi tiến độ hàng tuần.
+                        Là đơn vị công việc trọng tâm phục vụ lập kế hoạch giai đoạn, phân công thành viên phụ trách và theo dõi tiến độ hàng tuần.
                       </p>
                       <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: '#2563EB', lineHeight: 1.6 }}>
                         <li><strong>Vị trí cây phân cấp:</strong> Có thể trực thuộc một Hạng mục lớn (Cấp 3) hoặc có thể đứng độc lập không cần cha.</li>
@@ -1485,7 +1485,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
 
                   {/* 3 Categories Note */}
                   <div style={{ padding: 14, borderRadius: 8, backgroundColor: '#FAFAFB', border: '1px solid #E6E6EA', fontSize: 12, color: '#6B6F76' }}>
-                    <strong>Chuẩn hóa 3 Nhóm Danh mục Trạng thái:</strong> Mọi trạng thái dù có tên gọi tùy biến thế nào cũng được phân về đúng 1 trong 3 nhóm chuẩn: <code>Cần làm</code>, <code>Đang thực hiện</code>, và <code>Hoàn thành</code> để hệ thống tự động tính toán báo cáo tiến độ và biểu đồ tiến độ chu kỳ.
+                    <strong>Chuẩn hóa 3 Nhóm Danh mục Trạng thái:</strong> Mọi trạng thái dù có tên gọi tùy biến thế nào cũng được phân về đúng 1 trong 3 nhóm chuẩn: <code>Cần làm</code>, <code>Đang thực hiện</code>, và <code>Hoàn thành</code> để hệ thống tự động tính toán báo cáo tiến độ và biểu đồ tiến độ giai đoạn.
                   </div>
                 </div>
               )}
@@ -1544,7 +1544,7 @@ export default function ProjectWorkflowTab({ projectId, project, isAdmin, onType
                     </div>
                     <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: '#2563EB', lineHeight: 1.6 }}>
                       <li><strong>Thời hạn Công việc con (Cấp 1):</strong> Ngày bắt đầu và hạn chót của công việc con <strong>phải nằm trọn vẹn</strong> trong khoảng thời gian diễn ra của công việc cha. Hệ thống tự động chặn không cho công việc con kết thúc sau công việc cha.</li>
-                      <li><strong>Thời hạn Công việc cha (Cấp 2):</strong> Phải nằm trong chu kỳ làm việc đang chạy hoặc nằm trong khung thời gian tổng thể của Hạng mục lớn (Cấp 3).</li>
+                      <li><strong>Thời hạn Công việc cha (Cấp 2):</strong> Phải nằm trong giai đoạn làm việc đang chạy hoặc nằm trong khung thời gian tổng thể của Hạng mục lớn (Cấp 3).</li>
                       <li><strong>Biểu đồ tiến độ & Dòng thời gian:</strong> Thanh thời gian của Hạng mục lớn sẽ tự động co giãn bao trùm từ ngày bắt đầu sớm nhất đến ngày kết thúc muộn nhất của các công việc trực thuộc bên dưới.</li>
                     </ul>
                   </div>

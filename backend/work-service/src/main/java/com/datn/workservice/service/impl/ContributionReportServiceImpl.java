@@ -573,7 +573,7 @@ public class ContributionReportServiceImpl implements ContributionReportService 
                 .userId(targetUserId)
                 .name(user != null ? user.getFullName() : "Thành viên")
                 .avatarUrl(null)
-                .sprintName(sprint != null ? sprint.getName() : "Tất cả chu kỳ")
+                .sprintName(sprint != null ? sprint.getName() : "Tất cả giai đoạn")
                 .totalPoints(totalPoints)
                 .completedTasks(completedTasks)
                 .onTimeRatePercent(onTimeRate)

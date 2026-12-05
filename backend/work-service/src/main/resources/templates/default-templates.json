@@ -1,0 +1,5472 @@
+[
+ {
+  "key": "TPLTHESIS",
+  "name": "Đồ án, khóa luận tốt nghiệp",
+  "category": "EDUCATION",
+  "scrum": true,
+  "days": 105,
+  "description": "Quản lý toàn bộ quá trình làm đồ án tốt nghiệp: từ đề cương, khảo sát, thực hiện đến nộp quyển và bảo vệ.",
+  "statuses": [
+   "Đề cương",
+   "Đang làm",
+   "Giảng viên góp ý",
+   "Hoàn thành"
+  ],
+  "transitions": [
+   "Bắt đầu thực hiện",
+   "Gửi giảng viên",
+   "Giảng viên duyệt",
+   "Yêu cầu chỉnh sửa"
+  ],
+  "components": [
+   "Nghiên cứu",
+   "Thiết kế",
+   "Hiện thực",
+   "Báo cáo"
+  ],
+  "labels": [
+   "tai-lieu",
+   "khao-sat",
+   "ky-thuat",
+   "bao-ve"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Đề cương và khảo sát",
+    "goal": "Chốt đề tài, đề cương được duyệt",
+    "start": 0,
+    "end": 34
+   },
+   {
+    "name": "Giai đoạn 2: Thiết kế và hiện thực",
+    "goal": "Hoàn thành sản phẩm chạy được",
+    "start": 35,
+    "end": 69
+   },
+   {
+    "name": "Giai đoạn 3: Hoàn thiện và bảo vệ",
+    "goal": "Nộp quyển và bảo vệ thành công",
+    "start": 70,
+    "end": 105
+   }
+  ],
+  "epics": [
+   {
+    "title": "Chọn đề tài và lập đề cương",
+    "description": "Xác định bài toán, phạm vi và kế hoạch.",
+    "component": 0,
+    "start": 0,
+    "end": 19,
+    "tasks": [
+     {
+      "title": "Chọn đề tài và liên hệ giảng viên hướng dẫn",
+      "description": "Thống nhất hướng nghiên cứu và lịch trao đổi.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 3,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Lập danh sách 3 đề tài tiềm năng",
+        "description": "Ghi rõ lý do chọn và tính khả thi.",
+        "hours": 4,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "title": "Gửi giảng viên bản tóm tắt ý tưởng",
+        "description": "Tóm tắt một trang về bài toán.",
+        "hours": 4,
+        "start": 2,
+        "end": 3
+       }
+      ]
+     },
+     {
+      "title": "Khảo sát hiện trạng và các giải pháp tương tự",
+      "description": "So sánh ưu nhược điểm của ít nhất ba giải pháp.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 1,
+      "start": 4,
+      "end": 11,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Viết đề cương chi tiết",
+      "description": "Mục tiêu, phạm vi, công nghệ và mốc thời gian.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 12,
+      "end": 15,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Nộp đề cương và chỉnh sửa theo góp ý",
+      "description": "Được giảng viên xác nhận.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 0,
+      "start": 16,
+      "end": 19,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Phân tích và thiết kế",
+    "description": "Đặc tả yêu cầu, thiết kế hệ thống.",
+    "component": 1,
+    "start": 20,
+    "end": 42,
+    "tasks": [
+     {
+      "title": "Đặc tả yêu cầu và ca sử dụng",
+      "description": "Liệt kê tác nhân, chức năng, ràng buộc.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 20,
+      "end": 26,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Thiết kế kiến trúc và cơ sở dữ liệu",
+      "description": "Sơ đồ kiến trúc và ERD.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 2,
+      "start": 27,
+      "end": 34,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Thiết kế giao diện mẫu",
+      "description": "Wireframe các màn hình chính.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 2,
+      "start": 35,
+      "end": 39,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Duyệt thiết kế với giảng viên",
+      "description": "Chốt thiết kế trước khi lập trình.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 0,
+      "start": 40,
+      "end": 42,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Hiện thực và kiểm thử",
+    "description": "Xây dựng sản phẩm và kiểm tra chất lượng.",
+    "component": 2,
+    "start": 43,
+    "end": 79,
+    "tasks": [
+     {
+      "title": "Xây dựng chức năng cốt lõi",
+      "description": "Hoàn thành luồng nghiệp vụ chính.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 2,
+      "label": 2,
+      "start": 43,
+      "end": 54,
+      "sprint": 1,
+      "subtasks": [
+       {
+        "title": "Dựng khung dự án và kho mã nguồn",
+        "description": "Cấu trúc thư mục, quy ước commit.",
+        "hours": 12,
+        "start": 43,
+        "end": 48
+       },
+       {
+        "title": "Hoàn thành chức năng đăng nhập và phân quyền",
+        "description": "Có kiểm thử cơ bản.",
+        "hours": 12,
+        "start": 49,
+        "end": 54
+       }
+      ]
+     },
+     {
+      "title": "Xây dựng các chức năng phụ trợ",
+      "description": "Báo cáo, tìm kiếm, thông báo.",
+      "priority": "MEDIUM",
+      "points": 8,
+      "hours": 24,
+      "component": 2,
+      "label": 2,
+      "start": 55,
+      "end": 66,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Kiểm thử và sửa lỗi",
+      "description": "Chạy kịch bản kiểm thử theo yêu cầu.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 2,
+      "start": 67,
+      "end": 74,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Triển khai bản demo",
+      "description": "Môi trường chạy ổn định cho buổi bảo vệ.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 2,
+      "start": 75,
+      "end": 79,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Báo cáo và bảo vệ",
+    "description": "Hoàn thiện quyển, slide và trình bày.",
+    "component": 3,
+    "start": 80,
+    "end": 104,
+    "tasks": [
+     {
+      "title": "Viết quyển báo cáo",
+      "description": "Đúng mẫu của trường.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 3,
+      "label": 0,
+      "start": 80,
+      "end": 91,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Kiểm tra đạo văn và định dạng",
+      "description": "Tỷ lệ trùng lặp trong ngưỡng cho phép.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 0,
+      "start": 92,
+      "end": 96,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Làm slide và tập trình bày",
+      "description": "Trình bày trong 15 phút.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 3,
+      "start": 97,
+      "end": 100,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Nộp quyển và bảo vệ",
+      "description": "Hoàn tất thủ tục sau bảo vệ.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 101,
+      "end": 104,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLCOURSE",
+  "name": "Xây dựng khóa học",
+  "category": "EDUCATION",
+  "scrum": true,
+  "days": 75,
+  "description": "Quy trình sản xuất một khóa học: thiết kế chương trình, biên soạn học liệu, thẩm định và phát hành.",
+  "statuses": [
+   "Lên đề cương",
+   "Biên soạn",
+   "Thẩm định",
+   "Phát hành"
+  ],
+  "transitions": [
+   "Bắt đầu biên soạn",
+   "Gửi thẩm định",
+   "Duyệt phát hành",
+   "Trả lại chỉnh sửa"
+  ],
+  "components": [
+   "Chương trình",
+   "Học liệu",
+   "Video",
+   "Nền tảng",
+   "Truyền thông"
+  ],
+  "labels": [
+   "noi-dung",
+   "video",
+   "danh-gia",
+   "tuyen-sinh"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Thiết kế chương trình",
+    "goal": "Chốt mục tiêu và khung bài học",
+    "start": 0,
+    "end": 24
+   },
+   {
+    "name": "Giai đoạn 2: Sản xuất học liệu",
+    "goal": "Đủ bài giảng, video, bài tập",
+    "start": 25,
+    "end": 49
+   },
+   {
+    "name": "Giai đoạn 3: Thẩm định và phát hành",
+    "goal": "Mở đăng ký học viên",
+    "start": 50,
+    "end": 75
+   }
+  ],
+  "epics": [
+   {
+    "title": "Thiết kế chương trình đào tạo",
+    "description": "Xác định học viên và chuẩn đầu ra.",
+    "component": 0,
+    "start": 0,
+    "end": 14,
+    "tasks": [
+     {
+      "title": "Khảo sát nhu cầu người học",
+      "description": "Phỏng vấn hoặc khảo sát nhóm mục tiêu.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 2,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Xác định chuẩn đầu ra",
+      "description": "Mô tả năng lực đạt được sau khóa.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 3,
+      "end": 6,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Lập khung chương trình và thời lượng",
+      "description": "Danh sách chương, bài, số giờ.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 0,
+      "start": 7,
+      "end": 12,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Chia chương và bài học",
+        "description": "Mỗi bài có mục tiêu riêng.",
+        "hours": 6,
+        "start": 7,
+        "end": 9
+       },
+       {
+        "title": "Xác định hình thức đánh giá từng chương",
+        "description": "Trắc nghiệm, bài tập, dự án.",
+        "hours": 6,
+        "start": 10,
+        "end": 12
+       }
+      ]
+     },
+     {
+      "title": "Duyệt khung chương trình",
+      "description": "Hội đồng chuyên môn thông qua.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 2,
+      "start": 13,
+      "end": 14,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Biên soạn học liệu",
+    "description": "Bài giảng, tài liệu và bài tập.",
+    "component": 1,
+    "start": 15,
+    "end": 39,
+    "tasks": [
+     {
+      "title": "Soạn slide và giáo án",
+      "description": "Theo mẫu thống nhất.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 1,
+      "label": 0,
+      "start": 15,
+      "end": 24,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Soạn tài liệu đọc thêm",
+      "description": "Ghi rõ nguồn tham khảo.",
+      "priority": "MEDIUM",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 25,
+      "end": 29,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Xây dựng ngân hàng câu hỏi",
+      "description": "Phân theo mức độ khó.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 2,
+      "start": 30,
+      "end": 35,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Thiết kế bài tập dự án cuối khóa",
+      "description": "Kèm tiêu chí chấm.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 2,
+      "start": 36,
+      "end": 39,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Sản xuất video và đưa lên nền tảng",
+    "description": "Quay, dựng và cấu hình khóa học.",
+    "component": 2,
+    "start": 40,
+    "end": 58,
+    "tasks": [
+     {
+      "title": "Viết kịch bản video",
+      "description": "Mỗi video không quá 10 phút.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 40,
+      "end": 43,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Quay và dựng video bài giảng",
+      "description": "Âm thanh rõ, có phụ đề.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 2,
+      "label": 1,
+      "start": 44,
+      "end": 52,
+      "sprint": 1,
+      "subtasks": [
+       {
+        "title": "Quay thử một bài mẫu",
+        "description": "Chốt bối cảnh và âm thanh.",
+        "hours": 12,
+        "start": 44,
+        "end": 47
+       },
+       {
+        "title": "Dựng hậu kỳ và chèn phụ đề",
+        "description": "Kiểm tra chính tả.",
+        "hours": 12,
+        "start": 48,
+        "end": 52
+       }
+      ]
+     },
+     {
+      "title": "Đăng tải và cấu hình trên nền tảng học",
+      "description": "Thứ tự bài, điều kiện hoàn thành.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 0,
+      "start": 53,
+      "end": 56,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Cấu hình chứng nhận hoàn thành",
+      "description": "Mẫu chứng nhận và điều kiện cấp.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 2,
+      "start": 57,
+      "end": 58,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Thẩm định, phát hành và tuyển sinh",
+    "description": "Bảo đảm chất lượng trước khi mở bán.",
+    "component": 4,
+    "start": 59,
+    "end": 74,
+    "tasks": [
+     {
+      "title": "Học thử với nhóm nhỏ",
+      "description": "Thu thập phản hồi.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 2,
+      "start": 59,
+      "end": 64,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Chỉnh sửa theo phản hồi",
+      "description": "Xử lý các lỗi nội dung.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 65,
+      "end": 68,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Làm trang giới thiệu và truyền thông",
+      "description": "Nội dung, giá, ưu đãi.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 69,
+      "end": 71,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Mở đăng ký chính thức",
+      "description": "Theo dõi học viên đợt đầu.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 72,
+      "end": 74,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLLAUNCH",
+  "name": "Chiến dịch ra mắt sản phẩm",
+  "category": "MARKETING",
+  "scrum": true,
+  "days": 60,
+  "description": "Lập kế hoạch và triển khai chiến dịch ra mắt: nghiên cứu, sáng tạo, truyền thông và đo lường.",
+  "statuses": [
+   "Ý tưởng",
+   "Thực hiện",
+   "Chờ duyệt",
+   "Đã chạy"
+  ],
+  "transitions": [
+   "Triển khai ý tưởng",
+   "Gửi duyệt",
+   "Duyệt và chạy",
+   "Yêu cầu làm lại"
+  ],
+  "components": [
+   "Chiến lược",
+   "Nội dung",
+   "Thiết kế",
+   "Quảng cáo",
+   "Sự kiện"
+  ],
+  "labels": [
+   "noi-dung",
+   "thiet-ke",
+   "quang-cao",
+   "kol"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Nghiên cứu và chiến lược",
+    "goal": "Chốt thông điệp và ngân sách",
+    "start": 0,
+    "end": 19
+   },
+   {
+    "name": "Giai đoạn 2: Sản xuất ấn phẩm",
+    "goal": "Đủ nội dung, hình ảnh, video",
+    "start": 20,
+    "end": 39
+   },
+   {
+    "name": "Giai đoạn 3: Ra mắt và đo lường",
+    "goal": "Chạy chiến dịch và tổng kết",
+    "start": 40,
+    "end": 60
+   }
+  ],
+  "epics": [
+   {
+    "title": "Nghiên cứu thị trường và chiến lược",
+    "description": "Hiểu khách hàng, định vị sản phẩm.",
+    "component": 0,
+    "start": 0,
+    "end": 12,
+    "tasks": [
+     {
+      "title": "Nghiên cứu khách hàng mục tiêu",
+      "description": "Chân dung khách hàng và nhu cầu.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 3,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Phân tích đối thủ",
+      "description": "Thông điệp, giá, kênh bán.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 4,
+      "end": 6,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Chốt thông điệp và định vị",
+      "description": "Một câu giá trị cốt lõi.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 7,
+      "end": 9,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Lập kế hoạch kênh và ngân sách",
+      "description": "Phân bổ theo kênh và tuần.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 2,
+      "start": 10,
+      "end": 12,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Sản xuất nội dung và thiết kế",
+    "description": "Ấn phẩm cho mọi kênh.",
+    "component": 1,
+    "start": 13,
+    "end": 32,
+    "tasks": [
+     {
+      "title": "Thiết kế bộ nhận diện chiến dịch",
+      "description": "Màu, chữ, mẫu ấn phẩm.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 1,
+      "start": 13,
+      "end": 17,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Phác thảo hai phương án hình ảnh",
+        "description": "Trình duyệt chọn một.",
+        "hours": 6,
+        "start": 13,
+        "end": 14
+       },
+       {
+        "title": "Xuất bộ kích thước cho các kênh",
+        "description": "Đủ chuẩn quảng cáo.",
+        "hours": 6,
+        "start": 15,
+        "end": 17
+       }
+      ]
+     },
+     {
+      "title": "Viết nội dung trang đích và email",
+      "description": "Có lời kêu gọi hành động rõ ràng.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 18,
+      "end": 22,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Sản xuất video giới thiệu",
+      "description": "Bản dài và bản ngắn.",
+      "priority": "MEDIUM",
+      "points": 8,
+      "hours": 24,
+      "component": 1,
+      "label": 1,
+      "start": 23,
+      "end": 29,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Soạn lịch đăng mạng xã hội",
+      "description": "Lịch theo ngày.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 30,
+      "end": 32,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Truyền thông và quảng cáo",
+    "description": "Đưa thông điệp tới khách hàng.",
+    "component": 3,
+    "start": 33,
+    "end": 46,
+    "tasks": [
+     {
+      "title": "Liên hệ người có ảnh hưởng",
+      "description": "Chốt danh sách và hợp đồng.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 3,
+      "start": 33,
+      "end": 35,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Thiết lập quảng cáo và đo chuyển đổi",
+      "description": "Gắn mã theo dõi.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 2,
+      "start": 36,
+      "end": 40,
+      "sprint": 1,
+      "subtasks": [
+       {
+        "title": "Cài mã theo dõi trên trang đích",
+        "description": "Kiểm tra sự kiện chuyển đổi.",
+        "hours": 6,
+        "start": 36,
+        "end": 37
+       },
+       {
+        "title": "Chạy thử quảng cáo ngân sách nhỏ",
+        "description": "Chọn mẫu hiệu quả.",
+        "hours": 6,
+        "start": 38,
+        "end": 40
+       }
+      ]
+     },
+     {
+      "title": "Gửi thông cáo báo chí",
+      "description": "Danh sách báo và đầu mối.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 0,
+      "start": 41,
+      "end": 43,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Theo dõi và tối ưu hằng ngày",
+      "description": "Điều chỉnh ngân sách theo kết quả.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 2,
+      "start": 44,
+      "end": 46,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Sự kiện ra mắt và tổng kết",
+    "description": "Tổ chức và đánh giá.",
+    "component": 4,
+    "start": 47,
+    "end": 59,
+    "tasks": [
+     {
+      "title": "Chuẩn bị địa điểm và kịch bản sự kiện",
+      "description": "Chốt khách mời và hậu cần.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 4,
+      "label": 3,
+      "start": 47,
+      "end": 51,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Tổ chức sự kiện ra mắt",
+      "description": "Ghi hình, phát trực tiếp.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 52,
+      "end": 54,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Tổng hợp số liệu chiến dịch",
+      "description": "Tiếp cận, chuyển đổi, chi phí.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 2,
+      "start": 55,
+      "end": 57,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Họp rút kinh nghiệm",
+      "description": "Ghi lại việc nên giữ và nên bỏ.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 58,
+      "end": 59,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLCONTENT",
+  "name": "Lịch sản xuất nội dung",
+  "category": "MARKETING",
+  "scrum": false,
+  "days": 30,
+  "description": "Quản lý dòng chảy nội dung hằng tháng cho blog, mạng xã hội và video.",
+  "statuses": [
+   "Ý tưởng",
+   "Đang viết",
+   "Biên tập",
+   "Đã đăng"
+  ],
+  "transitions": [
+   "Nhận viết",
+   "Gửi biên tập",
+   "Duyệt đăng",
+   "Trả lại sửa"
+  ],
+  "components": [
+   "Blog",
+   "Mạng xã hội",
+   "Video",
+   "Bản tin"
+  ],
+  "labels": [
+   "seo",
+   "hinh-anh",
+   "video-ngan",
+   "dinh-ky"
+  ],
+  "sprints": [],
+  "epics": [
+   {
+    "title": "Bài blog chuẩn tìm kiếm",
+    "description": "Nội dung dài thu hút truy cập tự nhiên.",
+    "component": 0,
+    "start": 0,
+    "end": 7,
+    "tasks": [
+     {
+      "title": "Nghiên cứu từ khóa trong tháng",
+      "description": "Chọn từ khóa và ý định tìm kiếm.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 1,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Viết bài hướng dẫn chuyên sâu",
+      "description": "Tối thiểu 1500 từ.",
+      "priority": "MEDIUM",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 0,
+      "start": 2,
+      "end": 4,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Lập dàn ý bài viết",
+        "description": "Tiêu đề và các mục chính.",
+        "hours": 6,
+        "start": 2,
+        "end": 2
+       },
+       {
+        "title": "Chuẩn bị ảnh minh họa",
+        "description": "Ảnh có bản quyền.",
+        "hours": 6,
+        "start": 3,
+        "end": 4
+       }
+      ]
+     },
+     {
+      "title": "Cập nhật bài cũ còn lượt đọc",
+      "description": "Bổ sung số liệu mới.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 5,
+      "end": 6,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Gắn liên kết nội bộ",
+      "description": "Liên kết các bài liên quan.",
+      "priority": "LOW",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 7,
+      "end": 7,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Nội dung mạng xã hội",
+    "description": "Duy trì tương tác hằng tuần.",
+    "component": 1,
+    "start": 8,
+    "end": 14,
+    "tasks": [
+     {
+      "title": "Lên lịch bài đăng tuần",
+      "description": "Chủ đề, kênh, giờ đăng.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 3,
+      "start": 8,
+      "end": 9,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Thiết kế ảnh cho bài đăng",
+      "description": "Theo bộ nhận diện.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 1,
+      "start": 10,
+      "end": 11,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Viết nội dung bài đăng",
+      "description": "Ngắn gọn, có kêu gọi hành động.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 3,
+      "start": 12,
+      "end": 13,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Phản hồi bình luận và tin nhắn",
+      "description": "Trong vòng một ngày.",
+      "priority": "LOW",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 3,
+      "start": 14,
+      "end": 14,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Video",
+    "description": "Sản xuất video ngắn và dài.",
+    "component": 2,
+    "start": 15,
+    "end": 22,
+    "tasks": [
+     {
+      "title": "Lên ý tưởng và kịch bản video ngắn",
+      "description": "Mở đầu thu hút trong 3 giây.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 2,
+      "start": 15,
+      "end": 16,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Chọn chủ đề đang được quan tâm",
+        "description": "Tham khảo số liệu kênh.",
+        "hours": 3,
+        "start": 15,
+        "end": 15
+       },
+       {
+        "title": "Viết lời thoại",
+        "description": "Không quá 60 giây.",
+        "hours": 3,
+        "start": 16,
+        "end": 16
+       }
+      ]
+     },
+     {
+      "title": "Quay video",
+      "description": "Chuẩn bị bối cảnh và thiết bị.",
+      "priority": "MEDIUM",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 2,
+      "start": 17,
+      "end": 19,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Dựng video và thêm phụ đề",
+      "description": "Kiểm tra âm thanh.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 2,
+      "start": 20,
+      "end": 21,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đăng tải và viết mô tả",
+      "description": "Gắn thẻ phù hợp.",
+      "priority": "LOW",
+      "points": 1,
+      "hours": 4,
+      "component": 2,
+      "label": 2,
+      "start": 22,
+      "end": 22,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Bản tin và đo lường",
+    "description": "Giữ liên hệ và đánh giá hiệu quả.",
+    "component": 3,
+    "start": 23,
+    "end": 29,
+    "tasks": [
+     {
+      "title": "Biên soạn bản tin hằng tuần",
+      "description": "Tổng hợp bài nổi bật.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 3,
+      "start": 23,
+      "end": 24,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Làm sạch danh sách người nhận",
+      "description": "Loại địa chỉ lỗi.",
+      "priority": "LOW",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 25,
+      "end": 25,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Báo cáo hiệu quả nội dung",
+      "description": "Lượt xem, thời gian đọc, đăng ký.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 0,
+      "start": 26,
+      "end": 27,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đề xuất chủ đề tháng sau",
+      "description": "Dựa trên số liệu.",
+      "priority": "LOW",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 28,
+      "end": 29,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLEVENT",
+  "name": "Tổ chức hội thảo",
+  "category": "BUSINESS",
+  "scrum": true,
+  "days": 60,
+  "description": "Tổ chức hội thảo chuyên đề: kế hoạch, diễn giả, truyền thông, hậu cần và tổng kết.",
+  "statuses": [
+   "Chuẩn bị",
+   "Triển khai",
+   "Kiểm tra",
+   "Hoàn tất"
+  ],
+  "transitions": [
+   "Bắt đầu triển khai",
+   "Gửi kiểm tra",
+   "Xác nhận hoàn tất",
+   "Yêu cầu bổ sung"
+  ],
+  "components": [
+   "Kế hoạch",
+   "Diễn giả",
+   "Truyền thông",
+   "Hậu cần",
+   "Tài trợ"
+  ],
+  "labels": [
+   "dien-gia",
+   "ve-moi",
+   "dia-diem",
+   "tai-tro"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Kế hoạch và đối tác",
+    "goal": "Chốt chủ đề, ngân sách, địa điểm",
+    "start": 0,
+    "end": 19
+   },
+   {
+    "name": "Giai đoạn 2: Truyền thông và đăng ký",
+    "goal": "Đủ số người tham dự",
+    "start": 20,
+    "end": 39
+   },
+   {
+    "name": "Giai đoạn 3: Tổ chức và tổng kết",
+    "goal": "Hội thảo diễn ra đúng kịch bản",
+    "start": 40,
+    "end": 60
+   }
+  ],
+  "epics": [
+   {
+    "title": "Lập kế hoạch và ngân sách",
+    "description": "Định hình hội thảo.",
+    "component": 0,
+    "start": 0,
+    "end": 14,
+    "tasks": [
+     {
+      "title": "Xác định chủ đề, mục tiêu và quy mô",
+      "description": "Đối tượng và số khách dự kiến.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 2,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Lập ngân sách",
+      "description": "Thu, chi, dự phòng.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 3,
+      "end": 5,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Khảo sát và đặt địa điểm",
+      "description": "Sức chứa, âm thanh, chỗ để xe.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 2,
+      "start": 6,
+      "end": 11,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Kêu gọi nhà tài trợ",
+      "description": "Gói quyền lợi tài trợ.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 12,
+      "end": 14,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Diễn giả và chương trình",
+    "description": "Nội dung hội thảo.",
+    "component": 1,
+    "start": 15,
+    "end": 28,
+    "tasks": [
+     {
+      "title": "Mời diễn giả",
+      "description": "Gửi thư và xác nhận lịch.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 15,
+      "end": 19,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Lập danh sách diễn giả đề xuất",
+        "description": "Kèm tiểu sử ngắn.",
+        "hours": 6,
+        "start": 15,
+        "end": 16
+       },
+       {
+        "title": "Xác nhận đi lại và lưu trú",
+        "description": "Đặt vé, phòng.",
+        "hours": 6,
+        "start": 17,
+        "end": 19
+       }
+      ]
+     },
+     {
+      "title": "Xây dựng lịch chương trình",
+      "description": "Thời lượng từng phiên.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 20,
+      "end": 23,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Thu bài trình bày",
+      "description": "Hạn nộp trước một tuần.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 24,
+      "end": 26,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Chuẩn bị người dẫn và kịch bản",
+      "description": "Kịch bản chi tiết từng phút.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 27,
+      "end": 28,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Truyền thông và đăng ký",
+    "description": "Thu hút người tham dự.",
+    "component": 2,
+    "start": 29,
+    "end": 42,
+    "tasks": [
+     {
+      "title": "Mở trang đăng ký",
+      "description": "Biểu mẫu và email xác nhận.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 29,
+      "end": 31,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Thiết kế ấn phẩm",
+      "description": "Poster, bảng tên, backdrop.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 0,
+      "start": 32,
+      "end": 35,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Quảng bá hội thảo",
+      "description": "Mạng xã hội, email, đối tác.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 1,
+      "start": 36,
+      "end": 40,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Nhắc lịch người đăng ký",
+      "description": "Trước một tuần và một ngày.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 1,
+      "start": 41,
+      "end": 42,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Hậu cần, tổ chức và tổng kết",
+    "description": "Vận hành ngày diễn ra.",
+    "component": 3,
+    "start": 43,
+    "end": 59,
+    "tasks": [
+     {
+      "title": "Đặt tiệc trà và thiết bị",
+      "description": "Chốt số lượng.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 2,
+      "start": 43,
+      "end": 45,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Tổng duyệt",
+      "description": "Chạy thử âm thanh, trình chiếu.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 2,
+      "start": 46,
+      "end": 51,
+      "sprint": 2,
+      "subtasks": [
+       {
+        "title": "Kiểm tra micro và máy chiếu",
+        "description": "Có thiết bị dự phòng.",
+        "hours": 6,
+        "start": 46,
+        "end": 48
+       },
+       {
+        "title": "Phân công khu đón khách",
+        "description": "Danh sách và bảng tên.",
+        "hours": 6,
+        "start": 49,
+        "end": 51
+       }
+      ]
+     },
+     {
+      "title": "Điều hành ngày hội thảo",
+      "description": "Bám kịch bản.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 0,
+      "start": 52,
+      "end": 56,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Gửi cảm ơn và khảo sát",
+      "description": "Tổng hợp phản hồi và quyết toán.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 1,
+      "start": 57,
+      "end": 59,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLWEDDING",
+  "name": "Tổ chức tiệc cưới",
+  "category": "OTHER",
+  "scrum": true,
+  "days": 120,
+  "description": "Kế hoạch chuẩn bị đám cưới: ngân sách, địa điểm, trang phục, khách mời và ngày cưới.",
+  "statuses": [
+   "Cần chuẩn bị",
+   "Đang đặt",
+   "Chờ xác nhận",
+   "Xong"
+  ],
+  "transitions": [
+   "Bắt đầu đặt",
+   "Chờ xác nhận",
+   "Đã chốt",
+   "Chọn lại"
+  ],
+  "components": [
+   "Kế hoạch",
+   "Địa điểm",
+   "Trang phục",
+   "Khách mời",
+   "Nghi lễ"
+  ],
+  "labels": [
+   "ngan-sach",
+   "nha-cung-cap",
+   "thiep-moi",
+   "ngay-cuoi"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Định hướng và đặt cọc",
+    "goal": "Chốt ngày, ngân sách, nhà hàng",
+    "start": 0,
+    "end": 39
+   },
+   {
+    "name": "Giai đoạn 2: Dịch vụ và khách mời",
+    "goal": "Đặt đủ dịch vụ, gửi thiệp",
+    "start": 40,
+    "end": 79
+   },
+   {
+    "name": "Giai đoạn 3: Hoàn thiện và ngày cưới",
+    "goal": "Tổng duyệt và tổ chức",
+    "start": 80,
+    "end": 120
+   }
+  ],
+  "epics": [
+   {
+    "title": "Kế hoạch và địa điểm",
+    "description": "Nền tảng cho mọi việc.",
+    "component": 0,
+    "start": 0,
+    "end": 30,
+    "tasks": [
+     {
+      "title": "Thống nhất ngày cưới",
+      "description": "Tham khảo hai gia đình.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 3,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Lập ngân sách tổng",
+      "description": "Chia theo hạng mục.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 4,
+      "end": 11,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Chọn và đặt cọc nhà hàng",
+      "description": "Sức chứa, thực đơn, giá.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 1,
+      "start": 12,
+      "end": 23,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Đi xem ba địa điểm",
+        "description": "Ghi ưu nhược điểm.",
+        "hours": 6,
+        "start": 12,
+        "end": 17
+       },
+       {
+        "title": "Ký hợp đồng đặt cọc",
+        "description": "Đọc kỹ điều khoản hủy.",
+        "hours": 6,
+        "start": 18,
+        "end": 23
+       }
+      ]
+     },
+     {
+      "title": "Thử món và chốt thực đơn",
+      "description": "Có món chay nếu cần.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 1,
+      "start": 24,
+      "end": 30,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Trang phục và hình ảnh",
+    "description": "Váy, vest, ảnh cưới.",
+    "component": 2,
+    "start": 31,
+    "end": 59,
+    "tasks": [
+     {
+      "title": "Chọn váy cưới và vest",
+      "description": "Lịch thử và sửa.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 31,
+      "end": 37,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Chụp ảnh cưới",
+      "description": "Chốt concept và địa điểm.",
+      "priority": "MEDIUM",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 1,
+      "start": 38,
+      "end": 49,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Đặt thợ trang điểm",
+      "description": "Trang điểm thử.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 1,
+      "start": 50,
+      "end": 54,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Mua nhẫn cưới",
+      "description": "Khắc tên nếu muốn.",
+      "priority": "LOW",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 1,
+      "start": 55,
+      "end": 59,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Khách mời và thiệp",
+    "description": "Quản lý danh sách tham dự.",
+    "component": 3,
+    "start": 60,
+    "end": 85,
+    "tasks": [
+     {
+      "title": "Lập danh sách khách mời",
+      "description": "Chia nhóm hai bên.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 0,
+      "start": 60,
+      "end": 66,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Thiết kế và in thiệp",
+      "description": "Kiểm tra thông tin.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 2,
+      "start": 67,
+      "end": 73,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Gửi thiệp và xác nhận tham dự",
+      "description": "Trước ít nhất ba tuần.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 2,
+      "start": 74,
+      "end": 80,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Xếp sơ đồ bàn tiệc",
+      "description": "Theo nhóm quan hệ.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 2,
+      "start": 81,
+      "end": 85,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Nghi lễ và ngày cưới",
+    "description": "Tổ chức trọn vẹn.",
+    "component": 4,
+    "start": 86,
+    "end": 119,
+    "tasks": [
+     {
+      "title": "Chuẩn bị lễ vật ăn hỏi",
+      "description": "Theo phong tục hai nhà.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 86,
+      "end": 92,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Đặt trang trí, xe hoa, ban nhạc",
+      "description": "Chốt giờ giao.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 4,
+      "label": 1,
+      "start": 93,
+      "end": 104,
+      "sprint": 2,
+      "subtasks": [
+       {
+        "title": "Chốt mẫu trang trí và hoa",
+        "description": "Theo tông màu chung.",
+        "hours": 6,
+        "start": 93,
+        "end": 98
+       },
+       {
+        "title": "Đặt xe hoa và xe đưa đón",
+        "description": "Xác nhận lộ trình.",
+        "hours": 6,
+        "start": 99,
+        "end": 104
+       }
+      ]
+     },
+     {
+      "title": "Tổng duyệt kịch bản",
+      "description": "Phân công người phụ trách.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 105,
+      "end": 111,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Tổ chức tiệc cưới và thanh toán",
+      "description": "Quyết toán nhà cung cấp.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 112,
+      "end": 119,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLHOUSE",
+  "name": "Thi công nhà ở",
+  "category": "OPERATIONS",
+  "scrum": true,
+  "days": 165,
+  "description": "Xây dựng nhà ở dân dụng: thiết kế, xin phép, phần thô, hoàn thiện và bàn giao.",
+  "statuses": [
+   "Kế hoạch",
+   "Thi công",
+   "Nghiệm thu",
+   "Bàn giao"
+  ],
+  "transitions": [
+   "Khởi công hạng mục",
+   "Gửi nghiệm thu",
+   "Nghiệm thu đạt",
+   "Yêu cầu khắc phục"
+  ],
+  "components": [
+   "Pháp lý",
+   "Kết cấu",
+   "Điện nước",
+   "Hoàn thiện",
+   "An toàn"
+  ],
+  "labels": [
+   "giay-phep",
+   "vat-tu",
+   "nghiem-thu",
+   "an-toan"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Thiết kế và pháp lý",
+    "goal": "Có giấy phép, hợp đồng thầu",
+    "start": 0,
+    "end": 54
+   },
+   {
+    "name": "Giai đoạn 2: Móng và phần thô",
+    "goal": "Hoàn thành kết cấu",
+    "start": 55,
+    "end": 109
+   },
+   {
+    "name": "Giai đoạn 3: Hoàn thiện và bàn giao",
+    "goal": "Bàn giao nhà",
+    "start": 110,
+    "end": 165
+   }
+  ],
+  "epics": [
+   {
+    "title": "Thiết kế và xin phép",
+    "description": "Chuẩn bị trước khởi công.",
+    "component": 0,
+    "start": 0,
+    "end": 40,
+    "tasks": [
+     {
+      "title": "Khảo sát địa chất và hiện trạng",
+      "description": "Đo đạc ranh đất.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 1,
+      "start": 0,
+      "end": 5,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Lập bản vẽ thiết kế",
+      "description": "Kiến trúc, kết cấu, điện nước.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 1,
+      "label": 0,
+      "start": 6,
+      "end": 22,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Xin giấy phép xây dựng",
+      "description": "Nộp hồ sơ tại cơ quan cấp phép.",
+      "priority": "HIGHEST",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 0,
+      "start": 23,
+      "end": 33,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Chuẩn bị hồ sơ đất và bản vẽ",
+        "description": "Đủ bản sao công chứng.",
+        "hours": 6,
+        "start": 23,
+        "end": 27
+       },
+       {
+        "title": "Theo dõi và nhận giấy phép",
+        "description": "Bổ sung nếu được yêu cầu.",
+        "hours": 6,
+        "start": 28,
+        "end": 33
+       }
+      ]
+     },
+     {
+      "title": "Chọn nhà thầu và ký hợp đồng",
+      "description": "Tiến độ, bảo hành, thanh toán.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 34,
+      "end": 40,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Móng và phần thô",
+    "description": "Kết cấu chịu lực.",
+    "component": 1,
+    "start": 41,
+    "end": 96,
+    "tasks": [
+     {
+      "title": "Thi công móng",
+      "description": "Theo bản vẽ kết cấu.",
+      "priority": "HIGHEST",
+      "points": 8,
+      "hours": 24,
+      "component": 1,
+      "label": 2,
+      "start": 41,
+      "end": 57,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Đào móng và gia cố nền",
+        "description": "Kiểm tra cao độ.",
+        "hours": 12,
+        "start": 41,
+        "end": 48
+       },
+       {
+        "title": "Nghiệm thu cốt thép trước khi đổ bê tông",
+        "description": "Chụp ảnh lưu hồ sơ.",
+        "hours": 12,
+        "start": 49,
+        "end": 57
+       }
+      ]
+     },
+     {
+      "title": "Thi công cột, dầm, sàn",
+      "description": "Bảo dưỡng bê tông đúng thời gian.",
+      "priority": "HIGHEST",
+      "points": 8,
+      "hours": 24,
+      "component": 1,
+      "label": 2,
+      "start": 58,
+      "end": 74,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Xây tường và cầu thang",
+      "description": "Kiểm tra độ thẳng.",
+      "priority": "MEDIUM",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 1,
+      "start": 75,
+      "end": 85,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Thi công mái và chống thấm",
+      "description": "Thử nước 48 giờ.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 2,
+      "start": 86,
+      "end": 96,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Điện nước và hoàn thiện",
+    "description": "Hệ thống kỹ thuật và bề mặt.",
+    "component": 2,
+    "start": 97,
+    "end": 135,
+    "tasks": [
+     {
+      "title": "Đi ống điện, nước âm tường",
+      "description": "Thử áp trước khi tô.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 1,
+      "start": 97,
+      "end": 107,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Tô trát, ốp lát",
+      "description": "Độ phẳng đạt yêu cầu.",
+      "priority": "MEDIUM",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 1,
+      "start": 108,
+      "end": 118,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Sơn và lắp cửa",
+      "description": "Đúng mã màu.",
+      "priority": "MEDIUM",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 1,
+      "start": 119,
+      "end": 129,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Lắp thiết bị điện, vệ sinh",
+      "description": "Chạy thử từng thiết bị.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 130,
+      "end": 135,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "An toàn, nghiệm thu và bàn giao",
+    "description": "Kết thúc công trình.",
+    "component": 4,
+    "start": 136,
+    "end": 164,
+    "tasks": [
+     {
+      "title": "Kiểm tra an toàn lao động định kỳ",
+      "description": "Giàn giáo, điện tạm.",
+      "priority": "HIGHEST",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 136,
+      "end": 142,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Nghiệm thu tổng thể",
+      "description": "Lập danh sách lỗi.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 2,
+      "start": 143,
+      "end": 153,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Khắc phục lỗi và vệ sinh",
+      "description": "Xử lý hết danh sách.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 1,
+      "start": 154,
+      "end": 159,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Bàn giao và hoàn công",
+      "description": "Hồ sơ hoàn công, phiếu bảo hành.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 160,
+      "end": 164,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLINTER",
+  "name": "Thiết kế và thi công nội thất",
+  "category": "DESIGN",
+  "scrum": true,
+  "days": 75,
+  "description": "Cải tạo nội thất căn hộ hoặc văn phòng: khảo sát, thiết kế, sản xuất, lắp đặt và bàn giao.",
+  "statuses": [
+   "Khảo sát",
+   "Thiết kế",
+   "Thi công",
+   "Bàn giao"
+  ],
+  "transitions": [
+   "Bắt đầu thiết kế",
+   "Chốt thiết kế và thi công",
+   "Bàn giao khách",
+   "Quay lại thiết kế"
+  ],
+  "components": [
+   "Khảo sát",
+   "Thiết kế",
+   "Sản xuất",
+   "Lắp đặt",
+   "Khách hàng"
+  ],
+  "labels": [
+   "ban-ve",
+   "vat-lieu",
+   "lap-dat",
+   "khach-duyet"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Khảo sát và ý tưởng",
+    "goal": "Khách chốt phong cách",
+    "start": 0,
+    "end": 24
+   },
+   {
+    "name": "Giai đoạn 2: Thiết kế chi tiết",
+    "goal": "Chốt bản vẽ và báo giá",
+    "start": 25,
+    "end": 49
+   },
+   {
+    "name": "Giai đoạn 3: Thi công và bàn giao",
+    "goal": "Nghiệm thu cùng khách",
+    "start": 50,
+    "end": 75
+   }
+  ],
+  "epics": [
+   {
+    "title": "Khảo sát và ý tưởng",
+    "description": "Hiểu nhu cầu khách hàng.",
+    "component": 0,
+    "start": 0,
+    "end": 10,
+    "tasks": [
+     {
+      "title": "Gặp khách và ghi nhận nhu cầu",
+      "description": "Công năng, phong cách, ngân sách.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 1,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Đo đạc hiện trạng",
+      "description": "Mặt bằng và vị trí kỹ thuật.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 2,
+      "end": 4,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Làm bảng ý tưởng",
+      "description": "Màu sắc, vật liệu tham khảo.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 1,
+      "start": 5,
+      "end": 8,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Chốt phong cách và ký hợp đồng thiết kế",
+      "description": "Phạm vi và thời hạn.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 4,
+      "label": 3,
+      "start": 9,
+      "end": 10,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Thiết kế chi tiết",
+    "description": "Bản vẽ và dự toán.",
+    "component": 1,
+    "start": 11,
+    "end": 34,
+    "tasks": [
+     {
+      "title": "Bố trí mặt bằng 2D",
+      "description": "Đưa hai phương án.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 11,
+      "end": 16,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Dựng phối cảnh 3D",
+      "description": "Theo phương án đã chọn.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 1,
+      "label": 0,
+      "start": 17,
+      "end": 25,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Dựng phòng khách và bếp",
+        "description": "Gửi khách xem trước.",
+        "hours": 12,
+        "start": 17,
+        "end": 20
+       },
+       {
+        "title": "Dựng phòng ngủ và phòng tắm",
+        "description": "Đồng bộ vật liệu.",
+        "hours": 12,
+        "start": 21,
+        "end": 25
+       }
+      ]
+     },
+     {
+      "title": "Vẽ chi tiết sản xuất",
+      "description": "Kích thước, phụ kiện.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 26,
+      "end": 31,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Lập báo giá và duyệt",
+      "description": "Khách ký xác nhận.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 32,
+      "end": 34,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Sản xuất và vật tư",
+    "description": "Chuẩn bị đồ nội thất.",
+    "component": 2,
+    "start": 35,
+    "end": 53,
+    "tasks": [
+     {
+      "title": "Đặt vật liệu",
+      "description": "Kiểm tra mẫu màu.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 35,
+      "end": 38,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Sản xuất tủ kệ tại xưởng",
+      "description": "Theo bản vẽ.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 2,
+      "label": 1,
+      "start": 39,
+      "end": 47,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Đặt đồ rời và đèn",
+      "description": "Theo dõi ngày giao.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 48,
+      "end": 50,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Kiểm tra chất lượng tại xưởng",
+      "description": "Trước khi vận chuyển.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 1,
+      "start": 51,
+      "end": 53,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Thi công, lắp đặt và bàn giao",
+    "description": "Hoàn thiện tại công trình.",
+    "component": 3,
+    "start": 54,
+    "end": 74,
+    "tasks": [
+     {
+      "title": "Cải tạo trần, tường, điện",
+      "description": "Che chắn khu vực.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 2,
+      "start": 54,
+      "end": 59,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Lắp đặt nội thất",
+      "description": "Cân chỉnh cánh, ray.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 3,
+      "label": 2,
+      "start": 60,
+      "end": 68,
+      "sprint": 2,
+      "subtasks": [
+       {
+        "title": "Lắp tủ bếp và thiết bị",
+        "description": "Thử nước, điện.",
+        "hours": 12,
+        "start": 60,
+        "end": 63
+       },
+       {
+        "title": "Lắp tủ áo và giường",
+        "description": "Siết chặt phụ kiện.",
+        "hours": 12,
+        "start": 64,
+        "end": 68
+       }
+      ]
+     },
+     {
+      "title": "Vệ sinh công nghiệp",
+      "description": "Dọn sạch trước nghiệm thu.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 2,
+      "start": 69,
+      "end": 70,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Nghiệm thu và bàn giao",
+      "description": "Biên bản và bảo hành.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 71,
+      "end": 74,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLMFG",
+  "name": "Đưa sản phẩm mới vào sản xuất",
+  "category": "OPERATIONS",
+  "scrum": true,
+  "days": 120,
+  "description": "Đưa sản phẩm từ bản thiết kế đến sản xuất loạt: mẫu thử, kiểm định, dây chuyền và chạy thử.",
+  "statuses": [
+   "Thiết kế",
+   "Làm mẫu",
+   "Kiểm định",
+   "Sản xuất loạt"
+  ],
+  "transitions": [
+   "Làm mẫu thử",
+   "Gửi kiểm định",
+   "Đạt và sản xuất",
+   "Không đạt, làm lại mẫu"
+  ],
+  "components": [
+   "Thiết kế",
+   "Mua hàng",
+   "Dây chuyền",
+   "Chất lượng"
+  ],
+  "labels": [
+   "ban-ve",
+   "nha-cung-cap",
+   "mau-thu",
+   "chat-luong"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Thiết kế và mẫu thử",
+    "goal": "Có mẫu được duyệt",
+    "start": 0,
+    "end": 39
+   },
+   {
+    "name": "Giai đoạn 2: Kiểm định và cung ứng",
+    "goal": "Đạt chuẩn, đủ nguồn vật tư",
+    "start": 40,
+    "end": 79
+   },
+   {
+    "name": "Giai đoạn 3: Chạy thử và sản xuất loạt",
+    "goal": "Dây chuyền ổn định",
+    "start": 80,
+    "end": 120
+   }
+  ],
+  "epics": [
+   {
+    "title": "Thiết kế sản phẩm",
+    "description": "Đặc tả và bản vẽ kỹ thuật.",
+    "component": 0,
+    "start": 0,
+    "end": 29,
+    "tasks": [
+     {
+      "title": "Xác định yêu cầu và tiêu chuẩn",
+      "description": "Thông số, giá thành mục tiêu.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 4,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Hoàn thiện bản vẽ kỹ thuật",
+      "description": "Dung sai và vật liệu.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 0,
+      "label": 0,
+      "start": 5,
+      "end": 18,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Lập định mức vật tư",
+      "description": "Danh sách linh kiện.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 19,
+      "end": 24,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Phân tích rủi ro thiết kế",
+      "description": "Các lỗi có thể xảy ra.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 25,
+      "end": 29,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Mẫu thử và kiểm định",
+    "description": "Xác minh thiết kế.",
+    "component": 3,
+    "start": 30,
+    "end": 61,
+    "tasks": [
+     {
+      "title": "Chế tạo mẫu thử",
+      "description": "Ghi lại vấn đề khi lắp.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 2,
+      "start": 30,
+      "end": 38,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Đặt linh kiện làm mẫu",
+        "description": "Số lượng nhỏ.",
+        "hours": 6,
+        "start": 30,
+        "end": 33
+       },
+       {
+        "title": "Lắp ráp và đo kiểm mẫu",
+        "description": "So với bản vẽ.",
+        "hours": 6,
+        "start": 34,
+        "end": 38
+       }
+      ]
+     },
+     {
+      "title": "Thử độ bền và an toàn",
+      "description": "Theo tiêu chuẩn áp dụng.",
+      "priority": "HIGHEST",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 3,
+      "start": 39,
+      "end": 47,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Chỉnh thiết kế theo kết quả",
+      "description": "Cập nhật bản vẽ.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 2,
+      "start": 48,
+      "end": 52,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Đăng ký chứng nhận hợp quy",
+      "description": "Nộp hồ sơ và mẫu.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 3,
+      "start": 53,
+      "end": 61,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Cung ứng vật tư",
+    "description": "Nhà cung cấp và tồn kho.",
+    "component": 1,
+    "start": 62,
+    "end": 84,
+    "tasks": [
+     {
+      "title": "Đánh giá nhà cung cấp",
+      "description": "Chất lượng, giá, thời gian giao.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 1,
+      "start": 62,
+      "end": 70,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Đàm phán và ký hợp đồng",
+      "description": "Điều khoản đổi trả.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 1,
+      "start": 71,
+      "end": 76,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Đặt vật tư đợt đầu",
+      "description": "Theo định mức.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 1,
+      "start": 77,
+      "end": 81,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Quy trình kiểm tra đầu vào",
+      "description": "Tỷ lệ lấy mẫu.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 3,
+      "start": 82,
+      "end": 84,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Dây chuyền và sản xuất",
+    "description": "Chuyển sang sản xuất loạt.",
+    "component": 2,
+    "start": 85,
+    "end": 119,
+    "tasks": [
+     {
+      "title": "Thiết lập công đoạn và đồ gá",
+      "description": "Sơ đồ dây chuyền.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 0,
+      "start": 85,
+      "end": 93,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Viết hướng dẫn thao tác và đào tạo",
+      "description": "Công nhân được kiểm tra tay nghề.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 3,
+      "start": 94,
+      "end": 99,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Chạy thử lô nhỏ",
+      "description": "Đo tỷ lệ lỗi.",
+      "priority": "HIGHEST",
+      "points": 8,
+      "hours": 24,
+      "component": 2,
+      "label": 2,
+      "start": 100,
+      "end": 113,
+      "sprint": 2,
+      "subtasks": [
+       {
+        "title": "Sản xuất 50 sản phẩm thử",
+        "description": "Ghi thời gian từng công đoạn.",
+        "hours": 12,
+        "start": 100,
+        "end": 106
+       },
+       {
+        "title": "Phân tích lỗi và cải tiến",
+        "description": "Chốt biện pháp.",
+        "hours": 12,
+        "start": 107,
+        "end": 113
+       }
+      ]
+     },
+     {
+      "title": "Phê duyệt sản xuất loạt",
+      "description": "Đạt tỷ lệ lỗi cho phép.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 3,
+      "start": 114,
+      "end": 119,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLORDER",
+  "name": "Xử lý đơn hàng",
+  "category": "OPERATIONS",
+  "scrum": false,
+  "days": 30,
+  "description": "Theo dõi đơn hàng từ lúc nhận đến lúc giao, gồm tồn kho, đóng gói, vận chuyển và đổi trả.",
+  "statuses": [
+   "Đơn mới",
+   "Soạn hàng",
+   "Đang giao",
+   "Đã giao"
+  ],
+  "transitions": [
+   "Nhận soạn hàng",
+   "Giao vận chuyển",
+   "Xác nhận đã giao",
+   "Giao lỗi, soạn lại"
+  ],
+  "components": [
+   "Tiếp nhận",
+   "Kho",
+   "Vận chuyển",
+   "Đổi trả"
+  ],
+  "labels": [
+   "gap",
+   "hoa-toc",
+   "cod",
+   "doi-tra"
+  ],
+  "sprints": [],
+  "epics": [
+   {
+    "title": "Tiếp nhận và xác nhận đơn",
+    "description": "Bảo đảm thông tin đúng.",
+    "component": 0,
+    "start": 0,
+    "end": 3,
+    "tasks": [
+     {
+      "title": "Xác nhận đơn hàng mới với khách",
+      "description": "Địa chỉ, số điện thoại, sản phẩm.",
+      "priority": "HIGH",
+      "points": 1,
+      "hours": 4,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 0,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Gọi xác nhận đơn giá trị cao",
+        "description": "Ghi lại kết quả.",
+        "hours": 2,
+        "start": 0,
+        "end": 0
+       },
+       {
+        "title": "Kiểm tra tồn kho cho đơn",
+        "description": "Báo khách nếu thiếu.",
+        "hours": 2,
+        "start": 0,
+        "end": 0
+       }
+      ]
+     },
+     {
+      "title": "Kiểm tra thanh toán",
+      "description": "Đối chiếu chuyển khoản hoặc thu hộ.",
+      "priority": "MEDIUM",
+      "points": 1,
+      "hours": 4,
+      "component": 0,
+      "label": 2,
+      "start": 0,
+      "end": 0,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Tách đơn nhiều kho",
+      "description": "Gộp phí hợp lý.",
+      "priority": "MEDIUM",
+      "points": 1,
+      "hours": 4,
+      "component": 0,
+      "label": 0,
+      "start": 1,
+      "end": 1,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Ưu tiên đơn giao hỏa tốc",
+      "description": "Xử lý trong hai giờ.",
+      "priority": "HIGHEST",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 1,
+      "start": 2,
+      "end": 3,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Soạn hàng và đóng gói",
+    "description": "Đúng hàng, đủ số lượng.",
+    "component": 1,
+    "start": 4,
+    "end": 10,
+    "tasks": [
+     {
+      "title": "Lấy hàng theo phiếu",
+      "description": "Quét mã từng sản phẩm.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 0,
+      "start": 4,
+      "end": 5,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Kiểm tra chất lượng trước đóng gói",
+      "description": "Loại hàng lỗi.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 0,
+      "start": 6,
+      "end": 7,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đóng gói và dán mã vận đơn",
+      "description": "Chống sốc cho hàng dễ vỡ.",
+      "priority": "MEDIUM",
+      "points": 1,
+      "hours": 4,
+      "component": 1,
+      "label": 0,
+      "start": 8,
+      "end": 8,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Kiểm kê vật tư đóng gói",
+      "description": "Đặt bổ sung khi sắp hết.",
+      "priority": "LOW",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 9,
+      "end": 10,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Vận chuyển",
+    "description": "Giao đúng hẹn.",
+    "component": 2,
+    "start": 11,
+    "end": 19,
+    "tasks": [
+     {
+      "title": "Bàn giao cho đơn vị vận chuyển",
+      "description": "Ký biên bản.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 0,
+      "start": 11,
+      "end": 12,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Theo dõi đơn đang giao",
+      "description": "Phát hiện đơn chậm.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 0,
+      "start": 13,
+      "end": 14,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Xử lý đơn giao không thành công",
+      "description": "Liên hệ khách, hẹn lại.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 1,
+      "start": 15,
+      "end": 16,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Liên hệ khách xác nhận lại địa chỉ",
+        "description": "Trong ngày.",
+        "hours": 3,
+        "start": 15,
+        "end": 15
+       },
+       {
+        "title": "Tạo lịch giao lại",
+        "description": "Báo đơn vị vận chuyển.",
+        "hours": 3,
+        "start": 16,
+        "end": 16
+       }
+      ]
+     },
+     {
+      "title": "Đối soát tiền thu hộ",
+      "description": "Theo kỳ.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 2,
+      "start": 17,
+      "end": 19,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Đổi trả và tồn kho",
+    "description": "Xử lý sau bán.",
+    "component": 3,
+    "start": 20,
+    "end": 29,
+    "tasks": [
+     {
+      "title": "Tiếp nhận yêu cầu đổi trả",
+      "description": "Kiểm tra điều kiện.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 3,
+      "start": 20,
+      "end": 21,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Nhập lại kho hàng trả",
+      "description": "Phân loại còn bán được.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 22,
+      "end": 23,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Kiểm kê định kỳ",
+      "description": "So khớp sổ và thực tế.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 3,
+      "start": 24,
+      "end": 26,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Báo cáo tỷ lệ giao đúng hẹn",
+      "description": "Theo tuần.",
+      "priority": "LOW",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 0,
+      "start": 27,
+      "end": 29,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLSALES",
+  "name": "Chăm sóc khách hàng tiềm năng",
+  "category": "BUSINESS",
+  "scrum": false,
+  "days": 45,
+  "description": "Theo dõi cơ hội bán hàng từ tiếp cận đến chốt hợp đồng.",
+  "statuses": [
+   "Tiếp cận",
+   "Tư vấn",
+   "Báo giá",
+   "Chốt"
+  ],
+  "transitions": [
+   "Bắt đầu tư vấn",
+   "Gửi báo giá",
+   "Chốt thành công",
+   "Khách cần tư vấn thêm"
+  ],
+  "components": [
+   "Tìm kiếm",
+   "Tư vấn",
+   "Báo giá",
+   "Sau bán"
+  ],
+  "labels": [
+   "nong",
+   "am",
+   "lanh",
+   "gia-han"
+  ],
+  "sprints": [],
+  "epics": [
+   {
+    "title": "Tìm kiếm khách hàng",
+    "description": "Tạo nguồn cơ hội.",
+    "component": 0,
+    "start": 0,
+    "end": 9,
+    "tasks": [
+     {
+      "title": "Lọc danh sách khách tiềm năng",
+      "description": "Theo ngành và quy mô.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 1,
+      "start": 0,
+      "end": 2,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Liên hệ khách từ biểu mẫu website",
+      "description": "Trong vòng 24 giờ.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 3,
+      "end": 4,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Gọi điện giới thiệu",
+        "description": "Ghi nhu cầu.",
+        "hours": 3,
+        "start": 3,
+        "end": 3
+       },
+       {
+        "title": "Gửi email tài liệu",
+        "description": "Theo mẫu.",
+        "hours": 3,
+        "start": 4,
+        "end": 4
+       }
+      ]
+     },
+     {
+      "title": "Chăm sóc khách chưa có nhu cầu ngay",
+      "description": "Hẹn lịch liên hệ lại.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 2,
+      "start": 5,
+      "end": 6,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Tham gia sự kiện tìm khách",
+      "description": "Thu thập liên hệ.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 2,
+      "start": 7,
+      "end": 9,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Tư vấn giải pháp",
+    "description": "Hiểu và đáp ứng nhu cầu.",
+    "component": 1,
+    "start": 10,
+    "end": 23,
+    "tasks": [
+     {
+      "title": "Họp khảo sát nhu cầu",
+      "description": "Ghi biên bản.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 10,
+      "end": 12,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Trình diễn sản phẩm",
+      "description": "Theo tình huống của khách.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 13,
+      "end": 18,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Chuẩn bị dữ liệu trình diễn",
+        "description": "Sát ngành của khách.",
+        "hours": 6,
+        "start": 13,
+        "end": 15
+       },
+       {
+        "title": "Trả lời câu hỏi sau buổi họp",
+        "description": "Trong hai ngày.",
+        "hours": 6,
+        "start": 16,
+        "end": 18
+       }
+      ]
+     },
+     {
+      "title": "Xác định người ra quyết định",
+      "description": "Vẽ sơ đồ liên hệ.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 1,
+      "start": 19,
+      "end": 21,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Xử lý băn khoăn của khách",
+      "description": "Giá, bảo mật, triển khai.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 1,
+      "start": 22,
+      "end": 23,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Báo giá và đàm phán",
+    "description": "Đi đến thỏa thuận.",
+    "component": 2,
+    "start": 24,
+    "end": 34,
+    "tasks": [
+     {
+      "title": "Lập báo giá",
+      "description": "Theo bảng giá hiện hành.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 0,
+      "start": 24,
+      "end": 26,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Xin duyệt chiết khấu",
+      "description": "Quản lý phê duyệt.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 1,
+      "start": 27,
+      "end": 29,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đàm phán điều khoản",
+      "description": "Thanh toán, hỗ trợ.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 0,
+      "start": 30,
+      "end": 32,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Ký hợp đồng",
+      "description": "Lưu bản đã ký.",
+      "priority": "HIGHEST",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 0,
+      "start": 33,
+      "end": 34,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Sau bán hàng",
+    "description": "Giữ chân khách.",
+    "component": 3,
+    "start": 35,
+    "end": 44,
+    "tasks": [
+     {
+      "title": "Bàn giao cho đội triển khai",
+      "description": "Tóm tắt cam kết.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 0,
+      "start": 35,
+      "end": 37,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Thu công nợ",
+      "description": "Nhắc hạn.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 38,
+      "end": 39,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Hỏi thăm sau 30 ngày",
+      "description": "Ghi mức hài lòng.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 40,
+      "end": 41,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đề xuất gia hạn hoặc nâng cấp",
+      "description": "Trước khi hết hạn.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 42,
+      "end": 44,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLSUPPORT",
+  "name": "Tiếp nhận yêu cầu khách hàng",
+  "category": "OPERATIONS",
+  "scrum": false,
+  "days": 30,
+  "description": "Hàng đợi hỗ trợ khách hàng: phân loại, xử lý, phản hồi và cải tiến.",
+  "statuses": [
+   "Mới",
+   "Đang xử lý",
+   "Chờ khách",
+   "Đã giải quyết"
+  ],
+  "transitions": [
+   "Nhận xử lý",
+   "Hỏi thêm khách",
+   "Giải quyết xong",
+   "Khách phản hồi, xử lý tiếp"
+  ],
+  "components": [
+   "Tài khoản",
+   "Thanh toán",
+   "Kỹ thuật",
+   "Góp ý"
+  ],
+  "labels": [
+   "khan-cap",
+   "loi",
+   "huong-dan",
+   "hoan-tien"
+  ],
+  "sprints": [],
+  "epics": [
+   {
+    "title": "Tài khoản và đăng nhập",
+    "description": "Nhóm yêu cầu thường gặp.",
+    "component": 0,
+    "start": 0,
+    "end": 4,
+    "tasks": [
+     {
+      "title": "Khách không đăng nhập được",
+      "description": "Kiểm tra trạng thái tài khoản.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 1,
+      "start": 0,
+      "end": 0,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Xác minh danh tính khách",
+        "description": "Theo quy trình bảo mật.",
+        "hours": 3,
+        "start": 0,
+        "end": 0
+       },
+       {
+        "title": "Gửi liên kết đặt lại mật khẩu",
+        "description": "Xác nhận đã vào được.",
+        "hours": 3,
+        "start": 0,
+        "end": 0
+       }
+      ]
+     },
+     {
+      "title": "Đổi email tài khoản",
+      "description": "Xác minh trước khi đổi.",
+      "priority": "MEDIUM",
+      "points": 1,
+      "hours": 4,
+      "component": 0,
+      "label": 2,
+      "start": 1,
+      "end": 1,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Tài khoản bị truy cập lạ",
+      "description": "Khóa tạm và điều tra.",
+      "priority": "HIGHEST",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 2,
+      "end": 3,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Yêu cầu xóa tài khoản",
+      "description": "Thực hiện theo chính sách.",
+      "priority": "LOW",
+      "points": 1,
+      "hours": 4,
+      "component": 0,
+      "label": 2,
+      "start": 4,
+      "end": 4,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Thanh toán và hóa đơn",
+    "description": "Vấn đề liên quan tiền.",
+    "component": 1,
+    "start": 5,
+    "end": 11,
+    "tasks": [
+     {
+      "title": "Bị trừ tiền hai lần",
+      "description": "Đối soát và hoàn tiền.",
+      "priority": "HIGHEST",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 3,
+      "start": 5,
+      "end": 7,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Kiểm tra giao dịch với cổng thanh toán",
+        "description": "Lấy mã giao dịch.",
+        "hours": 4,
+        "start": 5,
+        "end": 5
+       },
+       {
+        "title": "Lập yêu cầu hoàn tiền",
+        "description": "Báo thời gian nhận.",
+        "hours": 4,
+        "start": 6,
+        "end": 7
+       }
+      ]
+     },
+     {
+      "title": "Yêu cầu xuất hóa đơn",
+      "description": "Thu thập thông tin.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 2,
+      "start": 8,
+      "end": 8,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Yêu cầu hoàn tiền",
+      "description": "Xét điều kiện.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 3,
+      "start": 9,
+      "end": 10,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Hỏi về gói cước",
+      "description": "Tư vấn gói phù hợp.",
+      "priority": "LOW",
+      "points": 1,
+      "hours": 4,
+      "component": 1,
+      "label": 2,
+      "start": 11,
+      "end": 11,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Sự cố kỹ thuật",
+    "description": "Lỗi sản phẩm.",
+    "component": 2,
+    "start": 12,
+    "end": 21,
+    "tasks": [
+     {
+      "title": "Hệ thống không truy cập được",
+      "description": "Thông báo khách và chuyển kỹ thuật.",
+      "priority": "HIGHEST",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 0,
+      "start": 12,
+      "end": 15,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Lỗi khi tải tệp lên",
+      "description": "Thu thập ảnh và các bước tái hiện.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 16,
+      "end": 17,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Ứng dụng chạy chậm",
+      "description": "Ghi thiết bị, thời điểm.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 18,
+      "end": 20,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Hướng dẫn dùng tính năng",
+      "description": "Gửi bài viết trợ giúp.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 2,
+      "start": 21,
+      "end": 21,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Cải tiến chất lượng hỗ trợ",
+    "description": "Giảm yêu cầu lặp lại.",
+    "component": 3,
+    "start": 22,
+    "end": 29,
+    "tasks": [
+     {
+      "title": "Viết bài trợ giúp cho câu hỏi phổ biến",
+      "description": "Có ảnh minh họa.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 2,
+      "start": 22,
+      "end": 24,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Soạn mẫu câu trả lời",
+      "description": "Giọng văn thống nhất.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 0,
+      "start": 25,
+      "end": 25,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Tổng hợp góp ý gửi đội sản phẩm",
+      "description": "Theo tần suất.",
+      "priority": "LOW",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 1,
+      "start": 26,
+      "end": 27,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Báo cáo thời gian phản hồi",
+      "description": "Theo tuần.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 0,
+      "start": 28,
+      "end": 29,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLHIRE",
+  "name": "Tuyển dụng",
+  "category": "BUSINESS",
+  "scrum": false,
+  "days": 45,
+  "description": "Quy trình tuyển dụng từ yêu cầu nhân sự đến nhân viên mới nhận việc.",
+  "statuses": [
+   "Nhận hồ sơ",
+   "Phỏng vấn",
+   "Đề nghị",
+   "Đã nhận việc"
+  ],
+  "transitions": [
+   "Mời phỏng vấn",
+   "Gửi đề nghị",
+   "Ứng viên nhận việc",
+   "Phỏng vấn thêm"
+  ],
+  "components": [
+   "Yêu cầu tuyển",
+   "Nguồn ứng viên",
+   "Phỏng vấn",
+   "Hội nhập"
+  ],
+  "labels": [
+   "gap",
+   "noi-bo",
+   "gioi-thieu",
+   "thu-viec"
+  ],
+  "sprints": [],
+  "epics": [
+   {
+    "title": "Chuẩn bị vị trí tuyển",
+    "description": "Làm rõ cần tuyển ai.",
+    "component": 0,
+    "start": 0,
+    "end": 8,
+    "tasks": [
+     {
+      "title": "Duyệt yêu cầu nhân sự",
+      "description": "Số lượng, ngân sách lương.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 1,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Viết mô tả công việc",
+      "description": "Trách nhiệm và yêu cầu.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 2,
+      "end": 4,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Thống nhất tiêu chí đánh giá",
+      "description": "Thang điểm.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 5,
+      "end": 7,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đăng tin tuyển dụng",
+      "description": "Chọn kênh phù hợp.",
+      "priority": "MEDIUM",
+      "points": 1,
+      "hours": 4,
+      "component": 1,
+      "label": 0,
+      "start": 8,
+      "end": 8,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Tìm và sàng lọc ứng viên",
+    "description": "Có đủ hồ sơ chất lượng.",
+    "component": 1,
+    "start": 9,
+    "end": 17,
+    "tasks": [
+     {
+      "title": "Chủ động tìm ứng viên",
+      "description": "Mạng nghề nghiệp, giới thiệu.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 2,
+      "start": 9,
+      "end": 12,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Sàng lọc hồ sơ",
+      "description": "Theo tiêu chí.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 13,
+      "end": 15,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Lọc hồ sơ đạt yêu cầu tối thiểu",
+        "description": "Ghi lý do loại.",
+        "hours": 4,
+        "start": 13,
+        "end": 13
+       },
+       {
+        "title": "Gọi sơ loại",
+        "description": "Xác nhận mong muốn.",
+        "hours": 4,
+        "start": 14,
+        "end": 15
+       }
+      ]
+     },
+     {
+      "title": "Mời ứng viên nội bộ",
+      "description": "Thông báo trong công ty.",
+      "priority": "MEDIUM",
+      "points": 1,
+      "hours": 4,
+      "component": 1,
+      "label": 1,
+      "start": 16,
+      "end": 16,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Phản hồi hồ sơ không đạt",
+      "description": "Gửi lời cảm ơn.",
+      "priority": "LOW",
+      "points": 1,
+      "hours": 4,
+      "component": 1,
+      "label": 0,
+      "start": 17,
+      "end": 17,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Phỏng vấn và đề nghị",
+    "description": "Chọn người phù hợp.",
+    "component": 2,
+    "start": 18,
+    "end": 32,
+    "tasks": [
+     {
+      "title": "Xếp lịch phỏng vấn",
+      "description": "Thống nhất người phỏng vấn.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 0,
+      "start": 18,
+      "end": 20,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Phỏng vấn chuyên môn",
+      "description": "Ghi phiếu đánh giá.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 0,
+      "start": 21,
+      "end": 26,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Chuẩn bị đề bài thực hành",
+        "description": "Không quá 60 phút.",
+        "hours": 6,
+        "start": 21,
+        "end": 23
+       },
+       {
+        "title": "Chấm và tổng hợp nhận xét",
+        "description": "Trong hai ngày.",
+        "hours": 6,
+        "start": 24,
+        "end": 26
+       }
+      ]
+     },
+     {
+      "title": "Phỏng vấn văn hóa và chốt",
+      "description": "Họp hội đồng.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 0,
+      "start": 27,
+      "end": 29,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Gửi thư mời nhận việc",
+      "description": "Lương, ngày bắt đầu.",
+      "priority": "HIGHEST",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 0,
+      "start": 30,
+      "end": 32,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Hội nhập nhân viên mới",
+    "description": "Giúp nhân viên bắt nhịp.",
+    "component": 3,
+    "start": 33,
+    "end": 44,
+    "tasks": [
+     {
+      "title": "Chuẩn bị máy và tài khoản",
+      "description": "Trước ngày đầu.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 33,
+      "end": 34,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đào tạo định hướng",
+      "description": "Quy định, sản phẩm.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 3,
+      "start": 35,
+      "end": 38,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Phân công người kèm cặp",
+      "description": "Kế hoạch 30 ngày.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 39,
+      "end": 40,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đánh giá thử việc",
+      "description": "Phản hồi hai chiều.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 3,
+      "start": 41,
+      "end": 44,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLCLOSE",
+  "name": "Khóa sổ cuối tháng",
+  "category": "BUSINESS",
+  "scrum": true,
+  "days": 10,
+  "description": "Danh sách việc khóa sổ kế toán cuối tháng: thu thập chứng từ, đối soát, báo cáo và khóa kỳ.",
+  "statuses": [
+   "Cần làm",
+   "Đối soát",
+   "Chờ duyệt",
+   "Đã khóa"
+  ],
+  "transitions": [
+   "Bắt đầu đối soát",
+   "Trình duyệt",
+   "Duyệt và khóa",
+   "Trả lại đối soát"
+  ],
+  "components": [
+   "Chứng từ",
+   "Công nợ",
+   "Thuế",
+   "Báo cáo"
+  ],
+  "labels": [
+   "chung-tu",
+   "ngan-hang",
+   "thue",
+   "phe-duyet"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Thu thập chứng từ",
+    "goal": "Đủ chứng từ của kỳ",
+    "start": 0,
+    "end": 2
+   },
+   {
+    "name": "Giai đoạn 2: Đối soát và điều chỉnh",
+    "goal": "Số liệu khớp",
+    "start": 3,
+    "end": 5
+   },
+   {
+    "name": "Giai đoạn 3: Báo cáo và khóa sổ",
+    "goal": "Báo cáo được duyệt",
+    "start": 6,
+    "end": 10
+   }
+  ],
+  "epics": [
+   {
+    "title": "Thu thập và ghi nhận chứng từ",
+    "description": "Đầu vào của kỳ.",
+    "component": 0,
+    "start": 0,
+    "end": 1,
+    "tasks": [
+     {
+      "title": "Thu hóa đơn mua vào, bán ra",
+      "description": "Nhắc các bộ phận nộp.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 0,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Ghi nhận tạm ứng và hoàn ứng",
+      "description": "Đủ chữ ký.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 0,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Hạch toán lương và bảo hiểm",
+      "description": "Theo bảng lương.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 1,
+      "end": 1,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Ghi nhận khấu hao và phân bổ",
+      "description": "Theo bảng tài sản.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 1,
+      "end": 1,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Đối soát",
+    "description": "Bảo đảm số liệu đúng.",
+    "component": 1,
+    "start": 2,
+    "end": 4,
+    "tasks": [
+     {
+      "title": "Đối soát ngân hàng",
+      "description": "Giải thích chênh lệch.",
+      "priority": "HIGHEST",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 1,
+      "start": 2,
+      "end": 2,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Tải sao kê tất cả tài khoản",
+        "description": "Đủ ngày trong kỳ.",
+        "hours": 4,
+        "start": 2,
+        "end": 2
+       },
+       {
+        "title": "Xử lý giao dịch chưa khớp",
+        "description": "Ghi chú nguyên nhân.",
+        "hours": 4,
+        "start": 2,
+        "end": 2
+       }
+      ]
+     },
+     {
+      "title": "Đối chiếu công nợ phải thu",
+      "description": "Xác nhận với khách.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 3,
+      "end": 3,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Đối chiếu công nợ phải trả",
+      "description": "Xác nhận với nhà cung cấp.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 3,
+      "end": 3,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Kiểm kê quỹ và hàng tồn",
+      "description": "Biên bản kiểm kê.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 4,
+      "end": 4,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Thuế",
+    "description": "Nghĩa vụ trong kỳ.",
+    "component": 2,
+    "start": 5,
+    "end": 7,
+    "tasks": [
+     {
+      "title": "Lập tờ khai thuế giá trị gia tăng",
+      "description": "Đối chiếu bảng kê.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 2,
+      "start": 5,
+      "end": 5,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Tính thuế thu nhập cá nhân",
+      "description": "Theo bảng lương.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 2,
+      "start": 6,
+      "end": 6,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Rà soát chi phí hợp lệ",
+      "description": "Đủ hóa đơn.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 2,
+      "start": 6,
+      "end": 6,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Nộp tờ khai và tiền thuế",
+      "description": "Trước hạn.",
+      "priority": "HIGHEST",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 2,
+      "start": 7,
+      "end": 7,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Báo cáo và khóa kỳ",
+    "description": "Kết thúc kỳ kế toán.",
+    "component": 3,
+    "start": 7,
+    "end": 9,
+    "tasks": [
+     {
+      "title": "Lập báo cáo tài chính quản trị",
+      "description": "Kết quả, dòng tiền.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 0,
+      "start": 7,
+      "end": 8,
+      "sprint": 2,
+      "subtasks": [
+       {
+        "title": "Lập báo cáo kết quả kinh doanh",
+        "description": "So với kế hoạch.",
+        "hours": 6,
+        "start": 7,
+        "end": 7
+       },
+       {
+        "title": "Giải trình biến động lớn",
+        "description": "Trên 10%.",
+        "hours": 6,
+        "start": 8,
+        "end": 8
+       }
+      ]
+     },
+     {
+      "title": "Trình kế toán trưởng duyệt",
+      "description": "Sửa theo góp ý.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 9,
+      "end": 9,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Khóa kỳ trên phần mềm",
+      "description": "Không cho sửa chứng từ.",
+      "priority": "HIGHEST",
+      "points": 1,
+      "hours": 4,
+      "component": 3,
+      "label": 3,
+      "start": 9,
+      "end": 9,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Lưu trữ hồ sơ",
+      "description": "Bản giấy và bản điện tử.",
+      "priority": "LOW",
+      "points": 1,
+      "hours": 4,
+      "component": 3,
+      "label": 0,
+      "start": 9,
+      "end": 9,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLCLINIC",
+  "name": "Mở phòng khám",
+  "category": "OPERATIONS",
+  "scrum": true,
+  "days": 150,
+  "description": "Mở phòng khám tư nhân: pháp lý, mặt bằng, thiết bị, nhân sự và khai trương.",
+  "statuses": [
+   "Pháp lý",
+   "Lắp đặt",
+   "Kiểm tra",
+   "Hoạt động"
+  ],
+  "transitions": [
+   "Bắt đầu thực hiện",
+   "Gửi kiểm tra",
+   "Đưa vào hoạt động",
+   "Yêu cầu khắc phục"
+  ],
+  "components": [
+   "Pháp lý",
+   "Cơ sở vật chất",
+   "Thiết bị",
+   "Nhân sự",
+   "Vận hành"
+  ],
+  "labels": [
+   "giay-phep",
+   "thiet-bi",
+   "nhan-su",
+   "kiem-dinh"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Pháp lý và mặt bằng",
+    "goal": "Có mặt bằng đúng quy chuẩn",
+    "start": 0,
+    "end": 49
+   },
+   {
+    "name": "Giai đoạn 2: Lắp đặt và nhân sự",
+    "goal": "Đủ thiết bị, bác sĩ",
+    "start": 50,
+    "end": 99
+   },
+   {
+    "name": "Giai đoạn 3: Thẩm định và khai trương",
+    "goal": "Được cấp phép hoạt động",
+    "start": 100,
+    "end": 150
+   }
+  ],
+  "epics": [
+   {
+    "title": "Pháp lý và giấy phép",
+    "description": "Điều kiện hành nghề.",
+    "component": 0,
+    "start": 0,
+    "end": 41,
+    "tasks": [
+     {
+      "title": "Đăng ký hộ kinh doanh hoặc doanh nghiệp",
+      "description": "Chọn loại hình.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 5,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Chuẩn bị chứng chỉ hành nghề",
+      "description": "Người phụ trách chuyên môn.",
+      "priority": "HIGHEST",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 0,
+      "start": 6,
+      "end": 16,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Lập hồ sơ xin giấy phép hoạt động",
+      "description": "Theo yêu cầu cơ quan y tế.",
+      "priority": "HIGHEST",
+      "points": 8,
+      "hours": 24,
+      "component": 0,
+      "label": 0,
+      "start": 17,
+      "end": 34,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Tổng hợp danh sách nhân sự và thiết bị",
+        "description": "Kèm bản sao bằng cấp.",
+        "hours": 12,
+        "start": 17,
+        "end": 25
+       },
+       {
+        "title": "Nộp hồ sơ và theo dõi",
+        "description": "Bổ sung khi được yêu cầu.",
+        "hours": 12,
+        "start": 26,
+        "end": 34
+       }
+      ]
+     },
+     {
+      "title": "Phòng cháy và xử lý chất thải y tế",
+      "description": "Ký hợp đồng thu gom.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 35,
+      "end": 41,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Mặt bằng và thiết kế",
+    "description": "Cơ sở đúng quy chuẩn.",
+    "component": 1,
+    "start": 42,
+    "end": 81,
+    "tasks": [
+     {
+      "title": "Chọn và thuê mặt bằng",
+      "description": "Diện tích tối thiểu.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 42,
+      "end": 48,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Thiết kế phân khu một chiều",
+      "description": "Tiếp đón, khám, thủ thuật.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 49,
+      "end": 59,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Thi công cải tạo",
+      "description": "Nước, điện, thông khí.",
+      "priority": "HIGH",
+      "points": 8,
+      "hours": 24,
+      "component": 1,
+      "label": 0,
+      "start": 60,
+      "end": 77,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Lắp biển hiệu",
+      "description": "Đúng nội dung được phép.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 0,
+      "start": 78,
+      "end": 81,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Thiết bị và nhân sự",
+    "description": "Năng lực khám chữa.",
+    "component": 2,
+    "start": 82,
+    "end": 117,
+    "tasks": [
+     {
+      "title": "Mua và lắp thiết bị y tế",
+      "description": "Có hồ sơ nguồn gốc.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 1,
+      "start": 82,
+      "end": 93,
+      "sprint": 1,
+      "subtasks": [
+       {
+        "title": "Chốt danh mục thiết bị",
+        "description": "Theo phạm vi chuyên môn.",
+        "hours": 6,
+        "start": 82,
+        "end": 87
+       },
+       {
+        "title": "Kiểm định và hiệu chuẩn",
+        "description": "Dán tem.",
+        "hours": 6,
+        "start": 88,
+        "end": 93
+       }
+      ]
+     },
+     {
+      "title": "Thiết lập tủ thuốc cấp cứu",
+      "description": "Theo danh mục.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 94,
+      "end": 99,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Tuyển bác sĩ và điều dưỡng",
+      "description": "Kiểm tra chứng chỉ.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 2,
+      "start": 100,
+      "end": 110,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Đào tạo quy trình và kiểm soát nhiễm khuẩn",
+      "description": "Có biên bản.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 2,
+      "start": 111,
+      "end": 117,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Vận hành và khai trương",
+    "description": "Sẵn sàng đón bệnh nhân.",
+    "component": 4,
+    "start": 118,
+    "end": 149,
+    "tasks": [
+     {
+      "title": "Cài phần mềm quản lý khám bệnh",
+      "description": "Hồ sơ, lịch hẹn, thu phí.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 4,
+      "label": 0,
+      "start": 118,
+      "end": 128,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Xây bảng giá dịch vụ",
+      "description": "Niêm yết công khai.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 0,
+      "start": 129,
+      "end": 135,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Đón đoàn thẩm định",
+      "description": "Khắc phục điểm chưa đạt.",
+      "priority": "HIGHEST",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 3,
+      "start": 136,
+      "end": 142,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Khai trương và truyền thông",
+      "description": "Tuân thủ quy định quảng cáo y tế.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 0,
+      "start": 143,
+      "end": 149,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLTOUR",
+  "name": "Tổ chức tour đoàn",
+  "category": "BUSINESS",
+  "scrum": true,
+  "days": 45,
+  "description": "Tổ chức tour cho đoàn khách: lịch trình, đặt dịch vụ, điều hành và quyết toán.",
+  "statuses": [
+   "Lên lịch trình",
+   "Đặt dịch vụ",
+   "Xác nhận",
+   "Hoàn tất"
+  ],
+  "transitions": [
+   "Bắt đầu đặt",
+   "Chờ xác nhận",
+   "Hoàn tất",
+   "Đổi dịch vụ"
+  ],
+  "components": [
+   "Lịch trình",
+   "Vận chuyển",
+   "Lưu trú",
+   "Khách hàng",
+   "Điều hành"
+  ],
+  "labels": [
+   "ve",
+   "khach-san",
+   "visa",
+   "quyet-toan"
+  ],
+  "sprints": [
+   {
+    "name": "Giai đoạn 1: Thiết kế và báo giá",
+    "goal": "Khách chốt chương trình",
+    "start": 0,
+    "end": 14
+   },
+   {
+    "name": "Giai đoạn 2: Đặt dịch vụ",
+    "goal": "Mọi dịch vụ được xác nhận",
+    "start": 15,
+    "end": 29
+   },
+   {
+    "name": "Giai đoạn 3: Điều hành và quyết toán",
+    "goal": "Tour hoàn thành",
+    "start": 30,
+    "end": 45
+   }
+  ],
+  "epics": [
+   {
+    "title": "Thiết kế chương trình",
+    "description": "Theo nhu cầu đoàn.",
+    "component": 0,
+    "start": 0,
+    "end": 9,
+    "tasks": [
+     {
+      "title": "Tiếp nhận yêu cầu đoàn",
+      "description": "Số người, ngày đi, ngân sách.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 0,
+      "start": 0,
+      "end": 0,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Xây lịch trình chi tiết",
+      "description": "Theo ngày và giờ.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 0,
+      "start": 1,
+      "end": 5,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Tính giá và gửi báo giá",
+      "description": "Gồm dự phòng.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 3,
+      "start": 6,
+      "end": 8,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Ký hợp đồng và nhận cọc",
+      "description": "Điều khoản hủy.",
+      "priority": "HIGHEST",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 0,
+      "start": 9,
+      "end": 9,
+      "sprint": 0,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Vận chuyển và lưu trú",
+    "description": "Giữ chỗ sớm.",
+    "component": 1,
+    "start": 10,
+    "end": 19,
+    "tasks": [
+     {
+      "title": "Đặt vé máy bay hoặc tàu",
+      "description": "Xác nhận hạn xuất vé.",
+      "priority": "HIGHEST",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 0,
+      "start": 10,
+      "end": 12,
+      "sprint": 0,
+      "subtasks": []
+     },
+     {
+      "title": "Đặt khách sạn",
+      "description": "Loại phòng, bữa sáng.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 1,
+      "start": 13,
+      "end": 15,
+      "sprint": 0,
+      "subtasks": [
+       {
+        "title": "Gửi danh sách phòng",
+        "description": "Ghép phòng theo yêu cầu.",
+        "hours": 4,
+        "start": 13,
+        "end": 13
+       },
+       {
+        "title": "Xác nhận giờ nhận và trả phòng",
+        "description": "Bằng văn bản.",
+        "hours": 4,
+        "start": 14,
+        "end": 15
+       }
+      ]
+     },
+     {
+      "title": "Thuê xe đưa đón",
+      "description": "Đúng số chỗ.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 0,
+      "start": 16,
+      "end": 17,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Đặt nhà hàng và vé tham quan",
+      "description": "Lưu ý ăn kiêng.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 0,
+      "start": 18,
+      "end": 19,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Thủ tục khách hàng",
+    "description": "Đủ giấy tờ trước ngày đi.",
+    "component": 3,
+    "start": 20,
+    "end": 30,
+    "tasks": [
+     {
+      "title": "Thu thông tin và giấy tờ",
+      "description": "Kiểm tra hạn hộ chiếu.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 0,
+      "start": 20,
+      "end": 22,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Làm thị thực",
+      "description": "Theo yêu cầu nước đến.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 3,
+      "label": 2,
+      "start": 23,
+      "end": 26,
+      "sprint": 1,
+      "subtasks": [
+       {
+        "title": "Thu ảnh và hồ sơ",
+        "description": "Đúng kích thước.",
+        "hours": 6,
+        "start": 23,
+        "end": 24
+       },
+       {
+        "title": "Nộp và theo dõi kết quả",
+        "description": "Báo khách.",
+        "hours": 6,
+        "start": 25,
+        "end": 26
+       }
+      ]
+     },
+     {
+      "title": "Mua bảo hiểm du lịch",
+      "description": "Cho toàn đoàn.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 0,
+      "start": 27,
+      "end": 28,
+      "sprint": 1,
+      "subtasks": []
+     },
+     {
+      "title": "Gửi cẩm nang trước chuyến đi",
+      "description": "Giờ tập trung, hành lý.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 0,
+      "start": 29,
+      "end": 30,
+      "sprint": 1,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Điều hành và quyết toán",
+    "description": "Trong và sau chuyến đi.",
+    "component": 4,
+    "start": 31,
+    "end": 44,
+    "tasks": [
+     {
+      "title": "Phân công hướng dẫn viên",
+      "description": "Bàn giao hồ sơ đoàn.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 4,
+      "label": 0,
+      "start": 31,
+      "end": 32,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Điều hành tour",
+      "description": "Xử lý phát sinh.",
+      "priority": "HIGHEST",
+      "points": 8,
+      "hours": 24,
+      "component": 4,
+      "label": 0,
+      "start": 33,
+      "end": 39,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Thu thập phản hồi",
+      "description": "Phiếu khảo sát.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 40,
+      "end": 41,
+      "sprint": 2,
+      "subtasks": []
+     },
+     {
+      "title": "Quyết toán tour",
+      "description": "Đối chiếu chi phí.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 4,
+      "label": 3,
+      "start": 42,
+      "end": 44,
+      "sprint": 2,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "TPLLEGAL",
+  "name": "Xử lý hồ sơ, hợp đồng",
+  "category": "BUSINESS",
+  "scrum": false,
+  "days": 30,
+  "description": "Hàng đợi yêu cầu pháp chế: tiếp nhận, soạn thảo, rà soát, ký và lưu trữ.",
+  "statuses": [
+   "Tiếp nhận",
+   "Soạn thảo",
+   "Rà soát",
+   "Đã ký"
+  ],
+  "transitions": [
+   "Bắt đầu soạn",
+   "Gửi rà soát",
+   "Ký kết",
+   "Trả lại soạn thảo"
+  ],
+  "components": [
+   "Hợp đồng",
+   "Lao động",
+   "Tuân thủ",
+   "Lưu trữ"
+  ],
+  "labels": [
+   "gap",
+   "doi-tac",
+   "noi-bo",
+   "gia-han"
+  ],
+  "sprints": [],
+  "epics": [
+   {
+    "title": "Hợp đồng thương mại",
+    "description": "Mua bán, dịch vụ, hợp tác.",
+    "component": 0,
+    "start": 0,
+    "end": 6,
+    "tasks": [
+     {
+      "title": "Tiếp nhận đề nghị hợp đồng",
+      "description": "Mục đích, giá trị, thời hạn.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 0,
+      "label": 1,
+      "start": 0,
+      "end": 0,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Soạn hợp đồng dịch vụ",
+      "description": "Từ mẫu chuẩn.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 0,
+      "label": 1,
+      "start": 1,
+      "end": 3,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Điền phạm vi công việc và giá",
+        "description": "Xác nhận với bộ phận đề nghị.",
+        "hours": 6,
+        "start": 1,
+        "end": 1
+       },
+       {
+        "title": "Bổ sung điều khoản bảo mật",
+        "description": "Theo chính sách.",
+        "hours": 6,
+        "start": 2,
+        "end": 3
+       }
+      ]
+     },
+     {
+      "title": "Rà soát hợp đồng của đối tác",
+      "description": "Đánh dấu rủi ro.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 1,
+      "start": 4,
+      "end": 5,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Đàm phán điều khoản",
+      "description": "Ghi lại thay đổi.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 0,
+      "label": 1,
+      "start": 6,
+      "end": 6,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Lao động",
+    "description": "Hồ sơ nhân sự.",
+    "component": 1,
+    "start": 7,
+    "end": 14,
+    "tasks": [
+     {
+      "title": "Soạn hợp đồng lao động",
+      "description": "Theo vị trí.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 2,
+      "start": 7,
+      "end": 8,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Soạn phụ lục điều chỉnh lương",
+      "description": "Đủ chữ ký.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 1,
+      "label": 2,
+      "start": 9,
+      "end": 9,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Thỏa thuận bảo mật",
+      "description": "Cho vị trí nhạy cảm.",
+      "priority": "MEDIUM",
+      "points": 3,
+      "hours": 8,
+      "component": 1,
+      "label": 2,
+      "start": 10,
+      "end": 11,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Xử lý chấm dứt hợp đồng",
+      "description": "Đúng thời hạn báo trước.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 1,
+      "label": 0,
+      "start": 12,
+      "end": 14,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Tuân thủ",
+    "description": "Đáp ứng quy định.",
+    "component": 2,
+    "start": 15,
+    "end": 23,
+    "tasks": [
+     {
+      "title": "Cập nhật quy định mới",
+      "description": "Tóm tắt ảnh hưởng.",
+      "priority": "MEDIUM",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 2,
+      "start": 15,
+      "end": 17,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Rà soát chính sách dữ liệu cá nhân",
+      "description": "Đối chiếu quy định hiện hành.",
+      "priority": "HIGH",
+      "points": 5,
+      "hours": 12,
+      "component": 2,
+      "label": 2,
+      "start": 18,
+      "end": 20,
+      "sprint": null,
+      "subtasks": [
+       {
+        "title": "Lập danh mục dữ liệu đang thu thập",
+        "description": "Mục đích và thời hạn lưu.",
+        "hours": 6,
+        "start": 18,
+        "end": 18
+       },
+       {
+        "title": "Cập nhật điều khoản đồng ý",
+        "description": "Công bố cho người dùng.",
+        "hours": 6,
+        "start": 19,
+        "end": 20
+       }
+      ]
+     },
+     {
+      "title": "Gia hạn giấy phép",
+      "description": "Theo dõi hạn.",
+      "priority": "HIGH",
+      "points": 3,
+      "hours": 8,
+      "component": 2,
+      "label": 0,
+      "start": 21,
+      "end": 22,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Tư vấn nội bộ",
+      "description": "Trả lời bằng văn bản.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 2,
+      "label": 2,
+      "start": 23,
+      "end": 23,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   },
+   {
+    "title": "Ký và lưu trữ",
+    "description": "Quản lý hồ sơ sau ký.",
+    "component": 3,
+    "start": 24,
+    "end": 29,
+    "tasks": [
+     {
+      "title": "Trình ký",
+      "description": "Kiểm tra thẩm quyền.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 0,
+      "start": 24,
+      "end": 24,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Lưu bản ký và đánh mã",
+      "description": "Bản giấy và điện tử.",
+      "priority": "MEDIUM",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 0,
+      "start": 25,
+      "end": 25,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Nhắc hợp đồng sắp hết hạn",
+      "description": "Trước 30 ngày.",
+      "priority": "HIGH",
+      "points": 2,
+      "hours": 6,
+      "component": 3,
+      "label": 3,
+      "start": 26,
+      "end": 27,
+      "sprint": null,
+      "subtasks": []
+     },
+     {
+      "title": "Rà soát kho mẫu hợp đồng",
+      "description": "Loại mẫu cũ.",
+      "priority": "LOW",
+      "points": 3,
+      "hours": 8,
+      "component": 3,
+      "label": 2,
+      "start": 28,
+      "end": 29,
+      "sprint": null,
+      "subtasks": []
+     }
+    ]
+   }
+  ]
+ }
+]

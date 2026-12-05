@@ -59,7 +59,11 @@ public class WorkItemDetailResponse {
 
     // Sprint info
     private UUID sprintId;
+    private boolean inBacklog;
     private String sprintName;
+
+    /** Lý do người đang xem chưa được đổi trạng thái; null nếu được đổi. */
+    private String statusLockReason;
 
     // Users
     private UUID reporterId;

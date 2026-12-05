@@ -261,7 +261,7 @@ public class NotificationCatalog {
                 quote(c.str("snippet"), 200), c.browseComment()));
     }
 
-    // ═══════════════════════ E. Chu kỳ / Giai đoạn ═══════════════════════
+    // ═══════════════════════ E. Giai đoạn ═══════════════════════
 
     private void defineSprint() {
         // E1
@@ -387,7 +387,7 @@ public class NotificationCatalog {
             long unassigned = c.num("unassigned");
             if (parts.isEmpty() && unassigned > 0) parts.add(unassigned + " việc chưa giao");
             String body = unassigned > 0
-                    ? unassigned + " công việc trong chu kỳ đang chạy chưa có người thực hiện"
+                    ? unassigned + " công việc trong giai đoạn đang chạy chưa có người thực hiện"
                     : "Xem chi tiết ở Kho việc & Kế hoạch";
             return Rendered.of(c.project() + " hôm nay: " + RenderContext.esc(String.join(" · ", parts)), body, c.planPath());
         });

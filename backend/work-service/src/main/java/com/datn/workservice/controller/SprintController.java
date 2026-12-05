@@ -55,7 +55,7 @@ public class SprintController {
         UUID userId = SecurityUtils.getCurrentUserId();
         SprintResponse response = sprintService.create(projectId, request, userId);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success(response, "Tạo Sprint thành công"));
+                .body(ApiResponse.success(response, "Tạo giai đoạn thành công"));
     }
 
     @GetMapping("/sprints/{sprintId}")
@@ -72,7 +72,7 @@ public class SprintController {
     ) {
         UUID userId = SecurityUtils.getCurrentUserId();
         return ResponseEntity.ok(ApiResponse.success(
-                sprintService.update(sprintId, request, userId), "Cập nhật Sprint thành công"));
+                sprintService.update(sprintId, request, userId), "Cập nhật giai đoạn thành công"));
     }
 
     @DeleteMapping("/sprints/{sprintId}")
@@ -80,7 +80,7 @@ public class SprintController {
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID sprintId) {
         UUID userId = SecurityUtils.getCurrentUserId();
         sprintService.delete(sprintId, userId);
-        return ResponseEntity.ok(ApiResponse.success(null, "Đã xoá Sprint"));
+        return ResponseEntity.ok(ApiResponse.success(null, "Đã xoá giai đoạn"));
     }
 
     @PostMapping("/sprints/{sprintId}/start")
@@ -91,7 +91,7 @@ public class SprintController {
     ) {
         UUID userId = SecurityUtils.getCurrentUserId();
         return ResponseEntity.ok(ApiResponse.success(
-                sprintService.startSprint(sprintId, request, userId), "Sprint đã bắt đầu"));
+                sprintService.startSprint(sprintId, request, userId), "Giai đoạn đã bắt đầu"));
     }
 
     /**
@@ -106,7 +106,7 @@ public class SprintController {
     ) {
         UUID userId = SecurityUtils.getCurrentUserId();
         return ResponseEntity.ok(ApiResponse.success(
-                sprintService.completeSprint(sprintId, request, userId), "Đã đóng Sprint"));
+                sprintService.completeSprint(sprintId, request, userId), "Đã đóng giai đoạn"));
     }
 
     @PostMapping("/sprints/{sprintId}/items")
@@ -118,7 +118,7 @@ public class SprintController {
         UUID userId = SecurityUtils.getCurrentUserId();
         return ResponseEntity.ok(ApiResponse.success(
                 sprintService.addItemsToSprint(sprintId, request.getItemIds(), userId),
-                "Đã thêm công việc vào Sprint"));
+                "Đã thêm công việc vào giai đoạn"));
     }
 
     /**
@@ -161,7 +161,7 @@ public class SprintController {
                     try {
                         return SprintState.valueOf(s.trim().toUpperCase());
                     } catch (IllegalArgumentException ex) {
-                        throw new IllegalArgumentException("Trạng thái Sprint không hợp lệ: " + s);
+                        throw new IllegalArgumentException("Trạng thái giai đoạn không hợp lệ: " + s);
                     }
                 })
                 .collect(Collectors.toSet());

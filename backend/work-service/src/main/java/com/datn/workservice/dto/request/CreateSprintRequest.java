@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class CreateSprintRequest {
 
-    @NotBlank(message = "Tên Sprint là bắt buộc")
-    @Size(max = 255, message = "Tên Sprint tối đa 255 ký tự")
+    @NotBlank(message = "Tên giai đoạn là bắt buộc")
+    @Size(max = 255, message = "Tên giai đoạn tối đa 255 ký tự")
     private String name;
 
     private String goal;

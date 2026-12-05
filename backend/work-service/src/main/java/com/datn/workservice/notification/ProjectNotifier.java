@@ -26,7 +26,7 @@ import static com.datn.common.notification.NotificationType.*;
 import static com.datn.common.notification.RecipientReason.*;
 
 /**
- * Thông báo nhóm E (chu kỳ / giai đoạn), G (thành viên & quyền), H (dự án), I (đóng góp).
+ * Thông báo nhóm E (giai đoạn), G (thành viên & quyền), H (dự án), I (đóng góp).
  * Xem docs/services/notification/1_DANH_MUC_LOAI_THONG_BAO.md.
  */
 @Slf4j
@@ -37,9 +37,9 @@ public class ProjectNotifier {
     private final NotificationEventPublisher publisher;
     private final NamedParameterJdbcTemplate jdbc;
 
-    // ─────────────────────── E. Chu kỳ / Giai đoạn ───────────────────────
+    // ─────────────────────── E. Giai đoạn ───────────────────────
 
-    /** E1: mọi thành viên; mỗi người biết mình có bao nhiêu việc trong chu kỳ. */
+    /** E1: mọi thành viên; mỗi người biết mình có bao nhiêu việc trong giai đoạn. */
     public void sprintStarted(Project project, Sprint sprint, List<WorkItem> items, UUID actorId) {
         if (project == null) return;
         publisher.event(SPRINT_STARTED, project).sprint(sprint).actor(actorId)
@@ -63,7 +63,7 @@ public class ProjectNotifier {
                 .publish();
     }
 
-    /** E5 (thêm) / E7 (bớt): chỉ khi chu kỳ đang chạy; mỗi người thực hiện một thông báo. */
+    /** E5 (thêm) / E7 (bớt): chỉ khi giai đoạn đang chạy; mỗi người thực hiện một thông báo. */
     public void sprintScopeChanged(Project project, Sprint sprint, List<WorkItem> items, boolean added, UUID actorId) {
         if (project == null) return;
         if (sprint.getState() != SprintState.ACTIVE || items.isEmpty()) return;
@@ -74,7 +74,7 @@ public class ProjectNotifier {
                         .publish());
     }
 
-    /** E8: chu kỳ đang chạy đổi ngày kết thúc; báo người có việc trong chu kỳ. */
+    /** E8: giai đoạn đang chạy đổi ngày kết thúc; báo người có việc trong giai đoạn. */
     public void sprintDatesChanged(Project project, Sprint sprint, LocalDateTime oldEnd, List<WorkItem> items, UUID actorId) {
         if (project == null) return;
         if (sprint.getState() != SprintState.ACTIVE || Objects.equals(toDate(oldEnd), toDate(sprint.getEndDate()))) return;
@@ -85,7 +85,7 @@ public class ProjectNotifier {
                 .publish();
     }
 
-    /** E9: công việc trong chu kỳ bị xoá trở về Kho việc. */
+    /** E9: công việc trong giai đoạn bị xoá trở về Kho việc. */
     public void sprintDeleted(Project project, Sprint sprint, List<WorkItem> items, UUID actorId) {
         if (project == null) return;
         if (items.isEmpty()) return;

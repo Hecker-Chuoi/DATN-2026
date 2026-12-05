@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { aiApi } from '../api.js';
 
 /**
- * State của một phiên chat với trợ lý AI: danh sách hội thoại, tin nhắn, gửi/nhận SSE, duyệt thẻ, huỷ.
+ * State của một phiên chat với trợ lý dự án: danh sách hội thoại, tin nhắn, gửi/nhận SSE, duyệt thẻ, huỷ.
  * Tin nhắn dạng hiển thị: { id, role: 'user'|'model', text, tools: [{id,name,summary,ok}],
  *   interactions: [{interactionId,type,toolName,summary,payload,status}], notices: [string], error }
  */
@@ -68,7 +68,7 @@ export function useAiChat({ workspaceId, projectId, workItemId }) {
     done: (d) => patchLast((m) => ({ ...m, doneStatus: d.status })),
     error: (d) => {
       patchLast((m) => ({ ...m, error: d.message }));
-      toast.error(d.message || 'Trợ lý AI gặp lỗi');
+      toast.error(d.message || 'Trợ lý dự án gặp lỗi');
     },
   });
 
@@ -83,7 +83,7 @@ export function useAiChat({ workspaceId, projectId, workItemId }) {
       if (err?.name === 'AbortError') {
         patchLast((m) => ({ ...m, doneStatus: 'CANCELLED' }));
       } else {
-        const msg = err?.status === 429 ? 'Trợ lý AI đang quá tải, vui lòng thử lại sau.' : err?.message || 'Không kết nối được trợ lý AI';
+        const msg = err?.status === 429 ? 'Trợ lý dự án đang quá tải, vui lòng thử lại sau.' : err?.message || 'Không kết nối được trợ lý dự án';
         patchLast((m) => ({ ...m, error: msg }));
         toast.error(msg);
       }

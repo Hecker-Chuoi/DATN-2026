@@ -22,7 +22,7 @@ function noteColor(note) {
   return C.muted;
 }
 
-/** Chi tiết đóng góp của một thành viên trong chu kỳ: số liệu, điểm theo tuần, danh sách công việc được ghi công. */
+/** Chi tiết đóng góp của một thành viên trong giai đoạn: số liệu, điểm theo tuần, danh sách công việc được ghi công. */
 export default function MemberContributionDrawer({ projectId, userId, sprintId, onClose }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -53,7 +53,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
 
   return (
     <ModalShell
-      title={`${data?.name || 'Chi tiết thành viên'} · ${data?.sprintName || 'Chu kỳ'}`}
+      title={`${data?.name || 'Chi tiết thành viên'} · ${data?.sprintName || 'Giai đoạn'}`}
       size="xl"
       top="8vh"
       onClose={onClose}
@@ -112,7 +112,7 @@ export default function MemberContributionDrawer({ projectId, userId, sprintId, 
               <tbody>
                 {(data.workItems || []).length === 0 ? (
                   <tr>
-                    <td colSpan={3} style={{ ...td, color: C.muted, fontSize: 12 }}>Chưa có công việc nào trong chu kỳ này.</td>
+                    <td colSpan={3} style={{ ...td, color: C.muted, fontSize: 12 }}>Chưa có công việc nào trong giai đoạn này.</td>
                   </tr>
                 ) : (
                   data.workItems.map((item, idx) => {

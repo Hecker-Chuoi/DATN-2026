@@ -34,6 +34,7 @@ import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
+import MyWorkPage from './pages/MyWorkPage.jsx';
 import BrowseItemRedirect from './pages/BrowseItemRedirect.jsx';
 import { NotificationProvider } from './notifications/NotificationContext.jsx';
 
@@ -171,6 +172,7 @@ function App() {
       {/* ─── Global Toast Notifications Container ─── */}
       <Toaster
         position="bottom-right"
+        containerStyle={{ zIndex: 20000 }} // luôn nằm trên modal
         toastOptions={{
           duration: 3500,
           style: {
@@ -282,30 +284,7 @@ function App() {
             <Route path="404" element={<AccessDenied status={404} />} />
           <Route
             path="my-issues"
-            element={
-              <div style={{ backgroundColor: '#FFFFFF', minHeight: '100vh', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <div
-                  style={{
-                    height: 48,
-                    minHeight: 48,
-                    padding: '0 24px',
-                    borderBottom: '1px solid #E6E6EA',
-                    display: 'flex',
-                    alignItems: 'center',
-                    backgroundColor: '#FFFFFF',
-                    fontSize: 14,
-                    fontWeight: 600,
-                    color: '#1B1B1F',
-                  }}
-                >
-                  <span>Công việc của tôi</span>
-                </div>
-                <div style={{ padding: 40, textAlign: 'center' }}>
-                  <h3 style={{ color: '#1B1B1F', marginBottom: 6, fontSize: 16 }}>Công việc của tôi</h3>
-                  <p style={{ color: '#6B6F76', fontSize: 13 }}>Danh sách tác vụ được giao cho bạn.</p>
-                </div>
-              </div>
-            }
+            element={<MyWorkPage />}
           />
           </Route>
         </Route>

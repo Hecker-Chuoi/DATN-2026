@@ -20,6 +20,8 @@ public class InvitationResponse {
     private UUID targetId;
     /** Tên dự án */
     private String targetName;
+    /** Workspace chứa dự án, để FE mở đúng nơi sau khi chấp nhận */
+    private UUID workspaceId;
     /** Tên project role với PROJECT */
     private String roleName;
     private InvitationStatus status;

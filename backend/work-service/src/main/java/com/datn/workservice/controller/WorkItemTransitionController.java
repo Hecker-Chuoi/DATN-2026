@@ -41,7 +41,10 @@ public class WorkItemTransitionController {
             @PathVariable("id") UUID workItemId
     ) {
         UUID currentUserId = SecurityUtils.getCurrentUserIdOptional().orElse(null);
-        List<AvailableTransitionResponse> transitions = workflowEngineService.getAvailableTransitions(workItemId, currentUserId);
+        List<AvailableTransitionResponse> transitions =
+                currentUserId != null && !workflowEngineService.canChangeStatus(workItemId, currentUserId)
+                        ? List.of()
+                        : workflowEngineService.getAvailableTransitions(workItemId, currentUserId);
         return ResponseEntity.ok(ApiResponse.success(transitions));
     }
 
@@ -61,6 +64,7 @@ public class WorkItemTransitionController {
         } else if (request.getTransitionId() == null) {
             request.setTransitionId(transitionId);
         }
+        workflowEngineService.assertCanChangeStatus(workItemId, currentUserId);
         WorkItem updated = workflowEngineService.executeTransition(workItemId, transitionId, request, currentUserId);
         return ResponseEntity.ok(ApiResponse.success(updated, "Chuyển trạng thái công việc thành công"));
     }
@@ -75,6 +79,7 @@ public class WorkItemTransitionController {
             @Valid @RequestBody ExecuteTransitionRequest request
     ) {
         UUID currentUserId = SecurityUtils.getCurrentUserId();
+        workflowEngineService.assertCanChangeStatus(workItemId, currentUserId);
         WorkItem updated = workflowEngineService.executeTransition(workItemId, request.getTransitionId(), request, currentUserId);
         return ResponseEntity.ok(ApiResponse.success(updated, "Chuyển trạng thái công việc thành công"));
     }

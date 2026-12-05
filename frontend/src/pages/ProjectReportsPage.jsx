@@ -17,7 +17,7 @@ import SegmentedTabs from '../components/common/SegmentedTabs.jsx';
 /**
  * Man "Bao cao" cua du an, gom 2 tab:
  *  - Quan ly dong gop: ai lam duoc gi (diem, viec xong, dung han...) - truoc day la man "Dong gop" rieng.
- *  - Quan ly tien do: du an chay nhanh/cham the nao (Tien do chu ky, Phan bo luong trang thai, Nang suat).
+ *  - Quan ly tien do: du an chay nhanh/cham the nao (Tien do giai đoạn, Phan bo luong trang thai, Nang suat).
  * Tab va bieu do dang xem nam tren URL (?tab=...&view=...) de deep-link duoc.
  */
 const REPORT_TABS = [
@@ -25,9 +25,9 @@ const REPORT_TABS = [
   { id: 'progress', label: 'Quản lý tiến độ' },
 ];
 
-// Hai bieu do dau xem theo MOT chu ky; Nang suat tinh tren moi chu ky da hoan tat nen dat cuoi.
+// Hai bieu do dau xem theo MOT giai đoạn; Nang suat tinh tren moi giai đoạn da hoan tat nen dat cuoi.
 const PROGRESS_VIEWS = [
-  { id: 'burndown', label: 'Tiến độ chu kỳ' },
+  { id: 'burndown', label: 'Tiến độ giai đoạn' },
   { id: 'cfd', label: 'Phân bổ luồng trạng thái' },
   { id: 'velocity', label: 'Năng suất làm việc' },
 ];
@@ -52,10 +52,10 @@ export default function ProjectReportsPage() {
   const [sprints, setSprints] = useState([]);
   const [defaultSprintId, setDefaultSprintId] = useState(null);
   const [loading, setLoading] = useState(true);
-  // ?sprint=<id>: mo thang bao cao cua mot chu ky (vd. nut "Xem báo cáo" o khu giai doan da hoan tat).
+  // ?sprint=<id>: mo thang bao cao cua mot giai đoạn (vd. nut "Xem báo cáo" o khu giai doan da hoan tat).
   const [requestedSprintId] = useState(() => searchParams.get('sprint'));
 
-  // Danh sach chu ky dung chung cho ca 2 tab (uu tien chu ky duoc yeu cau, roi dang chay, roi vua dong).
+  // Danh sach giai đoạn dung chung cho ca 2 tab (uu tien giai đoạn duoc yeu cau, roi dang chay, roi vua dong).
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -69,7 +69,7 @@ export default function ProjectReportsPage() {
         const closed = list.filter((s) => s.state === 'CLOSED');
         setDefaultSprintId(requested?.id || active?.id || closed[0]?.id || list[0]?.id || null);
       } catch (err) {
-        console.warn('Không tải được danh sách chu kỳ:', err);
+        console.warn('Không tải được danh sách giai đoạn:', err);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -116,14 +116,14 @@ function ReportTabBar({ value, onChange }) {
   return <SegmentedTabs items={REPORT_TABS} value={value} onChange={onChange} />;
 }
 
-/** Tab "Quan ly tien do": chon chu ky + chon bieu do -> the so lieu -> bieu do. */
+/** Tab "Quan ly tien do": chon giai đoạn + chon bieu do -> the so lieu -> bieu do. */
 function ProgressReport({ projectId, sprints, defaultSprintId, view, onViewChange, onOpenContributions }) {
   const [sprintId, setSprintId] = useState(defaultSprintId);
   const [burndown, setBurndown] = useState(null);
   const [velocity, setVelocity] = useState(null);
   const [cfd, setCfd] = useState(null);
 
-  // Nang suat khong phu thuoc chu ky dang chon.
+  // Nang suat khong phu thuoc giai đoạn dang chon.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -159,7 +159,7 @@ function ProgressReport({ projectId, sprints, defaultSprintId, view, onViewChang
   if (!sprints.length) {
     return (
       <div style={centered}>
-        Dự án chưa có chu kỳ (Sprint) nào để lập báo cáo tiến độ.
+        Dự án chưa có giai đoạn nào để lập báo cáo tiến độ.
         <br />
         Bạn vẫn có thể xem thống kê đóng góp của các thành viên ở tab{' '}
         <button type="button" onClick={onOpenContributions} style={linkButton}>
@@ -187,13 +187,13 @@ function ProgressReport({ projectId, sprints, defaultSprintId, view, onViewChang
                 onChange={(val) => setSprintId(val)}
                 options={sprints.map((s) => ({ value: s.id, label: s.name }))}
                 width={240}
-                placeholder="Chọn chu kỳ..."
+                placeholder="Chọn giai đoạn..."
               />
               {selected && <SprintStateBadge state={selected.state} />}
             </>
           ) : (
             <span style={{ fontSize: 13, color: C.muted }}>
-              Tính trên tất cả chu kỳ đã hoàn tất
+              Tính trên tất cả giai đoạn đã hoàn tất
             </span>
           )}
         </div>
@@ -233,7 +233,7 @@ function ProgressReport({ projectId, sprints, defaultSprintId, view, onViewChang
             tone="info"
             sub="Hoàn thành / Cam kết"
           />
-          <ReportMetricCard label="Số chu kỳ đã hoàn tất" value={num(velocity.sprintCount)} />
+          <ReportMetricCard label="Số giai đoạn đã hoàn tất" value={num(velocity.sprintCount)} />
         </div>
       )}
 
@@ -253,7 +253,7 @@ function ProgressReport({ projectId, sprints, defaultSprintId, view, onViewChang
         )}
         {view === 'velocity' && (
           <>
-            <ChartTitle title="Năng suất qua các chu kỳ đã hoàn tất" />
+            <ChartTitle title="Năng suất qua các giai đoạn đã hoàn tất" />
             <VelocityChart rows={velocityRows} average={num(velocity?.averageVelocity)} />
           </>
         )}
@@ -274,9 +274,9 @@ function ChartTitle({ title, note }) {
 /** Noi ro so lieu den tu dau de nguoi doc biet muc do tin cay. */
 function sourceNote(source) {
   switch (source) {
-    case 'SNAPSHOT': return 'Số liệu đã chốt khi đóng chu kỳ';
-    case 'RECONSTRUCTED': return 'Dựng lại từ nhật ký thay đổi (Chu kỳ đang chạy)';
-    case 'RECONSTRUCTED_LEGACY': return 'Dựng lại từ nhật ký — Chu kỳ đóng trước khi có báo cáo';
+    case 'SNAPSHOT': return 'Số liệu đã chốt khi đóng giai đoạn';
+    case 'RECONSTRUCTED': return 'Dựng lại từ nhật ký thay đổi (Giai đoạn đang chạy)';
+    case 'RECONSTRUCTED_LEGACY': return 'Dựng lại từ nhật ký — Giai đoạn đóng trước khi có báo cáo';
     default: return null;
   }
 }

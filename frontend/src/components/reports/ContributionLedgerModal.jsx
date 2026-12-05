@@ -23,7 +23,7 @@ function describe(item) {
 const th = { padding: '8px 12px', fontWeight: 400, fontSize: 12, color: C.muted, textAlign: 'left', background: '#FAFAFB', borderBottom: `1px solid ${C.divider}`, whiteSpace: 'nowrap' };
 const td = { padding: '10px 12px', borderBottom: `1px solid ${C.divider}`, verticalAlign: 'top' };
 
-/** Sổ ghi công của chu kỳ: chỉ ghi thêm, không xóa. Sai thì ghi thêm dòng trừ. */
+/** Sổ ghi công của giai đoạn: chỉ ghi thêm, không xóa. Sai thì ghi thêm dòng trừ. */
 export default function ContributionLedgerModal({ projectId, sprintId, onClose }) {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -58,7 +58,7 @@ export default function ContributionLedgerModal({ projectId, sprintId, onClose }
         <InlineStatus
           loading={loading}
           error={error}
-          empty={!loading && !error && entries.length === 0 ? 'Chưa có giao dịch ghi công nào trong chu kỳ này.' : ''}
+          empty={!loading && !error && entries.length === 0 ? 'Chưa có giao dịch ghi công nào trong giai đoạn này.' : ''}
           onRetry={() => {
             setLoading(true);
             setReloadKey((k) => k + 1);

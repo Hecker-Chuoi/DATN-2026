@@ -11,7 +11,7 @@ import ChartTooltip from './ChartTooltip.jsx';
  */
 export default function BurndownChart({ rows }) {
   if (!rows?.length) {
-    return <EmptyChart message="Chưa có dữ liệu tiến độ cho chu kỳ này." />;
+    return <EmptyChart message="Chưa có dữ liệu tiến độ cho giai đoạn này." />;
   }
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>

@@ -230,7 +230,7 @@ class NotificationCatalogTest {
         NotificationEvent sprint = sample(SPRINT_OVERDUE);
         sprint.getData().put("sprintName", "Sprint 3");
         assertThat(catalog.find(SPRINT_OVERDUE).orElseThrow().render(ctx(sprint)).body())
-                .isEqualTo("Hãy hoàn tất chu kỳ hoặc dời ngày kết thúc");
+                .isEqualTo("Hãy hoàn tất giai đoạn hoặc dời ngày kết thúc");
     }
 
     @Test

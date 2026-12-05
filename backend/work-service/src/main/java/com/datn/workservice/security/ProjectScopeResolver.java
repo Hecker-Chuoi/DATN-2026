@@ -37,7 +37,7 @@ public class ProjectScopeResolver {
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bảng công việc: " + id));
             case SPRINT -> sprintRepository.findById(id)
                     .map(s -> s.getProjectId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy Sprint: " + id));
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giai đoạn: " + id));
             case WORK_ITEM -> workItemRepository.findById(id)
                     .map(w -> w.getProjectId())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy công việc: " + id));

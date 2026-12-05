@@ -147,6 +147,7 @@ export default function Sidebar({
           icon={<Bell size={17} color="#B42318" />}
           label="Thông báo"
           badge={notificationCounts.total}
+          alertOnIncrease
           badgeColor="#B42318"
           active={location.pathname === ws('/notifications')}
         />
@@ -426,7 +427,19 @@ export default function Sidebar({
   );
 }
 
-function NavItem({ to, icon, label, active, badge = 0, badgeColor = '#F59E0B' }) {
+function NavItem({ to, icon, label, active, badge = 0, badgeColor = '#F59E0B', alertOnIncrease = false }) {
+  const [seen, setSeen] = useState(badge);
+  const [alerting, setAlerting] = useState(false);
+  if (badge !== seen) {
+    setSeen(badge);
+    setAlerting(alertOnIncrease && badge > seen);
+  }
+  useEffect(() => {
+    if (!alerting) return undefined;
+    const t = setTimeout(() => setAlerting(false), 3000);
+    return () => clearTimeout(t);
+  }, [alerting, badge]);
+
   return (
     <NavLink
       to={to}
@@ -456,10 +469,19 @@ function NavItem({ to, icon, label, active, badge = 0, badgeColor = '#F59E0B' })
         }
       }}
     >
-      {icon}
+      <style>{`
+        @keyframes nav-ring{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+        @keyframes nav-pulse{50%{opacity:.35}}
+        @media (prefers-reduced-motion: no-preference){
+          .nav-ring{display:inline-flex;transform-origin:50% 0;animation:nav-ring .8s ease-in-out 3}
+          .nav-pulse{animation:nav-pulse .8s ease-in-out 3}
+        }
+      `}</style>
+      <span className={alerting ? 'nav-ring' : undefined} style={{ display: 'inline-flex' }}>{icon}</span>
       <span style={{ flex: 1 }}>{label}</span>
       {badge > 0 && (
         <span
+          className={alerting ? 'nav-pulse' : undefined}
           style={{
             fontSize: 11,
             fontWeight: 600,

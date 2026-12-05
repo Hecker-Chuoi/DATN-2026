@@ -4,7 +4,7 @@ import { C } from '../ui/tokens.js';
 const DOT = { ACTIVE: C.ok, FUTURE: C.idle, CLOSED: C.idle };
 
 /**
- * Trạng thái chu kỳ: chấm 6px + chữ 12px màu muted (theo DESIGN.md), không dùng huy hiệu nền màu.
+ * Trạng thái giai đoạn: chấm 6px + chữ 12px màu muted (theo DESIGN.md), không dùng huy hiệu nền màu.
  */
 export default function SprintStateBadge({ state }) {
   const cfg = SPRINT_STATE_CONFIG[state] || SPRINT_STATE_CONFIG.FUTURE;

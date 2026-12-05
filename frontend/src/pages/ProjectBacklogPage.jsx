@@ -23,6 +23,7 @@ import toast from 'react-hot-toast';
 
 import { useProjectContext } from '../context/ProjectContext.jsx';
 import { useProjectBacklog } from '../hooks/useProjectBacklog.js';
+import { sortByPriority } from '../utils/prioritySort.js';
 import { sprintApi, workItemApi } from '../api.js';
 import { computeMove, revertMove } from '../utils/optimisticMove.js';
 import { C } from '../components/ui/tokens.js';
@@ -90,7 +91,7 @@ export default function ProjectBacklogPage() {
 
   const types = project?.workItemTypes || [];
 
-  // Chu ky moi mac dinh bat dau SAU moc cuoi cung cua cac chu ky dang co, de no xep cuoi
+  // Chu ky moi mac dinh bat dau SAU moc cuoi cung cua cac giai đoạn dang co, de no xep cuoi
   // ke hoach thay vi chen len truoc (thu tu bat dau = ngay bat dau du kien, BR-S15).
   const suggestedStartDate = useMemo(() => {
     const today = new Date();
@@ -129,12 +130,16 @@ export default function ProjectBacklogPage() {
     setActiveItem(null);
     if (!over) return;
     if (over.id === CLOSED_AREA_ID) {
-      toast.error('Chu kỳ / giai đoạn đã hoàn tất chỉ để xem lại, không thể thêm công việc.');
+      toast.error('Giai đoạn đã hoàn tất chỉ để xem lại, không thể thêm công việc.');
       return;
     }
 
     const fromKey = findGroupKeyByItem(active.id);
     if (!fromKey) return;
+    if (filters.sortPriority) {
+      toast.error('Đang sắp theo ưu tiên. Tắt sắp xếp rồi mới kéo thả được.');
+      return;
+    }
 
     // over.id co the la container (co tien to) hoac mot the khac.
     const overIsContainer = String(over.id).startsWith('sprint:') || over.id === 'backlog';
@@ -155,11 +160,11 @@ export default function ProjectBacklogPage() {
 
     // Sub-task luon di theo Sprint cua cong viec cha - chan ngay tren UI.
     if (dragged.isSubtask || dragged.hierarchyLevel === -1) {
-      toast.error('Công việc con đi theo chu kỳ của công việc cha, không thể kéo riêng.');
+      toast.error('Công việc con đi theo giai đoạn của công việc cha, không thể kéo riêng.');
       return;
     }
     if (!canManage) {
-      toast.error('Bạn không có quyền thay đổi chu kỳ.');
+      toast.error('Bạn không có quyền thay đổi giai đoạn.');
       return;
     }
 
@@ -215,13 +220,13 @@ export default function ProjectBacklogPage() {
   // ───────────────────────── Thao tác Sprint ─────────────────────────
 
   const handleQuickCreate = async ({ typeId, summary, sprintId }) => {
-    await workItemApi.create(projectId, { typeId, summary, sprintId: sprintId ?? null });
+    await workItemApi.create(projectId, { projectId, typeId, summary, sprintId: sprintId ?? null, inBacklog: !sprintId });
     await reload({ silent: true });
     bumpRefresh?.();
   };
 
-  // Dem ca chu ky da hoan tat, neu khong sau khi dong "Chu kỳ 1" se goi y trung ten.
-  const suggestedName = `Chu kỳ ${(data?.sprints?.length || 0) + (data?.closedSprints?.length || 0) + 1}`;
+  // Dem ca giai đoạn da hoan tat, neu khong sau khi dong "Giai đoạn 1" se goi y trung ten.
+  const suggestedName = `Giai đoạn ${(data?.sprints?.length || 0) + (data?.closedSprints?.length || 0) + 1}`;
 
   const openSprintReport = (g) =>
     navigate(`../reports?tab=progress&view=burndown&sprint=${g.sprintId}`);
@@ -242,7 +247,7 @@ export default function ProjectBacklogPage() {
       if (!next.itemCount) {
         return `"${next.name}" đứng trước nhưng chưa có công việc — hãy kéo việc vào, dời ngày bắt đầu của nó ra sau (bút chì) hoặc xóa nó (thùng rác).`;
       }
-      return `Cần bắt đầu "${next.name}" trước — các chu kỳ/giai đoạn được bắt đầu lần lượt theo ngày bắt đầu dự kiến.`;
+      return `Cần bắt đầu "${next.name}" trước — các giai đoạn được bắt đầu lần lượt theo ngày bắt đầu dự kiến.`;
     }
     if (!group.itemCount) return 'Chưa có công việc nào — hãy kéo công việc vào trước.';
     return null;
@@ -307,12 +312,12 @@ export default function ProjectBacklogPage() {
           members={members || []}
           currentUserId={currentUserId}
         />
-        {canManage && <PrimaryButton onClick={() => setCreateOpen(true)}>Tạo chu kỳ</PrimaryButton>}
+        {canManage && <PrimaryButton onClick={() => setCreateOpen(true)}>Tạo giai đoạn</PrimaryButton>}
       </div>
 
       {!hasAnySprint && (
         <div style={emptyHint}>
-          Dự án chưa có chu kỳ nào. {canManage ? 'Hãy tạo chu kỳ đầu tiên để bắt đầu lập kế hoạch.' : ''}
+          Dự án chưa có giai đoạn nào. {canManage ? 'Hãy tạo giai đoạn đầu tiên để bắt đầu lập kế hoạch.' : ''}
         </div>
       )}
 
@@ -355,7 +360,7 @@ export default function ProjectBacklogPage() {
         onSubmit={async (payload) => {
           await backlog.createSprint(payload);
           setCreateOpen(false);
-          toast.success('Đã tạo chu kỳ');
+          toast.success('Đã tạo giai đoạn');
         }}
       />
 
@@ -368,22 +373,22 @@ export default function ProjectBacklogPage() {
         onSubmit={async (payload) => {
           await backlog.updateSprint(editTarget.sprintId, payload);
           setEditTarget(null);
-          toast.success('Đã cập nhật chu kỳ');
+          toast.success('Đã cập nhật giai đoạn');
         }}
       />
 
-      {/* Chi xoa duoc chu ky Du kien (BR-S04); cong viec ben trong tro ve Kho viec (BR-S05). */}
+      {/* Chi xoa duoc giai đoạn Du kien (BR-S04); cong viec ben trong tro ve Kho viec (BR-S05). */}
       <ConfirmModal
         isOpen={!!deleteTarget}
         type="danger"
-        title={`Xóa ${sprintTerm(deleteTarget)}`}
+        title={`Xóa giai đoạn`}
         message={
           deleteTarget ? (
             <>
               Xóa <b>{deleteTarget.name}</b>?{' '}
               {deleteTarget.itemCount
                 ? <>{deleteTarget.itemCount} công việc bên trong sẽ <b>trở về Kho việc</b>, không bị xóa.</>
-                : <>{capitalize(sprintTerm(deleteTarget))} này chưa có công việc nào.</>}
+                : <>Giai đoạn này chưa có công việc nào.</>}
             </>
           ) : null
         }
@@ -394,12 +399,12 @@ export default function ProjectBacklogPage() {
         onConfirm={async () => {
           try {
             await backlog.deleteSprint(deleteTarget.sprintId);
-            toast.success(`Đã xóa ${sprintTerm(deleteTarget)}`);
+            toast.success(`Đã xóa giai đoạn`);
             setDeleteTarget(null);
             bumpRefresh?.();
           } catch (err) {
             // Interceptor da hien toast loi; giu hop thoai de nguoi dung tu dong.
-            console.warn('Không xóa được chu kỳ:', err);
+            console.warn('Không xóa được giai đoạn:', err);
           }
         }}
       />
@@ -416,7 +421,7 @@ export default function ProjectBacklogPage() {
         onSubmit={async (payload) => {
           await backlog.startSprint(startTarget.sprintId, payload);
           setStartTarget(null);
-          toast.success('Chu kỳ đã bắt đầu');
+          toast.success('Giai đoạn đã bắt đầu');
         }}
       />
 
@@ -430,24 +435,15 @@ export default function ProjectBacklogPage() {
           await backlog.completeSprint(completeTarget.sprintId, payload);
           setCompleteTarget(null);
           bumpRefresh?.();
-          toast.success('Đã hoàn tất chu kỳ');
+          toast.success('Đã hoàn tất giai đoạn');
         }}
       />
     </div>
   );
 }
 
-/** "giai đoạn" hay "chu kỳ" theo tên, giống cách SprintAccordion đặt nhãn nút. */
-function sprintTerm(group) {
-  return group?.name?.toLowerCase()?.includes('giai đoạn') ? 'giai đoạn' : 'chu kỳ';
-}
-
-function capitalize(s) {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-}
-
 /**
- * Khu luu tru cac chu ky / giai doan da hoan tat (BR-B08), nam ngay tren khoi Backlog.
+ * Khu luu tru cac giai đoạn / giai doan da hoan tat (BR-B08), nam ngay tren khoi Backlog.
  * Khong xoa di sau khi hoan tat: cong viec DONE van giu sprintId cua chung va la nguon cua
  * Bao cao (tien do, nang suat, dong gop). Moi khoi mac dinh thu gon de trang gon.
  */
@@ -457,11 +453,7 @@ function ClosedSprintsSection({ groups, onSelectItem, onOpenReport }) {
   const { setNodeRef } = useDroppable({ id: CLOSED_AREA_ID });
   if (!groups.length) return null;
 
-  const phases = groups.filter((g) => sprintTerm(g) === 'giai đoạn').length;
-  const title =
-    phases === groups.length ? 'Giai đoạn đã hoàn tất'
-      : phases === 0 ? 'Chu kỳ đã hoàn tất'
-        : 'Chu kỳ / giai đoạn đã hoàn tất';
+  const title = 'Giai đoạn đã hoàn tất';
 
   return (
     <section ref={setNodeRef} style={{ marginBottom: 14 }}>
@@ -528,9 +520,12 @@ function SortableRow({ item, onSelect, isChild }) {
 function filterGroup(g, f, currentUserId) {
   return {
     ...g,
-    items: (g.items || []).filter((i) => i.hierarchyLevel !== 1).filter((i) => matches(i, f, currentUserId)),
+    items: sorted((g.items || []).filter((i) => i.hierarchyLevel !== 1).filter((i) => matches(i, f, currentUserId)), f),
+    epicItems: (g.epicItems || []).filter((i) => matches(i, { ...f, epicId: null }, currentUserId) && (!f.epicId || i.id === f.epicId)),
   };
 }
+
+const sorted = (items, f) => (f.sortPriority ? sortByPriority(items) : items);
 
 function matches(item, f, currentUserId) {
   if (f.q) {

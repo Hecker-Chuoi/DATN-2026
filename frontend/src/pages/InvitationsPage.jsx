@@ -34,8 +34,11 @@ export default function InvitationsPage() {
         await refreshWorkspaces();
         navigate(wsPath(inv.targetId, '/projects'));
       } else {
-        await refreshProjects?.();
-        navigate(wsPath(workspaceId, `/projects/${inv.targetId}`));
+        // Dự án có thể thuộc không gian khác không gian đang đứng
+        const targetWorkspace = res?.data?.workspaceId || inv.workspaceId || workspaceId;
+        if (targetWorkspace !== workspaceId) await refreshWorkspaces();
+        else await refreshProjects?.();
+        navigate(wsPath(targetWorkspace, `/projects/${inv.targetId}`));
       }
     } catch {
       // interceptor đã hiện toast lỗi

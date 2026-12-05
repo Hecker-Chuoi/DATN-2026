@@ -1,5 +1,6 @@
 import { Clock } from 'lucide-react';
-import { typeToken, priorityToken } from '../../constants/jiraTokens.js';
+import { typeToken } from '../../constants/jiraTokens.js';
+import PriorityBadge from '../ui/PriorityBadge.jsx';
 import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
 import { C } from '../ui/tokens.js';
 
@@ -10,7 +11,6 @@ import { C } from '../ui/tokens.js';
  */
 export default function BoardCard({ item, isOverlay = false, onSelect, dragHandleProps = {} }) {
   const type = typeToken(item.typeCode, item.typeName);
-  const prio = priorityToken(item.priority);
   const progress = subtaskProgress(item.subtaskCount, item.subtaskDoneCount);
   const flags = [
     item.completionPending && { key: 'pending', color: '#D97706', text: 'Chờ duyệt hoàn thành', title: 'Tạm hoàn thành: đã báo xong, chờ Admin dự án xác nhận' },
@@ -37,13 +37,9 @@ export default function BoardCard({ item, isOverlay = false, onSelect, dragHandl
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: C.muted }}>
         <span title={type.label} style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: item.typeColor || type.color, flexShrink: 0 }} />
-        <span style={{ fontWeight: 500 }}>{item.code}</span>
-        {item.parentCode && <span title="Hạng mục cha" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {item.parentCode}</span>}
-        {item.priority && item.priority !== 'MEDIUM' && (
-          <span title={prio.label} style={{ marginLeft: 'auto', color: prio.color, fontSize: 13, lineHeight: 1 }}>
-            {priorityGlyph(item.priority)}
-          </span>
-        )}
+        <span style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{item.code}</span>
+        {item.parentCode && <span title="Hạng mục cha" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {item.parentCode}</span>}
+        {item.priority && <PriorityBadge priority={item.priority} style={{ marginLeft: 'auto' }} />}
       </div>
 
       <div
@@ -116,16 +112,6 @@ function subtaskProgress(total, done) {
   if (t <= 0) return null;
   const d = Math.max(0, Number(done) || 0);
   return { total: t, done: d, percent: Math.min(100, Math.round((d / t) * 100)) };
-}
-
-function priorityGlyph(priority) {
-  switch (priority) {
-    case 'HIGHEST': return '⇈';
-    case 'HIGH': return '↑';
-    case 'LOW': return '↓';
-    case 'LOWEST': return '⇊';
-    default: return '=';
-  }
 }
 
 function formatDate(d) {

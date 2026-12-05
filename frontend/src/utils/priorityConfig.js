@@ -1,50 +1,38 @@
-import { Flame, ArrowUp, Equal, ArrowDown, ChevronsDown } from 'lucide-react';
-
 export const PRIORITY_CONFIG = {
   HIGHEST: {
     key: 'HIGHEST',
     label: 'Khẩn cấp',
     subLabel: 'Chặn tiến độ',
-    color: '#DC2626',      // Red-600
-    bgColor: '#FEF2F2',    // Red-50
-    borderColor: '#FECACA',// Red-200
-    icon: Flame,
+    color: '#FFFFFF',
+    bgColor: '#C81E1E',
   },
   HIGH: {
     key: 'HIGH',
     label: 'Cao',
     subLabel: 'Ưu tiên cao',
-    color: '#EA580C',      // Orange-600
-    bgColor: '#FFF7ED',    // Orange-50
-    borderColor: '#FED7AA',// Orange-200
-    icon: ArrowUp,
+    color: '#9A3412',
+    bgColor: '#FFE0C2',
   },
   MEDIUM: {
     key: 'MEDIUM',
     label: 'Trung bình',
     subLabel: 'Bình thường',
-    color: '#D97706',      // Amber-600
-    bgColor: '#FEFCE8',    // Amber-50
-    borderColor: '#FEF08A',// Amber-200
-    icon: Equal,
+    color: '#854D0E',
+    bgColor: '#FEF0B3',
   },
   LOW: {
     key: 'LOW',
     label: 'Thấp',
     subLabel: 'Ưu tiên thấp',
-    color: '#16A34A',      // Green-600
-    bgColor: '#F0FDF4',    // Green-50
-    borderColor: '#BBF7D0',// Green-200
-    icon: ArrowDown,
+    color: '#166534',
+    bgColor: '#DCFCE7',
   },
   LOWEST: {
     key: 'LOWEST',
     label: 'Rất thấp',
     subLabel: 'Không khẩn',
-    color: '#64748B',      // Slate-500
-    bgColor: '#F8FAFC',    // Slate-50
-    borderColor: '#E2E8F0',// Slate-200
-    icon: ChevronsDown,
+    color: '#475569',
+    bgColor: '#EEF1F5',
   },
 };
 

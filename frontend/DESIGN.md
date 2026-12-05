@@ -14,7 +14,7 @@ Chỉ thay **phần nội dung bên trong** màn hình. Navbar, sidebar và layo
 6. **Thao tác ít dùng gom vào menu `···`.** Ví dụ: cấp quyền lại, đổi, ngắt kết nối, xoá. Chỉ thao tác chính của dòng mới hiện thành nút.
 7. **Thao tác nguy hiểm xác nhận ngay trong dòng** (thanh nền `dangerBg` có 2 nút Huỷ và nút màu đỏ). Không dùng `window.confirm`.
 8. **Bật/tắt thì lưu luôn.** Không có nút "Lưu" cho cài đặt dạng công tắc. Cập nhật giao diện trước (optimistic), lỗi thì trả về như cũ, sau đó báo `toast.success('Đã lưu', { id })`.
-9. **Trạng thái hiển thị bằng chấm 6px kèm chữ 12px màu `muted`**, ví dụ "● Đã kết nối". Không dùng badge nền màu.
+9. **Trạng thái hiển thị bằng chấm 6px kèm chữ 12px màu `muted`**, ví dụ "● Đã kết nối". Không dùng badge nền màu. Ngoại lệ duy nhất: độ ưu tiên dùng `components/ui/PriorityBadge.jsx` (chữ trên nền màu, không icon).
 10. **Phần chưa dùng được thì làm mờ** (`opacity: 0.45`) và giải thích bằng một dòng, không ẩn đi. Phần chỉ Admin sửa được có ghi chú "Chỉ Admin dự án thay đổi được" kèm icon `Lock` ở bên phải nhãn phần. Phân quyền lấy từ `useProjectPermission(projectId).isAdmin`.
 11. **Modal gọn.** Rộng tối đa 480px, đặt cách mép trên `12vh`, lớp phủ `rgba(20,20,26,0.32)`, không blur. Gồm header 14px/600 có nút đóng, (ô tìm kiếm), danh sách dòng, footer 12px hoặc nút hành động. Đóng được bằng Esc và bấm ra ngoài. Nếu luồng có nhiều bước thì làm từng bước trong cùng một modal, có nút ←.
 12. **Trạng thái tải, rỗng và lỗi đều chỉ là một dòng chữ nhỏ** (spinner 14px + "Đang tải…"). Lỗi thì có nút "Thử lại".

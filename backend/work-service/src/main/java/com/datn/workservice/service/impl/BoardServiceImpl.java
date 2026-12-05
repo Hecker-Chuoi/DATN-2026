@@ -182,7 +182,7 @@ public class BoardServiceImpl implements BoardService {
         if (board.getType() == BoardType.SCRUM) {
             if (sprintId != null) {
                 activeSprint = sprintRepository.findById(sprintId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy Sprint: " + sprintId));
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giai đoạn: " + sprintId));
             } else {
                 activeSprint = sprintRepository
                         .findFirstByProjectIdAndState(board.getProjectId(), SprintState.ACTIVE)
@@ -193,42 +193,48 @@ public class BoardServiceImpl implements BoardService {
 
         List<WorkItem> items;
         if (board.getType() == BoardType.SCRUM) {
-            if (scopeSprintId == null) {
-                items = List.of();
-            } else {
-                List<WorkItem> sprintItems = workItemRepository.findBySprintIdAndDeletedAtIsNullOrderByRankAsc(scopeSprintId);
-                Set<UUID> sprintItemIds = sprintItems.stream().map(WorkItem::getId).collect(Collectors.toSet());
-                Set<UUID> candidateParentIds = new HashSet<>();
-                for (WorkItem wi : sprintItems) {
-                    if (wi.getParentId() != null && !sprintItemIds.contains(wi.getParentId())) {
-                        candidateParentIds.add(wi.getParentId());
-                    }
-                }
-                if (!candidateParentIds.isEmpty()) {
-                    List<WorkItem> directParents = workItemRepository.findAllById(candidateParentIds);
-                    for (WorkItem p : directParents) {
-                        if (p.getParentId() != null && !sprintItemIds.contains(p.getParentId())) {
-                            candidateParentIds.add(p.getParentId());
-                        }
-                    }
-                }
-
-                List<WorkItem> relatedEpics = new ArrayList<>();
-                if (!candidateParentIds.isEmpty()) {
-                    List<WorkItem> parents = workItemRepository.findAllById(candidateParentIds);
-                    for (WorkItem p : parents) {
-                        if (p.getDeletedAt() == null && !sprintItemIds.contains(p.getId())) {
-                            WorkItemType type = p.getTypeId() == null ? null : workItemTypeRepository.findById(p.getTypeId()).orElse(null);
-                            if (type != null && (type.getHierarchyLevel() == 1 || "EPIC".equalsIgnoreCase(type.getCode()))) {
-                                relatedEpics.add(p);
-                            }
-                        }
-                    }
-                }
-
-                items = new ArrayList<>(relatedEpics);
-                items.addAll(sprintItems);
+            // Viec khong thuoc giai đoạn va khong cat vao Kho viec luon hien tren bang dang chay.
+            List<WorkItem> sprintItems = new ArrayList<>(scopeSprintId == null
+                    ? List.of()
+                    : workItemRepository.findBySprintIdAndDeletedAtIsNullOrderByRankAsc(scopeSprintId));
+            if (activeSprint == null || activeSprint.getState() == SprintState.ACTIVE) {
+                workItemRepository
+                        .findByProjectIdAndSprintIdIsNullAndDeletedAtIsNullOrderByRankAsc(board.getProjectId())
+                        .stream()
+                        .filter(wi -> !wi.isInBacklog())
+                        .forEach(sprintItems::add);
             }
+            Set<UUID> sprintItemIds = sprintItems.stream().map(WorkItem::getId).collect(Collectors.toSet());
+            Set<UUID> candidateParentIds = new HashSet<>();
+            for (WorkItem wi : sprintItems) {
+                if (wi.getParentId() != null && !sprintItemIds.contains(wi.getParentId())) {
+                    candidateParentIds.add(wi.getParentId());
+                }
+            }
+            if (!candidateParentIds.isEmpty()) {
+                List<WorkItem> directParents = workItemRepository.findAllById(candidateParentIds);
+                for (WorkItem p : directParents) {
+                    if (p.getParentId() != null && !sprintItemIds.contains(p.getParentId())) {
+                        candidateParentIds.add(p.getParentId());
+                    }
+                }
+            }
+
+            List<WorkItem> relatedEpics = new ArrayList<>();
+            if (!candidateParentIds.isEmpty()) {
+                List<WorkItem> parents = workItemRepository.findAllById(candidateParentIds);
+                for (WorkItem p : parents) {
+                    if (p.getDeletedAt() == null && !sprintItemIds.contains(p.getId())) {
+                        WorkItemType type = p.getTypeId() == null ? null : workItemTypeRepository.findById(p.getTypeId()).orElse(null);
+                        if (type != null && (type.getHierarchyLevel() == 1 || "EPIC".equalsIgnoreCase(type.getCode()))) {
+                            relatedEpics.add(p);
+                        }
+                    }
+                }
+            }
+
+            items = new ArrayList<>(relatedEpics);
+            items.addAll(sprintItems);
         } else {
             Set<UUID> mapped = statusIdsByColumn.values().stream()
                     .flatMap(List::stream).collect(Collectors.toSet());
@@ -264,7 +270,10 @@ public class BoardServiceImpl implements BoardService {
                 .<BoardCardResponse, Integer>comparing(c -> orderByColumn.getOrDefault(c.getColumnId(), 99))
                 .thenComparing(c -> c.getRank() == null ? "" : c.getRank()));
 
-        Map<UUID, Status> statusById = ctx.getStatusById();
+        // ctx chi nap status khi co the; bang rong van phai tra du status cua tung cot (bo loc, keo tha).
+        Map<UUID, Status> statusById = new HashMap<>(ctx.getStatusById());
+        statusRepository.findAllById(columnByStatus.keySet())
+                .forEach(s -> statusById.putIfAbsent(s.getId(), s));
         UUID finalScope = scopeSprintId;
         List<BoardColumnResponse> columnResponses = columns.stream()
                 .map(col -> toColumnResponse(board, col, statusIdsByColumn.getOrDefault(col.getId(), List.of()),
@@ -358,6 +367,7 @@ public class BoardServiceImpl implements BoardService {
         wipLimitGuard.checkWipLimit(board, targetColumn, targetStatusIds, scopeSprintId,
                 Boolean.TRUE.equals(request.getIgnoreWipLimit()));
 
+        workflowEngineService.assertCanChangeStatus(itemId, userId);
         AvailableTransitionResponse chosen = resolveTransition(item, targetStatusIds, targetColumn, request, userId);
 
         ExecuteTransitionRequest execReq = ExecuteTransitionRequest.builder()
@@ -622,25 +632,18 @@ public class BoardServiceImpl implements BoardService {
     private void seedDefaultColumns(Board board) {
         // Tu V3, status thuoc ve tung du an. Phai loc theo projectId, neu khong cot cua bang
         // nay se anh xa nham sang status cua du an khac (project_id NULL la status cu dung chung).
-        List<Status> statuses = statusRepository.findByProjectIdOrProjectIdIsNull(board.getProjectId());
-        record Seed(String name, StatusCategory category) {}
-        List<Seed> seeds = List.of(
-                new Seed("Cần làm", StatusCategory.TODO),
-                new Seed("Đang làm", StatusCategory.IN_PROGRESS),
-                new Seed("Hoàn thành", StatusCategory.DONE));
+        List<Status> statuses = statusRepository.findByProjectIdOrProjectIdIsNull(board.getProjectId()).stream()
+                .sorted(Comparator.comparing(Status::getCategory)
+                        .thenComparing(Status::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Status::getName))
+                .toList();
 
         int order = 0;
-        for (Seed seed : seeds) {
-            List<UUID> ids = statuses.stream()
-                    .filter(s -> s.getCategory() == seed.category())
-                    .map(Status::getId).toList();
-            if (ids.isEmpty()) continue;
-
+        for (Status status : statuses) {
             BoardColumn col = boardColumnRepository.save(BoardColumn.builder()
-                    .boardId(board.getId()).name(seed.name()).columnOrder(order++).build());
-            boardColumnStatusRepository.saveAll(ids.stream()
-                    .map(sid -> BoardColumnStatus.builder().columnId(col.getId()).statusId(sid).build())
-                    .toList());
+                    .boardId(board.getId()).name(status.getName()).columnOrder(order++).build());
+            boardColumnStatusRepository.save(BoardColumnStatus.builder()
+                    .columnId(col.getId()).statusId(status.getId()).build());
         }
     }
 

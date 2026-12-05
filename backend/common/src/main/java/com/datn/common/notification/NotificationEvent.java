@@ -50,7 +50,7 @@ public class NotificationEvent {
     private String entityId;
     /** Mã hiển thị, ví dụ MOC-2. */
     private String entityCode;
-    /** Tiêu đề ngắn: tóm tắt công việc, tên chu kỳ… */
+    /** Tiêu đề ngắn: tóm tắt công việc, tên giai đoạn… */
     private String entityTitle;
 
     @Builder.Default

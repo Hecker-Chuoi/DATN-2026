@@ -112,7 +112,7 @@ export default function SaveAsTemplateModal({ isOpen, onClose, project, onSaved 
           <legend style={{ fontSize: 12, color: C.muted, padding: 0, marginBottom: 6 }}>Nội dung sao chép kèm theo</legend>
           <div style={{ border: `1px solid ${C.border}`, borderRadius: 8 }}>
             {[
-              ['includeSprints', 'Chu kỳ làm việc', 'Đặt lại thành Dự kiến'],
+              ['includeSprints', 'Giai đoạn làm việc', 'Đặt lại thành Dự kiến'],
               ['includeWorkItems', 'Công việc', 'Về trạng thái khởi tạo, bỏ người được giao'],
               ['includeVersions', 'Phiên bản', ''],
             ].map(([k, label, hint], i) => (

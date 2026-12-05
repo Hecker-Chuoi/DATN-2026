@@ -14,7 +14,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { templateApi } from '../../api.js';
-import { STATUS_TOKENS, PRIORITY_TOKENS } from '../../constants/jiraTokens.js';
+import { STATUS_TOKENS } from '../../constants/jiraTokens.js';
+import PriorityBadge from '../ui/PriorityBadge.jsx';
 import { categoryToken, PROJECT_TYPE_LABELS, formatOffset, formatIntegrityMessage } from '../../constants/templateConstants.js';
 import ModalShell, { ModalHeader, ModalFooter } from '../ui/modal.jsx';
 import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
@@ -25,7 +26,7 @@ import { getTypeDisplayName, toDisplayHierarchyLevel } from '../../constants/wor
 const TABS = [
   { id: 'OVERVIEW', label: 'Tổng quan' },
   { id: 'WORKFLOW', label: 'Trạng thái & Quy trình' },
-  { id: 'PLAN', label: 'Chu kỳ & Công việc' },
+  { id: 'PLAN', label: 'Giai đoạn & Công việc' },
   { id: 'ROLES', label: 'Phân quyền' },
 ];
 
@@ -210,7 +211,7 @@ export default function TemplatePreviewModal({
       onClose={onClose}
       zIndex={10000}
       footer={
-        <ModalFooter start="Thành viên, bình luận, tệp đính kèm và lịch sử của mẫu không được sao chép. Chu kỳ đặt lại thành Dự kiến, công việc về trạng thái khởi tạo.">
+        <ModalFooter start="Thành viên, bình luận, tệp đính kèm và lịch sử của mẫu không được sao chép. Giai đoạn đặt lại thành Dự kiến, công việc về trạng thái khởi tạo.">
           <SecondaryButton onClick={onClose}>Đóng</SecondaryButton>
           <PrimaryButton
             disabled={blocked}
@@ -449,7 +450,7 @@ function IntegrityBanner({ errors, warnings }) {
   if (errors.length === 0 && warnings.length === 0) {
     return (
       <div style={{ ...banner('#F4F4F7', '#DCDCE1', '#3C3F45'), marginBottom: 16 }}>
-        <CheckCircle2 size={15} /> Mẫu hợp lệ: trạng thái, quy trình, bảng làm việc, chu kỳ và thời gian đều nhất quán.
+        <CheckCircle2 size={15} /> Mẫu hợp lệ: trạng thái, quy trình, bảng làm việc, giai đoạn và thời gian đều nhất quán.
       </div>
     );
   }
@@ -512,7 +513,7 @@ function OverviewTab({ p }) {
     ['Loại công việc', s.workItemTypeCount],
     ['Quy trình', s.workflowCount],
     ['Chuyển bước', s.transitionCount],
-    ['Chu kỳ', s.sprintCount],
+    ['Giai đoạn', s.sprintCount],
     ['Công việc', s.workItemCount],
     ['Hạng mục lớn', s.epicCount],
     ['Điểm ước lượng', s.totalStoryPoints ?? 0],
@@ -571,7 +572,7 @@ function TimelineChart({ p }) {
         ngày bắt đầu bạn chọn và giữ nguyên khoảng cách tương đối.
       </div>
       {sprints.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: '#6B6F76' }}>Mẫu không có chu kỳ nào được gắn mốc ngày.</div>
+        <div style={{ fontSize: 12.5, color: '#6B6F76' }}>Mẫu không có giai đoạn nào được gắn mốc ngày.</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {sprints.map((s) => (
@@ -760,14 +761,14 @@ function PlanTab({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <Section
-        title={`Chu kỳ làm việc (${p.sprints?.length || 0})`}
-        subtitle="Có thể đổi tên hoặc bấm biểu tượng Thùng rác để bỏ qua chu kỳ không cần (công việc thuộc chu kỳ đó sẽ tự động chuyển về Kho việc)."
+        title={`Giai đoạn làm việc (${p.sprints?.length || 0})`}
+        subtitle="Có thể đổi tên hoặc bấm biểu tượng Thùng rác để bỏ qua giai đoạn không cần (công việc thuộc giai đoạn đó sẽ tự động chuyển về Kho việc)."
       >
         {p.sprints?.length ? (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
             <thead>
               <tr style={{ color: '#6B6F76', textAlign: 'left' }}>
-                <th style={th}>Tên chu kỳ</th>
+                <th style={th}>Tên giai đoạn</th>
                 <th style={th}>Mục tiêu</th>
                 <th style={th}>Bắt đầu</th>
                 <th style={th}>Độ dài</th>
@@ -816,7 +817,7 @@ function PlanTab({
                       <button
                         type="button"
                         onClick={() => onToggleSprint(sp.id)}
-                        title={isExcluded ? 'Khôi phục chu kỳ này' : 'Bỏ qua chu kỳ này'}
+                        title={isExcluded ? 'Khôi phục giai đoạn này' : 'Bỏ qua giai đoạn này'}
                         style={{
                           border: 'none',
                           background: isExcluded ? '#F4F4F7' : '#FDF6F5',
@@ -848,7 +849,7 @@ function PlanTab({
             </tbody>
           </table>
         ) : (
-          <div style={{ fontSize: 12.5, color: '#6B6F76' }}>Mẫu không có chu kỳ làm việc.</div>
+          <div style={{ fontSize: 12.5, color: '#6B6F76' }}>Mẫu không có giai đoạn làm việc.</div>
         )}
       </Section>
 
@@ -889,7 +890,6 @@ function TreeRow({
 }) {
   const [open, setOpen] = useState(depth === 0);
   const hasChildren = node.children?.length > 0;
-  const pr = PRIORITY_TOKENS[node.priority];
 
   const excludedItemIds = customizations?.excludedWorkItemIds || [];
   const renamedWorkItems = customizations?.renamedWorkItems || {};
@@ -946,7 +946,7 @@ function TreeRow({
         )}
 
         {node.sprintName && <span style={badge('#2563EB', '#F4F4F7')}>{node.sprintName}</span>}
-        {pr && <span style={{ fontSize: 11, color: pr.color, fontWeight: 600 }}>{pr.label}</span>}
+        {node.priority && <PriorityBadge priority={node.priority} />}
         {node.storyPoints != null && (
           <span style={{ fontSize: 11, backgroundColor: '#F0F0F3', borderRadius: 999, padding: '0 7px' }}>
             {node.storyPoints}

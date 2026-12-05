@@ -470,6 +470,7 @@ public class AiToolService {
         String target = str(in, "targetStatus");
         if (target == null) throw new BadRequestException("Thiếu targetStatus");
 
+        workflowEngineService.assertCanChangeStatus(item.getId(), userId);
         List<AvailableTransitionResponse> available = workflowEngineService.getAvailableTransitions(item.getId(), userId);
         AvailableTransitionResponse t = available.stream()
                 .filter(a -> target.equalsIgnoreCase(a.getToStatusName()) || target.equalsIgnoreCase(a.getName()))

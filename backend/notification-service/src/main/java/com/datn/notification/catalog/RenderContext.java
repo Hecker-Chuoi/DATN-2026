@@ -115,20 +115,19 @@ public final class RenderContext {
         return n == null || n.isBlank() ? "không gian làm việc" : n;
     }
 
-    /** Tên chu kỳ: data.sprintName, nếu không có thì entityTitle. */
+    /** Tên giai đoạn: data.sprintName, nếu không có thì entityTitle. */
     public String sprintName() {
         String s = str("sprintName");
         if (s == null || s.isBlank()) s = event.getEntityTitle();
-        return s == null || s.isBlank() ? "Chu kỳ" : s;
+        return s == null || s.isBlank() ? "Giai đoạn" : s;
     }
 
     public String sprint() {
         return b(sprintName());
     }
 
-    /** "giai đoạn" nếu tên chu kỳ có chữ "giai đoạn", ngược lại "chu kỳ" (giống sprintTerm ở frontend). */
     public String term() {
-        return sprintName().toLowerCase(Locale.ROOT).contains("giai đoạn") ? "giai đoạn" : "chu kỳ";
+        return "giai đoạn";
     }
 
     public String priorityLabel(String priority) {

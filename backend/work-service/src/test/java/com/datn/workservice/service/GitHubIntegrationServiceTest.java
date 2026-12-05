@@ -635,6 +635,7 @@ class GitHubIntegrationServiceTest {
         when(userGitHubTokenRepository.findFirstByGithubUserId(githubId))
                 .thenReturn(Optional.of(UserGitHubToken.builder().userId(userId).build()));
         when(projectMemberService.hasPermission(projectId, userId, PermissionKey.PROJECT_VIEW)).thenReturn(true);
+        lenient().when(projectMemberService.hasPermission(projectId, userId, PermissionKey.ISSUE_TRANSITION)).thenReturn(true);
     }
 
     @Test

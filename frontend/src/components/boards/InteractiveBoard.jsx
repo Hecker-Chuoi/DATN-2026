@@ -49,7 +49,7 @@ function epicConfirmMessage(cfg, isAdmin) {
       <strong>{head}</strong>
       <br />
       Chuyển từ Hoàn thành về cột "{cfg.column.name}". Các công việc trực thuộc <strong>vẫn giữ trạng thái hiện tại</strong> (không tự mở lại).
-      Hệ thống sẽ từ chối nếu hạng mục này thuộc chu kỳ đã đóng.
+      Hệ thống sẽ từ chối nếu hạng mục này thuộc giai đoạn đã đóng.
     </>
   );
 }
