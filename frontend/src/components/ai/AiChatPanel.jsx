@@ -6,7 +6,7 @@ import AiMessage from './AiMessage.jsx';
 import AiMemoryPanel from './AiMemoryPanel.jsx';
 
 const SUGGESTIONS = [
-  'Sprint hiện tại còn bao nhiêu point?',
+  'Giai đoạn hiện tại còn bao nhiêu điểm?',
   'Hôm nay tôi có những việc gì?',
   'Ai đang làm nhiều việc nhất trong dự án?',
   'Tạo 3 subtask cho công việc đang mở',
@@ -34,8 +34,8 @@ export function AiLaunchButton() {
     <button
       type="button"
       onClick={panel.toggle}
-      title="Trợ lý AI"
-      aria-label="Mở trợ lý AI"
+      title="Trợ lý dự án"
+      aria-label="Mở trợ lý dự án"
       className="ai-launch"
       style={{
         position: 'fixed',
@@ -58,7 +58,7 @@ export function AiLaunchButton() {
       }}
     >
       <style>{'.ai-launch:focus-visible{outline:2px solid #2563EB;outline-offset:2px}'}</style>
-      <Sparkles size={14} aria-hidden="true" /> Trợ lý AI
+      <Sparkles size={14} aria-hidden="true" /> Trợ lý dự án
     </button>
   );
 }
@@ -100,7 +100,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
 
   return (
     <aside
-      aria-label="Trợ lý AI"
+      aria-label="Trợ lý dự án"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !chat.streaming) panel.setOpen(false);
       }}
@@ -120,7 +120,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
       {/* ─── Header ─── */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px 8px 16px', minHeight: 48, borderBottom: '1px solid #ECECEF' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 600, fontSize: 14, color: '#1B1B1F' }}>Trợ lý AI</div>
+          <div style={{ fontWeight: 600, fontSize: 14, color: '#1B1B1F' }}>Trợ lý dự án</div>
           <div style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {projectId ? `Dự án: ${projectName || '…'}` : 'Chưa mở dự án – mở một dự án để dùng công cụ dự án'}
             {panel.workItemId ? ' · đang xem 1 công việc' : ''}
@@ -135,7 +135,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
         <button type="button" className="ai-ib" aria-pressed={view === 'memory'} style={{ ...iconBtn, color: view === 'memory' ? '#2563EB' : iconBtn.color }} title="Bộ nhớ AI" aria-label="Bộ nhớ AI" onClick={() => setView(view === 'memory' ? 'chat' : 'memory')}>
           <Brain size={16} />
         </button>
-        <button type="button" className="ai-ib" style={iconBtn} title="Đóng" aria-label="Đóng trợ lý AI" onClick={() => panel.setOpen(false)}>
+        <button type="button" className="ai-ib" style={iconBtn} title="Đóng" aria-label="Đóng trợ lý dự án" onClick={() => panel.setOpen(false)}>
           <X size={16} />
         </button>
       </div>
@@ -183,7 +183,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName }) {
           <div ref={listRef} style={{ flex: 1, overflowY: 'auto', padding: 12 }}>
             {chat.messages.length === 0 && (
               <div style={{ color: '#6B6F76', fontSize: 12 }}>
-                <p style={{ marginTop: 0, lineHeight: 1.5 }}>Hỏi về công việc, sprint, báo cáo hoặc nhờ tôi tạo/sửa công việc (mọi thay đổi đều chờ bạn duyệt).</p>
+                <p style={{ marginTop: 0, lineHeight: 1.5 }}>Hỏi về công việc, giai đoạn, báo cáo hoặc nhờ tôi tạo/sửa công việc (mọi thay đổi đều chờ bạn duyệt).</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {SUGGESTIONS.map((s) => (
                     <button

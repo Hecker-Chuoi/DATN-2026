@@ -33,7 +33,7 @@ import static com.datn.common.notification.RecipientReason.*;
  * Các job thông báo theo lịch (08:00 giờ Việt Nam, xem {@link NotificationScheduler}):
  * <ul>
  *   <li>Nhắc hạn: F1 sắp đến hạn, F2 đến hạn hôm nay, F3 quá hạn (ngày 1, 3, 7), F5 hôm nay bắt đầu, F6 lâu không cập nhật.</li>
- *   <li>Chu kỳ: E3 quá hạn (ngày 1, 3, 7), E4 kết thúc ngày mai, E6 đến ngày bắt đầu chu kỳ tiếp theo (BR-S15).</li>
+ *   <li>Giai đoạn: E3 quá hạn (ngày 1, 3, 7), E4 kết thúc ngày mai, E6 đến ngày bắt đầu giai đoạn tiếp theo (BR-S15).</li>
  *   <li>C4: yêu cầu xác nhận hoàn thành chờ quá 48 giờ.</li>
  *   <li>Tổng hợp cho Quản lý: F4 hằng ngày, F7 dự án sắp kết thúc, F8 dự án quá hạn.</li>
  * </ul>

@@ -47,7 +47,7 @@ function AuthHero() {
       </div>
       <div className="au-prev">
         <div className="au-prev-head">
-          <b>Chu kỳ 3</b><span>·</span><span>5 công việc</span>
+          <b>Giai đoạn 3</b><span>·</span><span>5 công việc</span>
           <span style={{ flex: 1 }} />
           <span className="au-prev-bar"><i /></span>
           <span>40%</span>
@@ -67,7 +67,7 @@ function AuthHero() {
         </div>
       </div>
       <div className="au-hero-feats">
-        <div><b>Bảng và chu kỳ</b><span>Kéo thả trạng thái, theo dõi vận tốc.</span></div>
+        <div><b>Bảng và giai đoạn</b><span>Kéo thả trạng thái, theo dõi vận tốc.</span></div>
         <div><b>Báo cáo tự động</b><span>Burndown, đóng góp từng thành viên.</span></div>
         <div><b>Phân quyền theo dự án</b><span>Mỗi người chỉ thấy phần của mình.</span></div>
       </div>

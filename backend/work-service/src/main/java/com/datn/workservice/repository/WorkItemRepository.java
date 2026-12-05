@@ -58,4 +58,6 @@ public interface WorkItemRepository extends JpaRepository<WorkItem, UUID>, JpaSp
 
     @Query("SELECT wi FROM WorkItem wi WHERE wi.projectId = :projectId AND wi.deletedAt IS NULL ORDER BY wi.rank ASC")
     List<WorkItem> findActiveByProjectIdOrderByRankAsc(@Param("projectId") UUID projectId);
+
+    List<WorkItem> findByAssigneeIdAndDeletedAtIsNull(UUID assigneeId);
 }

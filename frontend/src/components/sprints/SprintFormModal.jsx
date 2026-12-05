@@ -16,9 +16,9 @@ const DURATIONS = [
  * Ba man hinh nay chi khac nhau o tieu de, nut bam va viec ngay ket thuc co bat buoc
  * hay khong, nen gop lam mot de khong lap bo cuc form.
  *
- * Ngay bat dau du kien quyet dinh THU TU cac chu ky (BR-S15): chu ky nao co ngay som hon
- * thi phai bat dau truoc. Vi vay khi tao moi, ngay mac dinh la sau chu ky cuoi cung
- * (suggestedStartDate) thay vi hom nay - neu khong chu ky moi se chen len truoc ke hoach.
+ * Ngay bat dau du kien quyet dinh THU TU cac giai đoạn (BR-S15): giai đoạn nao co ngay som hon
+ * thi phai bat dau truoc. Vi vay khi tao moi, ngay mac dinh la sau giai đoạn cuoi cung
+ * (suggestedStartDate) thay vi hom nay - neu khong giai đoạn moi se chen len truoc ke hoach.
  *
  * Theo quy uoc san co cua du an: khong dung portal, tu render overlay fixed.
  */
@@ -46,7 +46,7 @@ export default function SprintFormModal({
   useEffect(() => {
     if (!isOpen) return;
     setError('');
-    setName(sprint?.name || suggestedName || 'Chu kỳ 1');
+    setName(sprint?.name || suggestedName || 'Giai đoạn 1');
     setGoal(sprint?.goal || '');
     const start = sprint?.startDate
       ? toInput(sprint.startDate)
@@ -61,7 +61,7 @@ export default function SprintFormModal({
 
   const submit = async () => {
     setError('');
-    if (!name.trim()) { setError('Tên chu kỳ là bắt buộc'); return; }
+    if (!name.trim()) { setError('Tên giai đoạn là bắt buộc'); return; }
     if (isStart && !endDate) { setError('Ngày kết thúc là bắt buộc để theo dõi biểu đồ tiến độ'); return; }
     if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
       setError('Ngày kết thúc phải sau ngày bắt đầu');
@@ -72,18 +72,18 @@ export default function SprintFormModal({
       : {
           name: name.trim(),
           goal: goal.trim() || null,
-          // Khi sua ma khong doi ngay thi giu nguyen gio cu, tranh xao tron thu tu cac chu ky trung ngay.
+          // Khi sua ma khong doi ngay thi giu nguyen gio cu, tranh xao tron thu tu cac giai đoạn trung ngay.
           startDate: keepOrIso(startDate, isEdit ? sprint?.startDate : null),
           endDate: keepOrIso(endDate, isEdit ? sprint?.endDate : null),
         };
     try {
       await onSubmit?.(payload);
     } catch (err) {
-      console.warn('Thao tác chu kỳ thất bại:', err);
+      console.warn('Thao tác giai đoạn thất bại:', err);
     }
   };
 
-  const title = isStart ? 'Bắt đầu chu kỳ' : isEdit ? 'Sửa chu kỳ' : 'Tạo chu kỳ mới';
+  const title = isStart ? 'Bắt đầu giai đoạn' : isEdit ? 'Sửa giai đoạn' : 'Tạo giai đoạn mới';
 
   return (
     <ModalShell
@@ -95,7 +95,7 @@ export default function SprintFormModal({
         <ModalFooter>
           <SecondaryButton onClick={onClose} disabled={loading}>Hủy</SecondaryButton>
           <PrimaryButton onClick={submit} disabled={loading}>
-            {loading ? 'Đang xử lý…' : isStart ? 'Bắt đầu' : isEdit ? 'Lưu thay đổi' : 'Tạo chu kỳ'}
+            {loading ? 'Đang xử lý…' : isStart ? 'Bắt đầu' : isEdit ? 'Lưu thay đổi' : 'Tạo giai đoạn'}
           </PrimaryButton>
         </ModalFooter>
       }
@@ -104,20 +104,20 @@ export default function SprintFormModal({
         <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>
           {isStart ? (
             <>
-              Chu kỳ này gồm <b style={{ fontWeight: 600 }}>{itemCount}</b> công việc, tổng <b style={{ fontWeight: 600 }}>{Number(totalPoints || 0)}</b> điểm ước lượng.
-              {hasActiveSprint && <div style={{ marginTop: 4, color: '#B45309' }}>Dự án đang có một chu kỳ đang chạy, cần hoàn tất chu kỳ đó trước.</div>}
+              Giai đoạn này gồm <b style={{ fontWeight: 600 }}>{itemCount}</b> công việc, tổng <b style={{ fontWeight: 600 }}>{Number(totalPoints || 0)}</b> điểm ước lượng.
+              {hasActiveSprint && <div style={{ marginTop: 4, color: '#B45309' }}>Dự án đang có một giai đoạn đang chạy, cần hoàn tất giai đoạn đó trước.</div>}
             </>
           ) : (
-            'Các chu kỳ bắt đầu lần lượt theo ngày bắt đầu dự kiến. Muốn chen một chu kỳ lên trước, hãy đặt ngày bắt đầu sớm hơn.'
+            'Các giai đoạn bắt đầu lần lượt theo ngày bắt đầu dự kiến. Muốn chen một giai đoạn lên trước, hãy đặt ngày bắt đầu sớm hơn.'
           )}
         </div>
 
-        <Field label="Tên chu kỳ" htmlFor="sp-name">
+        <Field label="Tên giai đoạn" htmlFor="sp-name">
           <input id="sp-name" className="ms-in" value={name} onChange={(e) => setName(e.target.value)} disabled={isStart} data-autofocus={!isStart ? true : undefined} />
         </Field>
 
-        <Field label="Mục tiêu chu kỳ" htmlFor="sp-goal">
-          <textarea id="sp-goal" className="ms-in" value={goal} onChange={(e) => setGoal(e.target.value)} rows={2} placeholder="Chu kỳ này hướng tới điều gì?" />
+        <Field label="Mục tiêu giai đoạn" htmlFor="sp-goal">
+          <textarea id="sp-goal" className="ms-in" value={goal} onChange={(e) => setGoal(e.target.value)} rows={2} placeholder="Giai đoạn này hướng tới điều gì?" />
         </Field>
 
         <div style={{ display: 'flex', gap: 12 }}>

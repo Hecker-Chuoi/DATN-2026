@@ -201,6 +201,32 @@ services:
     mem_limit: 64m
     networks: [app-net]
 
+  # pgAdmin xem / sửa database qua https://<PGADMIN_HOST>. Mở ra Internet nên: chỉ đi qua Nginx (HTTPS), mật khẩu ngẫu nhiên
+  # trong secrets.env, pgAdmin tự khoá tài khoản khi nhập sai nhiều lần. Kết nối khai sẵn dùng user ứng dụng, KHÔNG dùng
+  # superuser; mật khẩu database không lưu trong cấu hình, nhập lúc bấm vào server.
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "${PGADMIN_EMAIL:?thiếu PGADMIN_EMAIL trong secrets.env}"
+      PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_PASSWORD:?thiếu PGADMIN_PASSWORD trong secrets.env}"
+      PGADMIN_DISABLE_POSTFIX: "true"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./prod/pgadmin/servers.json:/pgadmin4/servers.json:ro     # chỉ nạp ở lần khởi tạo đầu (volume còn trống)
+    ports:
+      - "127.0.0.1:5050:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/misc/ping || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    mem_limit: 512m
+    networks: [app-net]
+
   # ───────────────────────────── Ứng dụng ─────────────────────────────
   # Chuỗi khởi động trên DB TRỐNG: identity (tạo bảng users) → work (tạo bảng projects) → workspace (Flyway cần projects).
   api-gateway:
@@ -358,3 +384,4 @@ volumes:
   postgres_data:
   kafka_data:
   minio_data:
+  pgadmin_data:

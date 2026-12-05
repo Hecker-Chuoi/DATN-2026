@@ -9,7 +9,7 @@ import { C } from '../ui/tokens.js';
  */
 export default function BacklogToolbar({ filters, onChange, epics = [], members = [], currentUserId }) {
   const set = (patch) => onChange({ ...filters, ...patch });
-  const hasAny = filters.q || filters.epicId || filters.assigneeIds?.length || filters.onlyMine || filters.recentlyUpdated;
+  const hasAny = filters.q || filters.epicId || filters.assigneeIds?.length || filters.onlyMine || filters.recentlyUpdated || filters.sortPriority;
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0 14px 0', flexWrap: 'wrap' }}>
@@ -79,13 +79,16 @@ export default function BacklogToolbar({ filters, onChange, epics = [], members 
       <button type="button" className="bt-chip" aria-pressed={!!filters.recentlyUpdated} onClick={() => set({ recentlyUpdated: !filters.recentlyUpdated })}>
         Mới cập nhật
       </button>
+      <button type="button" className="bt-chip" aria-pressed={!!filters.sortPriority} onClick={() => set({ sortPriority: !filters.sortPriority })}>
+        Sắp theo ưu tiên
+      </button>
 
       {hasAny && (
         <button
           type="button"
           className="bt-chip"
           style={{ border: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-          onClick={() => onChange({ q: '', epicId: null, assigneeIds: [], onlyMine: false, recentlyUpdated: false })}
+          onClick={() => onChange({ q: '', epicId: null, assigneeIds: [], onlyMine: false, recentlyUpdated: false, sortPriority: false })}
         >
           <X size={12} aria-hidden="true" /> Xoá bộ lọc
         </button>

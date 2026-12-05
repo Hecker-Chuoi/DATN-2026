@@ -78,6 +78,9 @@ export default function CustomSelect({
     menu.style.width = `${rect.width}px`;
     menu.style.top = openUp ? 'auto' : `${rect.bottom + MENU_GAP}px`;
     menu.style.bottom = openUp ? `${window.innerHeight - rect.top + MENU_GAP}px` : 'auto';
+    // Danh sách co theo chỗ trống để không bị che ở sát mép màn hình
+    const list = menu.lastElementChild;
+    if (list) list.style.maxHeight = `${Math.max(120, Math.min(240, (openUp ? spaceAbove : spaceBelow) - 48))}px`;
     menu.style.visibility = 'visible';
   }, []);
 

@@ -45,7 +45,7 @@ class WorkflowServiceTest {
     @Mock
     private WorkItemRepository workItemRepository;
     @Mock
-    private BoardColumnStatusRepository boardColumnStatusRepository;
+    private com.datn.workservice.service.board.BoardColumnSync boardColumnSync;
 
     @InjectMocks
     private WorkflowServiceImpl workflowService;

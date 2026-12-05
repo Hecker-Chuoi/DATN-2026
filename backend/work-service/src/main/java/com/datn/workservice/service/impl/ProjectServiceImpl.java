@@ -319,9 +319,9 @@ public class ProjectServiceImpl implements ProjectService {
         workItemTypeRepository.saveAll(List.of(epic, task, subtask));
 
         // 3. Default Statuses
-        Status todo = createDefaultProjectStatus(project.getId(), "TO DO", StatusCategory.TODO, "#4BADE8", "Work not yet started");
-        Status inProgress = createDefaultProjectStatus(project.getId(), "IN PROGRESS", StatusCategory.IN_PROGRESS, "#F5A623", "Work currently active");
-        Status done = createDefaultProjectStatus(project.getId(), "DONE", StatusCategory.DONE, "#27AE60", "Work completed and verified");
+        Status todo = createDefaultProjectStatus(project.getId(), "Cần làm", StatusCategory.TODO, "#4BADE8", "Công việc chưa bắt đầu");
+        Status inProgress = createDefaultProjectStatus(project.getId(), "Đang thực hiện", StatusCategory.IN_PROGRESS, "#F5A623", "Công việc đang làm");
+        Status done = createDefaultProjectStatus(project.getId(), "Hoàn thành", StatusCategory.DONE, "#27AE60", "Công việc đã xong và được xác nhận");
 
         // 4. Default Workflow & Transitions
         Workflow workflow = workflowRepository.save(Workflow.builder()
@@ -332,9 +332,9 @@ public class ProjectServiceImpl implements ProjectService {
                 .build());
 
         workflowTransitionRepository.saveAll(List.of(
-                WorkflowTransition.builder().workflowId(workflow.getId()).name("Start Work").fromStatusId(todo.getId()).toStatusId(inProgress.getId()).build(),
-                WorkflowTransition.builder().workflowId(workflow.getId()).name("Complete Work").fromStatusId(inProgress.getId()).toStatusId(done.getId()).build(),
-                WorkflowTransition.builder().workflowId(workflow.getId()).name("Reopen").fromStatusId(done.getId()).toStatusId(todo.getId()).build()
+                WorkflowTransition.builder().workflowId(workflow.getId()).name("Bắt đầu làm").fromStatusId(todo.getId()).toStatusId(inProgress.getId()).build(),
+                WorkflowTransition.builder().workflowId(workflow.getId()).name("Hoàn thành").fromStatusId(inProgress.getId()).toStatusId(done.getId()).build(),
+                WorkflowTransition.builder().workflowId(workflow.getId()).name("Mở lại").fromStatusId(done.getId()).toStatusId(todo.getId()).build()
         ));
 
         // 5. Workflow Scheme
@@ -357,9 +357,9 @@ public class ProjectServiceImpl implements ProjectService {
                 .type(boardType)
                 .build());
 
-        BoardColumn colTodo = boardColumnRepository.save(BoardColumn.builder().boardId(board.getId()).name("TO DO").columnOrder(0).build());
-        BoardColumn colInProgress = boardColumnRepository.save(BoardColumn.builder().boardId(board.getId()).name("IN PROGRESS").columnOrder(1).build());
-        BoardColumn colDone = boardColumnRepository.save(BoardColumn.builder().boardId(board.getId()).name("DONE").columnOrder(2).build());
+        BoardColumn colTodo = boardColumnRepository.save(BoardColumn.builder().boardId(board.getId()).name("Cần làm").columnOrder(0).build());
+        BoardColumn colInProgress = boardColumnRepository.save(BoardColumn.builder().boardId(board.getId()).name("Đang thực hiện").columnOrder(1).build());
+        BoardColumn colDone = boardColumnRepository.save(BoardColumn.builder().boardId(board.getId()).name("Hoàn thành").columnOrder(2).build());
 
         boardColumnStatusRepository.saveAll(List.of(
                 BoardColumnStatus.builder().columnId(colTodo.getId()).statusId(todo.getId()).build(),
@@ -400,7 +400,6 @@ public class ProjectServiceImpl implements ProjectService {
                 PermissionKey.PROJECT_VIEW,
                 PermissionKey.ISSUE_CREATE,
                 PermissionKey.ISSUE_EDIT,
-                PermissionKey.ISSUE_ASSIGN,
                 PermissionKey.ISSUE_TRANSITION,
                 PermissionKey.COMMENT_CREATE,
                 PermissionKey.COMMENT_EDIT_OWN

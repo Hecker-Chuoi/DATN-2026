@@ -72,7 +72,7 @@ public class AgileReportServiceImpl implements AgileReportService {
     @Transactional(readOnly = true)
     public BurndownResponse getBurndown(UUID sprintId, Boolean excludeWeekends) {
         Sprint sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy Sprint: " + sprintId));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giai đoạn: " + sprintId));
         boolean skipWeekends = !Boolean.FALSE.equals(excludeWeekends);
 
         // 1. Sprint da dong: doc snapshot de so lieu lich su khong doi theo thoi gian.
@@ -91,7 +91,7 @@ public class AgileReportServiceImpl implements AgileReportService {
 
     private BurndownResponse reconstruct(Sprint sprint, boolean excludeWeekends, String source) {
         if (sprint.getEndDate() == null) {
-            throw new BadRequestException("Sprint chưa có ngày kết thúc nên chưa thể vẽ Burndown");
+            throw new BadRequestException("Giai đoạn chưa có ngày kết thúc nên chưa thể vẽ Burndown");
         }
 
         List<WorkItem> all = workItemRepository.findBySprintIdAndDeletedAtIsNullOrderByRankAsc(sprint.getId());
@@ -244,7 +244,7 @@ public class AgileReportServiceImpl implements AgileReportService {
 
         if (sprintId != null) {
             sprint = sprintRepository.findById(sprintId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy Sprint: " + sprintId));
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giai đoạn: " + sprintId));
             items = workItemRepository.findBySprintIdAndDeletedAtIsNullOrderByRankAsc(sprintId);
             from = (sprint.getStartDate() != null ? sprint.getStartDate() : sprint.getCreatedAt()).toLocalDate();
             to = sprint.getEndDate() != null ? sprint.getEndDate().toLocalDate() : LocalDate.now();

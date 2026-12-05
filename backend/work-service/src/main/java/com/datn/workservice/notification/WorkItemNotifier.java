@@ -77,7 +77,7 @@ public class WorkItemNotifier {
     }
 
     /**
-     * Sau updateWorkItem: đổi người thực hiện (A1/A2), nâng ưu tiên (A4), đổi hạn chót (A5), đổi chu kỳ (A10).
+     * Sau updateWorkItem: đổi người thực hiện (A1/A2), nâng ưu tiên (A4), đổi hạn chót (A5), đổi giai đoạn (A10).
      * Đã đổi người thực hiện thì chỉ gửi A1/A2 (A1 đã kèm ưu tiên và hạn chót).
      */
     public void updated(WorkItem before, WorkItem after, UUID actorId) {

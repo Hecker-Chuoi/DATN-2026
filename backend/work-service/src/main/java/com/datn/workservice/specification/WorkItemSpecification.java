@@ -67,6 +67,7 @@ public class WorkItemSpecification extends BaseSpecification {
             // Is Backlog (sprintId IS NULL)
             if (Boolean.TRUE.equals(filter.getIsBacklog())) {
                 predicates.add(cb.isNull(root.get("sprintId")));
+                predicates.add(cb.isTrue(root.get("inBacklog")));
             } else if (Boolean.FALSE.equals(filter.getIsBacklog())) {
                 predicates.add(cb.isNotNull(root.get("sprintId")));
             }

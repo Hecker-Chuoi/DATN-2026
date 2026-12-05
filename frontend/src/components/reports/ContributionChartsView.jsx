@@ -225,7 +225,7 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
                 fontStyle: 'italic',
               }}
             >
-              Chưa có dữ liệu đóng góp điểm trong chu kỳ này.
+              Chưa có dữ liệu đóng góp điểm trong giai đoạn này.
             </div>
           )}
         </div>

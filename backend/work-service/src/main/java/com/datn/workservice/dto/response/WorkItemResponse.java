@@ -47,6 +47,7 @@ public class WorkItemResponse {
     private String parentCode;
     private String parentSummary;
     private UUID sprintId;
+    private boolean inBacklog;
     private String sprintName;
 
     // Core content

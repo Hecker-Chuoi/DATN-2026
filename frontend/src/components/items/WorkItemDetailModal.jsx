@@ -48,6 +48,7 @@ import ResolveSubtasksModal from '../modals/ResolveSubtasksModal.jsx';
 import CompletionPendingPanel from './CompletionPendingPanel.jsx';
 import DevelopmentPanel from '../github/DevelopmentPanel.jsx';
 import { getPriorityConfig, PRIORITY_CONFIG } from '../../utils/priorityConfig.js';
+import PriorityBadge from '../ui/PriorityBadge.jsx';
 import { getStatusDisplayName, getTypeDisplayName } from '../../constants/workConstants.js';
 import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
 import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
@@ -108,7 +109,10 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const myId = getUserKeycloakId();
   const canEdit = can('ISSUE_EDIT');
   const canAssign = can('ISSUE_ASSIGN');
+  const canDeleteItem = can('ISSUE_DELETE');
   const canTransition = can('ISSUE_TRANSITION');
+  const statusLockText = !canTransition ? 'Bạn không có quyền chuyển trạng thái' : item?.statusLockReason;
+  const statusLocked = Boolean(statusLockText);
   const canCreateSubtask = can('ISSUE_CREATE');
   const canComment = can('COMMENT_CREATE');
   const canEditComment = (c) => c?.authorId === myId && can('COMMENT_EDIT_OWN');
@@ -434,10 +438,29 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   };
 
-  const handleUpdateSprint = async (newSprintId) => {
-    const targetSprint = newSprintId || null;
+  const handleDeleteItem = async () => {
+    const ok = await askConfirm({
+      title: 'Xóa công việc',
+      message: `Xóa ${item.code} "${item.summary}"? Công việc còn việc con sẽ không xóa được.`,
+      confirmText: 'Xóa',
+    });
+    if (!ok) return;
+    try {
+      await workItemApi.delete(currentId);
+      toast.success('Đã xóa công việc');
+      onItemUpdated?.();
+      onClose?.();
+    } catch (err) {
+      console.warn('Không xóa được công việc:', err); // interceptor đã báo lỗi
+    }
+  };
+
+  const handleUpdateSprint = async (value) => {
+    const toBacklog = value === 'BACKLOG';
+    const targetSprint = toBacklog ? null : (value || null);
     const currentSprint = item?.sprintId || null;
-    if (targetSprint === currentSprint) return;
+    if (targetSprint === currentSprint && (targetSprint || toBacklog === Boolean(item?.inBacklog))) return;
+    const doneMessage = targetSprint ? 'Đã chuyển giai đoạn' : toBacklog ? 'Đã đưa về kho việc' : 'Đã đưa lên bảng';
 
     try {
       if (targetSprint) {
@@ -445,26 +468,28 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
       } else if (currentSprint) {
         await sprintApi.removeItems(currentSprint, [currentId]);
       }
+      // Rời giai đoạn thì server mặc định trả về Kho việc, nên phải ghi rõ lựa chọn
+      if (!targetSprint) await workItemApi.update(currentId, { inBacklog: toBacklog });
       const res = await workItemApi.getById(currentId);
       if (res && res.data) {
         setItem(res.data);
-        toast.success(targetSprint ? 'Đã chuyển chu kỳ' : 'Đã đưa về kho việc');
+        toast.success(doneMessage);
         fetchChangelogs(currentId);
         if (onItemUpdated) onItemUpdated(res.data);
       }
     } catch (err) {
-      console.warn('Không đổi được chu kỳ qua sprintApi, thử fallback workItemApi:', err);
+      console.warn('Không đổi được giai đoạn qua sprintApi, thử fallback workItemApi:', err);
       try {
-        const res = await workItemApi.update(currentId, { sprintId: targetSprint });
+        const res = await workItemApi.update(currentId, { sprintId: targetSprint, inBacklog: toBacklog });
         if (res && res.data) {
           setItem(res.data);
-          toast.success(targetSprint ? 'Đã chuyển chu kỳ' : 'Đã đưa về kho việc');
+          toast.success(doneMessage);
           fetchChangelogs(currentId);
           if (onItemUpdated) onItemUpdated(res.data);
         }
       } catch (fallbackErr) {
-        console.error('Lỗi khi đổi chu kỳ:', fallbackErr);
-        toast.error('Lỗi khi chuyển chu kỳ');
+        console.error('Lỗi khi đổi giai đoạn:', fallbackErr);
+        toast.error('Lỗi khi chuyển giai đoạn');
       }
     }
   };
@@ -717,7 +742,6 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   };
 
   const priorityInfo = getPriorityConfig(item?.priority);
-  const PriorityIcon = priorityInfo.icon;
   const todayStr = new Date().toISOString().substring(0, 10);
   const isOverdue = item?.dueDate && item.dueDate < todayStr && item?.statusCategory !== 'DONE';
   const typeCode = item?.typeCode?.toUpperCase() || 'TASK';
@@ -873,6 +897,17 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               <Link2 size={14} color="#2563EB" />
               <span>Liên kết công việc</span>
             </button>
+            )}
+            {canDeleteItem && item && (
+              <button
+                type="button"
+                aria-label="Xóa công việc"
+                title="Xóa công việc"
+                onClick={handleDeleteItem}
+                style={{ border: 'none', background: 'transparent', padding: 6, borderRadius: 6, cursor: 'pointer', color: '#B42318' }}
+              >
+                <Trash2 size={15} />
+              </button>
             )}
             <button
               onClick={() => {
@@ -1926,22 +1961,22 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <span style={{ fontSize: 12, color: '#6B6F76' }}>Trạng thái</span>
                 <div style={{ position: 'relative', marginTop: 6 }}>
                   <button
-                    onClick={() => canTransition && setShowStatusDropdown(!showStatusDropdown)}
-                    disabled={!canTransition}
-                    title={canTransition ? undefined : 'Bạn không có quyền chuyển trạng thái'}
+                    onClick={() => !statusLocked && setShowStatusDropdown(!showStatusDropdown)}
+                    disabled={statusLocked}
+                    title={statusLockText || undefined}
                     style={{
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: 6,
                       border: '1px solid #DCDCE1',
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: statusLocked ? '#F4F4F6' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      cursor: 'pointer',
+                      cursor: statusLocked ? 'not-allowed' : 'pointer',
                       fontSize: 13,
                       fontWeight: 400,
-                      color: '#1B1B1F',
+                      color: statusLocked ? '#6B6F76' : '#1B1B1F',
                     }}
                   >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -1951,7 +1986,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     <ChevronDown size={14} color="#6B6F76" />
                   </button>
 
-                  {showStatusDropdown && (
+                  {showStatusDropdown && !statusLocked && (
                     <div
                       style={{
                         position: 'absolute',
@@ -2022,6 +2057,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     </div>
                   )}
                 </div>
+                {statusLockText && <div style={{ marginTop: 6, fontSize: 12, color: '#6B6F76' }}>{statusLockText}</div>}
               </div>
 
               {/* "Tạm hoàn thành" – chờ Admin dự án xác nhận */}
@@ -2067,8 +2103,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <PriorityIcon size={16} color={priorityInfo.color} />
-                      <span>{priorityInfo.label}</span>
+                      <PriorityBadge priority={item?.priority} />
                       <span style={{ fontSize: 12, color: '#6B6F76' }}>{priorityInfo.subLabel}</span>
                     </div>
                     <ChevronDown size={14} color="#6B6F76" />
@@ -2092,7 +2127,6 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     >
                       {Object.keys(PRIORITY_CONFIG).map((pKey) => {
                         const pConf = PRIORITY_CONFIG[pKey];
-                        const PIcon = pConf.icon;
                         const isCurrent = item?.priority === pKey;
                         return (
                           <div
@@ -2119,9 +2153,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <PIcon size={15} color={pConf.color} />
-                              <span>{pConf.label}</span>
-                              <span style={{ fontSize: 11, color: '#6B6F76' }}>- {pConf.subLabel}</span>
+                              <PriorityBadge priority={pKey} />
+                              <span style={{ fontSize: 11, color: '#6B6F76' }}>{pConf.subLabel}</span>
                             </div>
                             {isCurrent && <Check size={14} color="#2563EB" />}
                           </div>
@@ -2144,6 +2177,15 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     placeholder="Chưa phân công"
                   />
                 </div>
+                {!canAssign && canTransition && item && (!item.assigneeId || item.assigneeId === myId) && (
+                  <button
+                    type="button"
+                    onClick={() => handleUpdateAssignee(item.assigneeId ? null : myId)}
+                    style={{ marginTop: 6, border: 0, background: 'none', padding: 0, color: '#2563EB', fontSize: 12, cursor: 'pointer' }}
+                  >
+                    {item.assigneeId ? 'Bỏ nhận việc' : 'Nhận việc này'}
+                  </button>
+                )}
               </div>
 
               {/* Development Section (GitHub): ẩn khi dự án chưa liên kết repo */}
@@ -2268,13 +2310,13 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
               {/* Sprint info */}
               <div>
-                <span style={{ fontSize: 12, color: '#6B6F76' }}>Chu kỳ làm việc</span>
+                <span style={{ fontSize: 12, color: '#6B6F76' }}>Giai đoạn làm việc</span>
                 {/* Sub-task di theo Sprint cua cong viec cha nen khong cho doi rieng */}
                 {item?.hierarchyLevel === -1 || !canManageSprint || sprints.length === 0 ? (
                   <div
                     title={
                       item?.hierarchyLevel === -1
-                        ? 'Công việc con đi theo chu kỳ của công việc cha'
+                        ? 'Công việc con đi theo giai đoạn của công việc cha'
                         : undefined
                     }
                     style={{
@@ -2288,24 +2330,25 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       color: '#1B1B1F',
                     }}
                   >
-                    {item?.sprintName || 'Kho việc chờ phân bổ'}
+                    {item?.sprintName || (item?.inBacklog ? 'Kho việc' : 'Không thuộc giai đoạn')}
                   </div>
                 ) : (
                   <div style={{ marginTop: 6 }}>
                     <CustomSelect
-                      value={item?.sprintId || ''}
+                      value={item?.sprintId || (item?.inBacklog ? 'BACKLOG' : '')}
                       onChange={(val) => handleUpdateSprint(val || null)}
                       options={[
-                        { value: '', label: 'Kho việc chờ phân bổ' },
+                        { value: '', label: 'Không thuộc giai đoạn (trên bảng)' },
+                        { value: 'BACKLOG', label: 'Kho việc' },
                         ...sprints
                           .filter((sp) => sp.state !== 'CLOSED')
                           .map((sp) => ({
                             value: sp.id,
                             label: sp.name,
-                            badge: <span style={{ fontSize: 12, color: '#6B6F76' }}>{sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}</span>,
+                            badge: <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', flexShrink: 0 }}>{sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}</span>,
                           })),
                       ]}
-                      placeholder="Kho việc chờ phân bổ"
+                      placeholder="Không thuộc giai đoạn (trên bảng)"
                     />
                   </div>
                 )}
@@ -2346,7 +2389,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               </ModalFooter>
             }
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minHeight: 300 }}>
               <Field label="Loại quan hệ">
                 <CustomSelect
                   value={linkRelationType}

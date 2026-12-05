@@ -71,7 +71,7 @@ export default function DeleteProjectModal({ isOpen, onClose, project, onDeleted
     >
       <form id="delete-project-form" onSubmit={handleDelete} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <ModalNotice tone="danger">
-          Dự án <strong style={{ fontWeight: 600 }}>{project.name}</strong> ({project.key}) sẽ bị ẩn cùng toàn bộ công việc, bảng, chu kỳ và lịch sử liên quan.
+          Dự án <strong style={{ fontWeight: 600 }}>{project.name}</strong> ({project.key}) sẽ bị ẩn cùng toàn bộ công việc, bảng, giai đoạn và lịch sử liên quan.
         </ModalNotice>
         <Field
           label={`Nhập mã dự án ${project.key} để xác nhận`}

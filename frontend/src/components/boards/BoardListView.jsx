@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { typeToken } from '../../constants/jiraTokens.js';
 import { C } from '../ui/tokens.js';
+import PriorityBadge from '../ui/PriorityBadge.jsx';
 import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
 import { getStatusDisplayName } from '../../constants/workConstants.js';
 
-const GRID_COLUMNS = 'minmax(320px, 1fr) 130px 160px 150px 80px';
+const GRID_COLUMNS = 'minmax(320px, 1fr) 130px 100px 160px 150px 80px';
 
 export default function BoardListView({
   cards = [],
@@ -136,7 +137,7 @@ export default function BoardListView({
         .bl-tool{border:0;background:none;padding:4px 8px;border-radius:6px;color:${C.accent};font:13px Inter,system-ui,sans-serif;cursor:pointer}
         .bl-tool:hover{background:#F4F4F7}
       `}</style>
-      <div style={{ minWidth: 820 }}>
+      <div style={{ minWidth: 920 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px', fontSize: 12, color: C.muted }}>
           <span style={{ flex: 1 }}>
             {totalItemsCount} mục · {epicTree.length} {groupLabel.toLowerCase()}
@@ -148,6 +149,7 @@ export default function BoardListView({
         <div className="bl-row static" style={{ minHeight: 32, fontSize: 12, color: C.muted, background: 'transparent' }}>
           <div>{isBusiness ? 'Công việc / Giai đoạn' : 'Công việc / Hạng mục'}</div>
           <div>Trạng thái</div>
+          <div>Ưu tiên</div>
           <div>Người thực hiện</div>
           <div>Hạn chót</div>
           <div style={{ textAlign: 'right' }}>Ước lượng</div>
@@ -192,6 +194,7 @@ export default function BoardListView({
                   )}
                 </div>
                 <div>{epic.statusName ? <StatusCell statusName={epic.statusName} category={epic.statusCategory} /> : <Dash />}</div>
+                <div>{epic.priority ? <PriorityBadge priority={epic.priority} /> : <Dash />}</div>
                 <div><AssigneeCell name={epic.assigneeName} /></div>
                 <div><DueDateCell dueDate={epicDueDate} isOverdue={epic.isOverdue} isDone={epic.statusCategory === 'DONE'} /></div>
                 <div style={{ textAlign: 'right', fontSize: 12, color: C.muted }}>{epic.storyPoints != null ? `${epic.storyPoints} điểm` : '—'}</div>
@@ -277,6 +280,7 @@ function TaskTreeRow({ task, collapsedIds, toggleCollapse, onSelectItem }) {
           )}
         </div>
         <div><StatusCell statusName={task.statusName} category={task.statusCategory} /></div>
+        <div>{task.priority ? <PriorityBadge priority={task.priority} /> : <Dash />}</div>
         <div><AssigneeCell name={task.assigneeName} /></div>
         <div><DueDateCell dueDate={task.dueDate} isOverdue={task.isOverdue} isDone={isDone} /></div>
         <div style={{ textAlign: 'right', fontSize: 12, color: C.muted }}>{task.storyPoints != null ? `${task.storyPoints} điểm` : '—'}</div>
@@ -301,6 +305,7 @@ function TaskTreeRow({ task, collapsedIds, toggleCollapse, onSelectItem }) {
                 <span title={sub.summary} style={{ ...ellipsis(), fontSize: 12, color: subDone ? C.muted : C.textSoft, textDecoration: subDone ? 'line-through' : 'none' }}>{sub.summary}</span>
               </div>
               <div><StatusCell statusName={sub.statusName} category={sub.statusCategory} /></div>
+              <div>{sub.priority ? <PriorityBadge priority={sub.priority} /> : <Dash />}</div>
               <div><AssigneeCell name={sub.assigneeName} isSmall /></div>
               <div><DueDateCell dueDate={sub.dueDate} isOverdue={sub.isOverdue} isDone={subDone} /></div>
               <div style={{ textAlign: 'right', fontSize: 12, color: C.muted }}>{sub.storyPoints != null ? `${sub.storyPoints} điểm` : '—'}</div>

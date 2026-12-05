@@ -86,7 +86,7 @@ public class AiToolResolver {
         if (name == null || name.isBlank() || "active".equalsIgnoreCase(name.trim())) {
             return sprintService.listByProject(projectId, Set.of(SprintState.ACTIVE)).stream()
                     .filter(s -> s.getState() == SprintState.ACTIVE).findFirst()
-                    .orElseThrow(() -> new BadRequestException("Dự án không có sprint nào đang chạy"));
+                    .orElseThrow(() -> new BadRequestException("Dự án không có giai đoạn nào đang chạy"));
         }
         List<SprintResponse> sprints = sprintService.listByProject(projectId, null);
         String n = name.trim();
@@ -95,10 +95,10 @@ public class AiToolResolver {
         List<SprintResponse> partial = sprints.stream().filter(s -> containsIgnoreCase(s.getName(), n)).toList();
         if (partial.size() == 1) return partial.get(0);
         if (partial.isEmpty()) {
-            throw new ResourceNotFoundException("Không có sprint '" + n + "'. Sprint hiện có: "
+            throw new ResourceNotFoundException("Không có giai đoạn '" + n + "'. Giai đoạn hiện có: "
                     + sprints.stream().map(SprintResponse::getName).collect(Collectors.joining(", ")));
         }
-        throw new BadRequestException("Có nhiều sprint khớp '" + n + "': "
+        throw new BadRequestException("Có nhiều giai đoạn khớp '" + n + "': "
                 + partial.stream().map(SprintResponse::getName).collect(Collectors.joining(", ")) + ". Hãy hỏi lại người dùng.");
     }
 

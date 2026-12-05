@@ -115,8 +115,12 @@ public class BacklogServiceImpl implements BacklogService {
                 .filter(c -> c.getSprintId() != null)
                 .collect(Collectors.groupingBy(BoardCardResponse::getSprintId,
                         LinkedHashMap::new, Collectors.toList()));
+        Set<UUID> inBacklogIds = backlogItems.stream()
+                .filter(WorkItem::isInBacklog)
+                .map(WorkItem::getId)
+                .collect(Collectors.toSet());
         List<BoardCardResponse> backlogRows = rows.stream()
-                .filter(c -> c.getSprintId() == null)
+                .filter(c -> c.getSprintId() == null && inBacklogIds.contains(c.getId()))
                 .toList();
 
         UUID startableId = SprintSequence.startableSprintId(sprints);
@@ -137,6 +141,24 @@ public class BacklogServiceImpl implements BacklogService {
                 .toList();
 
         BacklogGroupResponse backlogGroup = toGroup(null, backlogRows, startableId);
+
+        List<BoardCardResponse> epicCards = cards.stream()
+                .filter(c -> c.getHierarchyLevel() != null && c.getHierarchyLevel() == 1)
+                .filter(c -> matches(c, filter) || (filter != null && c.getId().equals(filter.getEpicId())))
+                .toList();
+        List<BoardCardResponse> subCards = cards.stream()
+                .filter(c -> Boolean.TRUE.equals(c.getIsSubtask()))
+                .toList();
+        List<BacklogGroupResponse> allGroups = new ArrayList<>(sprintGroups);
+        allGroups.addAll(closedGroups);
+        allGroups.add(backlogGroup);
+        for (BacklogGroupResponse g : allGroups) {
+            g.setEpicItems(epicCards.stream()
+                    .filter(c -> Objects.equals(c.getSprintId(), g.getSprintId()))
+                    .toList());
+            Set<UUID> parentIds = g.getItems().stream().map(BoardCardResponse::getId).collect(Collectors.toSet());
+            g.setSubItems(subCards.stream().filter(c -> parentIds.contains(c.getParentId())).toList());
+        }
 
         SprintResponse activeSprint = sprints.stream()
                 .filter(s -> s.getState() == SprintState.ACTIVE)
@@ -209,7 +231,7 @@ public class BacklogServiceImpl implements BacklogService {
         boolean isBacklog = sprint == null;
         return BacklogGroupResponse.builder()
                 .sprintId(isBacklog ? null : sprint.getId())
-                .name(isBacklog ? "Backlog" : sprint.getName())
+                .name(isBacklog ? "Kho công việc" : sprint.getName())
                 .goal(isBacklog ? null : sprint.getGoal())
                 .state(isBacklog ? null : sprint.getState())
                 .startDate(isBacklog ? null : sprint.getStartDate())

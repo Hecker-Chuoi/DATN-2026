@@ -9,6 +9,7 @@ import com.datn.workservice.dto.request.UpdateWorkItemRequest;
 import com.datn.workservice.dto.request.WorkItemFilterRequest;
 import com.datn.workservice.dto.response.WorkItemDetailResponse;
 import com.datn.workservice.dto.response.WorkItemResponse;
+import com.datn.workservice.dto.response.MyWorkItemResponse;
 import com.datn.workservice.enums.PermissionKey;
 import com.datn.workservice.security.RequireProjectPermission;
 import com.datn.workservice.security.RequireTaskPermission;
@@ -49,6 +50,7 @@ public class WorkItemController {
      */
 
     private final WorkItemService workItemService;
+    private final com.datn.workservice.service.MyWorkService myWorkService;
 
     @PostMapping("/projects/{projectId}/items")
     @RequireProjectPermission(PermissionKey.ISSUE_CREATE)
@@ -75,6 +77,15 @@ public class WorkItemController {
         filter.setProjectId(projectId);
         PageResponse<WorkItemResponse> response = workItemService.listWorkItems(projectId, filter, pageable);
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    /** "Công việc của tôi": việc đang giao cho người gọi, trong các dự án họ còn quyền xem. */
+    @GetMapping("/items/my")
+    public ResponseEntity<ApiResponse<List<MyWorkItemResponse>>> getMyWorkItems(
+            @RequestParam(required = false) UUID workspaceId
+    ) {
+        UUID userId = SecurityUtils.getCurrentUserId();
+        return ResponseEntity.ok(ApiResponse.success(myWorkService.getAssignedTo(userId, workspaceId)));
     }
 
     @GetMapping("/items/{id}")
@@ -128,7 +139,7 @@ public class WorkItemController {
      * mọi thay đổi đều được ghi vào lịch sử công việc (BR-W01, BR-W02).
      */
     @PutMapping("/items/{id}/assignee")
-    @RequireTaskPermission(PermissionKey.ISSUE_ASSIGN)
+    @RequireTaskPermission(PermissionKey.PROJECT_VIEW) // quyền giao / tự nhận kiểm tra trong service
     public ResponseEntity<ApiResponse<WorkItemDetailResponse>> changeAssignee(
             @PathVariable("id") UUID id,
             @RequestBody(required = false) ChangeAssigneeRequest request

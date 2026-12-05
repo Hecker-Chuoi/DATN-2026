@@ -51,15 +51,14 @@ class WorkItemDtoValidationTest {
     }
 
     @Test
-    @DisplayName("CreateWorkItemRequest: Fails on missing required fields (projectId, typeId, summary)")
+    @DisplayName("CreateWorkItemRequest: Fails on missing typeId, summary; projectId lấy từ URL nên không bắt buộc trong body")
     void testCreateWorkItemRequest_MissingRequired() {
         CreateWorkItemRequest request = CreateWorkItemRequest.builder()
                 .summary("   ")
                 .build();
 
         Set<ConstraintViolation<CreateWorkItemRequest>> violations = validator.validate(request);
-        assertThat(violations).hasSize(3);
-        assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("projectId"));
+        assertThat(violations).hasSize(2);
         assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("typeId"));
         assertThat(violations).anyMatch(v -> v.getPropertyPath().toString().equals("summary"));
     }

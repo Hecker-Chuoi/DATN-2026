@@ -1,5 +1,6 @@
 package com.datn.workservice.service.impl;
 
+import com.datn.workservice.service.board.BoardColumnSync;
 import com.datn.common.exception.BadRequestException;
 import com.datn.common.exception.ResourceNotFoundException;
 import com.datn.workservice.dto.request.*;
@@ -33,7 +34,7 @@ public class WorkflowServiceImpl implements WorkflowService {
     private final WorkflowEngineService workflowEngineService;
     private final ProjectAccessService projectAccessService;
     private final WorkItemRepository workItemRepository;
-    private final BoardColumnStatusRepository boardColumnStatusRepository;
+    private final BoardColumnSync boardColumnSync;
 
     @Override
     @Transactional(readOnly = true)
@@ -346,6 +347,9 @@ public class WorkflowServiceImpl implements WorkflowService {
             throw new BadRequestException("Transition does not belong to workflow: " + workflowId);
         }
         assertWorkflowAdmin(workflowId);
+        if (workflowTransitionRepository.findByWorkflowId(workflowId).size() == 1) {
+            throw new BadRequestException("Quy trình phải còn ít nhất 1 bước chuyển, nếu không công việc không đổi trạng thái được");
+        }
         workflowTransitionRepository.delete(transition);
         log.info("Deleted transition '{}' (ID={}) from workflow {}", transition.getName(), transitionId, workflowId);
     }
@@ -388,6 +392,7 @@ public class WorkflowServiceImpl implements WorkflowService {
                 .build();
 
         Status saved = statusRepository.save(status);
+        boardColumnSync.assign(saved);
         log.info("Created new status '{}' (ID={}) for project {}", saved.getName(), saved.getId(), saved.getProjectId());
         return mapToStatusResponse(saved);
     }
@@ -397,6 +402,11 @@ public class WorkflowServiceImpl implements WorkflowService {
     public StatusResponse updateStatus(UUID statusId, UpdateStatusRequest request) {
         Status status = statusRepository.findById(statusId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy trạng thái với id: " + statusId));
+
+        assertStatusAdmin(status);
+
+        final String oldName = status.getName();
+        final StatusCategory oldCategory = status.getCategory();
 
         if (request.getName() != null && !request.getName().trim().equalsIgnoreCase(status.getName())) {
             if (status.getProjectId() != null) {
@@ -429,6 +439,10 @@ public class WorkflowServiceImpl implements WorkflowService {
         }
 
         Status saved = statusRepository.save(status);
+        boardColumnSync.rename(saved, oldName);
+        if (saved.getCategory() != oldCategory) {
+            boardColumnSync.reassign(saved);
+        }
         log.info("Updated status ID {} ('{}')", statusId, saved.getName());
         return mapToStatusResponse(saved);
     }
@@ -438,6 +452,8 @@ public class WorkflowServiceImpl implements WorkflowService {
     public void deleteStatus(UUID statusId) {
         Status status = statusRepository.findById(statusId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy trạng thái với id: " + statusId));
+
+        assertStatusAdmin(status);
 
         // 1. Minimum 1 per category check
         if (status.getProjectId() != null) {
@@ -466,7 +482,7 @@ public class WorkflowServiceImpl implements WorkflowService {
         }
 
         // 4. Delete board column status mappings
-        boardColumnStatusRepository.deleteByStatusId(statusId);
+        boardColumnSync.remove(status);
 
         statusRepository.delete(status);
         log.info("Deleted status ID {} ('{}') from project {}", statusId, status.getName(), status.getProjectId());
@@ -563,6 +579,14 @@ public class WorkflowServiceImpl implements WorkflowService {
      * Workflow thuộc dự án: cần quyền {@code key} trong dự án.
      * Workflow toàn cục (projectId null): ai đã đăng nhập cũng xem được, nhưng chỉ Global ADMIN mới được sửa.
      */
+    private void assertStatusAdmin(Status status) {
+        if (status.getProjectId() != null) {
+            projectAccessService.assertProjectPermission(status.getProjectId(), PermissionKey.PROJECT_ADMIN);
+        } else {
+            projectAccessService.assertGlobalAdmin();
+        }
+    }
+
     private void assertWorkflowAccess(Workflow workflow, PermissionKey key) {
         if (workflow.getProjectId() != null) {
             projectAccessService.assertProjectPermission(workflow.getProjectId(), key);

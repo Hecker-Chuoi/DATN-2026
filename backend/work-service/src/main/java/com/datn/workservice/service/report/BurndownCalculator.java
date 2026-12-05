@@ -44,7 +44,7 @@ public class BurndownCalculator {
         LocalDateTime start = sprint.getStartDate() != null ? sprint.getStartDate() : sprint.getCreatedAt();
         LocalDateTime end = sprint.getEndDate();
         if (start == null || end == null) {
-            throw new BadRequestException("Sprint chưa có ngày bắt đầu/kết thúc nên không thể vẽ Burndown");
+            throw new BadRequestException("Giai đoạn chưa có ngày bắt đầu/kết thúc nên không thể vẽ Burndown");
         }
 
         LocalDate startDay = start.toLocalDate();

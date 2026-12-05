@@ -4,7 +4,7 @@ import { boardApi, workflowApi } from '../api.js';
 /**
  * Nạp dữ liệu Board + bản đồ bước chuyển của quy trình.
  * Tự động đảm bảo các Hạng mục lớn (Epic) liên quan đến các công việc
- * trong chu kỳ xuất hiện đầy đủ trên Bảng.
+ * trong giai đoạn xuất hiện đầy đủ trên Bảng.
  */
 export function useBoardData(projectId, boardId, sprintId) {
   const [data, setData] = useState(null);
@@ -139,7 +139,7 @@ function enrichBoardDataWithEpics(boardData) {
           projectId: card.projectId,
           projectKey: card.projectKey,
           isVirtual: false,
-          // Thẻ dựng để gom nhóm (Epic không thuộc chu kỳ đang chạy): trạng thái hiển thị là GIẢ, không được kéo thả
+          // Thẻ dựng để gom nhóm (Epic không thuộc giai đoạn đang chạy): trạng thái hiển thị là GIẢ, không được kéo thả
           isSynthetic: true,
         });
       }

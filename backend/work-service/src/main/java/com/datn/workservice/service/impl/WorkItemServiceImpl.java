@@ -58,6 +58,7 @@ public class WorkItemServiceImpl implements WorkItemService {
     private final com.datn.workservice.service.ContributionReportService contributionReportService;
     private final com.datn.workservice.service.ProjectMemberService projectMemberService;
     private final com.datn.workservice.service.WorkItemCompletionGate completionGate;
+    private final com.datn.workservice.service.WorkflowEngineService workflowEngineService;
     private final com.datn.workservice.service.WorkItemCompletionService completionService;
     private final com.datn.workservice.notification.WorkItemNotifier workItemNotifier;
     private final org.springframework.context.ApplicationEventPublisher applicationEventPublisher;
@@ -73,6 +74,10 @@ public class WorkItemServiceImpl implements WorkItemService {
         // Gán việc cho người khác ngay khi tạo cần quyền ISSUE_ASSIGN
         if (request.getAssigneeId() != null && !request.getAssigneeId().equals(userId)) {
             projectAccessService.assertProjectPermission(projectId, com.datn.workservice.enums.PermissionKey.ISSUE_ASSIGN);
+            com.datn.workservice.service.AssignmentRules.requireAssignable(projectMemberService, projectId, request.getAssigneeId());
+        }
+        if (request.getSprintId() != null) {
+            requireOpenSprint(projectId, request.getSprintId());
         }
 
         WorkItemType type = workItemTypeRepository.findById(request.getTypeId())
@@ -81,6 +86,18 @@ public class WorkItemServiceImpl implements WorkItemService {
         // Validate 3-level strict hierarchy
         strictHierarchyValidator.validateHierarchy(null, request.getTypeId(), request.getParentId(), projectId);
 
+        // Công việc con luôn đi theo giai đoạn / Kho việc của công việc cha
+        UUID sprintId = request.getSprintId();
+        boolean inBacklog = Boolean.TRUE.equals(request.getInBacklog());
+        if (type.getHierarchyLevel() != null && type.getHierarchyLevel() == StrictHierarchyValidator.LEVEL_SUBTASK
+                && request.getParentId() != null) {
+            WorkItem parent = workItemRepository.findById(request.getParentId()).orElse(null);
+            if (parent != null) {
+                sprintId = parent.getSprintId();
+                inBacklog = parent.isInBacklog();
+            }
+        }
+
         // Resolve initial status
         UUID initialStatusId = resolveInitialStatus(projectId);
 
@@ -88,7 +105,7 @@ public class WorkItemServiceImpl implements WorkItemService {
         String code = atomicKeySequenceGenerator.generateNextCode(project.getKey());
 
         // Calculate initial LexoRank (append at end of sprint/backlog)
-        String rank = calculateInitialRankForNewItem(projectId, request.getSprintId());
+        String rank = calculateInitialRankForNewItem(projectId, sprintId);
 
         UUID reporterId = request.getReporterId() != null ? request.getReporterId() : userId;
 
@@ -97,7 +114,8 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .typeId(type.getId())
                 .statusId(initialStatusId)
                 .parentId(request.getParentId())
-                .sprintId(request.getSprintId())
+                .sprintId(sprintId)
+                .inBacklog(sprintId == null && inBacklog)
                 .code(code)
                 .summary(request.getSummary())
                 .description(request.getDescription())
@@ -262,6 +280,15 @@ public class WorkItemServiceImpl implements WorkItemService {
         UUID targetParentId = request.getParentId() != null ? request.getParentId() : item.getParentId();
         strictHierarchyValidator.validateHierarchy(itemId, targetTypeId, targetParentId, item.getProjectId());
 
+        // Đổi giai đoạn qua API sửa công việc phải theo cùng luật với API giai đoạn
+        if (request.getSprintId() != null && !request.getSprintId().equals(item.getSprintId())) {
+            requireOpenSprint(item.getProjectId(), request.getSprintId());
+            if (item.getSprintId() != null && sprintRepository.findById(item.getSprintId())
+                    .map(s -> s.getState() == com.datn.workservice.enums.SprintState.CLOSED).orElse(false)) {
+                throw new BadRequestException("Không thể chuyển công việc ra khỏi giai đoạn đã hoàn tất");
+            }
+        }
+
         // Snapshot old state for audit diffing
         WorkItem oldState = WorkItem.builder()
                 .id(item.getId())
@@ -304,6 +331,7 @@ public class WorkItemServiceImpl implements WorkItemService {
         if (request.getAssigneeId() != null && !request.getAssigneeId().equals(item.getAssigneeId())) {
             // Đổi người thực hiện cần quyền ISSUE_ASSIGN (tách khỏi ISSUE_EDIT giống Jira "Assign Issues")
             projectAccessService.assertProjectPermission(item.getProjectId(), com.datn.workservice.enums.PermissionKey.ISSUE_ASSIGN);
+            com.datn.workservice.service.AssignmentRules.requireAssignable(projectMemberService, item.getProjectId(), request.getAssigneeId());
             UUID previousAssignee = item.getAssigneeId();
             item.setAssigneeId(request.getAssigneeId());
             applicationEventPublisher.publishEvent(new com.datn.workservice.event.WorkItemAssigneeChangedEvent(
@@ -314,6 +342,11 @@ public class WorkItemServiceImpl implements WorkItemService {
         }
         if (request.getSprintId() != null) {
             item.setSprintId(request.getSprintId());
+        }
+        boolean backlogChanged = request.getInBacklog() != null && item.getSprintId() == null
+                && request.getInBacklog() != item.isInBacklog();
+        if (backlogChanged) {
+            item.setInBacklog(request.getInBacklog());
         }
         if (request.getStoryPoints() != null) {
             item.setStoryPoints(request.getStoryPoints());
@@ -352,11 +385,13 @@ public class WorkItemServiceImpl implements WorkItemService {
         WorkItem saved = workItemRepository.save(item);
 
         // Cascading Sprint: When parent sprint changes, cascade sprintId to all subtasks
-        if (!Objects.equals(saved.getSprintId(), oldState.getSprintId())) {
+        if (backlogChanged || !Objects.equals(saved.getSprintId(), oldState.getSprintId())) {
             List<WorkItem> subtasks = workItemRepository.findByParentId(saved.getId());
             for (WorkItem subtask : subtasks) {
-                if (subtask.getDeletedAt() == null && !Objects.equals(subtask.getSprintId(), saved.getSprintId())) {
+                if (subtask.getDeletedAt() == null && (!Objects.equals(subtask.getSprintId(), saved.getSprintId())
+                        || subtask.isInBacklog() != saved.isInBacklog())) {
                     subtask.setSprintId(saved.getSprintId());
+                    subtask.setInBacklog(saved.isInBacklog());
                     workItemRepository.save(subtask);
                     log.info("Cascaded sprint '{}' to subtask '{}' from parent '{}'",
                             saved.getSprintId(), subtask.getCode(), saved.getCode());
@@ -396,12 +431,17 @@ public class WorkItemServiceImpl implements WorkItemService {
         }
 
         UUID newAssignee = assigneeId == null ? null : projectMemberService.canonicalUserId(assigneeId);
-        if (newAssignee != null && !projectMemberService.hasPermission(
-                item.getProjectId(), newAssignee, com.datn.workservice.enums.PermissionKey.PROJECT_VIEW)) {
-            throw new BadRequestException("Người được giao phải là thành viên của dự án");
+        UUID oldAssignee = item.getAssigneeId();
+        // Thành viên được tự nhận việc đang trống hoặc tự bỏ việc của mình; giao cho người khác cần ISSUE_ASSIGN
+        boolean selfClaim = oldAssignee == null && newAssignee != null && newAssignee.equals(userId);
+        boolean selfRelease = newAssignee == null && oldAssignee != null && oldAssignee.equals(userId);
+        projectAccessService.assertProjectPermission(item.getProjectId(), selfClaim || selfRelease
+                ? com.datn.workservice.enums.PermissionKey.ISSUE_TRANSITION
+                : com.datn.workservice.enums.PermissionKey.ISSUE_ASSIGN);
+        if (newAssignee != null) {
+            com.datn.workservice.service.AssignmentRules.requireAssignable(projectMemberService, item.getProjectId(), newAssignee);
         }
 
-        UUID oldAssignee = item.getAssigneeId();
         if (Objects.equals(oldAssignee, newAssignee)) {
             return getWorkItemDetail(itemId);
         }
@@ -439,6 +479,13 @@ public class WorkItemServiceImpl implements WorkItemService {
         WorkItem item = workItemRepository.findById(itemId)
                 .orElseThrow(() -> new ResourceNotFoundException("WorkItem not found with ID: " + itemId));
 
+        if (item.getDeletedAt() != null) {
+            throw new BadRequestException("Công việc đã bị xóa");
+        }
+        if (workItemRepository.existsByParentIdAndDeletedAtIsNull(itemId)) {
+            throw new BadRequestException("Công việc này còn công việc con. Hãy xóa hoặc chuyển các công việc con trước.");
+        }
+
         // Soft delete
         item.setDeletedAt(LocalDateTime.now());
         workItemRepository.save(item);
@@ -453,6 +500,18 @@ public class WorkItemServiceImpl implements WorkItemService {
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    /** Giai đoạn nhận việc phải thuộc đúng dự án và chưa hoàn tất. */
+    private void requireOpenSprint(UUID projectId, UUID sprintId) {
+        var sprint = sprintRepository.findById(sprintId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giai đoạn: " + sprintId));
+        if (!projectId.equals(sprint.getProjectId())) {
+            throw new BadRequestException("Giai đoạn không thuộc dự án này");
+        }
+        if (sprint.getState() == com.datn.workservice.enums.SprintState.CLOSED) {
+            throw new BadRequestException("Không thể thêm công việc vào giai đoạn đã hoàn tất");
+        }
+    }
 
     private UUID resolveInitialStatus(UUID projectId) {
         if (projectId != null) {
@@ -607,6 +666,7 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .parentCode(parentCode)
                 .parentSummary(parentSummary)
                 .sprintId(item.getSprintId())
+                .inBacklog(item.isInBacklog())
                 .sprintName(sprintName)
                 .code(item.getCode())
                 .summary(item.getSummary())
@@ -736,7 +796,11 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .map(uid -> completionGate.canConfirmCompletion(item.getProjectId(), uid))
                 .orElse(false);
 
-        List<AvailableTransitionResponse> availableTransitions = transitions.stream()
+        String statusLockReason = com.datn.workservice.security.SecurityUtils.getCurrentUserIdOptional()
+                .map(uid -> workflowEngineService.statusLockReason(item.getId(), uid))
+                .orElse(null);
+
+        List<AvailableTransitionResponse> availableTransitions = statusLockReason != null ? List.of() : transitions.stream()
                 .map(t -> {
                     Status toStatus = statusRepository.findById(t.getToStatusId()).orElse(null);
                     boolean toDone = toStatus != null && toStatus.getCategory() == StatusCategory.DONE;
@@ -797,6 +861,7 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .childStories(childStories)
                 .descendants(descendants)
                 .sprintId(summary.getSprintId())
+                .inBacklog(summary.isInBacklog())
                 .sprintName(summary.getSprintName())
                 .reporterId(summary.getReporterId())
                 .assigneeId(summary.getAssigneeId())
@@ -815,6 +880,7 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .fixVersionName(summary.getFixVersionName())
                 .customFields(item.getCustomFields())
                 .availableTransitions(availableTransitions)
+                .statusLockReason(statusLockReason)
                 .completionPending(pendingCompletion != null)
                 .completionRequest(pendingCompletion)
                 .canConfirmCompletion(canConfirm)

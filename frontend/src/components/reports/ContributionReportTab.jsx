@@ -61,7 +61,7 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
   };
 
   const sprintOptions = [
-    { value: '', label: 'Toàn bộ quá trình (Tất cả chu kỳ)' },
+    { value: '', label: 'Toàn bộ quá trình (Tất cả giai đoạn)' },
     ...(sprints || []).map((s) => ({
       value: s.id,
       label: s.name,
@@ -108,7 +108,7 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
             onChange={(val) => setSelectedSprintId(val)}
             options={sprintOptions}
             width={280}
-            placeholder="Chọn chu kỳ..."
+            placeholder="Chọn giai đoạn..."
           />
           {data?.isFrozen && (
             <span style={{ fontSize: 12, color: SURFACE.textMuted }}>

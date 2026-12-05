@@ -739,7 +739,59 @@ class WorkflowEngineServiceTest {
 
         assertThatThrownBy(() -> workflowEngineService.executeTransition(workItemId, reopenTransitionId, request, currentUserId))
                 .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("Không thể mở lại (Reopen) công việc thuộc Chu kỳ (Sprint) đã kết thúc");
+                .hasMessageContaining("Không thể mở lại công việc thuộc giai đoạn đã kết thúc");
+    }
+
+    // ─── Ai được đổi trạng thái; giai đoạn chưa bắt đầu ───
+
+    private WorkItem item(UUID id, UUID parentId, UUID assigneeId) {
+        WorkItem it = WorkItem.builder().id(id).projectId(projectId).typeId(typeId).statusId(todoStatusId)
+                .parentId(parentId).assigneeId(assigneeId).code("PRJ-X").build();
+        when(workItemRepository.findById(id)).thenReturn(Optional.of(it));
+        return it;
+    }
+
+    @Test
+    void canChangeStatus_allowsAssigneeOfAnyAncestor_evenWhenChildHasNoAssignee() {
+        UUID grand = UUID.randomUUID(), parent = UUID.randomUUID(), child = UUID.randomUUID();
+        item(grand, null, currentUserId);
+        item(parent, grand, null);
+        item(child, parent, null);
+
+        assertThat(workflowEngineService.canChangeStatus(child, currentUserId)).isTrue();
+        assertThat(workflowEngineService.canChangeStatus(child, otherUserId)).isFalse();
+    }
+
+    @Test
+    void canChangeStatus_childAssigneeCannotMoveParent() {
+        UUID parent = UUID.randomUUID();
+        item(parent, null, null); // việc con giao cho currentUserId không cho quyền ngược lên cha
+
+        assertThat(workflowEngineService.canChangeStatus(parent, currentUserId)).isFalse();
+    }
+
+    @Test
+    void canChangeStatus_allowsProjectAdminOnUnassignedItem() {
+        UUID id = UUID.randomUUID();
+        item(id, null, null);
+        when(projectMemberService.hasPermission(projectId, otherUserId, PermissionKey.PROJECT_ADMIN)).thenReturn(true);
+
+        assertThat(workflowEngineService.canChangeStatus(id, otherUserId)).isTrue();
+    }
+
+    @Test
+    void executeTransition_rejectsItemInNotStartedSprint() {
+        UUID sprintId = UUID.randomUUID();
+        workItem.setSprintId(sprintId);
+        when(workItemRepository.findById(workItemId)).thenReturn(Optional.of(workItem));
+        when(sprintRepository.findById(sprintId)).thenReturn(Optional.of(com.datn.workservice.entity.Sprint.builder()
+                .id(sprintId).projectId(projectId).name("Giai đoạn 2")
+                .state(com.datn.workservice.enums.SprintState.FUTURE).build()));
+
+        assertThat(workflowEngineService.getAvailableTransitions(workItemId, currentUserId)).isEmpty();
+        assertThatThrownBy(() -> workflowEngineService.executeTransition(workItemId, UUID.randomUUID(), null, currentUserId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("chưa bắt đầu");
     }
 
     // ─── "Tạm hoàn thành": chỉ Admin dự án mới xác nhận Hoàn thành (BR-W03..BR-W08) ───

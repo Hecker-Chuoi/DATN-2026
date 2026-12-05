@@ -146,7 +146,7 @@ public class SprintServiceImpl implements SprintService {
     public SprintResponse update(UUID sprintId, UpdateSprintRequest request, UUID userId) {
         Sprint sprint = requireSprint(sprintId);
         if (sprint.getState() == SprintState.CLOSED) {
-            throw new BadRequestException("Không thể chỉnh sửa một Sprint đã đóng");
+            throw new BadRequestException("Không thể chỉnh sửa một giai đoạn đã đóng");
         }
 
         if (request.getName() != null && !request.getName().isBlank()) {
@@ -178,7 +178,7 @@ public class SprintServiceImpl implements SprintService {
         Sprint sprint = requireSprint(sprintId);
         if (sprint.getState() != SprintState.FUTURE) {
             throw new BadRequestException(
-                    "Chỉ có thể xoá Sprint chưa bắt đầu. Sprint đang chạy cần được đóng, Sprint đã đóng phải giữ lại để lưu vết báo cáo.");
+                    "Chỉ có thể xoá giai đoạn chưa bắt đầu. Giai đoạn đang chạy cần được đóng, giai đoạn đã đóng phải giữ lại để lưu vết báo cáo.");
         }
 
         // Cong viec ben trong tro ve Backlog thay vi bi xoa theo.
@@ -203,7 +203,7 @@ public class SprintServiceImpl implements SprintService {
 
         if (sprint.getState() != SprintState.FUTURE) {
             throw new BadRequestException(
-                    "Chỉ có thể bắt đầu Sprint đang ở trạng thái Dự kiến (hiện tại: " + sprint.getState() + ")");
+                    "Chỉ có thể bắt đầu giai đoạn đang ở trạng thái Dự kiến (hiện tại: " + sprint.getState() + ")");
         }
         Project project = requireProject(sprint.getProjectId());
         if (project.getDeletedAt() != null) {
@@ -211,14 +211,14 @@ public class SprintServiceImpl implements SprintService {
         }
         // Du an mau chi la ban thiet ke: sprint cua mau luon o FUTURE de nhan ban ra du an that.
         if (Boolean.TRUE.equals(project.getIsTemplate())) {
-            throw new BadRequestException("Không thể bắt đầu Sprint trong dự án mẫu. Hãy tạo dự án từ mẫu rồi bắt đầu Sprint ở dự án đó.");
+            throw new BadRequestException("Không thể bắt đầu giai đoạn trong dự án mẫu. Hãy tạo dự án từ mẫu rồi bắt đầu giai đoạn ở dự án đó.");
         }
 
         // Moi du an chi mot Sprint ACTIVE. Unique index o V2 chan not truong hop chay dua.
         sprintRepository.findFirstByProjectIdAndState(sprint.getProjectId(), SprintState.ACTIVE)
                 .ifPresent(active -> {
-                    throw new ConflictException("Dự án đã có Sprint đang chạy: '" + active.getName()
-                            + "'. Hãy đóng Sprint đó trước khi bắt đầu Sprint mới.");
+                    throw new ConflictException("Dự án đã có giai đoạn đang chạy: '" + active.getName()
+                            + "'. Hãy đóng giai đoạn đó trước khi bắt đầu giai đoạn mới.");
                 });
 
         // BR-S15: cac giai doan bat dau lan luot - chi Sprint FUTURE dung dau ke hoach moi duoc bat dau.
@@ -227,28 +227,28 @@ public class SprintServiceImpl implements SprintService {
                 .min(SprintSequence.PLAN_ORDER)
                 .orElse(sprint);
         if (!Objects.equals(next.getId(), sprint.getId())) {
-            throw new ConflictException("Các Sprint phải được bắt đầu lần lượt theo kế hoạch: hãy bắt đầu '"
-                    + next.getName() + "' trước. Muốn đổi thứ tự, hãy sửa ngày bắt đầu dự kiến của các Sprint.");
+            throw new ConflictException("Các giai đoạn phải được bắt đầu lần lượt theo kế hoạch: hãy bắt đầu '"
+                    + next.getName() + "' trước. Muốn đổi thứ tự, hãy sửa ngày bắt đầu dự kiến của các giai đoạn.");
         }
 
         LocalDateTime start = firstNonNull(request == null ? null : request.getStartDate(),
                 sprint.getStartDate(), LocalDateTime.now());
         LocalDateTime end = firstNonNull(request == null ? null : request.getEndDate(), sprint.getEndDate());
         if (end == null) {
-            throw new BadRequestException("Ngày kết thúc Sprint là bắt buộc để theo dõi tiến độ Burndown");
+            throw new BadRequestException("Ngày kết thúc giai đoạn là bắt buộc để theo dõi tiến độ Burndown");
         }
         if (!end.isAfter(start)) {
             throw new BadRequestException("Ngày kết thúc phải sau ngày bắt đầu");
         }
         if (Duration.between(start, end).toDays() > MAX_SPRINT_DAYS) {
-            throw new BadRequestException("Sprint không nên kéo dài quá 8 tuần");
+            throw new BadRequestException("Giai đoạn không nên kéo dài quá 8 tuần");
         }
 
         boolean allowEmpty = request != null && Boolean.TRUE.equals(request.getAllowEmpty());
         long itemCount = workItemRepository.countBySprintIdAndDeletedAtIsNull(sprintId);
         if (!allowEmpty && itemCount == 0) {
             throw new BadRequestException(
-                    "Không thể bắt đầu một Sprint rỗng. Hãy kéo công việc vào Sprint trước.");
+                    "Không thể bắt đầu một giai đoạn rỗng. Hãy kéo công việc vào giai đoạn trước.");
         }
 
         sprint.setState(SprintState.ACTIVE);
@@ -283,31 +283,31 @@ public class SprintServiceImpl implements SprintService {
     public SprintCompletionResponse completeSprint(UUID sprintId, CompleteSprintRequest request, UUID userId) {
         Sprint sprint = requireSprint(sprintId);
         if (sprint.getState() != SprintState.ACTIVE) {
-            throw new BadRequestException("Chỉ Sprint đang chạy mới có thể đóng (hiện tại: "
+            throw new BadRequestException("Chỉ giai đoạn đang chạy mới có thể đóng (hiện tại: "
                     + sprint.getState() + ")");
         }
 
         // 1. Xac dinh noi chuyen cong viec chua hoan thanh
         UUID targetSprintId = null;
-        String targetSprintName = "Backlog";
+        String targetSprintName = "Kho công việc";
         String raw = request == null ? null : request.getTargetSprintIdForIncomplete();
         if (raw != null && !raw.isBlank() && !"BACKLOG".equalsIgnoreCase(raw.trim())) {
             UUID parsed;
             try {
                 parsed = UUID.fromString(raw.trim());
             } catch (IllegalArgumentException ex) {
-                throw new BadRequestException("Sprint đích không hợp lệ: " + raw);
+                throw new BadRequestException("Giai đoạn đích không hợp lệ: " + raw);
             }
             Sprint target = sprintRepository.findById(parsed)
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy Sprint đích: " + raw));
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giai đoạn đích: " + raw));
             if (!Objects.equals(target.getProjectId(), sprint.getProjectId())) {
-                throw new BadRequestException("Sprint đích không thuộc dự án này");
+                throw new BadRequestException("Giai đoạn đích không thuộc dự án này");
             }
             if (Objects.equals(target.getId(), sprintId)) {
-                throw new BadRequestException("Sprint đích trùng với Sprint đang đóng");
+                throw new BadRequestException("Giai đoạn đích trùng với giai đoạn đang đóng");
             }
             if (target.getState() == SprintState.CLOSED) {
-                throw new BadRequestException("Không thể chuyển công việc sang một Sprint đã đóng");
+                throw new BadRequestException("Không thể chuyển công việc sang một giai đoạn đã đóng");
             }
             targetSprintId = target.getId();
             targetSprintName = target.getName();
@@ -351,7 +351,7 @@ public class SprintServiceImpl implements SprintService {
         payload.put("movedToSprintId", targetSprintId);
         payload.put("closedBy", userId);
         outboxRecorder.record("SPRINT", sprint.getId(), "SPRINT_COMPLETED", payload);
-        // E2 (+ đóng E3 nếu chu kỳ từng quá hạn)
+        // E2 (+ đóng E3 nếu giai đoạn từng quá hạn)
         projectNotifier.sprintCompleted(projectOrNull(sprint.getProjectId()), sprint, completed, incomplete,
                 targetSprintName, userId);
 
@@ -423,14 +423,14 @@ public class SprintServiceImpl implements SprintService {
     public List<BoardCardResponse> addItemsToSprint(UUID sprintId, List<UUID> itemIds, UUID userId) {
         Sprint sprint = requireSprint(sprintId);
         if (sprint.getState() == SprintState.CLOSED) {
-            throw new BadRequestException("Không thể thêm công việc vào Sprint đã đóng");
+            throw new BadRequestException("Không thể thêm công việc vào giai đoạn đã đóng");
         }
         List<WorkItem> items = loadItemsOrThrow(itemIds);
 
         List<WorkItem> changed = new ArrayList<>();
         for (WorkItem item : items) {
             if (!Objects.equals(item.getProjectId(), sprint.getProjectId())) {
-                throw new BadRequestException("Công việc " + item.getCode() + " không thuộc dự án của Sprint này");
+                throw new BadRequestException("Công việc " + item.getCode() + " không thuộc dự án của giai đoạn này");
             }
             if (item.getDeletedAt() != null) continue;
             if (Objects.equals(item.getSprintId(), sprintId)) continue; // idempotent
@@ -446,7 +446,7 @@ public class SprintServiceImpl implements SprintService {
     public List<BoardCardResponse> removeItemsFromSprint(UUID sprintId, List<UUID> itemIds, UUID userId) {
         Sprint sprint = requireSprint(sprintId);
         if (sprint.getState() == SprintState.CLOSED) {
-            throw new BadRequestException("Không thể thay đổi công việc của Sprint đã đóng");
+            throw new BadRequestException("Không thể thay đổi công việc của giai đoạn đã đóng");
         }
         List<WorkItem> items = loadItemsOrThrow(itemIds);
 
@@ -454,11 +454,11 @@ public class SprintServiceImpl implements SprintService {
         for (WorkItem item : items) {
             if (item.getDeletedAt() != null) continue;
             if (!Objects.equals(item.getSprintId(), sprintId)) {
-                throw new BadRequestException("Công việc " + item.getCode() + " không thuộc Sprint này");
+                throw new BadRequestException("Công việc " + item.getCode() + " không thuộc giai đoạn này");
             }
             changed.add(item);
         }
-        moveItemsToSprint(changed, null, "Backlog", sprint.getName(), userId);
+        moveItemsToSprint(changed, null, "Kho công việc", sprint.getName(), userId);
         projectNotifier.sprintScopeChanged(projectOrNull(sprint.getProjectId()), sprint, changed, false, userId); // E7
         return toCards(changed);
     }
@@ -569,7 +569,7 @@ public class SprintServiceImpl implements SprintService {
 
     private Sprint requireSprint(UUID sprintId) {
         return sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy Sprint: " + sprintId));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giai đoạn: " + sprintId));
     }
 
     private void validateDateRange(LocalDateTime start, LocalDateTime end) {
@@ -579,8 +579,8 @@ public class SprintServiceImpl implements SprintService {
     }
 
     private String resolveSprintName(UUID sprintId) {
-        if (sprintId == null) return "Backlog";
-        return sprintRepository.findById(sprintId).map(Sprint::getName).orElse("Backlog");
+        if (sprintId == null) return "Kho công việc";
+        return sprintRepository.findById(sprintId).map(Sprint::getName).orElse("Kho công việc");
     }
 
     @SafeVarargs

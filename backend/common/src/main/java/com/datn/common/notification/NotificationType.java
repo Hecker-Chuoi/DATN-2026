@@ -31,7 +31,7 @@ public enum NotificationType {
     SUBTASKS_AUTO_RESOLVED,
     /** (A9) Bị đóng do trùng lặp. */
     TASK_MARKED_DUPLICATE,
-    /** (A10) Công việc đổi chu kỳ. */
+    /** (A10) Công việc đổi giai đoạn. */
     TASK_SPRINT_CHANGED,
 
     // ─── B. Phụ thuộc ───
@@ -60,24 +60,24 @@ public enum NotificationType {
     /** (D3) Có người trả lời bình luận của mình. */
     COMMENT_REPLIED,
 
-    // ─── E. Chu kỳ / Giai đoạn ───
-    /** (E1) Chu kỳ bắt đầu. */
+    // ─── E. Giai đoạn ───
+    /** (E1) Giai đoạn bắt đầu. */
     SPRINT_STARTED,
-    /** (E2) Chu kỳ hoàn tất. */
+    /** (E2) Giai đoạn hoàn tất. */
     SPRINT_COMPLETED,
-    /** (E3) Chu kỳ quá hạn (job). */
+    /** (E3) Giai đoạn quá hạn (job). */
     SPRINT_OVERDUE,
-    /** (E4) Chu kỳ sắp kết thúc (job). */
+    /** (E4) Giai đoạn sắp kết thúc (job). */
     SPRINT_ENDING_SOON,
-    /** (E5) Được thêm việc vào chu kỳ đang chạy. */
+    /** (E5) Được thêm việc vào giai đoạn đang chạy. */
     SPRINT_SCOPE_ADDED,
-    /** (E6) Đến ngày bắt đầu chu kỳ tiếp theo (job). */
+    /** (E6) Đến ngày bắt đầu giai đoạn tiếp theo (job). */
     NEXT_SPRINT_DUE,
-    /** (E7) Bị đưa ra khỏi chu kỳ đang chạy. */
+    /** (E7) Bị đưa ra khỏi giai đoạn đang chạy. */
     SPRINT_SCOPE_REMOVED,
-    /** (E8) Chu kỳ đổi ngày. */
+    /** (E8) Giai đoạn đổi ngày. */
     SPRINT_DATES_CHANGED,
-    /** (E9) Chu kỳ bị xoá. */
+    /** (E9) Giai đoạn bị xoá. */
     SPRINT_DELETED,
 
     // ─── F. Nhắc hạn (job) ───

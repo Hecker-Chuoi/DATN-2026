@@ -99,7 +99,7 @@ function TemplateCard({ template, selected, onClick }) {
   const typeLabel = PROJECT_TYPE_LABELS[template.projectType] || template.projectType;
   const meta = [
     `${template.workItemTypeCount ?? 0} loại`,
-    `${template.sprintCount ?? 0} chu kỳ`,
+    `${template.sprintCount ?? 0} giai đoạn`,
     `${template.workItemCount ?? 0} việc`,
     template.timelineSpanDays != null ? `${template.timelineSpanDays} ngày` : null,
   ].filter(Boolean).join(' · ');

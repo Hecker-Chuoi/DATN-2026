@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useOutletContext, useSearchParams, NavLink, Outlet } from 'react-router-dom';
-import { MoreHorizontal, Link2, Trash2, ArrowLeft } from 'lucide-react';
+import { MoreHorizontal, Link2, Trash2, ArrowLeft, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { projectApi, sprintApi } from '../api.js';
 import { useProjectPermission } from '../hooks/useProjectPermission.js';
@@ -35,6 +35,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [boardRefreshKey, setBoardRefreshKey] = useState(0);
+  const [reloadTick, setReloadTick] = useState(0); // đổi key để nạp lại đúng tab đang xem
 
   // Link từ thông báo: ?item={id}[&comment={id}] mở sẵn chi tiết công việc (và cuộn tới bình luận)
   const [searchParams, setSearchParams] = useSearchParams();
@@ -201,7 +202,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
           </h1>
           {project?.key && <span style={{ fontSize: 12, color: C.muted }}>{project.key}</span>}
           {project?.isTemplate && (
-            <span title="Dự án mẫu: dùng làm bản thiết kế, không thể kích hoạt chu kỳ" style={{ fontSize: 12, color: C.muted, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span title="Dự án mẫu: dùng làm bản thiết kế, không thể kích hoạt giai đoạn" style={{ fontSize: 12, color: C.muted, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#D97706' }} /> Dự án mẫu
             </span>
           )}
@@ -239,6 +240,18 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <button
+            type="button"
+            className="pd-icon"
+            aria-label="Tải lại"
+            title="Tải lại dữ liệu"
+            onClick={() => {
+              fetchProject(true);
+              setReloadTick((v) => v + 1);
+            }}
+          >
+            <RefreshCw size={16} />
+          </button>
           <button
             type="button"
             className="pd-icon"
@@ -288,7 +301,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
           </div>
         ) : (
           <ProjectProvider value={projectContextValue}>
-            <Outlet />
+            <Outlet key={reloadTick} />
           </ProjectProvider>
         )}
       </div>
@@ -309,6 +322,8 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
         projectTypes={project?.workItemTypes || []}
         members={members}
         sprints={sprints}
+        allowBacklog={isScrumProject(project)}
+        defaultInBacklog={Boolean(project?.isTemplate)}
         onItemCreated={handleItemCreated}
       />
 

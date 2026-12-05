@@ -25,7 +25,7 @@ export const CATEGORY_META = {
   DEPENDENCY: { label: 'Phụ thuộc', Icon: Link2 },
   APPROVAL: { label: 'Xác nhận hoàn thành', Icon: BadgeCheck },
   COMMENT: { label: 'Bình luận', Icon: MessageSquare },
-  SPRINT: { label: 'Chu kỳ / Giai đoạn', Icon: Flag },
+  SPRINT: { label: 'Giai đoạn', Icon: Flag },
   REMINDER: { label: 'Nhắc hạn', Icon: AlarmClock },
   MEMBER: { label: 'Thành viên & quyền', Icon: Users },
   PROJECT: { label: 'Dự án', Icon: FolderKanban },

@@ -29,6 +29,10 @@ public class BacklogGroupResponse {
     private LocalDateTime completedDate;
 
     private List<BoardCardResponse> items;
+    /** Hạng mục lớn (Epic) đặt trong khối này; không tính vào số việc / điểm. */
+    private List<BoardCardResponse> epicItems;
+    /** Công việc con của các việc trong khối, để dựng cây; không tính vào số việc / điểm. */
+    private List<BoardCardResponse> subItems;
 
     private Integer itemCount;
     private BigDecimal totalStoryPoints;

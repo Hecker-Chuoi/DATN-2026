@@ -334,8 +334,8 @@ export const PROJECT_TYPES = {
 export const PROJECT_TYPE_CONFIG = {
   SCRUM: {
     code: 'SCRUM',
-    name: 'Theo chu kỳ / Theo giai đoạn',
-    description: 'Quản lý theo từng chu kỳ hoặc giai đoạn định kỳ, lập kế hoạch đợt việc, theo dõi tiến độ và khối lượng công việc.',
+    name: 'Theo giai đoạn',
+    description: 'Quản lý theo từng giai đoạn, lập kế hoạch đợt việc, theo dõi tiến độ và khối lượng công việc.',
     icon: 'RotateCw',
   },
   KANBAN: {
@@ -489,7 +489,7 @@ export const TASK_TYPE_PRESETS = [
     icon: 'Layers',
     badgeColor: '#2563EB',
     types: [
-      { name: 'Hạng mục lớn', code: 'EPIC', hierarchyLevel: 1, iconName: 'Zap', colorHex: '#9333EA', description: 'Mục tiêu lớn hoặc tập hợp tính năng phức tạp cần triển khai qua nhiều chu kỳ' },
+      { name: 'Hạng mục lớn', code: 'EPIC', hierarchyLevel: 1, iconName: 'Zap', colorHex: '#9333EA', description: 'Mục tiêu lớn hoặc tập hợp tính năng phức tạp cần triển khai qua nhiều giai đoạn' },
       { name: 'Yêu cầu', code: 'STORY', hierarchyLevel: 0, iconName: 'Bookmark', colorHex: '#10B981', description: 'Yêu cầu nghiệp vụ hoặc công việc cần thực hiện' },
       { name: 'Công việc', code: 'TASK', hierarchyLevel: 0, iconName: 'CheckSquare', colorHex: '#3B82F6', description: 'Công việc kỹ thuật hoặc tác vụ phát triển tiêu chuẩn' },
       { name: 'Sự cố', code: 'BUG', hierarchyLevel: 0, iconName: 'Bug', colorHex: '#EF4444', description: 'Sự cố phát sinh hoặc vấn đề kỹ thuật cần khắc phục' },

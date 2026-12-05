@@ -60,8 +60,8 @@ public class NotificationPreferenceService {
             COMMENT_MENTION, "Được nhắc tên",
             COMPLETION_REQUESTED, "Có yêu cầu xác nhận hoàn thành chờ bạn",
             COMPLETION_PENDING_REMINDER, "Nhắc yêu cầu xác nhận chờ lâu",
-            SPRINT_OVERDUE, "Chu kỳ quá hạn",
-            NEXT_SPRINT_DUE, "Đến ngày bắt đầu chu kỳ tiếp theo",
+            SPRINT_OVERDUE, "Giai đoạn quá hạn",
+            NEXT_SPRINT_DUE, "Đến ngày bắt đầu giai đoạn tiếp theo",
             PROJECT_INVITATION_RECEIVED, "Lời mời vào dự án",
             WORKSPACE_INVITATION_RECEIVED, "Lời mời vào không gian làm việc"));
 

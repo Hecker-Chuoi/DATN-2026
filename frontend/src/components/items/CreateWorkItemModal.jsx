@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { workItemApi } from '../../api.js';
+import { workItemApi, getUserKeycloakId } from '../../api.js';
+import { useProjectPermission } from '../../hooks/useProjectPermission.js';
 import MemberSelect from '../common/MemberSelect.jsx';
 import CustomSelect from '../common/CustomSelect.jsx';
 import StoryPointsPicker from '../common/StoryPointsPicker.jsx';
 import StoryPointsHelpTooltip from '../common/StoryPointsHelpTooltip.jsx';
 import { PRIORITY_CONFIG } from '../../utils/priorityConfig.js';
+import PriorityBadge from '../ui/PriorityBadge.jsx';
 import { getTypeDisplayName } from '../../constants/workConstants.js';
 import ModalShell, { ModalFooter, Field } from '../ui/modal.jsx';
 import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
@@ -14,6 +16,9 @@ import { C } from '../ui/tokens.js';
 // Nhãn và màu chấm mặc định cho các loại công việc chuẩn (dự án có thể ghi đè bằng name / colorHex).
 const TYPE_LABEL = { EPIC: 'Hạng mục lớn', STORY: 'Yêu cầu', TASK: 'Công việc', BUG: 'Sự cố', SUBTASK: 'Công việc con' };
 const TYPE_COLOR = { EPIC: '#9333EA', STORY: '#2E9E5B', TASK: '#2563EB', BUG: '#B42318', SUBTASK: '#06B6D4' };
+
+// Giá trị riêng của ô Giai đoạn: cất vào Kho việc thay vì gán giai đoạn
+const BACKLOG = 'BACKLOG';
 
 export default function CreateWorkItemModal({
   isOpen,
@@ -26,8 +31,11 @@ export default function CreateWorkItemModal({
   defaultTypeId = null,
   defaultSprintId = null,
   sprints = [],
+  allowBacklog = false,
+  defaultInBacklog = false,
   onItemCreated
 }) {
+  const { can } = useProjectPermission(projectId);
   const [types, setTypes] = useState([]);
   const [sprintId, setSprintId] = useState(defaultSprintId);
   const [selectedType, setSelectedType] = useState(null);
@@ -63,7 +71,7 @@ export default function CreateWorkItemModal({
       setStoryPoints('');
       setDueDate('');
       setParentId(defaultParentId || '');
-      setSprintId(defaultSprintId || '');
+      setSprintId(defaultSprintId || (defaultInBacklog ? BACKLOG : ''));
       setAssigneeId('');
       setErrors({});
 
@@ -186,7 +194,8 @@ export default function CreateWorkItemModal({
         storyPoints: isEpic ? null : (storyPoints ? parseFloat(storyPoints) : null),
         dueDate: dueDate || null,
         // Sub-task di theo Sprint cua cong viec cha, khong gan rieng.
-        sprintId: isSubtask ? null : (sprintId || null),
+        sprintId: isSubtask || sprintId === BACKLOG ? null : (sprintId || null),
+        inBacklog: !isSubtask && sprintId === BACKLOG,
       };
 
       const res = await workItemApi.create(projectId, payload);
@@ -294,7 +303,6 @@ export default function CreateWorkItemModal({
           <div role="radiogroup" aria-label="Mức độ ưu tiên" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {Object.keys(PRIORITY_CONFIG).map((pKey) => {
               const pConf = PRIORITY_CONFIG[pKey];
-              const PIcon = pConf.icon;
               return (
                 <button
                   key={pKey}
@@ -305,8 +313,7 @@ export default function CreateWorkItemModal({
                   title={pConf.subLabel}
                   onClick={() => setPriority(pKey)}
                 >
-                  <PIcon size={13} color={pConf.color} aria-hidden="true" />
-                  <span>{pConf.label}</span>
+                  <PriorityBadge priority={pKey} />
                 </button>
               );
             })}
@@ -337,13 +344,15 @@ export default function CreateWorkItemModal({
           </Field>
 
           <Field label="Người thực hiện">
-            <MemberSelect members={members} value={assigneeId} onChange={(newId) => setAssigneeId(newId)} placeholder="Chưa phân công" />
+            <MemberSelect
+              members={can('ISSUE_ASSIGN') ? members : members.filter((m) => (m.userId || m.id) === getUserKeycloakId())}
+              value={assigneeId} onChange={(newId) => setAssigneeId(newId)} placeholder="Chưa phân công" />
           </Field>
 
-          {sprints.length > 0 && (
-            <Field label="Chu kỳ">
+          {(allowBacklog || sprints.length > 0) && (
+            <Field label="Giai đoạn">
               {isSubtask ? (
-                <div title="Công việc con đi theo chu kỳ của công việc cha" style={{ height: 32, display: 'flex', alignItems: 'center', fontSize: 13, color: C.muted }}>
+                <div title="Công việc con đi theo giai đoạn của công việc cha" style={{ height: 32, display: 'flex', alignItems: 'center', fontSize: 13, color: C.muted }}>
                   Theo công việc cha
                 </div>
               ) : (
@@ -351,16 +360,17 @@ export default function CreateWorkItemModal({
                   value={sprintId || ''}
                   onChange={(val) => setSprintId(val)}
                   options={[
-                    { value: '', label: 'Kho việc chờ phân bổ' },
+                    { value: '', label: 'Không thuộc giai đoạn (hiện trên bảng)' },
+                    ...(allowBacklog ? [{ value: BACKLOG, label: 'Cho vào Kho việc' }] : []),
                     ...sprints
                       .filter((sp) => sp.state !== 'CLOSED')
                       .map((sp) => ({
                         value: sp.id,
                         label: sp.name,
-                        badge: <span style={{ fontSize: 12, color: C.muted }}>{sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}</span>,
+                        badge: <span style={{ fontSize: 12, color: C.muted, whiteSpace: 'nowrap', flexShrink: 0 }}>{sp.state === 'ACTIVE' ? 'Đang chạy' : 'Kế hoạch'}</span>,
                       })),
                   ]}
-                  placeholder="Kho việc chờ phân bổ"
+                  placeholder="Không thuộc giai đoạn (hiện trên bảng)"
                 />
               )}
             </Field>

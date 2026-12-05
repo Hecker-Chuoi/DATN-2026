@@ -510,6 +510,9 @@ public class ProjectCloneEngine {
                     .typeId(typeId)
                     .statusId(initialStatusFor(ctx, typeId, fallbackStatus))
                     .sprintId(ctx.options.includeSprints() ? ctx.idOrNull(src.getSprintId()) : null)
+                    // Bỏ giai đoạn khi nhân bản thì việc vào Kho việc
+                    .inBacklog(src.getSprintId() == null ? src.isInBacklog()
+                            : !ctx.options.includeSprints() || ctx.idOrNull(src.getSprintId()) == null)
                     .code(atomicKeySequenceGenerator.generateNextCode(ctx.target.getKey()))
                     .summary(summary)
                     .description(src.getDescription())

@@ -20,6 +20,9 @@ const POLL_MS = 30000;
  * - Đọc / xoá cập nhật giao diện ngay (lạc quan), lỗi thì hoàn nguyên. Xoá có "Hoàn tác" 5 giây.
  * - Thông báo mới Khẩn cấp hoặc Cần xử lý thì hiện toast.
  */
+/** Thay đổi người dùng cần thấy ngay, dù không khẩn. */
+const TOAST_TYPES = new Set(['TASK_ASSIGNED', 'TASK_UNASSIGNED', 'TASK_STATUS_CHANGED', 'SPRINT_STARTED', 'SPRINT_COMPLETED']);
+
 export function NotificationProvider({ children }) {
   const navigate = useNavigate();
   const [counts, setCounts] = useState({ total: 0, action: 0 });
@@ -122,13 +125,13 @@ export function NotificationProvider({ children }) {
         if (matchesFilter(n, f, c, p)) {
           setItems((prev) => [n, ...prev.filter((x) => x.id !== n.id)]);
         }
-        if (m.kind === 'CREATED' && (n.severity === 'URGENT' || (n.actionRequired && !n.actionResolved))) {
+        if (m.kind === 'CREATED' && (n.severity === 'URGENT' || (n.actionRequired && !n.actionResolved) || TOAST_TYPES.has(n.type))) {
           const urgent = n.severity === 'URGENT';
           toast(plainTitle(n.title), {
             id: `notif-${n.id}`,
             duration: 6000,
             icon: null,
-            style: { borderLeft: `3px solid ${urgent ? SEVERITY_META.URGENT.color : ACTION_COLOR.color}`, fontSize: 13 },
+            style: { borderLeft: `3px solid ${urgent ? SEVERITY_META.URGENT.color : ACTION_COLOR.color}`, fontSize: 13, cursor: 'pointer' },
           });
         }
         break;

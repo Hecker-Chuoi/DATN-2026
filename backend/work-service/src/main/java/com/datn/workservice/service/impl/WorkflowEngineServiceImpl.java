@@ -92,9 +92,66 @@ public class WorkflowEngineServiceImpl implements WorkflowEngineService {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean canChangeStatus(UUID workItemId, UUID userId) {
+        WorkItem item = workItemRepository.findById(workItemId)
+                .orElseThrow(() -> new ResourceNotFoundException("WorkItem not found with id: " + workItemId));
+        if (SecurityUtils.isGlobalAdmin()
+                || projectMemberService.hasPermission(item.getProjectId(), userId, PermissionKey.PROJECT_ADMIN)) {
+            return true;
+        }
+        Set<UUID> visited = new HashSet<>();
+        while (item != null && visited.add(item.getId())) {
+            if (userId != null && userId.equals(item.getAssigneeId())) {
+                return true;
+            }
+            item = item.getParentId() == null ? null : workItemRepository.findById(item.getParentId()).orElse(null);
+        }
+        return false;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void assertCanChangeStatus(UUID workItemId, UUID userId) {
+        if (!canChangeStatus(workItemId, userId)) {
+            throw new AccessDeniedException(
+                    "Chỉ người thực hiện công việc (hoặc công việc cha) và quản trị dự án được đổi trạng thái");
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String statusLockReason(UUID workItemId, UUID userId) {
+        WorkItem item = workItemRepository.findById(workItemId)
+                .orElseThrow(() -> new ResourceNotFoundException("WorkItem not found with id: " + workItemId));
+        Sprint notStarted = notStartedSprint(item);
+        if (notStarted != null) {
+            return "Giai đoạn \"" + notStarted.getName() + "\" chưa bắt đầu";
+        }
+        if (!canChangeStatus(workItemId, userId)) {
+            return "Chỉ người thực hiện công việc (hoặc công việc cha) và quản trị dự án được đổi trạng thái";
+        }
+        return null;
+    }
+
+    /** Giai đoạn chưa bắt đầu thì công việc trong đó chưa được tiến hành. */
+    private Sprint notStartedSprint(WorkItem item) {
+        if (item.getSprintId() == null) {
+            return null;
+        }
+        return sprintRepository.findById(item.getSprintId())
+                .filter(s -> s.getState() == SprintState.FUTURE)
+                .orElse(null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<AvailableTransitionResponse> getAvailableTransitions(UUID workItemId, UUID currentUserId) {
         WorkItem workItem = workItemRepository.findById(workItemId)
                 .orElseThrow(() -> new ResourceNotFoundException("WorkItem not found with id: " + workItemId));
+
+        if (notStartedSprint(workItem) != null) {
+            return new ArrayList<>();
+        }
 
         Workflow workflow = resolveWorkflow(workItem.getProjectId(), workItem.getTypeId());
         List<WorkflowTransition> transitions = workflowTransitionRepository.findByWorkflowId(workflow.getId());
@@ -195,6 +252,12 @@ public class WorkflowEngineServiceImpl implements WorkflowEngineService {
                                          UUID currentUserId, boolean skipConditions) {
         WorkItem workItem = workItemRepository.findById(workItemId)
                 .orElseThrow(() -> new ResourceNotFoundException("WorkItem not found with id: " + workItemId));
+
+        Sprint notStarted = notStartedSprint(workItem);
+        if (notStarted != null) {
+            throw new BadRequestException("Giai đoạn '" + notStarted.getName()
+                    + "' chưa bắt đầu nên chưa thể đổi trạng thái công việc");
+        }
 
         Workflow workflow = resolveWorkflow(workItem.getProjectId(), workItem.getTypeId());
         WorkflowTransition transition = workflowTransitionRepository.findById(transitionId)
@@ -302,13 +365,13 @@ public class WorkflowEngineServiceImpl implements WorkflowEngineService {
 
         executeValidators(transition.getValidatorsConfig(), workItem, request, toStatus);
 
-        // 4c. Reopen Guard: Không cho phép mở lại (Reopen) công việc thuộc Chu kỳ (Sprint) đã kết thúc
+        // 4c. Reopen Guard: Không cho phép mở lại (Reopen) công việc thuộc Giai đoạn đã kết thúc
         if (currentWorkItemStatus != null && currentWorkItemStatus.getCategory() == StatusCategory.DONE && toStatus.getCategory() != StatusCategory.DONE) {
             if (workItem.getSprintId() != null) {
                 Sprint sprint = sprintRepository.findById(workItem.getSprintId()).orElse(null);
                 if (sprint != null && sprint.getState() == SprintState.CLOSED) {
-                    throw new BadRequestException("Không thể mở lại (Reopen) công việc thuộc Chu kỳ (Sprint) đã kết thúc '"
-                            + sprint.getName() + "'. Hãy tạo một công việc hoặc báo lỗi (Bug) mới trong chu kỳ hiện tại để xử lý.");
+                    throw new BadRequestException("Không thể mở lại công việc thuộc giai đoạn đã kết thúc '"
+                            + sprint.getName() + "'. Hãy tạo một công việc hoặc báo lỗi (Bug) mới trong giai đoạn hiện tại để xử lý.");
                 }
             }
         }
@@ -611,6 +674,9 @@ public class WorkflowEngineServiceImpl implements WorkflowEngineService {
                 if (currentUserId != null && !SecurityUtils.isGlobalAdmin()
                         && !projectMemberService.hasPermission(workItem.getProjectId(), currentUserId, PermissionKey.ISSUE_ASSIGN)) {
                     throw new AccessDeniedException("Bạn không có quyền giao việc (ISSUE_ASSIGN)");
+                }
+                if (newAssignee != null) {
+                    com.datn.workservice.service.AssignmentRules.requireAssignable(projectMemberService, workItem.getProjectId(), newAssignee);
                 }
                 workItem.setAssigneeId(newAssignee);
                 workItemAuditService.recordAssigneeChange(workItem.getId(), oldAssignee, newAssignee, currentUserId);

@@ -39,8 +39,8 @@ const PERMISSION_DEFINITIONS = [
       },
       {
         key: 'SPRINT_MANAGE',
-        name: 'Quản lý Chu kỳ Làm việc',
-        desc: 'Lập kế hoạch tồn đọng, tạo chu kỳ mới, Bắt đầu và Hoàn tất chu kỳ.',
+        name: 'Quản lý Giai đoạn Làm việc',
+        desc: 'Lập kế hoạch tồn đọng, tạo giai đoạn mới, Bắt đầu và Hoàn tất giai đoạn.',
         roles: ['ADMINISTRATOR'],
       },
       {
@@ -604,7 +604,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
               <span style={{ fontSize: 11, backgroundColor: '#F4F4F7', padding: '1px 6px', borderRadius: 10 }}>10 / 10 quyền</span>
             </div>
             <div style={{ color: '#3C3F45', lineHeight: 1.4 }}>
-              Toàn quyền cấu hình dự án, thành viên, quy trình, bảng làm việc, chu kỳ và xóa công việc.
+              Toàn quyền cấu hình dự án, thành viên, quy trình, bảng làm việc, giai đoạn và xóa công việc.
             </div>
           </div>
           <div style={{ padding: 12, backgroundColor: '#F4F4F7', borderRadius: 8, border: '1px solid #DCDCE1' }}>

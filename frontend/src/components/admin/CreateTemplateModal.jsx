@@ -10,13 +10,13 @@ import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import { C } from '../ui/tokens.js';
 
 const MODELS = [
-  { id: 'SOFTWARE_SCRUM', title: 'Theo chu kỳ, giai đoạn', hint: 'Chia thành các chu kỳ; có kế hoạch và báo cáo tiến độ.' },
+  { id: 'SOFTWARE_SCRUM', title: 'Theo giai đoạn', hint: 'Chia thành các giai đoạn; có kế hoạch và báo cáo tiến độ.' },
   { id: 'SOFTWARE_KANBAN', title: 'Bảng công việc liên tục', hint: 'Công việc phát sinh liên tục, quản lý theo cột trạng thái.' },
 ];
 
 /**
  * Tạo dự án mẫu mới (chỉ quản trị hệ thống). Mẫu là một dự án có cờ isTemplate: sau khi tạo, mở nó trong
- * không gian làm việc để cấu hình trạng thái, quy trình, chu kỳ và công việc mẫu; người dùng sẽ nhân bản từ đây.
+ * không gian làm việc để cấu hình trạng thái, quy trình, giai đoạn và công việc mẫu; người dùng sẽ nhân bản từ đây.
  */
 export default function CreateTemplateModal({ onClose, onCreated }) {
   const [workspaces, setWorkspaces] = useState([]);
@@ -128,7 +128,7 @@ export default function CreateTemplateModal({ onClose, onCreated }) {
             className="ms-in"
             type="text"
             data-autofocus
-            placeholder="Ví dụ: Mở quán cà phê, Sprint phần mềm"
+            placeholder="Ví dụ: Mở quán cà phê, Dự án phần mềm"
             value={form.name}
             onChange={(e) => {
               const name = e.target.value;

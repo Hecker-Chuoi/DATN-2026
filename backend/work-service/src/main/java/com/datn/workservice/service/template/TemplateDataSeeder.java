@@ -18,7 +18,7 @@ import java.util.*;
 /**
  * Khởi tạo dữ liệu mẫu chuẩn (Seed Default Templates) cho hệ thống Work Management.
  * <p>
- * Cung cấp 3 mẫu chuẩn nghiệp vụ và cấu trúc kỹ thuật:
+ * Cung cấp 3 mẫu viết trực tiếp trong lớp này và 17 mẫu đa ngành khai báo ở {@link TemplateCatalog}:
  * 1. Xây dựng Cửa hàng F&B (Nhà hàng - Quán Café) - [BUSINESS]
  * 2. Xây dựng Website Bán hàng E-Commerce - [SOFTWARE]
  * 3. Kế hoạch Vận hành Mùa vụ Cây ăn quả (Nông nghiệp) - [OPERATIONS]
@@ -68,7 +68,7 @@ public class TemplateDataSeeder {
     private final JdbcTemplate jdbcTemplate;
 
     /**
-     * Tự động kiểm tra và seed 3 mẫu mặc định cho Default Workspace nếu chưa có.
+     * Tự động kiểm tra và seed các mẫu mặc định cho Default Workspace nếu chưa có.
      */
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public void seedDefaultTemplates() {
@@ -77,7 +77,7 @@ public class TemplateDataSeeder {
     }
 
     /**
-     * Khởi tạo 3 mẫu dự án cho một workspace cụ thể.
+     * Khởi tạo các mẫu dự án mặc định cho một workspace cụ thể.
      */
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public void seedTemplatesForWorkspace(UUID workspaceId, UUID creatorId) {
@@ -99,6 +99,12 @@ public class TemplateDataSeeder {
             seedAgriTemplate(workspaceId, creatorId);
         } else {
             log.info("Dự án mẫu Mùa vụ Nông nghiệp ({}) đã tồn tại.", KEY_AGRI);
+        }
+
+        for (TemplateCatalog.Template template : TemplateCatalog.load()) {
+            if (!projectRepository.existsByKey(template.key())) {
+                seedCatalogTemplate(template, workspaceId, creatorId);
+            }
         }
     }
 
@@ -385,11 +391,11 @@ public class TemplateDataSeeder {
         WorkItemType subtaskType = types.get("SUBTASK");
 
         // Statuses
-        Status sTodo = createStatus(project, "To Do", StatusCategory.TODO, "#64748B", "Hạng mục công việc đang chờ thực hiện");
-        Status sProg = createStatus(project, "In Progress", StatusCategory.IN_PROGRESS, "#3B82F6", "Đang trong quá trình phát triển mã nguồn");
-        Status sReview = createStatus(project, "Code Review", StatusCategory.IN_PROGRESS, "#8B5CF6", "Đang rà soát mã nguồn Pull Request và kiểm tra tiêu chuẩn clean code");
-        Status sQa = createStatus(project, "Testing / QA", StatusCategory.IN_PROGRESS, "#F59E0B", "Đang kiểm thử chức năng, tích hợp và kiểm tra hiệu năng trên Staging");
-        Status sDone = createStatus(project, "Done", StatusCategory.DONE, "#10B981", "Đã hoàn thành kiểm thử và triển khai thành công");
+        Status sTodo = createStatus(project, "Cần làm", StatusCategory.TODO, "#64748B", "Hạng mục công việc đang chờ thực hiện");
+        Status sProg = createStatus(project, "Đang thực hiện", StatusCategory.IN_PROGRESS, "#3B82F6", "Đang trong quá trình phát triển mã nguồn");
+        Status sReview = createStatus(project, "Rà soát mã", StatusCategory.IN_PROGRESS, "#8B5CF6", "Đang rà soát mã nguồn Pull Request và kiểm tra tiêu chuẩn clean code");
+        Status sQa = createStatus(project, "Kiểm thử", StatusCategory.IN_PROGRESS, "#F59E0B", "Đang kiểm thử chức năng, tích hợp và kiểm tra hiệu năng trên Staging");
+        Status sDone = createStatus(project, "Hoàn thành", StatusCategory.DONE, "#10B981", "Đã hoàn thành kiểm thử và triển khai thành công");
 
         // Workflow
         Workflow workflow = workflowRepository.save(Workflow.builder()
@@ -420,11 +426,11 @@ public class TemplateDataSeeder {
                 .type(BoardType.SCRUM)
                 .build());
 
-        createColumn(board, "BACKLOG & TO DO", 0, sTodo);
-        createColumn(board, "IN PROGRESS", 1, sProg);
-        createColumn(board, "CODE REVIEW", 2, sReview);
-        createColumn(board, "TESTING / QA", 3, sQa);
-        createColumn(board, "DONE", 4, sDone);
+        createColumn(board, "Cần làm", 0, sTodo);
+        createColumn(board, "Đang thực hiện", 1, sProg);
+        createColumn(board, "Rà soát mã", 2, sReview);
+        createColumn(board, "Kiểm thử", 3, sQa);
+        createColumn(board, "Hoàn thành", 4, sDone);
 
         // Components & Labels
         Component cBackend = createComponent(project, "Backend API", "Dịch vụ lõi Spring Boot, xử lý dữ liệu và logic thanh toán");
@@ -442,13 +448,13 @@ public class TemplateDataSeeder {
         Label lbApi = createLabel(project, "api", "#06B6D4");
 
         // 4 Sprints (Mỗi Sprint 14 ngày)
-        Sprint sp1 = createSprint(project, "Sprint 1: Phân tích yêu cầu, Kiến trúc CSDL & UI/UX Design",
+        Sprint sp1 = createSprint(project, "Giai đoạn 1: Phân tích yêu cầu, Kiến trúc CSDL & UI/UX Design",
                 "Đặc tả yêu cầu chức năng SRS, thiết kế UI Figma và dựng khung mã nguồn hệ thống", start, start.plusDays(14));
-        Sprint sp2 = createSprint(project, "Sprint 2: Quản lý Sản phẩm, Danh mục & Xác thực Người dùng",
+        Sprint sp2 = createSprint(project, "Giai đoạn 2: Quản lý Sản phẩm, Danh mục & Xác thực Người dùng",
                 "Phát triển Catalog sản phẩm đa biến thể, bộ lọc tìm kiếm và xác thực bảo mật tài khoản", start.plusDays(14), start.plusDays(28));
-        Sprint sp3 = createSprint(project, "Sprint 3: Giỏ hàng, Đặt hàng & Cổng thanh toán trực tuyến",
+        Sprint sp3 = createSprint(project, "Giai đoạn 3: Giỏ hàng, Đặt hàng & Cổng thanh toán trực tuyến",
                 "Hoàn thiện flow mua sắm từ Giỏ hàng, Áp dụng Voucher đến Thanh toán VNPay/Momo", start.plusDays(28), start.plusDays(42));
-        Sprint sp4 = createSprint(project, "Sprint 4: Trang Quản trị Admin, Kiểm thử bảo mật & Go-Live",
+        Sprint sp4 = createSprint(project, "Giai đoạn 4: Trang Quản trị Admin, Kiểm thử bảo mật & Go-Live",
                 "Dashboard quản trị doanh thu, kiểm thử tải hiệu năng và triển khai Production", start.plusDays(42), end);
 
         int seq = 1;
@@ -847,6 +853,124 @@ public class TemplateDataSeeder {
     // TIỆN ÍCH DỰNG BLUEPRINT CHUẨN CODE & DB
     // ─────────────────────────────────────────────────────────────────────────────
 
+    // ─────────────────────────────────────────────────────────────────────────────
+    // CÁC MẪU ĐA NGÀNH (khai báo trong resources/templates/default-templates.json)
+    // ─────────────────────────────────────────────────────────────────────────────
+    private void seedCatalogTemplate(TemplateCatalog.Template tpl, UUID workspaceId, UUID creatorId) {
+        log.info("Đang khởi tạo mẫu dự án: {} ({})", tpl.name(), tpl.key());
+        LocalDate start = LocalDate.now();
+        atomicKeySequenceGenerator.createSequenceForProject(tpl.key());
+
+        Project project = projectRepository.save(Project.builder()
+                .workspaceId(workspaceId)
+                .name(tpl.name())
+                .key(tpl.key())
+                .description(tpl.description())
+                .leadUserId(creatorId)
+                .createdBy(creatorId)
+                .defaultAssigneeType(DefaultAssigneeType.PROJECT_LEADER)
+                .projectType(tpl.scrum() ? ProjectType.SOFTWARE_SCRUM : ProjectType.SOFTWARE_KANBAN)
+                .isTemplate(true)
+                .templateCategory(tpl.category())
+                .startDate(start)
+                .endDate(start.plusDays(tpl.days()))
+                .build());
+
+        seedRolesAndPermissions(project);
+
+        Map<String, WorkItemType> types = seedStandardTypes(project);
+        WorkItemType epicType = types.get("EPIC");
+        WorkItemType taskType = types.get("TASK");
+        WorkItemType subtaskType = types.get("SUBTASK");
+
+        StatusCategory[] categories = {StatusCategory.TODO, StatusCategory.IN_PROGRESS, StatusCategory.IN_PROGRESS, StatusCategory.DONE};
+        String[] colors = {"#64748B", "#3B82F6", "#F59E0B", "#10B981"};
+        List<Status> statuses = new ArrayList<>();
+        for (int i = 0; i < tpl.statuses().size(); i++) {
+            statuses.add(createStatus(project, tpl.statuses().get(i), categories[i], colors[i], null));
+        }
+        Status todo = statuses.get(0);
+        Status doing = statuses.get(1);
+        Status review = statuses.get(2);
+        Status done = statuses.get(3);
+
+        Workflow workflow = workflowRepository.save(Workflow.builder()
+                .projectId(project.getId())
+                .name("Quy trình " + tpl.name())
+                .description("Quy trình chuẩn của mẫu " + tpl.name())
+                .isDefault(true)
+                .build());
+        List<String> names = tpl.transitions();
+        workflowTransitionRepository.saveAll(List.of(
+                createTransition(workflow, null, todo, "Khởi tạo"),
+                createTransition(workflow, todo, doing, names.get(0)),
+                createTransition(workflow, doing, review, names.get(1)),
+                createTransition(workflow, review, done, names.get(2)),
+                createTransition(workflow, review, doing, names.get(3)),
+                createTransition(workflow, todo, done, "Hoàn tất trực tiếp"),
+                createTransition(workflow, done, doing, "Mở lại công việc")
+        ));
+        bindWorkflowToTypes(project, workflow, List.of(epicType, taskType, subtaskType));
+
+        Board board = boardRepository.save(Board.builder()
+                .projectId(project.getId())
+                .name("Bảng Tiến độ " + tpl.name())
+                .type(tpl.scrum() ? BoardType.SCRUM : BoardType.KANBAN)
+                .build());
+        for (int i = 0; i < statuses.size(); i++) {
+            createColumn(board, statuses.get(i).getName().toUpperCase(Locale.ROOT), i, statuses.get(i));
+        }
+
+        List<Component> components = tpl.components().stream()
+                .map(name -> createComponent(project, name, "Công việc thuộc mảng " + name))
+                .toList();
+        String[] labelColors = {"#3B82F6", "#8B5CF6", "#F59E0B", "#10B981", "#EF4444"};
+        List<Label> labels = new ArrayList<>();
+        for (int i = 0; i < tpl.labels().size(); i++) {
+            labels.add(createLabel(project, tpl.labels().get(i), labelColors[i % labelColors.length]));
+        }
+
+        List<Sprint> sprints = tpl.sprints().stream()
+                .map(sp -> createSprint(project, sp.name(), sp.goal(), start.plusDays(sp.start()), start.plusDays(sp.end())))
+                .toList();
+
+        int seq = 1;
+        for (TemplateCatalog.Epic epic : tpl.epics()) {
+            WorkItem savedEpic = saveCatalogItem(tpl, project, seq++, epicType, todo, null, null,
+                    epic.title(), epic.description(), WorkItemPriority.HIGH, null, null,
+                    components.get(epic.component()), start.plusDays(epic.start()), start.plusDays(epic.end()), creatorId);
+            for (TemplateCatalog.Task task : epic.tasks()) {
+                UUID sprintId = task.sprint() == null ? null : sprints.get(task.sprint()).getId();
+                Component component = components.get(task.component());
+                WorkItem savedTask = saveCatalogItem(tpl, project, seq++, taskType, todo, savedEpic.getId(), sprintId,
+                        task.title(), task.description(), task.priority(), BigDecimal.valueOf(task.points()),
+                        task.hours() * 3600L, component, start.plusDays(task.start()), start.plusDays(task.end()), creatorId);
+                bindLabels(savedTask, List.of(labels.get(task.label())));
+                for (TemplateCatalog.Subtask sub : task.subtasks()) {
+                    saveCatalogItem(tpl, project, seq++, subtaskType, todo, savedTask.getId(), sprintId,
+                            sub.title(), sub.description(), WorkItemPriority.MEDIUM, null, sub.hours() * 3600L,
+                            component, start.plusDays(sub.start()), start.plusDays(sub.end()), creatorId);
+                }
+            }
+        }
+
+        updateSequenceValue(tpl.key(), seq - 1);
+        validateBlueprint(project);
+    }
+
+    /** Bảng liên tục không có giai đoạn nên công việc phải nằm trên bảng, không nằm trong Kho công việc. */
+    private WorkItem saveCatalogItem(TemplateCatalog.Template tpl, Project project, int codeNumber, WorkItemType type,
+                                     Status status, UUID parentId, UUID sprintId, String summary, String description,
+                                     WorkItemPriority priority, BigDecimal storyPoints, Long estimateSeconds,
+                                     Component component, LocalDate startDate, LocalDate dueDate, UUID creatorId) {
+        WorkItem item = saveWorkItem(project, tpl.key(), codeNumber, type, status, parentId, sprintId, summary,
+                description, priority, storyPoints, estimateSeconds, component, startDate, dueDate, creatorId);
+        if (!tpl.scrum()) {
+            item.setInBacklog(false); // thực thể đang được quản lý, tự lưu khi commit
+        }
+        return item;
+    }
+
     private UUID resolveCreatorId() {
         try {
             // Bảng workspaces thuộc workspace-service: có thể chưa tồn tại nếu work-service khởi động trước.
@@ -896,7 +1020,7 @@ public class TemplateDataSeeder {
 
         List<PermissionKey> memberKeys = List.of(
                 PermissionKey.PROJECT_VIEW, PermissionKey.ISSUE_CREATE, PermissionKey.ISSUE_EDIT,
-                PermissionKey.ISSUE_TRANSITION, PermissionKey.ISSUE_ASSIGN, PermissionKey.COMMENT_CREATE,
+                PermissionKey.ISSUE_TRANSITION, PermissionKey.COMMENT_CREATE,
                 PermissionKey.COMMENT_EDIT_OWN, PermissionKey.COMMENT_DELETE_OWN, PermissionKey.ATTACHMENT_DELETE_OWN
         );
         for (PermissionKey pk : memberKeys) {
@@ -1022,6 +1146,7 @@ public class TemplateDataSeeder {
                 .statusId(status.getId())
                 .parentId(parentId)
                 .sprintId(sprintId)
+                .inBacklog(sprintId == null)
                 .code(code)
                 .summary(summary)
                 .description(description)

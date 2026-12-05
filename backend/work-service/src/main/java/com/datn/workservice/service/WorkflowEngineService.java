@@ -35,6 +35,18 @@ public interface WorkflowEngineService {
     WorkItem executeTransition(UUID workItemId, UUID transitionId, ExecuteTransitionRequest request, UUID currentUserId);
 
     /**
+     * Người dùng có được tự tay đổi trạng thái không: Admin dự án, hoặc người thực hiện của chính công việc
+     * hay của một công việc cha / ông. Chỉ áp cho thao tác của người dùng, không áp cho tự động hóa.
+     */
+    boolean canChangeStatus(UUID workItemId, UUID userId);
+
+    /** Lý do người dùng chưa được đổi trạng thái (để giao diện khóa ô chọn); {@code null} nếu được đổi. */
+    String statusLockReason(UUID workItemId, UUID userId);
+
+    /** Ném 403 nếu {@link #canChangeStatus} trả về false. */
+    void assertCanChangeStatus(UUID workItemId, UUID userId);
+
+    /**
      * Admin dự án xác nhận một yêu cầu "Tạm hoàn thành": chạy lại bước chuyển đã lưu (hoặc bước chuyển
      * tương đương nếu quy trình đã đổi). Condition của bước chuyển KHÔNG đánh giá lại với Admin vì đã được
      * kiểm tra với người yêu cầu; các guard còn lại (việc tiền đề, Sub-task, validator) vẫn chạy lại.

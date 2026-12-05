@@ -175,7 +175,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
         const stats = result?.stats || {};
         toast.success(
           `Đã tạo ${createdProject?.name || formData.name} từ mẫu: ${stats.statuses || 0} trạng thái, ` +
-            `${stats.sprints || 0} chu kỳ làm việc, ${stats.workItems || 0} công việc`
+            `${stats.sprints || 0} giai đoạn làm việc, ${stats.workItems || 0} công việc`
         );
         if (onProjectCreated) onProjectCreated(createdProject);
         onClose();
@@ -231,7 +231,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
     : (isTemplateMode ? 'Tạo dự án từ mẫu' : 'Tạo dự án');
 
   const MODELS = [
-    { id: 'SOFTWARE_SCRUM', title: 'Theo chu kỳ, giai đoạn', hint: 'Chia dự án thành các giai đoạn hoặc chu kỳ thực thi; lập kế hoạch và theo dõi từng chặng.' },
+    { id: 'SOFTWARE_SCRUM', title: 'Theo giai đoạn', hint: 'Chia dự án thành các giai đoạn thực thi; lập kế hoạch và theo dõi từng chặng.' },
     { id: 'SOFTWARE_KANBAN', title: 'Bảng công việc liên tục', hint: 'Công việc phát sinh liên tục, không chia giai đoạn; quản lý theo cột trạng thái.' },
   ];
 
@@ -397,7 +397,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
                 <legend style={{ fontSize: 12, color: C.muted, padding: 0, marginBottom: 6 }}>Sao chép từ mẫu</legend>
                 <div style={{ border: `1px solid ${C.border}`, borderRadius: 8 }}>
                   {[
-                    ['includeSprints', 'Chu kỳ làm việc', selectedTemplate.stats?.sprintCount || 0, 'Bỏ chọn: công việc nằm trong Kho việc'],
+                    ['includeSprints', 'Giai đoạn làm việc', selectedTemplate.stats?.sprintCount || 0, 'Bỏ chọn: công việc nằm trong Kho việc'],
                     ['includeWorkItems', 'Công việc', selectedTemplate.stats?.workItemCount || 0, 'Kèm liên kết và nhãn'],
                     ['includeVersions', 'Phiên bản', selectedTemplate.versions?.length || 0, 'Ngày phát hành dời theo lịch mới'],
                   ].map(([key, label, count, hint], idx) => (
@@ -457,7 +457,7 @@ function SelectedTemplateBanner({ template, customizations, onPreview, onChange 
         </div>
         <div style={{ fontSize: 14, fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{template.name}</div>
         <div style={{ fontSize: 12, color: C.muted }}>
-          {s.statusCount || 0} trạng thái · {s.workflowCount || 0} quy trình · {s.sprintCount || 0} chu kỳ · {s.workItemCount || 0} công việc
+          {s.statusCount || 0} trạng thái · {s.workflowCount || 0} quy trình · {s.sprintCount || 0} giai đoạn · {s.workItemCount || 0} công việc
           {template.timeline?.spanDays != null && <> · {template.timeline.spanDays} ngày</>}
         </div>
       </div>

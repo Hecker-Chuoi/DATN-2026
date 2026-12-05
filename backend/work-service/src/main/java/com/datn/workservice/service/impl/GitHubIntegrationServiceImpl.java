@@ -701,7 +701,9 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                         return null;
                     }
                     WorkItem saved = createWorkItemFromIssue(project, issue, resolveInitialStatus(projectId), null, false);
-                    firstMappedAssignee(issue, projectId).ifPresent(assignee -> {
+                    firstMappedAssignee(issue, projectId)
+                            .filter(a -> com.datn.workservice.service.AssignmentRules.canBeAssigned(projectMemberService, projectId, a))
+                            .ifPresent(assignee -> {
                         saved.setAssigneeId(assignee);
                         workItemRepository.save(saved);
                     });
@@ -934,6 +936,9 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         UUID oldAssignee = item.getAssigneeId();
         UUID newAssignee;
         if (assigned) {
+            if (!com.datn.workservice.service.AssignmentRules.canBeAssigned(projectMemberService, projectId, mapped)) {
+                return;
+            }
             newAssignee = mapped;
         } else if (mapped.equals(oldAssignee)) {
             newAssignee = null;

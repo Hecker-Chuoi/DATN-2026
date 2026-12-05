@@ -27,7 +27,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class CreateWorkItemRequest {
 
-    @NotNull(message = "ID dự án (projectId) là bắt buộc")
+    /** Do controller gán từ URL ({@code /projects/{projectId}/items}), client không cần gửi. */
     private UUID projectId;
 
     @NotNull(message = "Loại công việc (typeId) là bắt buộc")
@@ -51,6 +51,9 @@ public class CreateWorkItemRequest {
      * Optional Sprint ID (null = Backlog).
      */
     private UUID sprintId;
+
+    /** true = cất vào Kho việc. Bỏ qua khi công việc thuộc một giai đoạn. */
+    private Boolean inBacklog;
 
     /**
      * Assigned user ID.

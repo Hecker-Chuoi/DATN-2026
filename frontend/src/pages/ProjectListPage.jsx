@@ -13,7 +13,7 @@ import { PrimaryButton, SecondaryButton, Spinner } from '../components/ui/kit.js
 
 const TABS = [
   { id: 'ALL', label: 'Tất cả' },
-  { id: 'SCRUM', label: 'Theo chu kỳ, giai đoạn' },
+  { id: 'SCRUM', label: 'Theo giai đoạn' },
   { id: 'KANBAN', label: 'Bảng công việc liên tục' },
 ];
 
@@ -24,7 +24,7 @@ const SORTS = [
 ];
 
 const ROLE_LABEL = { ADMINISTRATOR: 'Quản trị dự án', MEMBER: 'Thành viên', VIEWER: 'Người xem' };
-const typeLabel = (t) => (t === 'SOFTWARE_SCRUM' ? 'Theo chu kỳ, giai đoạn' : 'Bảng công việc liên tục');
+const typeLabel = (t) => (t === 'SOFTWARE_SCRUM' ? 'Theo giai đoạn' : 'Bảng công việc liên tục');
 const typeDot = (t) => (t === 'SOFTWARE_SCRUM' ? C.accent : C.ok);
 const DAY = 86400000;
 const VIEW_KEY = 'project_list_view';
@@ -306,7 +306,7 @@ export default function ProjectListPage() {
                     <span style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%', borderTop: `1px solid ${C.divider}`, paddingTop: 12 }}>
                       <span className="pl-bar"><span style={{ width: `${tl.pct}%`, background: TONE_BAR[tl.tone] }} /></span>
                       <span style={{ display: 'flex', fontSize: 12, color: C.muted }}>
-                        <span style={{ flex: 1 }}>{tl.range}</span>
+                        <span style={{ flex: 1 }} title="Thanh thể hiện thời gian đã trôi qua, không phải tiến độ công việc">Thời gian: {tl.range}</span>
                         <span style={{ color: TONE_TEXT[tl.tone] }}>{tl.label}</span>
                       </span>
                     </span>

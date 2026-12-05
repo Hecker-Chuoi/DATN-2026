@@ -15,6 +15,8 @@ import SprintStateBadge from '../components/sprints/SprintStateBadge.jsx';
 import CompleteSprintModal from '../components/sprints/CompleteSprintModal.jsx';
 import PendingCompletionsButton from '../components/boards/PendingCompletionsButton.jsx';
 import ResolveSubtasksModal from '../components/modals/ResolveSubtasksModal.jsx';
+import StatusFilterMenu from '../components/boards/StatusFilterMenu.jsx';
+import { sortByPriority } from '../utils/prioritySort.js';
 
 /**
  * Route /board. Hỗ trợ 2 chế độ hiển thị:
@@ -31,6 +33,8 @@ export default function ProjectBoardPage() {
   const [boardsLoading, setBoardsLoading] = useState(true);
   const [q, setQ] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
+  const [pickedStatusIds, setPickedStatusIds] = useState(() => new Set());
+  const [sortPriority, setSortPriority] = useState(false);
   const [completeOpen, setCompleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [typeMenuOpen, setTypeMenuOpen] = useState(false);
@@ -138,20 +142,32 @@ export default function ProjectBoardPage() {
     if (boardId && refreshKey) reload({ silent: true });
   }, [refreshKey, boardId, reload]);
 
-  const filteredColumns = useMemo(
-    () =>
-      columns.map((c) => ({
-        ...c,
-        items: c.items.filter((i) => matches(i, q, typeFilter)),
-      })),
-    [columns, q, typeFilter]
+  const statuses = useMemo(
+    () => [...(data?.columns || []).flatMap((c) => c.statuses || []), ...(data?.unmappedStatuses || [])],
+    [data?.columns, data?.unmappedStatuses]
   );
 
-  const allFilteredCards = useMemo(() => {
-    return (data?.cards || []).filter((i) =>
-      matches(i, q, typeFilter)
-    );
-  }, [data?.cards, q, typeFilter]);
+  // Bỏ các id không còn trong bảng (đổi dự án, trạng thái đã bị xoá)
+  const statusFilter = useMemo(
+    () => new Set(statuses.filter((s) => pickedStatusIds.has(s.id)).map((s) => s.id)),
+    [statuses, pickedStatusIds]
+  );
+
+  const filteredColumns = useMemo(
+    () =>
+      columns
+        .filter((c) => statusFilter.size === 0 || (c.statuses || []).some((s) => statusFilter.has(s.id)))
+        .map((c) => ({
+          ...c,
+          items: (sortPriority ? sortByPriority : (x) => x)(c.items.filter((i) => matches(i, q, typeFilter, statusFilter))),
+        })),
+    [columns, q, typeFilter, statusFilter, sortPriority]
+  );
+
+  const allFilteredCards = useMemo(
+    () => (sortPriority ? sortByPriority : (x) => x)((data?.cards || []).filter((i) => matches(i, q, typeFilter, statusFilter))),
+    [data?.cards, q, typeFilter, statusFilter, sortPriority]
+  );
 
   // Nhóm các loại công việc theo Cấp bậc (Hierarchy Level):
   // Cấp 1 (Hạng mục lớn: Epic, CTF...), Cấp 0 (Tiêu chuẩn: Task, Story, Bug...), Cấp -1 (Công việc con: Subtask...)
@@ -194,7 +210,10 @@ export default function ProjectBoardPage() {
   const applyColumns = (nextColumns) => {
     setData((prev) => {
       if (!prev) return prev;
-      return { ...prev, cards: nextColumns.flatMap((c) => c.items) };
+      // Giữ lại các thẻ đang bị bộ lọc ẩn
+      const shown = nextColumns.flatMap((c) => c.items);
+      const shownIds = new Set(shown.map((i) => i.id));
+      return { ...prev, cards: [...prev.cards.filter((i) => !shownIds.has(i.id)), ...shown] };
     });
   };
 
@@ -225,7 +244,7 @@ export default function ProjectBoardPage() {
     );
   }
 
-  const hasFilter = Boolean(q || typeFilter !== 'ALL');
+  const hasFilter = Boolean(q || typeFilter !== 'ALL' || statusFilter.size);
 
   const isScrum = boardTypeOf(project, data) === 'SCRUM' || data?.boardType === 'SCRUM';
   const sprint = data?.activeSprint;
@@ -252,7 +271,7 @@ export default function ProjectBoardPage() {
     setTypeMenuOpen(false);
   };
 
-  const sprintLabel = sprint?.name?.toLowerCase()?.includes('giai đoạn') ? 'giai đoạn' : 'chu kỳ';
+  const sprintLabel = 'giai đoạn';
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', padding: '8px 24px 32px 24px', color: C.text }}>
@@ -271,31 +290,37 @@ export default function ProjectBoardPage() {
         .bd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
       `}</style>
 
-      {/* ─── Thanh chu kỳ (chỉ với bảng Scrum) ─── */}
+      {/* ─── Thanh giai đoạn (chỉ với bảng Scrum) ─── */}
       {isScrum && (
         sprint ? (
           <div style={sprintBar}>
-            <span style={{ fontSize: 14, fontWeight: 600 }}>{sprint.name}</span>
+            <span title={sprint.name} style={{ fontSize: 14, fontWeight: 600, minWidth: 0, maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sprint.name}</span>
             <SprintStateBadge state={sprint.state} />
             {sprint.goal && (
-              <span style={{ fontSize: 12, color: C.muted, maxWidth: 380, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={sprint.goal}>
+              <span style={{ fontSize: 12, color: C.muted, minWidth: 0, flex: '0 1 380px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={sprint.goal}>
                 {sprint.goal}
               </span>
             )}
             {sprint.daysRemaining != null && (
-              <span style={{ fontSize: 12, color: sprint.isOverdue ? C.danger : C.muted }}>
+              <span style={{ fontSize: 12, whiteSpace: 'nowrap', color: sprint.isOverdue ? C.danger : C.muted }}>
                 {sprint.daysRemaining >= 0 ? `Còn ${sprint.daysRemaining} ngày` : `Quá hạn ${-sprint.daysRemaining} ngày`}
               </span>
             )}
             {(canManageSprint || isAdmin) && (
-              <button type="button" className="bd-btn" onClick={openComplete} disabled={busy} style={{ marginLeft: 'auto' }}>
+              <button
+                type="button"
+                className={`bd-btn${data?.cards?.length && data.cards.every((c) => c.statusCategory === 'DONE') ? ' p' : ''}`}
+                onClick={openComplete}
+                disabled={busy}
+                style={{ marginLeft: 'auto', flexShrink: 0 }}
+              >
                 Hoàn tất {sprintLabel}
               </button>
             )}
           </div>
         ) : (
           <div style={emptyHint}>
-            Chưa có chu kỳ nào đang chạy. Sang tab <b style={{ fontWeight: 500 }}>Kho việc & Kế hoạch</b> để bắt đầu một chu kỳ.
+            Chưa có giai đoạn nào đang chạy. Sang tab <b style={{ fontWeight: 500 }}>Kho việc & Kế hoạch</b> để bắt đầu một giai đoạn.
           </div>
         )
       )}
@@ -348,6 +373,18 @@ export default function ProjectBoardPage() {
           </div>
         )}
 
+        <StatusFilterMenu statuses={statuses} selected={statusFilter} onChange={setPickedStatusIds} />
+
+        <button
+          type="button"
+          className="bd-btn"
+          aria-pressed={sortPriority}
+          onClick={() => setSortPriority((v) => !v)}
+          style={sortPriority ? { background: '#F4F5FB', borderColor: C.accent } : undefined}
+        >
+          Sắp theo ưu tiên
+        </button>
+
         {hasFilter && (
           <button
             type="button"
@@ -356,6 +393,7 @@ export default function ProjectBoardPage() {
             onClick={() => {
               setQ('');
               setTypeFilter('ALL');
+              setPickedStatusIds(new Set());
             }}
           >
             <X size={12} aria-hidden="true" /> Xoá lọc
@@ -439,11 +477,11 @@ export default function ProjectBoardPage() {
             setBusy(true);
             await sprintApi.close(sprint.id, payload);
             setCompleteOpen(false);
-            toast.success('Đã hoàn tất chu kỳ');
+            toast.success('Đã hoàn tất giai đoạn');
             await reload({ silent: true });
             bumpRefresh?.();
           } catch (err) {
-            console.warn('Không đóng được Sprint:', err);
+            console.warn('Không đóng được giai đoạn:', err);
           } finally {
             setBusy(false);
           }
@@ -453,7 +491,8 @@ export default function ProjectBoardPage() {
   );
 }
 
-function matches(item, q, typeFilter) {
+function matches(item, q, typeFilter, statusIds) {
+  if (statusIds.size && !statusIds.has(item.statusId)) return false;
   if (typeFilter !== 'ALL') {
     if (typeFilter === 'LEVEL_1') {
       const isLevel1 = item.hierarchyLevel === 1 || item.typeCode === 'EPIC' || item.typeCode === 'CTF' || item.typeName?.toLowerCase()?.includes('hạng mục');
@@ -481,7 +520,7 @@ function matches(item, q, typeFilter) {
 const centered = { padding: '32px 24px', color: C.muted, fontSize: 13 };
 const linkBtn = { marginLeft: 8, border: 0, background: 'transparent', color: C.accent, cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' };
 const sprintBar = {
-  display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+  display: 'flex', alignItems: 'center', gap: 12, background: '#F4F5FB',
   padding: '8px 14px', minHeight: 44, borderRadius: 8, border: `1px solid ${C.border}`, marginBottom: 12,
 };
 const emptyHint = {

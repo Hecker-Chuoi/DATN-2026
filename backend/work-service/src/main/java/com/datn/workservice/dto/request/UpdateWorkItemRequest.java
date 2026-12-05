@@ -45,6 +45,9 @@ public class UpdateWorkItemRequest {
      */
     private UUID sprintId;
 
+    /** true = cất vào Kho việc. Bỏ qua khi công việc thuộc một giai đoạn. */
+    private Boolean inBacklog;
+
     /**
      * Assignee user ID (can be set to null to unassign).
      */
