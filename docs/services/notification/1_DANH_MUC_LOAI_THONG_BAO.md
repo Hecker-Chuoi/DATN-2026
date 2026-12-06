@@ -12,7 +12,7 @@
 
 | Chỉ số | Giá trị |
 |---|---|
-| Tổng số loại | **53**, chia 9 nhóm (A–I) |
+| Tổng số loại | **56**, chia 9 nhóm (A–I) |
 | Theo độ ưu tiên triển khai | **15 P0** (bắt buộc cho bản demo) · 22 P1 · 16 P2 |
 | Theo nguồn phát sinh | 41 từ **sự kiện nghiệp vụ** · 12 từ **job chạy theo lịch** |
 | Theo mức độ | 30 Thông thường · 4 Tích cực · 14 Cảnh báo · 5 Khẩn cấp |
@@ -97,6 +97,8 @@ Mỗi nhóm có hai bảng: **Điều kiện** (khi nào gửi, gửi cho ai, g�
 | A8 | `SUBTASKS_AUTO_RESOLVED` | Công việc cha được hoàn thành kèm lựa chọn "Hoàn thành tất cả công việc con" | `WorkflowEngineServiceImpl.executeTransition`, bước 4b (`resolveAllSubtasks`) | NTH của từng công việc con (gộp 1 thông báo/người) | Thông thường | P2 |
 | A9 | `TASK_MARKED_DUPLICATE` | **Admin dự án** tạo liên kết "Trùng lặp với"; công việc nguồn tự hoàn thành với kết quả `DUPLICATE`. Thành viên thường làm việc này thì chỉ tạo yêu cầu Tạm hoàn thành (C1) | `WorkItemLinkServiceImpl.createLink` (quy tắc 3, `DUPLICATES`) | NTH + NT của công việc nguồn | Thông thường | P2 |
 | A10 | `TASK_SPRINT_CHANGED` | Một công việc được chuyển sang chu kỳ khác hoặc về Kho việc từ màn chi tiết (công việc con đi theo cha) | `WorkItemServiceImpl.updateWorkItem` (đổi `sprintId`) | NTH | Thông thường | P2 |
+| A11 | `TASK_UPDATED` | Người khác sửa tiêu đề, mô tả, nhãn, hạ độ ưu tiên, điểm hoặc ngày bắt đầu của công việc mình phụ trách (nâng ưu tiên đã có A4, hạn chót A5) | `WorkItemNotifier.updated` (gọi từ `WorkItemServiceImpl.updateWorkItem`, kèm thay đổi nhãn) | Người thực hiện | Thông thường | P2 |
+| A12 | `TASK_ASSIGNEE_ACTIVITY` | Giám sát: chính người thực hiện cập nhật thông tin (`kind=UPDATED`), đổi trạng thái (`STATUS`), tự giao cho người khác hoặc bình luận (`COMMENT`) | `WorkItemNotifier.updated / statusChanged / assigneeChanged / commentAdded` | Quản lý dự án (Trưởng dự án, người tạo, vai trò ADMINISTRATOR / quyền PROJECT_ADMIN, tính lúc phát), trừ người đã nhận thông báo khác cho cùng thao tác | Thông thường | P2 |
 
 **Hiển thị**
 
@@ -112,6 +114,8 @@ Mỗi nhóm có hai bảng: **Điều kiện** (khi nào gửi, gửi cho ai, g�
 | A8 | **An** đã hoàn thành **MOC-2** kèm 2 công việc con của bạn — *MOC-3, MOC-4* | `/browse/MOC-2` | App |
 | A9 | **MOC-24** được đóng vì trùng lặp với **MOC-2** — *Do An tạo liên kết* | `/browse/MOC-24` | App |
 | A10 | **An** đã chuyển **MOC-13** sang Giai đoạn 2 — *Giai đoạn 2 dự kiến bắt đầu 01/12/2026* | `/browse/MOC-13` | App |
+| A11 | **An** đã cập nhật tiêu đề, độ ưu tiên của **MOC-13** — *Độ ưu tiên: Cao → Trung bình* | `/browse/MOC-13` | App |
+| A12 | **Bình** (người thực hiện) đã chuyển **MOC-13** từ “Cần làm” sang “Đang thực hiện” | `/browse/MOC-13` | App |
 
 ### B. Phụ thuộc (`DEPENDENCY`)
 
@@ -164,6 +168,7 @@ Khi một QL đã xác nhận hoặc từ chối, thông báo C1 của **mọi Q
 | D1 | `COMMENT_MENTION` | Bình luận mới, hoặc bình luận được sửa, có **@nhắc tên**. **Chưa có:** cần ô chọn người trên giao diện, lưu dạng `@[Tên](sub)`, và chỉ cho nhắc người có quyền xem dự án | `WorkItemCommentServiceImpl.addComment`, `updateComment` (chỉ gửi cho người **mới** được nhắc) | Người được nhắc tên | Thông thường | **P0** |
 | D2 | `COMMENT_ADDED` | Có bình luận mới trên công việc mình thực hiện hoặc đã tạo | `WorkItemCommentServiceImpl.addComment` | NTH + NT | Thông thường, gộp trong 10 phút | **P0** |
 | D3 | `COMMENT_REPLIED` | Có người trả lời (`parentCommentId`) bình luận của mình | `WorkItemCommentServiceImpl.addComment` (có `parentCommentId`) | Tác giả bình luận gốc | Thông thường | P1 |
+| D4 | `COMMENT_THREAD_REPLY` | Có phản hồi mới trong luồng mình từng tham gia (tác giả bình luận gốc hoặc từng phản hồi). Luồng 2 cấp: trả lời một phản hồi được gom về bình luận gốc | `WorkItemCommentServiceImpl.addComment` (có `parentCommentId`) | Người đã tham gia luồng, trừ người đã nhận D1/D3/D2/A12 | Thông thường | P2 |
 
 **Hiển thị**
 
@@ -172,6 +177,7 @@ Khi một QL đã xác nhận hoặc từ chối, thông báo C1 của **mọi Q
 | D1 | **Bình** đã nhắc đến bạn trong **MOC-2** — *"@An ưu tiên khung 7h–9h sáng, giờ cao điểm cà phê."* | `/browse/MOC-2?comment={commentId}` | App + Email |
 | D2 | **An** và 1 người khác đã bình luận trong **MOC-2** — *"Nhớ chụp ảnh lối thoát hiểm PCCC nhé."* | `/browse/MOC-2?comment={commentId}` | App |
 | D3 | **An** đã trả lời bình luận của bạn trong **MOC-2** — *"Đồng ý, chốt khung 7h–9h."* | `/browse/MOC-2?comment={commentId}` | App |
+| D4 | **An** đã phản hồi trong cuộc thảo luận bạn tham gia ở **MOC-2** — *"Mình bổ sung số liệu tuần 2."* | `/browse/MOC-2?comment={commentId}` | App |
 
 Một người vừa được nhắc tên vừa là NTH chỉ nhận **D1** (lý do mạnh nhất). Bình luận do hệ thống tự ghi (ghi chú kèm yêu cầu Tạm hoàn thành, lý do từ chối) **không** sinh D2, vì đã có C1/C3.
 
@@ -316,7 +322,7 @@ G2 và G9 là hai loại duy nhất được gửi cho người **vừa mất qu
 | R1 | **Không gửi cho chính người thao tác** | Bỏ `actorId` khỏi danh sách người nhận. |
 | R2 | **Chỉ gửi cho người còn quyền xem dự án** | Phía phát chỉ chọn người đang có `role_assignments`. Ngoại lệ: G2, G9. |
 | R3 | **Một sự kiện, một người, một thông báo** | Chọn lý do mạnh nhất: được nhắc tên > được giao > người thực hiện > người tạo > thành viên. |
-| R4 | **Gộp thông báo** | Đã có thông báo chưa đọc cùng `group_key` trong 10 phút thì cập nhật thông báo đó ("An và 2 người khác đã bình luận…") và đẩy lên đầu, không tạo mới. Áp dụng: A3, A10, D2, E5, E7. |
+| R4 | **Gộp thông báo** | Đã có thông báo chưa đọc cùng `group_key` trong 10 phút thì cập nhật thông báo đó ("An và 2 người khác đã bình luận…") và đẩy lên đầu, không tạo mới. Áp dụng: A3, A10, A11, A12, D2, D4, E5, E7. |
 | R5 | **Thao tác hàng loạt** | Hoàn tất chu kỳ, thêm nhiều việc vào chu kỳ, hoàn thành dây chuyền việc con, xoá chu kỳ: mỗi người nhận đúng một thông báo. |
 | R6 | **Job chạy lại không trùng** | `dedup_key` UNIQUE, ví dụ `TASK_DUE_SOON:{itemId}:{dueDate}:{recipient}`. Đổi hạn chót thì sinh khoá mới nên vẫn nhắc đúng. |
 | R7 | **Bỏ qua dữ liệu không hoạt động** | Dự án mẫu (`is_template = true`), dự án hoặc công việc đã xoá (`deleted_at`). |

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, X, ChevronDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -9,6 +10,7 @@ import { C } from '../components/ui/tokens.js';
 import { Spinner } from '../components/ui/kit.jsx';
 import { getTypeDisplayName } from '../constants/workConstants.js';
 import { boardTypeOf, isBusinessProject } from '../utils/projectType.js';
+import { isOverdue, isDueSoon } from '../utils/progress.js';
 import InteractiveBoard from '../components/boards/InteractiveBoard.jsx';
 import BoardListView from '../components/boards/BoardListView.jsx';
 import SprintStateBadge from '../components/sprints/SprintStateBadge.jsx';
@@ -35,6 +37,14 @@ export default function ProjectBoardPage() {
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [pickedStatusIds, setPickedStatusIds] = useState(() => new Set());
   const [sortPriority, setSortPriority] = useState(false);
+  // Liên kết sâu từ tab Tổng quan: ?filter=overdue | dueSoon (chỉ thu hẹp hiển thị).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const dueFilter = DUE_FILTERS[searchParams.get('filter')] ? searchParams.get('filter') : null;
+  const clearDueFilter = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('filter');
+    setSearchParams(next, { replace: true });
+  };
   const [completeOpen, setCompleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [typeMenuOpen, setTypeMenuOpen] = useState(false);
@@ -159,14 +169,14 @@ export default function ProjectBoardPage() {
         .filter((c) => statusFilter.size === 0 || (c.statuses || []).some((s) => statusFilter.has(s.id)))
         .map((c) => ({
           ...c,
-          items: (sortPriority ? sortByPriority : (x) => x)(c.items.filter((i) => matches(i, q, typeFilter, statusFilter))),
+          items: (sortPriority ? sortByPriority : (x) => x)(c.items.filter((i) => matches(i, q, typeFilter, statusFilter, dueFilter))),
         })),
-    [columns, q, typeFilter, statusFilter, sortPriority]
+    [columns, q, typeFilter, statusFilter, dueFilter, sortPriority]
   );
 
   const allFilteredCards = useMemo(
-    () => (sortPriority ? sortByPriority : (x) => x)((data?.cards || []).filter((i) => matches(i, q, typeFilter, statusFilter))),
-    [data?.cards, q, typeFilter, statusFilter, sortPriority]
+    () => (sortPriority ? sortByPriority : (x) => x)((data?.cards || []).filter((i) => matches(i, q, typeFilter, statusFilter, dueFilter))),
+    [data?.cards, q, typeFilter, statusFilter, dueFilter, sortPriority]
   );
 
   // Nhóm các loại công việc theo Cấp bậc (Hierarchy Level):
@@ -244,7 +254,7 @@ export default function ProjectBoardPage() {
     );
   }
 
-  const hasFilter = Boolean(q || typeFilter !== 'ALL' || statusFilter.size);
+  const hasFilter = Boolean(q || typeFilter !== 'ALL' || statusFilter.size || dueFilter);
 
   const isScrum = boardTypeOf(project, data) === 'SCRUM' || data?.boardType === 'SCRUM';
   const sprint = data?.activeSprint;
@@ -375,6 +385,12 @@ export default function ProjectBoardPage() {
 
         <StatusFilterMenu statuses={statuses} selected={statusFilter} onChange={setPickedStatusIds} />
 
+        {dueFilter && (
+          <button type="button" className="bd-btn" onClick={clearDueFilter} title="Bỏ bộ lọc">
+            Đang lọc: {DUE_FILTERS[dueFilter]} <X size={12} aria-hidden="true" style={{ verticalAlign: -1 }} />
+          </button>
+        )}
+
         <button
           type="button"
           className="bd-btn"
@@ -491,8 +507,10 @@ export default function ProjectBoardPage() {
   );
 }
 
-function matches(item, q, typeFilter, statusIds) {
+function matches(item, q, typeFilter, statusIds, dueFilter) {
   if (statusIds.size && !statusIds.has(item.statusId)) return false;
+  if (dueFilter === 'overdue' && !isOverdue(item)) return false;
+  if (dueFilter === 'dueSoon' && !isDueSoon(item)) return false;
   if (typeFilter !== 'ALL') {
     if (typeFilter === 'LEVEL_1') {
       const isLevel1 = item.hierarchyLevel === 1 || item.typeCode === 'EPIC' || item.typeCode === 'CTF' || item.typeName?.toLowerCase()?.includes('hạng mục');
@@ -517,6 +535,7 @@ function matches(item, q, typeFilter, statusIds) {
   return true;
 }
 
+const DUE_FILTERS = { overdue: 'Quá hạn', dueSoon: 'Sắp đến hạn' };
 const centered = { padding: '32px 24px', color: C.muted, fontSize: 13 };
 const linkBtn = { marginLeft: 8, border: 0, background: 'transparent', color: C.accent, cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' };
 const sprintBar = {

@@ -52,9 +52,17 @@ public class WorkItemNotifier {
 
     // ─────────────────────── A. Công việc ───────────────────────
 
-    /** A1 cho người mới, A2 cho người cũ. */
+    /** A1 cho người mới, A2 cho người cũ; A12 cho Quản lý nếu chính người thực hiện cũ tự giao lại. */
     public void assigneeChanged(WorkItem item, UUID oldAssignee, UUID newAssignee, UUID actorId) {
         if (Objects.equals(oldAssignee, newAssignee)) return;
+        notifyAssignees(item, oldAssignee, newAssignee, actorId);
+        if (actorId != null && actorId.equals(oldAssignee)) {
+            List<Map<String, Object>> changes = List.of(change("ASSIGNEE", oldAssignee, newAssignee));
+            assigneeActivity(item, actorId, "UPDATED", changes, Map.of(), Set.of());
+        }
+    }
+
+    private void notifyAssignees(WorkItem item, UUID oldAssignee, UUID newAssignee, UUID actorId) {
         Project project = project(item);
         if (newAssignee != null) {
             publisher.event(TASK_ASSIGNED, project).item(item).actor(actorId)
@@ -81,13 +89,48 @@ public class WorkItemNotifier {
      * Đã đổi người thực hiện thì chỉ gửi A1/A2 (A1 đã kèm ưu tiên và hạn chót).
      */
     public void updated(WorkItem before, WorkItem after, UUID actorId) {
+        updated(before, after, actorId, List.of());
+    }
+
+    /**
+     * Như {@link #updated(WorkItem, WorkItem, UUID)}, kèm các thay đổi không nằm trên entity (VD nhãn),
+     * dạng {field, from, to}. Thêm:
+     * <ul>
+     *   <li>A12 cho Quản lý khi chính người thực hiện (trước hoặc sau thay đổi) cập nhật công việc;</li>
+     *   <li>A11 cho người thực hiện khi người khác sửa tiêu đề, mô tả, nhãn, hạ ưu tiên, điểm, ngày bắt đầu.</li>
+     * </ul>
+     */
+    public void updated(WorkItem before, WorkItem after, UUID actorId, List<Map<String, Object>> extraChanges) {
+        List<Map<String, Object>> changes = new ArrayList<>(diff(before, after));
+        if (extraChanges != null) changes.addAll(extraChanges);
+
+        boolean actorIsAssignee = actorId != null
+                && (actorId.equals(before.getAssigneeId()) || actorId.equals(after.getAssigneeId()));
+        if (actorIsAssignee && !changes.isEmpty()) {
+            assigneeActivity(after, actorId, "UPDATED", changes, Map.of(), Set.of());
+        }
+
         if (!Objects.equals(before.getAssigneeId(), after.getAssigneeId())) {
-            assigneeChanged(after, before.getAssigneeId(), after.getAssigneeId(), actorId);
+            notifyAssignees(after, before.getAssigneeId(), after.getAssigneeId(), actorId);
             return;
         }
         UUID assignee = after.getAssigneeId();
         if (assignee == null) return;
         Project project = project(after);
+
+        // A11: các trường không có loại thông báo riêng (A4 chỉ khi nâng ưu tiên, A5 hạn chót, A10 chu kỳ)
+        boolean raised = priorityRaised(before.getPriority(), after.getPriority());
+        List<Map<String, Object>> generic = changes.stream()
+                .filter(c -> A11_FIELDS.contains(String.valueOf(c.get("field"))))
+                .filter(c -> !(raised && "PRIORITY".equals(c.get("field"))))
+                .toList();
+        if (!generic.isEmpty()) {
+            publisher.event(TASK_UPDATED, project).item(after).actor(actorId)
+                    .to(assignee, ASSIGNEE)
+                    .data("fields", generic.stream().map(c -> c.get("field")).toList())
+                    .data("changes", generic)
+                    .publish();
+        }
 
         if (priorityRaised(before.getPriority(), after.getPriority())) {
             publisher.event(TASK_PRIORITY_RAISED, project).item(after).actor(actorId)
@@ -130,7 +173,16 @@ public class WorkItemNotifier {
                 .data("toStatus", to.getName())
                 .data("toCategory", to.getCategory());
         if (excluded != null) excluded.forEach(draft.recipientIds()::remove);
+        Set<UUID> notified = new LinkedHashSet<>(draft.recipientIds());
         draft.publish();
+
+        // A12: người thực hiện tự đổi trạng thái -> Quản lý giám sát (trừ người vừa nhận A3)
+        if (actorId != null && actorId.equals(item.getAssigneeId())) {
+            Set<UUID> skip = new LinkedHashSet<>(notified);
+            if (excluded != null) skip.addAll(excluded);
+            assigneeActivity(item, actorId, "STATUS", List.of(),
+                    Map.of("fromStatus", from != null ? from.getName() : "", "toStatus", to.getName()), skip);
+        }
 
         boolean enteredDone = to.getCategory() == StatusCategory.DONE
                 && (from == null || from.getCategory() != StatusCategory.DONE);
@@ -274,6 +326,16 @@ public class WorkItemNotifier {
      * Mỗi người chỉ nhận MỘT trong ba (R3: nhắc tên > trả lời > bình luận mới).
      */
     public void commentAdded(WorkItem item, WorkItemComment comment, UUID parentAuthorId, UUID actorId) {
+        commentAdded(item, comment, parentAuthorId, Set.of(), actorId);
+    }
+
+    /**
+     * Như trên, thêm: D4 cho người từng tham gia luồng (tác giả bình luận gốc + các phản hồi) và
+     * A12 cho Quản lý khi người thực hiện bình luận. Thứ tự ưu tiên khi trùng người:
+     * D1 nhắc tên > D3 trả lời > D2 bình luận mới (người thực hiện, người tạo) > A12 giám sát > D4 luồng.
+     */
+    public void commentAdded(WorkItem item, WorkItemComment comment, UUID parentAuthorId,
+                             Collection<UUID> threadParticipants, UUID actorId) {
         Project project = project(item);
         String snippet = MentionParser.plainText(comment.getBody());
         Set<UUID> notified = new LinkedHashSet<>();
@@ -301,7 +363,92 @@ public class WorkItemNotifier {
                 .to(item.getReporterId(), REPORTER)
                 .data("commentId", comment.getId()).data("snippet", snippet);
         notified.forEach(d.recipientIds()::remove);
+        notified.addAll(d.recipientIds());
         d.publish();
+
+        if (actorId != null && actorId.equals(item.getAssigneeId())) {
+            notified.addAll(assigneeActivity(item, actorId, "COMMENT", List.of(),
+                    Map.of("commentId", comment.getId(), "snippet", snippet), notified));
+        }
+
+        if (threadParticipants != null && !threadParticipants.isEmpty()) {
+            NotificationEventPublisher.Draft t = publisher.event(COMMENT_THREAD_REPLY, project).item(item).actor(actorId)
+                    .toAll(threadParticipants, THREAD_PARTICIPANT)
+                    .data("commentId", comment.getId()).data("snippet", snippet);
+            notified.forEach(t.recipientIds()::remove);
+            t.publish();
+        }
+    }
+
+    // ─────────────────────── A12. Giám sát của Quản lý ───────────────────────
+
+    /**
+     * A12: người thực hiện vừa thao tác trên công việc → mọi Quản lý dự án (theo quyền thực tế lúc phát).
+     *
+     * @param kind  UPDATED (kèm changes), STATUS (fromStatus/toStatus), COMMENT (commentId/snippet)
+     * @param skip  người đã nhận thông báo khác cho cùng thao tác
+     * @return người nhận thực tế (trước khi publisher lọc người thao tác / không còn là thành viên)
+     */
+    Set<UUID> assigneeActivity(WorkItem item, UUID actorId, String kind, List<Map<String, Object>> changes,
+                               Map<String, Object> extra, Collection<UUID> skip) {
+        Project project = project(item);
+        if (project == null) return Set.of();
+        NotificationEventPublisher.Draft d = publisher.event(TASK_ASSIGNEE_ACTIVITY, project).item(item).actor(actorId)
+                .toAll(publisher.recipients().managers(project), PROJECT_MANAGER)
+                .data("kind", kind);
+        if (!changes.isEmpty()) {
+            d.data("fields", changes.stream().map(c -> c.get("field")).toList()).data("changes", changes);
+        }
+        extra.forEach(d::data);
+        if (skip != null) skip.forEach(d.recipientIds()::remove);
+        Set<UUID> recipients = new LinkedHashSet<>(d.recipientIds());
+        d.publish();
+        return recipients;
+    }
+
+    /** Trường gửi A11 cho người thực hiện khi người khác sửa. */
+    static final Set<String> A11_FIELDS = Set.of("SUMMARY", "DESCRIPTION", "PRIORITY", "STORY_POINTS", "START_DATE", "LABELS");
+
+    /** Các thay đổi trên entity, dạng {field, from, to}; mô tả không kèm giá trị (có thể rất dài). */
+    static List<Map<String, Object>> diff(WorkItem before, WorkItem after) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (!Objects.equals(before.getSummary(), after.getSummary())) {
+            out.add(change("SUMMARY", shorten(before.getSummary()), shorten(after.getSummary())));
+        }
+        if (!Objects.equals(before.getDescription(), after.getDescription())) out.add(change("DESCRIPTION", null, null));
+        if (!Objects.equals(before.getPriority(), after.getPriority())) out.add(change("PRIORITY", before.getPriority(), after.getPriority()));
+        if (!Objects.equals(before.getAssigneeId(), after.getAssigneeId())) out.add(change("ASSIGNEE", before.getAssigneeId(), after.getAssigneeId()));
+        if (!Objects.equals(before.getDueDate(), after.getDueDate())) out.add(change("DUE_DATE", before.getDueDate(), after.getDueDate()));
+        if (!Objects.equals(before.getStartDate(), after.getStartDate())) out.add(change("START_DATE", before.getStartDate(), after.getStartDate()));
+        if (!sameNumber(before.getStoryPoints(), after.getStoryPoints())) out.add(change("STORY_POINTS", before.getStoryPoints(), after.getStoryPoints()));
+        if (!Objects.equals(before.getTimeSpentSeconds(), after.getTimeSpentSeconds())) out.add(change("TIME_SPENT", hours(before.getTimeSpentSeconds()), hours(after.getTimeSpentSeconds())));
+        if (!Objects.equals(before.getRemainingEstimateSeconds(), after.getRemainingEstimateSeconds())) out.add(change("REMAINING_ESTIMATE", hours(before.getRemainingEstimateSeconds()), hours(after.getRemainingEstimateSeconds())));
+        if (!Objects.equals(before.getSprintId(), after.getSprintId())) out.add(change("SPRINT", null, null));
+        return out;
+    }
+
+    public static Map<String, Object> change(String field, Object from, Object to) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("field", field);
+        if (from != null) m.put("from", NotificationEventPublisher.normalize(from));
+        if (to != null) m.put("to", NotificationEventPublisher.normalize(to));
+        return m;
+    }
+
+    private static boolean sameNumber(java.math.BigDecimal a, java.math.BigDecimal b) {
+        if (a == null || b == null) return a == b;
+        return a.compareTo(b) == 0;
+    }
+
+    private static String hours(Long seconds) {
+        if (seconds == null || seconds == 0) return null;
+        double h = seconds / 3600.0;
+        return (h == Math.floor(h) ? String.valueOf((long) h) : String.format(java.util.Locale.ROOT, "%.1f", h)) + "h";
+    }
+
+    private static String shorten(String s) {
+        if (s == null) return null;
+        return s.length() > 80 ? s.substring(0, 79) + "…" : s;
     }
 
     /** Sửa bình luận: chỉ báo D1 cho người MỚI được nhắc. */

@@ -62,6 +62,7 @@ public class WorkItemServiceImpl implements WorkItemService {
     private final com.datn.workservice.service.WorkItemCompletionService completionService;
     private final com.datn.workservice.notification.WorkItemNotifier workItemNotifier;
     private final org.springframework.context.ApplicationEventPublisher applicationEventPublisher;
+    private final com.datn.workservice.realtime.WorkItemRealtimePublisher workItemRealtime;
 
     @Override
     @Transactional
@@ -277,7 +278,9 @@ public class WorkItemServiceImpl implements WorkItemService {
 
         // Validate hierarchy if parentId or typeId changed
         UUID targetTypeId = request.getTypeId() != null ? request.getTypeId() : item.getTypeId();
-        UUID targetParentId = request.getParentId() != null ? request.getParentId() : item.getParentId();
+        boolean clearParent = Boolean.TRUE.equals(request.getClearParent());
+        UUID targetParentId = clearParent ? null
+                : request.getParentId() != null ? request.getParentId() : item.getParentId();
         strictHierarchyValidator.validateHierarchy(itemId, targetTypeId, targetParentId, item.getProjectId());
 
         // Đổi giai đoạn qua API sửa công việc phải theo cùng luật với API giai đoạn
@@ -337,7 +340,9 @@ public class WorkItemServiceImpl implements WorkItemService {
             applicationEventPublisher.publishEvent(new com.datn.workservice.event.WorkItemAssigneeChangedEvent(
                     item.getId(), previousAssignee, request.getAssigneeId(), userId));
         }
-        if (request.getParentId() != null) {
+        if (clearParent) {
+            item.setParentId(null);
+        } else if (request.getParentId() != null) {
             item.setParentId(request.getParentId());
         }
         if (request.getSprintId() != null) {
@@ -401,11 +406,18 @@ public class WorkItemServiceImpl implements WorkItemService {
 
         // Record diff in audit trail
         workItemAuditService.recordDiff(oldState, saved, userId);
-        // A1/A2, A4, A5, A10
-        workItemNotifier.updated(oldState, saved, userId);
 
         // Update labels if specified
+        List<Map<String, Object>> extraChanges = new ArrayList<>();
         if (request.getLabelIds() != null) {
+            List<UUID> oldLabelIds = workItemLabelMapRepository.findByWorkItemId(itemId).stream()
+                    .map(WorkItemLabelMap::getLabelId).toList();
+            if (!new HashSet<>(oldLabelIds).equals(new HashSet<>(request.getLabelIds()))) {
+                String oldNames = joinLabelNames(oldLabelIds);
+                String newNames = joinLabelNames(request.getLabelIds());
+                workItemAuditService.recordCustomEvent(saved.getId(), "LABELS", oldNames, newNames, userId);
+                extraChanges.add(com.datn.workservice.notification.WorkItemNotifier.change("LABELS", oldNames, newNames));
+            }
             workItemLabelMapRepository.deleteByWorkItemId(itemId);
             if (!request.getLabelIds().isEmpty()) {
                 List<WorkItemLabelMap> labelMaps = request.getLabelIds().stream()
@@ -418,7 +430,17 @@ public class WorkItemServiceImpl implements WorkItemService {
             }
         }
 
+        // A1/A2, A4, A5, A10, A11 (người khác sửa việc của Assignee), A12 (Assignee tự sửa -> Quản lý)
+        workItemNotifier.updated(oldState, saved, userId, extraChanges);
+        workItemRealtime.taskChanged(saved.getId(), userId);
+
         return getWorkItemDetail(saved.getId());
+    }
+
+    private String joinLabelNames(Collection<UUID> labelIds) {
+        if (labelIds == null || labelIds.isEmpty()) return null;
+        return labelRepository.findAllById(labelIds).stream()
+                .map(Label::getName).sorted().collect(Collectors.joining(", "));
     }
 
     @Override
@@ -454,6 +476,7 @@ public class WorkItemServiceImpl implements WorkItemService {
         // GitHub Issue đã liên kết đổi assignee theo (listener chạy sau commit)
         applicationEventPublisher.publishEvent(new com.datn.workservice.event.WorkItemAssigneeChangedEvent(
                 itemId, oldAssignee, newAssignee, userId));
+        workItemRealtime.taskChanged(itemId, userId);
         log.info("WorkItem '{}': người thực hiện {} -> {} (bởi {})", item.getCode(), oldAssignee, newAssignee, userId);
 
         return getWorkItemDetail(itemId);

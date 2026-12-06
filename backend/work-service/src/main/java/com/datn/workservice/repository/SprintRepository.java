@@ -17,6 +17,7 @@ public interface SprintRepository extends JpaRepository<Sprint, UUID>, JpaSpecif
     List<Sprint> findByProjectIdOrderByStartDateDesc(UUID projectId);
     List<Sprint> findByProjectIdAndState(UUID projectId, SprintState state);
     List<Sprint> findByProjectIdAndStateIn(UUID projectId, Collection<SprintState> states);
+    List<Sprint> findByProjectIdInAndStateIn(Collection<UUID> projectIds, Collection<SprintState> states);
     List<Sprint> findByProjectIdAndStateOrderByCompletedDateDesc(UUID projectId, SprintState state);
     boolean existsByProjectIdAndNameIgnoreCase(UUID projectId, String name);
     Optional<Sprint> findFirstByProjectIdAndState(UUID projectId, SprintState state);

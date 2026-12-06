@@ -276,6 +276,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
           { to: 'backlog', label: 'Kho việc', visible: true },
           { to: 'workflow', label: 'Cấu hình', visible: true },
         ] : [
+          { to: 'overview', label: 'Tổng quan', visible: true },
           { to: 'board', label: 'Bảng tiến độ', visible: true },
           { to: 'backlog', label: 'Kho việc & Kế hoạch', visible: isScrumProject(project) },
           { to: 'members', label: 'Thành viên & Vai trò', visible: true },

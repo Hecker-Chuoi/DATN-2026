@@ -21,6 +21,14 @@ import { PrimaryButton, SecondaryButton } from '../ui/kit.jsx';
 import SegmentedTabs from '../common/SegmentedTabs.jsx';
 
 
+const ROLE_LABELS = {
+  ADMINISTRATOR: 'Quản trị viên',
+  MEMBER: 'Thành viên',
+  VIEWER: 'Người xem',
+};
+
+const roleLabel = (name) => ROLE_LABELS[name] || name;
+
 const PERMISSION_DEFINITIONS = [
   {
     category: '1. Quản trị Dự án & Vòng đời Quy trình',
@@ -316,7 +324,8 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
     const matchName = m.fullName?.toLowerCase().includes(term);
     const matchUsername = m.username?.toLowerCase().includes(term);
     const matchEmail = m.email?.toLowerCase().includes(term);
-    const matchRole = m.roleName?.toLowerCase().includes(term);
+    const matchRole = m.roleName?.toLowerCase().includes(term)
+      || roleLabel(m.roleName)?.toLowerCase().includes(term);
     return matchName || matchUsername || matchEmail || matchRole;
   });
 
@@ -501,12 +510,12 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         onChange={(val) => handleRoleChange(m.userId, val)}
                         options={roles.map((r) => ({
                           value: r.id,
-                          label: r.name,
+                          label: roleLabel(r.name),
                         }))}
                         width={130}
                       />
                     ) : (
-                      <span style={{ fontSize: 12, color: '#6B6F76' }}>{m.roleName}</span>
+                      <span style={{ fontSize: 12, color: '#6B6F76' }}>{roleLabel(m.roleName)}</span>
                     )}
                   </div>
 
@@ -940,7 +949,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                 onChange={(val) => setSelectedRoleId(val)}
                 options={roles.map((r) => ({
                   value: r.id,
-                  label: r.name,
+                  label: roleLabel(r.name),
                   sublabel: r.description || '',
                 }))}
                 placeholder="Chọn vai trò"

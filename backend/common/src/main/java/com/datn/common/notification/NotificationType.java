@@ -33,6 +33,10 @@ public enum NotificationType {
     TASK_MARKED_DUPLICATE,
     /** (A10) Công việc đổi giai đoạn. */
     TASK_SPRINT_CHANGED,
+    /** (A11) Người khác cập nhật thông tin công việc mình phụ trách (tiêu đề, mô tả, nhãn, ưu tiên hạ, điểm…). */
+    TASK_UPDATED,
+    /** (A12) Giám sát: người thực hiện vừa cập nhật / bình luận công việc — gửi Quản lý dự án. */
+    TASK_ASSIGNEE_ACTIVITY,
 
     // ─── B. Phụ thuộc ───
     /** (B1) Công việc bị cản trở (BLOCKS). */
@@ -59,6 +63,8 @@ public enum NotificationType {
     COMMENT_ADDED,
     /** (D3) Có người trả lời bình luận của mình. */
     COMMENT_REPLIED,
+    /** (D4) Có phản hồi mới trong luồng thảo luận mình đã tham gia. */
+    COMMENT_THREAD_REPLY,
 
     // ─── E. Giai đoạn ───
     /** (E1) Giai đoạn bắt đầu. */

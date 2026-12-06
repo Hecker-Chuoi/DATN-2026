@@ -160,6 +160,100 @@ public class NotificationCatalog {
                         ? c.actor() + " đã chuyển " + c.item() + " sang " + b(c.str("sprintName"))
                         : c.actor() + " đã chuyển " + c.item() + " về Kho việc",
                 c.summary(), c.browse())).group(byEntity("A10"));
+
+        // A11: người khác sửa công việc mình phụ trách (tiêu đề, mô tả, nhãn, ưu tiên hạ, điểm...)
+        def(TASK_UPDATED, TASK, INFO, c -> Rendered.of(
+                c.actor() + " đã cập nhật " + fieldLabels(c.list("fields")) + " của " + c.item(),
+                changeLines(c), c.browse())).group(byEntity("A11"));
+
+        // A12: giám sát — người thực hiện vừa thao tác trên công việc (gửi Quản lý dự án)
+        def(TASK_ASSIGNEE_ACTIVITY, TASK, INFO, c -> {
+            String who = c.actor() + " (người thực hiện)";
+            return switch (String.valueOf(c.str("kind"))) {
+                case "STATUS" -> Rendered.of(
+                        who + " đã chuyển " + c.item() + " từ “" + RenderContext.esc(orDash(c.str("fromStatus")))
+                                + "” sang “" + RenderContext.esc(orDash(c.str("toStatus"))) + "”",
+                        c.summary(), c.browse());
+                case "COMMENT" -> Rendered.of(
+                        who + " đã bình luận trong " + c.item(),
+                        quote(c.str("snippet"), 200), c.browseComment());
+                default -> Rendered.of(
+                        who + " đã cập nhật " + fieldLabels(c.list("fields")) + " của " + c.item(),
+                        changeLines(c), c.browse());
+            };
+        }).group(byEntity("A12"));
+    }
+
+    /** Tên tiếng Việt của các trường công việc trong data "fields" / "changes" (A11, A12). */
+    private static final Map<String, String> FIELD_LABELS = Map.ofEntries(
+            Map.entry("SUMMARY", "tiêu đề"),
+            Map.entry("DESCRIPTION", "mô tả"),
+            Map.entry("TYPE", "loại công việc"),
+            Map.entry("STATUS", "trạng thái"),
+            Map.entry("PRIORITY", "độ ưu tiên"),
+            Map.entry("ASSIGNEE", "người thực hiện"),
+            Map.entry("DUE_DATE", "hạn chót"),
+            Map.entry("START_DATE", "ngày bắt đầu"),
+            Map.entry("STORY_POINTS", "điểm"),
+            Map.entry("ORIGINAL_ESTIMATE", "ước lượng"),
+            Map.entry("REMAINING_ESTIMATE", "thời gian còn lại"),
+            Map.entry("TIME_SPENT", "thời gian đã làm"),
+            Map.entry("LABELS", "nhãn"),
+            Map.entry("SPRINT", "chu kỳ"),
+            Map.entry("PARENT", "công việc cha"),
+            Map.entry("RESOLUTION", "kết quả xử lý"));
+
+    static String fieldLabels(List<String> fields) {
+        List<String> labels = fields.stream().map(f -> FIELD_LABELS.getOrDefault(f, "thông tin")).distinct().toList();
+        if (labels.isEmpty()) return "thông tin";
+        if (labels.size() <= 3) return String.join(", ", labels);
+        return String.join(", ", labels.subList(0, 3)) + " và " + (labels.size() - 3) + " mục khác";
+    }
+
+    /** Dòng phụ "Độ ưu tiên: Cao → Trung bình · Hạn chót: ..." từ data "changes" = [{field, from, to}]. */
+    private static String changeLines(RenderContext c) {
+        if (!(c.raw("changes") instanceof List<?> list) || list.isEmpty()) return c.summary();
+        List<String> lines = new java.util.ArrayList<>();
+        for (Object o : list) {
+            if (!(o instanceof Map<?, ?> m) || lines.size() >= 3) continue;
+            String field = String.valueOf(m.get("field"));
+            String label = FIELD_LABELS.getOrDefault(field, "Thông tin");
+            label = Character.toUpperCase(label.charAt(0)) + label.substring(1);
+            if ("DESCRIPTION".equals(field)) {
+                lines.add(label + " đã được chỉnh sửa");
+            } else if ("SPRINT".equals(field)) {
+                lines.add(label + " đã thay đổi");
+            } else {
+                lines.add(label + ": " + RenderContext.esc(orDash(displayValue(c, field, asText(m.get("from")))))
+                        + " → " + RenderContext.esc(orDash(displayValue(c, field, asText(m.get("to"))))));
+            }
+        }
+        return lines.isEmpty() ? c.summary() : String.join(" · ", lines);
+    }
+
+    /** id người dùng → tên, mã ưu tiên → nhãn tiếng Việt, ngày ISO → dd/MM/yyyy. */
+    private static String displayValue(RenderContext c, String field, String value) {
+        if (value == null || value.isBlank()) return null;
+        return switch (field) {
+            case "ASSIGNEE" -> c.userName(value);
+            case "PRIORITY" -> c.priorityLabel(value);
+            case "DUE_DATE", "START_DATE" -> {
+                try {
+                    yield fmt(LocalDate.parse(value));
+                } catch (Exception e) {
+                    yield value;
+                }
+            }
+            default -> value;
+        };
+    }
+
+    private static String asText(Object v) {
+        return v == null ? null : String.valueOf(v);
+    }
+
+    private static String orDash(String s) {
+        return s == null || s.isBlank() ? "(trống)" : s;
     }
 
     // ═══════════════════════ B. Phụ thuộc ═══════════════════════
@@ -259,6 +353,12 @@ public class NotificationCatalog {
         def(COMMENT_REPLIED, COMMENT, INFO, c -> Rendered.of(
                 c.actor() + " đã trả lời bình luận của bạn trong " + c.item(),
                 quote(c.str("snippet"), 200), c.browseComment()));
+
+        // D4: phản hồi mới trong luồng mình từng tham gia
+        def(COMMENT_THREAD_REPLY, COMMENT, INFO, c -> Rendered.of(
+                c.actor() + " đã phản hồi trong cuộc thảo luận bạn tham gia ở " + c.item(),
+                quote(c.str("snippet"), 200), c.browseComment()))
+                .group(byEntity("D4"));
     }
 
     // ═══════════════════════ E. Giai đoạn ═══════════════════════
