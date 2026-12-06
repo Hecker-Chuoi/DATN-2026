@@ -569,6 +569,16 @@ export const boardApi = {
 };
 
 // ─── 5. Sprints API (Scrum Lifecycle & Reports) ───────────────────────────────
+// ─── Quản lý tiến độ: tab Tổng quan + thẻ dự án ───
+export const progressApi = {
+  getProject: (projectId) => apiClient.get(`${WORK_BASE}/projects/${projectId}/progress`),
+  // Phân tích nguy cơ chậm tiến độ theo thành viên (DPR) cho tab Báo cáo
+  getMembers: (projectId) => apiClient.get(`${WORK_BASE}/projects/${projectId}/progress/members`),
+  // Một request cho cả trang danh sách dự án (tối đa 50 id); lỗi chỉ ẩn phần tiến độ nên không bật toast
+  getBriefs: (ids) =>
+    apiClient.get(`${WORK_BASE}/progress/projects`, { params: { ids: ids.join(',') }, skipErrorToast: true }),
+};
+
 export const sprintApi = {
   listByProject: (projectId, params) =>
     apiClient.get(`${WORK_BASE}/projects/${projectId}/sprints`, { params }),

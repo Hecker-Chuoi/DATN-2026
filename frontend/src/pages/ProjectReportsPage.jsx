@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Award, TrendingUp, TrendingDown, Layers, BarChart3 } from 'lucide-react';
+import { Award, TrendingUp, TrendingDown, Layers, BarChart3, AlertTriangle } from 'lucide-react';
 import { useProjectContext } from '../context/ProjectContext.jsx';
 import { sprintApi } from '../api.js';
 import { SURFACE } from '../constants/jiraTokens.js';
@@ -13,16 +13,19 @@ import SprintStateBadge from '../components/sprints/SprintStateBadge.jsx';
 import ContributionReportTab from '../components/reports/ContributionReportTab.jsx';
 import CustomSelect from '../components/common/CustomSelect.jsx';
 import SegmentedTabs from '../components/common/SegmentedTabs.jsx';
+import MemberRiskReport from '../components/reports/MemberRiskReport.jsx';
 
 /**
- * Man "Bao cao" cua du an, gom 2 tab:
+ * Man "Bao cao" cua du an, gom 3 tab:
  *  - Quan ly dong gop: ai lam duoc gi (diem, viec xong, dung han...) - truoc day la man "Dong gop" rieng.
  *  - Quan ly tien do: du an chay nhanh/cham the nao (Tien do chu ky, Phan bo luong trang thai, Nang suat).
+ *  - Nguy co cham tien do: thanh vien nao co nguy co tre han (DPR), xem duoc ca du an khong co chu ky.
  * Tab va bieu do dang xem nam tren URL (?tab=...&view=...) de deep-link duoc.
  */
 const REPORT_TABS = [
   { id: 'contributions', label: 'Quản lý đóng góp', icon: Award },
   { id: 'progress', label: 'Quản lý tiến độ', icon: TrendingUp },
+  { id: 'risk', label: 'Nguy cơ chậm tiến độ', icon: AlertTriangle },
 ];
 
 // Hai bieu do dau xem theo MOT chu ky; Nang suat tinh tren moi chu ky da hoan tat nen dat cuoi.
@@ -39,13 +42,14 @@ function readTabState(searchParams) {
   if (PROGRESS_VIEW_IDS.includes(rawTab)) return { tab: 'progress', view: rawTab };
   const rawView = searchParams.get('view');
   return {
-    tab: rawTab === 'progress' ? 'progress' : 'contributions',
+    // ?tab=members: link cu cua man Nguy co cham tien do.
+    tab: rawTab === 'progress' || rawTab === 'risk' ? rawTab : rawTab === 'members' ? 'risk' : 'contributions',
     view: PROGRESS_VIEW_IDS.includes(rawView) ? rawView : 'burndown',
   };
 }
 
 export default function ProjectReportsPage() {
-  const { projectId, isAdmin } = useProjectContext();
+  const { projectId, isAdmin, refreshKey, openItemDetail } = useProjectContext();
   const [searchParams, setSearchParams] = useSearchParams();
   const { tab, view } = readTabState(searchParams);
 
@@ -86,6 +90,8 @@ export default function ProjectReportsPage() {
 
       {loading ? (
         <div style={centered}>Đang tải báo cáo...</div>
+      ) : tab === 'risk' ? (
+        <MemberRiskReport projectId={projectId} refreshKey={refreshKey} onOpenItem={openItemDetail} />
       ) : tab === 'contributions' ? (
         <ContributionReportTab
           projectId={projectId}

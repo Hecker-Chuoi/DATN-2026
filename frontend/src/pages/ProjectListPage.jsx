@@ -22,10 +22,21 @@ import {
   Trash2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { projectApi } from '../api.js';
+import { projectApi, progressApi } from '../api.js';
 import { useWorkspace } from '../context/WorkspaceContext.jsx';
 import CreateProjectModal from '../components/project/CreateProjectModal.jsx';
 import DeleteProjectModal from '../components/project/DeleteProjectModal.jsx';
+import ProjectProgressStrip from '../components/progress/ProjectProgressStrip.jsx';
+import { briefFooter, healthToken } from '../utils/progress.js';
+
+const MAX_BRIEFS = 50;
+const HEALTH_FILTERS = [
+  { id: 'ALL', label: 'Mọi tình trạng' },
+  { id: 'OFF_TRACK', label: 'Chậm tiến độ' },
+  { id: 'AT_RISK', label: 'Có rủi ro' },
+  { id: 'ON_TRACK', label: 'Đúng tiến độ' },
+  { id: 'COMPLETED', label: 'Đã hoàn thành' },
+];
 
 export default function ProjectListPage() {
   const { currentUser, canCreateProject = true, isSystemAdmin = false } = useOutletContext() || {};
@@ -39,6 +50,10 @@ export default function ProjectListPage() {
   const [activeTab, setActiveTab] = useState('ALL'); // ALL, SCRUM, KANBAN, TEMPLATES
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isStarred, setIsStarred] = useState(false);
+  // Tiến độ của cả trang lấy bằng MỘT request lô; tải riêng để danh sách hiện ngay
+  const [briefState, setBriefState] = useState({ key: '', map: {} });
+  const [healthFilter, setHealthFilter] = useState('ALL');
+  const [sortMode, setSortMode] = useState('DEFAULT'); // DEFAULT | ATTENTION
 
   // Delete project state
   const [projectToDelete, setProjectToDelete] = useState(null);
@@ -82,18 +97,44 @@ export default function ProjectListPage() {
     fetchProjects();
   }, [workspaceId]);
 
+  const briefIdsKey = useMemo(
+    () => projects.filter((p) => !p.isTemplate).map((p) => p.id).slice(0, MAX_BRIEFS).join(','),
+    [projects]
+  );
+  const briefs = briefState.map;
+  const briefsLoading = briefIdsKey !== '' && briefState.key !== briefIdsKey;
+
+  useEffect(() => {
+    if (!briefIdsKey) return undefined;
+    let cancelled = false;
+    (async () => {
+      const map = {};
+      try {
+        const res = await progressApi.getBriefs(briefIdsKey.split(','));
+        for (const b of res?.data || []) map[b.projectId] = b;
+      } catch (err) {
+        console.warn('Không tải được tiến độ dự án:', err);
+      }
+      if (!cancelled) setBriefState({ key: briefIdsKey, map });
+    })();
+    return () => { cancelled = true; };
+  }, [briefIdsKey]);
+
   const handleProjectCreated = (newProject) => {
     fetchProjects();
   };
 
   const filteredProjects = useMemo(() => {
-    return projects.filter((proj) => {
+    const list = projects.filter((proj) => {
       // Màn hình này chỉ hiển thị các dự án thực tế đang triển khai, loại trừ toàn bộ dự án mẫu (Template)
       if (proj.isTemplate) return false;
 
       // Type Tab Filter
       if (activeTab === 'SCRUM' && proj.projectType !== 'SOFTWARE_SCRUM') return false;
       if (activeTab === 'KANBAN' && proj.projectType !== 'SOFTWARE_KANBAN' && proj.projectType !== 'BUSINESS') return false;
+
+      // Lọc theo tình trạng tiến độ (chạy phía client trên trang đã tải)
+      if (healthFilter !== 'ALL' && briefs[proj.id]?.health !== healthFilter) return false;
 
       // Keyword Search Filter
       if (searchTerm.trim()) {
@@ -105,7 +146,13 @@ export default function ProjectListPage() {
       }
       return true;
     });
-  }, [projects, activeTab, searchTerm]);
+    if (sortMode === 'ATTENTION') {
+      // Cần chú ý trước: Chậm tiến độ → Có rủi ro → còn lại
+      const rank = (p) => (briefs[p.id] ? healthToken(briefs[p.id].health).rank : 9);
+      return [...list].sort((a, b) => rank(a) - rank(b));
+    }
+    return list;
+  }, [projects, activeTab, searchTerm, healthFilter, sortMode, briefs]);
 
   return (
     <div
@@ -253,7 +300,14 @@ export default function ProjectListPage() {
         </div>
 
         {/* Action Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <select value={healthFilter} onChange={(e) => setHealthFilter(e.target.value)} style={selectStyle} title="Lọc theo tình trạng">
+            {HEALTH_FILTERS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+          </select>
+          <select value={sortMode} onChange={(e) => setSortMode(e.target.value)} style={selectStyle} title="Sắp xếp">
+            <option value="DEFAULT">Sắp xếp mặc định</option>
+            <option value="ATTENTION">Cần chú ý trước</option>
+          </select>
           {/* Search Box */}
           <div style={{ position: 'relative', width: 220 }}>
             <Search
@@ -571,6 +625,8 @@ export default function ProjectListPage() {
                     >
                       {project.description || 'Không có mô tả cho dự án này.'}
                     </p>
+
+                    <ProjectProgressStrip brief={briefs[project.id]} loading={briefsLoading} />
                   </div>
 
                   {/* Bottom Row */}
@@ -586,9 +642,11 @@ export default function ProjectListPage() {
                       color: '#94A3B8',
                     }}
                   >
-                    <span>Mã: {project.id?.substring(0, 8)}...</span>
+                    <span style={{ color: briefs[project.id]?.overdue > 0 ? '#DC2626' : '#94A3B8' }}>
+                      {briefFooter(briefs[project.id]) || `Mã: ${project.id?.substring(0, 8)}...`}
+                    </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#2563EB', fontWeight: 600 }}>
-                      <span>Mở bảng</span>
+                      <span>Mở dự án</span>
                       <ChevronRight size={12} />
                     </div>
                   </div>
@@ -614,3 +672,13 @@ export default function ProjectListPage() {
     </div>
   );
 }
+
+const selectStyle = {
+  padding: '6px 8px',
+  borderRadius: 6,
+  border: '1px solid #E2E8F0',
+  fontSize: 12,
+  color: '#0F172A',
+  backgroundColor: '#FFFFFF',
+  outline: 'none',
+};

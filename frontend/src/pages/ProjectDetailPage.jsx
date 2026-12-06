@@ -18,6 +18,7 @@ import {
   Plus,
   Trash2,
   BookmarkPlus,
+  LayoutDashboard,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { projectApi, sprintApi } from '../api.js';
@@ -420,6 +421,7 @@ export default function ProjectDetailPage() {
         {/* Navigation Pills - dieu huong bang nested route de deep-link va nut Back hoat dong */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {[
+            { to: 'overview', label: 'Tổng quan', icon: LayoutDashboard, visible: true },
             { to: 'board', label: 'Bảng tiến độ', icon: Kanban, visible: true },
             { to: 'backlog', label: 'Kho việc & Kế hoạch', icon: ListTodo, visible: isScrumProject(project) },
             { to: 'members', label: 'Thành viên & Vai trò', icon: Users, visible: true },

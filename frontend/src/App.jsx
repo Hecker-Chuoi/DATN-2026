@@ -8,6 +8,7 @@ import WorkspaceLayout from './components/layout/WorkspaceLayout.jsx';
 import ProjectListPage from './pages/ProjectListPage.jsx';
 import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
 import ProjectBoardPage from './pages/ProjectBoardPage.jsx';
+import ProjectOverviewPage from './pages/ProjectOverviewPage.jsx';
 import ProjectBacklogPage from './pages/ProjectBacklogPage.jsx';
 import ProjectReportsPage from './pages/ProjectReportsPage.jsx';
 import ProjectMembersPage from './pages/ProjectMembersPage.jsx';
@@ -259,7 +260,8 @@ function App() {
             {/* ProjectDetailPage dong vai tro layout: header + tab bar + <Outlet/>.
                 Nho vay moi tab co URL rieng, deep-link va nut Back cua trinh duyet hoat dong dung. */}
             <Route path="projects/:projectId" element={<ProjectDetailPage />}>
-              <Route index element={<Navigate to="board" replace />} />
+              <Route index element={<Navigate to="overview" replace />} />
+              <Route path="overview" element={<ProjectOverviewPage />} />
               <Route path="board" element={<ProjectBoardPage />} />
               <Route path="backlog" element={<ProjectBacklogPage />} />
               {/* Man "Dong gop" da gop vao "Bao cao" (tab Quan ly dong gop); giu route cu de link da luu khong 404. */}

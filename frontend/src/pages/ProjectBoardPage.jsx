@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, Layers, CalendarClock, X, Kanban, ListTree, Zap, CheckSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -8,6 +9,7 @@ import { boardApi, sprintApi } from '../api.js';
 import { SURFACE } from '../constants/jiraTokens.js';
 import { getTypeDisplayName } from '../constants/workConstants.js';
 import { boardTypeOf, isBusinessProject } from '../utils/projectType.js';
+import { isOverdue, isDueSoon } from '../utils/progress.js';
 import InteractiveBoard from '../components/boards/InteractiveBoard.jsx';
 import BoardListView from '../components/boards/BoardListView.jsx';
 import SprintStateBadge from '../components/sprints/SprintStateBadge.jsx';
@@ -29,6 +31,14 @@ export default function ProjectBoardPage() {
   const [boardsLoading, setBoardsLoading] = useState(true);
   const [q, setQ] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
+  // Liên kết sâu từ tab Tổng quan: ?filter=overdue | dueSoon (chỉ thu hẹp hiển thị).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const dueFilter = DUE_FILTERS[searchParams.get('filter')] ? searchParams.get('filter') : null;
+  const clearDueFilter = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('filter');
+    setSearchParams(next, { replace: true });
+  };
   const [completeOpen, setCompleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [futureSprints, setFutureSprints] = useState([]);
@@ -79,16 +89,16 @@ export default function ProjectBoardPage() {
     () =>
       columns.map((c) => ({
         ...c,
-        items: c.items.filter((i) => matches(i, q, typeFilter)),
+        items: c.items.filter((i) => matches(i, q, typeFilter, dueFilter)),
       })),
-    [columns, q, typeFilter]
+    [columns, q, typeFilter, dueFilter]
   );
 
   const allFilteredCards = useMemo(() => {
     return (data?.cards || []).filter((i) =>
-      matches(i, q, typeFilter)
+      matches(i, q, typeFilter, dueFilter)
     );
-  }, [data?.cards, q, typeFilter]);
+  }, [data?.cards, q, typeFilter, dueFilter]);
 
   // Nhóm các loại công việc theo Cấp bậc (Hierarchy Level):
   // Cấp 1 (Hạng mục lớn: Epic, CTF...), Cấp 0 (Tiêu chuẩn: Task, Story, Bug...), Cấp -1 (Công việc con: Subtask...)
@@ -156,7 +166,7 @@ export default function ProjectBoardPage() {
     );
   }
 
-  const hasFilter = Boolean(q || typeFilter !== 'ALL');
+  const hasFilter = Boolean(q || typeFilter !== 'ALL' || dueFilter);
 
   const isScrum = boardTypeOf(project, data) === 'SCRUM' || data?.boardType === 'SCRUM';
   const sprint = data?.activeSprint;
@@ -204,6 +214,12 @@ export default function ProjectBoardPage() {
             style={{ width: '100%', padding: '6px 10px 6px 28px', borderRadius: 6, border: `1px solid ${SURFACE.border}`, fontSize: 13, outline: 'none', color: SURFACE.text }}
           />
         </div>
+
+        {dueFilter && (
+          <button type="button" onClick={clearDueFilter} title="Bỏ bộ lọc" style={dueChip}>
+            Đang lọc: {DUE_FILTERS[dueFilter]} <X size={12} />
+          </button>
+        )}
 
         {/* Nút Tất cả */}
         <button
@@ -547,7 +563,9 @@ export default function ProjectBoardPage() {
   );
 }
 
-function matches(item, q, typeFilter) {
+function matches(item, q, typeFilter, dueFilter) {
+  if (dueFilter === 'overdue' && !isOverdue(item)) return false;
+  if (dueFilter === 'dueSoon' && !isDueSoon(item)) return false;
   if (typeFilter !== 'ALL') {
     if (typeFilter === 'LEVEL_1') {
       const isLevel1 = item.hierarchyLevel === 1 || item.typeCode === 'EPIC' || item.typeCode === 'CTF' || item.typeName?.toLowerCase()?.includes('hạng mục');
@@ -572,6 +590,11 @@ function matches(item, q, typeFilter) {
   return true;
 }
 
+const DUE_FILTERS = { overdue: 'Quá hạn', dueSoon: 'Sắp đến hạn' };
+const dueChip = {
+  display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 999, fontSize: 12,
+  fontWeight: 600, cursor: 'pointer', border: '1px solid #FECACA', backgroundColor: '#FEF2F2', color: '#B91C1C',
+};
 const centered = { padding: 48, textAlign: 'center', color: SURFACE.textMuted, fontSize: 13 };
 const linkBtn = { border: 'none', background: 'transparent', color: '#2563EB', cursor: 'pointer', fontSize: 13 };
 const sprintBar = {
