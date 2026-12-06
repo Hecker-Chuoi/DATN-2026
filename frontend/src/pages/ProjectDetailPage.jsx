@@ -110,7 +110,19 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
+  // Danh sách thành viên chỉ nạp một lần khi vào dự án nên dễ cũ (có người vừa chấp nhận lời mời / đổi vai trò):
+  // nạp lại mỗi khi mở chi tiết hoặc tạo công việc để ô "Người thực hiện" luôn đủ người.
+  const refreshMembers = async () => {
+    try {
+      const res = await projectApi.getMembers(projectId, { skipErrorToast: true });
+      if (Array.isArray(res?.data)) setMembers(res.data);
+    } catch {
+      // giữ danh sách cũ
+    }
+  };
+
   const handleOpenDetailModal = (itemId) => {
+    refreshMembers();
     setSelectedItemId(itemId);
     setIsDetailModalOpen(true);
   };
@@ -129,6 +141,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
   }, [aiPanel, isDetailModalOpen, selectedItemId]);
 
   const handleOpenCreateItem = (prefill) => {
+    refreshMembers();
     setCreatePrefill(prefill || null);
     setIsCreateItemModalOpen(true);
   };

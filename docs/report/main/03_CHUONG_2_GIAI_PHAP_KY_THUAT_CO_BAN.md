@@ -74,6 +74,19 @@ Nhóm cần một nơi để lập kế hoạch và theo dõi công việc theo 
 | Nhánh, yêu cầu hợp nhất (pull request) có chứa mã công việc | Công việc hiển thị các yêu cầu hợp nhất liên quan; trạng thái tự cập nhật theo tiến trình lập trình |
 | Vấn đề (Issue) trên GitHub | Công việc tương ứng trên bảng, đồng bộ hai chiều |
 
+### 2.1.7. Trợ lý hỗ trợ quản lý công việc
+
+**Bảng 2.6a: Đầu vào và đầu ra của bài toán trợ lý hỗ trợ quản lý công việc**
+
+| Đầu vào | Đầu ra |
+| :--- | :--- |
+| Câu hỏi hoặc yêu cầu bằng ngôn ngữ tự nhiên (tra cứu công việc, xem báo cáo tiến độ), kèm ngữ cảnh trang đang mở | Câu trả lời truyền về giao diện theo từng phần, dựa trên dữ liệu thật trong phạm vi quyền của người hỏi |
+| Yêu cầu làm thay đổi dữ liệu (tạo, sửa, giao việc, chuyển trạng thái) | Thẻ xác nhận hiển thị nội dung sắp thực hiện; chỉ thực hiện sau khi người dùng duyệt, bị từ chối thì không thay đổi gì |
+| Yêu cầu thiếu thông tin hoặc mơ hồ (ví dụ có hai người trùng tên) | Trợ lý hỏi ngược lại, hội thoại tạm dừng chờ người dùng trả lời |
+| Thao tác vượt quyền hoặc vi phạm quy tắc nghiệp vụ | Dịch vụ công việc từ chối, trợ lý báo lại lý do |
+| Số lượt gọi mô hình trong ngày và số vòng gọi công cụ mỗi lượt | Giới hạn chi phí: 40 lượt mỗi người mỗi ngày, tối đa 8 vòng mỗi lượt |
+| Lịch sử hội thoại và bộ nhớ của người dùng | Trợ lý nhớ ngữ cảnh; người dùng xem, sửa, xóa hoặc tắt bộ nhớ |
+
 ## 2.2. Giải pháp xác thực và phân quyền
 
 ### 2.2.1. Xác thực tập trung
