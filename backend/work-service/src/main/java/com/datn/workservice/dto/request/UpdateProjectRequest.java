@@ -1,6 +1,7 @@
 package com.datn.workservice.dto.request;
 
 import com.datn.workservice.enums.DefaultAssigneeType;
+import com.datn.workservice.enums.ProgressUnit;
 import com.datn.workservice.enums.ProjectType;
 import com.datn.workservice.enums.TemplateCategory;
 import jakarta.validation.constraints.NotBlank;
@@ -41,4 +42,5 @@ public class UpdateProjectRequest {
     private LocalDate startDate;
 
     private LocalDate endDate;
+    private ProgressUnit progressUnit;
 }

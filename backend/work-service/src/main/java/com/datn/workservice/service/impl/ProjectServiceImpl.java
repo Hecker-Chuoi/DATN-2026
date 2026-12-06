@@ -191,6 +191,9 @@ public class ProjectServiceImpl implements ProjectService {
         if (request.getEndDate() != null) {
             project.setEndDate(request.getEndDate());
         }
+        if (request.getProgressUnit() != null) {
+            project.setProgressUnit(request.getProgressUnit());
+        }
 
         if (request.getLeadUserId() != null && !request.getLeadUserId().equals(project.getLeadUserId())) {
             UUID newLead = request.getLeadUserId();
@@ -460,6 +463,7 @@ public class ProjectServiceImpl implements ProjectService {
                 .templateCategory(p.getTemplateCategory())
                 .startDate(p.getStartDate())
                 .endDate(p.getEndDate())
+                .progressUnit(p.getProgressUnit())
                 .createdBy(p.getCreatedBy())
                 .createdAt(p.getCreatedAt())
                 .updatedAt(p.getUpdatedAt())
@@ -534,6 +538,7 @@ public class ProjectServiceImpl implements ProjectService {
                 .templateCategory(p.getTemplateCategory())
                 .startDate(p.getStartDate())
                 .endDate(p.getEndDate())
+                .progressUnit(p.getProgressUnit())
                 .createdBy(p.getCreatedBy())
                 .createdAt(p.getCreatedAt())
                 .updatedAt(p.getUpdatedAt())
