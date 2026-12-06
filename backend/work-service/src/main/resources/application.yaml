@@ -8,6 +8,12 @@ spring:
   config:
     import: optional:classpath:github-secrets.yml
 
+  # Tệp đính kèm tối đa 50MB (khớp client_max_body_size của nginx và chữ trên giao diện); mặc định Spring chỉ 1MB.
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+
   # ─── PostgreSQL (datn_main_db) ───────────────────────────
   datasource:
     url: jdbc:postgresql://localhost:5433/datn_main_db

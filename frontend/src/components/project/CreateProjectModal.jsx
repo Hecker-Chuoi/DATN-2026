@@ -39,7 +39,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
 
   // ─── Tạo từ mẫu ───
   // mode: 'BLANK' = dự án trống (seed mặc định), 'TEMPLATE' = sao chép toàn bộ bản thiết kế của một dự án mẫu
-  const [mode, setMode] = useState('BLANK');
+  const [mode, setMode] = useState('TEMPLATE');
   const [previewTemplateId, setPreviewTemplateId] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null); // TemplatePreviewResponse
   const [templateCustomizations, setTemplateCustomizations] = useState(null);
@@ -52,7 +52,7 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
     // Chỉ khởi tạo/reset lại toàn bộ form khi modal chuyển từ trạng thái ĐÓNG sang MỞ.
     // Tránh việc các component cha re-render (do network/polling) làm mất dữ liệu người dùng đang nhập.
     if (isOpen && !prevIsOpenRef.current) {
-      setMode('BLANK');
+      setMode('TEMPLATE');
       setPreviewTemplateId(null);
       setSelectedTemplate(null);
       setTemplateCustomizations(null);
@@ -264,8 +264,8 @@ export default function CreateProjectModal({ isOpen, onClose, onProjectCreated }
         <div style={{ margin: '-4px 0 14px' }}>
           <SegmentedTabs
             items={[
-              { id: 'BLANK', label: 'Dự án trống' },
               { id: 'TEMPLATE', label: 'Từ mẫu có sẵn' },
+              { id: 'BLANK', label: 'Dự án trống' },
             ]}
             value={mode}
             onChange={(id) => {
