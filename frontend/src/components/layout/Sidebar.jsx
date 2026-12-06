@@ -13,7 +13,8 @@ import {
   LogOut,
   LayoutGrid,
   ListTodo,
-  Bell
+  Bell,
+  LayoutDashboard
 } from 'lucide-react';
 import WorkspaceSwitcher from '../workspace/WorkspaceSwitcher.jsx';
 import { useWorkspaceRole } from '../../hooks/useWorkspaceRole.js';
@@ -282,6 +283,12 @@ export default function Sidebar({
                   {/* Project Sub-items */}
                   {isExpanded && (
                     <div style={{ paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 2, marginTop: 2 }}>
+                      <SubNavItem
+                        to={ws(`/projects/${project.id}/overview`)}
+                        icon={<LayoutDashboard size={13} />}
+                        label="Tổng quan"
+                        active={location.pathname === ws(`/projects/${project.id}/overview`)}
+                      />
                       <SubNavItem
                         to={ws(`/projects/${project.id}/board`)}
                         icon={<LayoutGrid size={13} />}

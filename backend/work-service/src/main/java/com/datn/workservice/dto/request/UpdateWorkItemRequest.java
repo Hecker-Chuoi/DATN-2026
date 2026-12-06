@@ -41,6 +41,12 @@ public class UpdateWorkItemRequest {
     private UUID parentId;
 
     /**
+     * true = go khoi cong viec cha (parentId = null bi bo qua vi cac truong null nghia la "khong doi").
+     * Dung khi keo cong viec ra khoi Hang muc lon tren man hinh Kho viec.
+     */
+    private Boolean clearParent;
+
+    /**
      * Sprint ID (can be set to null to move back to Backlog).
      */
     private UUID sprintId;

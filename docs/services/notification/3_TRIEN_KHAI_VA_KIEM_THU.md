@@ -49,7 +49,7 @@ notification-service: NotificationEventListener → NotificationIngestService
 
 | Nơi | Thành phần |
 |---|---|
-| `common/.../notification` | `NotificationEvent` (hợp đồng sự kiện), `NotificationType` (53 loại + 3 loại nội bộ chỉ dùng để đóng "Cần xử lý"), `RecipientReason` (lý do nhận, mạnh nhất thắng) |
+| `common/.../notification` | `NotificationEvent` (hợp đồng sự kiện), `NotificationType` (56 loại + 3 loại nội bộ chỉ dùng để đóng "Cần xử lý"), `RecipientReason` (lý do nhận, mạnh nhất thắng) |
 | work-service `notification/` | `NotificationEventPublisher` (dựng + lọc người nhận), `NotificationRecipientResolver`, `MentionParser`, `WorkItemNotifier` (A, B, C, D), `ProjectNotifier` (E, G, H, I), `NotificationJobService` + `NotificationScheduler` (F, E3, E4, E6, C4) |
 | work-service khác | `service/OutboxRelay`, `service/OutboxRecorder`, `config/KafkaProducerConfig`, `controller/NotificationJobController` |
 | workspace-service | `notification/WorkspaceNotificationPublisher` (G8–G11) |

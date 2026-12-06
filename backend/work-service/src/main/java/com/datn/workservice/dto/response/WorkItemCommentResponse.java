@@ -24,6 +24,10 @@ public class WorkItemCommentResponse {
     private String authorEmail;
     private String body;
     private boolean isEdited;
+    /** Bình luận gốc đã xoá nhưng còn phản hồi: giữ chỗ, body rỗng. */
+    private boolean deleted;
+    /** Số phản hồi còn hiệu lực (chỉ có ở bình luận gốc). */
+    private int replyCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

@@ -46,6 +46,9 @@ public class SecurityConfig {
                         // Nhóm /internal/ai-tools/** không dùng JWT: AiToolApiKeyFilter kiểm X-API-Key
                         // và đặt user = X-User-Id. Gateway không route /internal/** nên trình duyệt không gọi được.
                         .requestMatchers("/internal/ai-tools/**").permitAll()
+                        // Handshake WebSocket: trình duyệt không gắn được header Authorization;
+                        // JWT được kiểm tra ở frame STOMP CONNECT (StompAuthChannelInterceptor).
+                        .requestMatchers("/ws-work", "/ws-work/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(new AiToolApiKeyFilter(aiToolsApiKey), BearerTokenAuthenticationFilter.class)

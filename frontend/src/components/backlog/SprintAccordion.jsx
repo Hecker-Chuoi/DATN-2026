@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, GripVertical } from 'lucide-react';
+import { useDndContext, useDraggable, useDroppable } from '@dnd-kit/core';
 import SprintStateBadge from '../sprints/SprintStateBadge.jsx';
 import BacklogIssueRow, { BACKLOG_COLUMNS } from './BacklogIssueRow.jsx';
 import { getStatusDisplayName } from '../../constants/workConstants.js';
@@ -33,6 +34,7 @@ export default function SprintAccordion({
   droppableProps = {},
   isOver = false,
   renderRow,
+  draggableEpics = false,
 }) {
   const isBacklog = group.sprintId == null;
   const isClosed = group.state === 'CLOSED';
@@ -100,6 +102,7 @@ export default function SprintAccordion({
   };
 
   const hasEpics = groupedSections.some((s) => s.epic != null);
+  const hasLoose = groupedSections.some((s) => s.epic == null);
 
   const startLabel = 'Bắt đầu giai đoạn';
   const completeLabel = 'Hoàn tất giai đoạn';
@@ -217,47 +220,37 @@ export default function SprintAccordion({
               if (!section.epic) {
                 return (
                   <div key={section.key}>
-                    {hasEpics && (
-                      <div className="sa-eh" style={{ fontSize: 12, color: C.muted }}>
-                        <span>Chưa thuộc hạng mục lớn nào</span>
-                        <span style={{ marginLeft: 'auto' }}>{section.items.length} việc</span>
-                      </div>
-                    )}
+                    {hasEpics &&
+                      (draggableEpics ? (
+                        <DroppableLooseHeader group={group} count={section.items.length} />
+                      ) : (
+                        <LooseHeader count={section.items.length} />
+                      ))}
                     {section.items.map((item) => renderItem(item, false))}
                   </div>
                 );
               }
 
-              const isCollapsed = Boolean(collapsedEpics[section.key]);
-              return (
-                <div key={section.key}>
-                  <div className="sa-eh">
-                    <button
-                      type="button"
-                      className="sa-tg"
-                      style={{ width: 24, height: 24 }}
-                      aria-expanded={!isCollapsed}
-                      aria-label={`${isCollapsed ? 'Mở' : 'Thu gọn'} ${section.epic.code || 'hạng mục lớn'}`}
-                      onClick={() => toggleEpicCollapse(section.key)}
-                    >
-                      {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-                    </button>
-                    <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: section.epic.color || '#7C3AED', flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, color: C.muted, flexShrink: 0 }}>{section.epic.code || 'Hạng mục'}</span>
-                    <button type="button" className="sa-link" style={{ fontWeight: 500, fontSize: 13 }} title="Mở chi tiết hạng mục lớn" onClick={() => onSelectItem?.(section.epic.id)}>
-                      {section.epic.summary || 'Hạng mục lớn'}
-                    </button>
-                    <span style={{ fontSize: 12, color: C.muted, marginLeft: 'auto', flexShrink: 0 }}>
-                      {section.epic.item ? `${getStatusDisplayName(section.epic.item.statusName)} · ` : ''}
-                      {section.items.length} việc
-                    </span>
-                  </div>
-
-                  {!isCollapsed && section.items.map((item) => renderItem(item, true))}
-                </div>
+              // Nhóm có Hạng mục lớn (Epic)
+              const sectionProps = {
+                section,
+                collapsed: Boolean(collapsedEpics[section.key]),
+                onToggle: () => toggleEpicCollapse(section.key),
+                onSelectItem,
+                renderItem,
+              };
+              return draggableEpics ? (
+                <DraggableEpicSection key={section.key} group={group} {...sectionProps} />
+              ) : (
+                <EpicSection key={section.key} {...sectionProps} />
               );
             })
-          ) : (
+          ) : null}
+
+          {/* Nhóm toàn việc thuộc Hạng mục: hiện vùng "việc lẻ" khi đang kéo một công việc để có chỗ thả */}
+          {draggableEpics && hasEpics && !hasLoose && <LooseDropZoneWhileDragging group={group} />}
+
+          {!groupedSections.length && (
             <div style={{ padding: '14px 14px', fontSize: 13, color: C.muted, borderTop: `1px solid ${C.divider}` }}>
               {isBacklog
                 ? 'Kho công việc đang trống. Tạo công việc mới bên dưới.'
@@ -286,6 +279,170 @@ export default function SprintAccordion({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Khối Hạng mục lớn kéo được: kéo phần đầu sẽ mang theo toàn bộ công việc con của nó trong nhóm này.
+ * Trang Backlog đọc `data.current` (type 'epic' khi kéo, 'epicHead' khi thả) để biết nhóm và Hạng mục.
+ */
+function DraggableEpicSection({ group, ...props }) {
+  const { section } = props;
+  const groupKey = group.sprintId ?? 'backlog';
+  const { attributes, listeners, setNodeRef, isDragging, active } = useDraggable({
+    id: `epic:${groupKey}:${section.epic.id}`,
+    data: { type: 'epic', sprintId: group.sprintId ?? null, epic: section.epic, items: section.items },
+  });
+  // Phần đầu Hạng mục cũng là vùng thả: thả một công việc vào đây = chuyển nó sang Hạng mục này.
+  const { setNodeRef: setHeaderRef, isOver } = useDroppable({
+    id: `epichead:${groupKey}:${section.epic.id}`,
+    data: { type: 'epicHead', sprintId: group.sprintId ?? null, epic: section.epic },
+  });
+  const taskOver = isOver && active?.data.current?.type !== 'epic';
+  return (
+    <EpicSection
+      {...props}
+      sectionRef={setNodeRef}
+      headerRef={setHeaderRef}
+      dragHandleProps={{ ...attributes, ...listeners }}
+      isDragging={isDragging}
+      highlight={taskOver}
+    />
+  );
+}
+
+function EpicSection({
+  section, collapsed, onToggle, onSelectItem, renderItem,
+  sectionRef, headerRef, dragHandleProps, isDragging = false, highlight = false,
+}) {
+  const draggable = !!dragHandleProps;
+  return (
+    <div ref={sectionRef} style={{ opacity: isDragging ? 0.35 : 1 }}>
+      <div
+        ref={headerRef}
+        className="sa-eh"
+        {...dragHandleProps}
+        title={draggable ? 'Kéo để chuyển cả Hạng mục lớn cùng các công việc bên trong' : undefined}
+        style={{
+          cursor: draggable ? 'grab' : undefined,
+          background: highlight ? '#EEF2FF' : undefined,
+          boxShadow: highlight ? `inset 0 0 0 1px ${C.accent}` : undefined,
+        }}
+      >
+        {draggable && <GripVertical size={14} aria-hidden="true" style={{ color: C.muted, flexShrink: 0, marginLeft: -6 }} />}
+        <button
+          type="button"
+          className="sa-tg"
+          style={{ width: 24, height: 24 }}
+          aria-expanded={!collapsed}
+          aria-label={`${collapsed ? 'Mở' : 'Thu gọn'} ${section.epic.code || 'hạng mục lớn'}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={onToggle}
+        >
+          {collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+        </button>
+        <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: section.epic.color || '#7C3AED', flexShrink: 0 }} />
+        <span style={{ fontSize: 12, color: C.muted, flexShrink: 0 }}>{section.epic.code || 'Hạng mục'}</span>
+        <button
+          type="button"
+          className="sa-link"
+          style={{ fontWeight: 500, fontSize: 13 }}
+          title="Mở chi tiết hạng mục lớn"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => onSelectItem?.(section.epic.id)}
+        >
+          {section.epic.summary || 'Hạng mục lớn'}
+        </button>
+        <span style={{ fontSize: 12, color: C.muted, marginLeft: 'auto', flexShrink: 0 }}>
+          {section.epic.item ? `${getStatusDisplayName(section.epic.item.statusName)} · ` : ''}
+          {section.items.length} việc
+        </span>
+      </div>
+
+      {!collapsed && section.items.map((item) => renderItem(item, true))}
+    </div>
+  );
+}
+
+const looseDropData = (group) => ({ type: 'noEpicHead', sprintId: group.sprintId ?? null });
+
+function LooseHeader({ count, highlight = false, headerRef }) {
+  return (
+    <div
+      ref={headerRef}
+      className="sa-eh"
+      style={{
+        fontSize: 12,
+        color: C.muted,
+        background: highlight ? '#EEF2FF' : undefined,
+        boxShadow: highlight ? `inset 0 0 0 1px ${C.accent}` : undefined,
+      }}
+    >
+      <span>Chưa thuộc hạng mục lớn nào</span>
+      <span style={{ marginLeft: 'auto' }}>{count} việc</span>
+    </div>
+  );
+}
+
+/** Thả công việc vào đầu nhóm "chưa thuộc hạng mục" = gỡ nó khỏi Hạng mục (đứng lẻ). */
+function DroppableLooseHeader({ group, count }) {
+  const { setNodeRef, isOver, active } = useDroppable({
+    id: `noepic:${group.sprintId ?? 'backlog'}`,
+    data: looseDropData(group),
+  });
+  return <LooseHeader count={count} headerRef={setNodeRef} highlight={isOver && active?.data.current?.type !== 'epic'} />;
+}
+
+function LooseDropZoneWhileDragging({ group }) {
+  const { active } = useDndContext();
+  const { setNodeRef, isOver } = useDroppable({
+    id: `noepic:${group.sprintId ?? 'backlog'}`,
+    data: looseDropData(group),
+    disabled: !active || active.data.current?.type === 'epic',
+  });
+  if (!active || active.data.current?.type === 'epic') return null;
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        margin: '8px 14px',
+        padding: '10px 12px',
+        borderRadius: 6,
+        border: `1px dashed ${isOver ? C.accent : C.border}`,
+        background: isOver ? '#EEF2FF' : '#FAFAFB',
+        color: C.muted,
+        fontSize: 12,
+        textAlign: 'center',
+      }}
+    >
+      Thả vào đây để công việc đứng lẻ (không thuộc hạng mục lớn)
+    </div>
+  );
+}
+
+/** Nhãn mã Hạng mục lớn (dùng cho lớp kéo của trang Kho việc). */
+export function EpicChip({ epic, onClick }) {
+  return (
+    <span
+      onClick={(e) => {
+        if (!onClick) return;
+        e.stopPropagation();
+        onClick();
+      }}
+      title={onClick ? 'Bấm để mở chi tiết hạng mục lớn' : undefined}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        fontSize: 12,
+        color: C.muted,
+        cursor: onClick ? 'pointer' : 'inherit',
+        flexShrink: 0,
+      }}
+    >
+      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: epic.color || '#7C3AED' }} />
+      {epic.code || 'Hạng mục'}
+    </span>
   );
 }
 

@@ -16,6 +16,8 @@ public enum RecipientReason {
     COMMENT_AUTHOR,
     INVITER,
     PROJECT_MANAGER,
+    /** Từng bình luận trong luồng (D4). Yếu hơn Quản lý: Quản lý giám sát nhận A12 thay vì D4. */
+    THREAD_PARTICIPANT,
     MEMBER;
 
     /** Số càng nhỏ càng mạnh. */

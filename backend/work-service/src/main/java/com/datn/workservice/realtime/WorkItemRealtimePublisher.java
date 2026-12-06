@@ -1,0 +1,73 @@
+package com.datn.workservice.realtime;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Phát tín hiệu realtime lên {@code /topic/work-items/{id}} cho những người đang mở công việc.
+ * Gửi SAU KHI transaction commit (không báo dữ liệu bị rollback); tín hiệu chỉ chứa id và loại thay đổi,
+ * client tự tải lại qua REST. Lỗi đẩy chỉ ghi log, không làm hỏng nghiệp vụ.
+ */
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class WorkItemRealtimePublisher {
+
+    private final SimpMessagingTemplate messagingTemplate;
+
+    /** Thuộc tính công việc vừa đổi (trạng thái, người thực hiện, tiêu đề...). */
+    public void taskChanged(UUID workItemId, UUID actorId) {
+        Map<String, Object> signal = base("TASK", workItemId, actorId);
+        sendAfterCommit(workItemId, signal);
+    }
+
+    /** Bình luận vừa được tạo / sửa / xoá. */
+    public void commentChanged(UUID workItemId, String type, UUID commentId, UUID rootCommentId, UUID actorId) {
+        Map<String, Object> signal = base("COMMENT", workItemId, actorId);
+        signal.put("type", type);
+        signal.put("commentId", str(commentId));
+        signal.put("rootCommentId", str(rootCommentId));
+        sendAfterCommit(workItemId, signal);
+    }
+
+    private Map<String, Object> base(String kind, UUID workItemId, UUID actorId) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("kind", kind);
+        m.put("workItemId", str(workItemId));
+        m.put("actorId", str(actorId));
+        return m;
+    }
+
+    private void sendAfterCommit(UUID workItemId, Map<String, Object> signal) {
+        if (workItemId == null) return;
+        Runnable send = () -> {
+            try {
+                messagingTemplate.convertAndSend("/topic/work-items/" + workItemId, signal);
+            } catch (Exception e) {
+                log.warn("Không đẩy được tín hiệu realtime cho công việc {}: {}", workItemId, e.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    send.run();
+                }
+            });
+        } else {
+            send.run();
+        }
+    }
+
+    private static String str(Object o) {
+        return o == null ? null : o.toString();
+    }
+}

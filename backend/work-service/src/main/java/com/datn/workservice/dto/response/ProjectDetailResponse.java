@@ -1,6 +1,7 @@
 package com.datn.workservice.dto.response;
 
 import com.datn.workservice.enums.DefaultAssigneeType;
+import com.datn.workservice.enums.ProgressUnit;
 import com.datn.workservice.enums.ProjectType;
 import com.datn.workservice.enums.TemplateCategory;
 import lombok.AllArgsConstructor;
@@ -35,6 +36,7 @@ public class ProjectDetailResponse {
     private TemplateCategory templateCategory;
     private LocalDate startDate;
     private LocalDate endDate;
+    private ProgressUnit progressUnit;
     private UUID createdBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

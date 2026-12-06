@@ -1,6 +1,7 @@
 package com.datn.workservice.entity;
 
 import com.datn.workservice.enums.DefaultAssigneeType;
+import com.datn.workservice.enums.ProgressUnit;
 import com.datn.workservice.enums.ProjectType;
 import com.datn.workservice.enums.TemplateCategory;
 import jakarta.persistence.*;
@@ -69,6 +70,11 @@ public class Project {
     @Column(name = "end_date")
     private LocalDate endDate;
 
+    /** Đơn vị đo tiến độ; null = mặc định theo loại dự án (BR-PG09), xem {@link #effectiveProgressUnit()}. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "progress_unit", length = 30)
+    private ProgressUnit progressUnit;
+
     @Column(name = "created_by", nullable = false)
     private UUID createdBy;
 
@@ -82,4 +88,10 @@ public class Project {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    /** BR-PG09: chưa cấu hình thì dự án theo chu kỳ đo bằng điểm, các loại còn lại đếm số việc. */
+    public ProgressUnit effectiveProgressUnit() {
+        if (progressUnit != null) return progressUnit;
+        return projectType == ProjectType.SOFTWARE_SCRUM ? ProgressUnit.STORY_POINTS : ProgressUnit.ITEM_COUNT;
+    }
 }

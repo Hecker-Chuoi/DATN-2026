@@ -52,7 +52,8 @@ public class WorkItemAuditServiceImpl implements WorkItemAuditService {
             Map.entry("RESOLUTION", "Kết quả xử lý (Resolution)"),
             Map.entry("ATTACHMENT", "Tệp đính kèm (Attachment)"),
             Map.entry("LINK", "Liên kết công việc (Issue Link)"),
-            Map.entry("COMPLETION", "Xác nhận hoàn thành")
+            Map.entry("COMPLETION", "Xác nhận hoàn thành"),
+            Map.entry("LABELS", "Nhãn (Labels)")
     );
 
     @Override

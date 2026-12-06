@@ -45,6 +45,8 @@ class NotificationCatalogTest {
         data.put("toCategory", "IN_PROGRESS");
         data.put("childCode", "MOC-3");
         data.put("childCodes", List.of("MOC-3", "MOC-4"));
+        data.put("fields", List.of("SUMMARY", "PRIORITY"));
+        data.put("changes", List.of(Map.of("field", "PRIORITY", "from", "Cao", "to", "Trung bình")));
         data.put("targetCode", "MOC-2");
         data.put("sprintName", "Giai đoạn 1");
         data.put("blockerCode", "MOC-2");
@@ -109,7 +111,7 @@ class NotificationCatalogTest {
         missing.removeAll(catalog.all().keySet());
         assertThat(missing).isEmpty();
         long visible = Arrays.stream(NotificationType.values()).filter(t -> !t.isInternal()).count();
-        assertThat(visible).as("tài liệu danh mục có 53 loại").isEqualTo(53);
+        assertThat(visible).as("tài liệu danh mục có 56 loại").isEqualTo(56);
     }
 
     @ParameterizedTest
@@ -133,10 +135,10 @@ class NotificationCatalogTest {
         Map<NotificationCategory, Long> counts = catalog.all().values().stream()
                 .filter(s -> !s.type().isInternal())
                 .collect(Collectors.groupingBy(NotificationSpec::category, Collectors.counting()));
-        assertThat(counts).containsEntry(NotificationCategory.TASK, 10L)
+        assertThat(counts).containsEntry(NotificationCategory.TASK, 12L)
                 .containsEntry(NotificationCategory.DEPENDENCY, 2L)
                 .containsEntry(NotificationCategory.APPROVAL, 5L)
-                .containsEntry(NotificationCategory.COMMENT, 3L)
+                .containsEntry(NotificationCategory.COMMENT, 4L)
                 .containsEntry(NotificationCategory.SPRINT, 9L)
                 .containsEntry(NotificationCategory.REMINDER, 8L)
                 .containsEntry(NotificationCategory.MEMBER, 11L)
@@ -302,6 +304,39 @@ class NotificationCatalogTest {
         Set<NotificationType> grouped = catalog.all().values().stream()
                 .filter(s -> s.groupKey(sample(s.type())) != null).map(NotificationSpec::type).collect(Collectors.toSet());
         assertThat(grouped).containsExactlyInAnyOrder(TASK_STATUS_CHANGED, TASK_SPRINT_CHANGED, COMMENT_ADDED,
-                SPRINT_SCOPE_ADDED, SPRINT_SCOPE_REMOVED);
+                SPRINT_SCOPE_ADDED, SPRINT_SCOPE_REMOVED, TASK_UPDATED, TASK_ASSIGNEE_ACTIVITY, COMMENT_THREAD_REPLY);
+    }
+
+    // ─── A11, A12, D4: cộng tác trên công việc ───
+
+    private Rendered render(NotificationType type, Map<String, Object> extra) {
+        NotificationEvent e = sample(type);
+        e.getData().putAll(extra);
+        return catalog.find(type).orElseThrow().render(ctx(e));
+    }
+
+    @Test
+    void taskUpdatedListsFieldsAndChanges() {
+        Rendered r = render(TASK_UPDATED, Map.of());
+        assertThat(r.title()).contains("An").contains("tiêu đề, độ ưu tiên").contains("MOC-2");
+        assertThat(r.body()).contains("Độ ưu tiên: Cao → Trung bình");
+        assertThat(r.link()).isEqualTo("/browse/MOC-2");
+    }
+
+    @Test
+    void assigneeActivityByKind() {
+        assertThat(render(TASK_ASSIGNEE_ACTIVITY, Map.of("kind", "STATUS", "fromStatus", "Cần làm")).title())
+                .contains("(người thực hiện)").contains("từ “Cần làm” sang “Đang thực hiện”");
+        Rendered comment = render(TASK_ASSIGNEE_ACTIVITY, Map.of("kind", "COMMENT"));
+        assertThat(comment.title()).contains("đã bình luận trong");
+        assertThat(comment.link()).contains("?comment=");
+        assertThat(render(TASK_ASSIGNEE_ACTIVITY, Map.of("kind", "UPDATED")).title()).contains("đã cập nhật tiêu đề");
+    }
+
+    @Test
+    void threadReplyLinksToComment() {
+        Rendered r = render(COMMENT_THREAD_REPLY, Map.of());
+        assertThat(r.title()).contains("cuộc thảo luận bạn tham gia");
+        assertThat(r.link()).isEqualTo("/browse/MOC-2?comment=66666666-6666-6666-6666-666666666666");
     }
 }

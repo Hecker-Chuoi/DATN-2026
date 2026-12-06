@@ -57,6 +57,10 @@ import ConfirmModal from '../modals/ConfirmModal.jsx';
 import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
 import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import { renderMentions } from '../../utils/mentions.jsx';
+import { subscribeWorkItem } from '../../realtime/workItemSocket.js';
+
+/** Mỗi luồng hiện sẵn N phản hồi gần nhất, còn lại bấm "Xem thêm". */
+const VISIBLE_REPLIES = 3;
 
 const TYPE_ICONS = {
   EPIC: { icon: Bookmark, color: '#6554C0', label: 'Hạng mục lớn' },
@@ -141,6 +145,10 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const [commentDraft, setCommentDraft] = useState('');
   const [replyParentId, setReplyParentId] = useState(null);
   const [replyDraft, setReplyDraft] = useState('');
+  // Phản hồi đang trả lời (bình luận gốc hoặc một phản hồi trong luồng); server gom về bình luận gốc
+  const [replyTarget, setReplyTarget] = useState(null);
+  const [expandedThreads, setExpandedThreads] = useState({});
+  const [liveConnected, setLiveConnected] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingCommentDraft, setEditingCommentDraft] = useState('');
 
@@ -211,6 +219,21 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   };
 
+  /** Tải lại không bật loading (tránh nháy modal); giữ nguyên bản nháp đang sửa. */
+  const refreshDetailSilently = async (idToFetch = currentId) => {
+    if (!idToFetch) return;
+    try {
+      const res = await workItemApi.getById(idToFetch);
+      if (res && res.data) {
+        setItem(res.data);
+        if (!isEditingSummary) setSummaryDraft(res.data.summary || '');
+        if (!isEditingDescription) setDescriptionDraft(res.data.description || '');
+      }
+    } catch (err) {
+      console.debug('Silent detail refresh error:', err);
+    }
+  };
+
   const fetchComments = async (idToFetch = currentId) => {
     if (!idToFetch) return;
     try {
@@ -269,24 +292,45 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   }, [isOpen, currentId]);
 
-  // Đồng bộ bình luận / tệp / lịch sử từ người dùng khác khi modal đang mở.
-  // ponytail: polling 5s, dừng khi tab ẩn; nâng lên WebSocket STOMP (/work/ws-work) khi cần realtime thực sự.
+  // Đồng bộ realtime khi modal đang mở: kênh /topic/work-items/{id} của work-service.
+  // COMMENT -> tải lại bình luận; TASK (người khác đổi trạng thái, người thực hiện, tiêu đề...) -> tải lại im lặng.
   useEffect(() => {
     if (!isOpen || !currentId) return undefined;
+    return subscribeWorkItem(currentId, {
+      onStatus: setLiveConnected,
+      onSignal: (signal) => {
+        if (!signal || signal.actorId === myId) return; // thao tác của mình đã tự tải lại
+        if (signal.kind === 'COMMENT') {
+          fetchComments(currentId);
+          if (signal.type === 'CREATED' && signal.rootCommentId && signal.rootCommentId !== signal.commentId) {
+            setExpandedThreads((e) => ({ ...e, [signal.rootCommentId]: true }));
+          }
+        } else if (signal.kind === 'TASK') {
+          refreshDetailSilently(currentId);
+          fetchChangelogs(currentId);
+        }
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, currentId, myId]);
+
+  // Dự phòng khi chưa / không kết nối được WebSocket: polling 15 giây, dừng khi tab ẩn
+  useEffect(() => {
+    if (!isOpen || !currentId || liveConnected) return undefined;
     const tick = () => {
       if (document.visibilityState !== 'visible') return;
       fetchComments(currentId);
       fetchAttachments(currentId);
       fetchChangelogs(currentId);
     };
-    const timer = setInterval(tick, 5000);
+    const timer = setInterval(tick, 15000);
     document.addEventListener('visibilitychange', tick);
     return () => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', tick);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, currentId]);
+  }, [isOpen, currentId, liveConnected]);
 
   if (!isOpen) return null;
 
@@ -555,13 +599,29 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   };
 
+  /** Mở / đóng ô trả lời trong luồng của `root`, nhắm tới `target` (gốc hoặc một phản hồi); tự điền @tác-giả. */
+  const toggleReply = (root, target) => {
+    if (replyParentId === root.id && replyTarget?.id === target.id) {
+      setReplyParentId(null);
+      setReplyTarget(null);
+      return;
+    }
+    setReplyParentId(root.id);
+    setReplyTarget({ id: target.id, authorId: target.authorId, authorName: target.authorName });
+    setExpandedThreads((e) => ({ ...e, [root.id]: true }));
+    setReplyDraft(target.authorId && target.authorId !== myId && target.authorName
+      ? `@[${target.authorName}](${target.authorId}) `
+      : '');
+  };
+
   const handleAddReply = async (parentCommentId) => {
     if (!replyDraft.trim()) return;
     try {
-      await workItemApi.addComment(currentId, { body: replyDraft.trim(), parentCommentId });
+      await workItemApi.addComment(currentId, { body: replyDraft.trim(), parentCommentId: replyTarget?.id || parentCommentId });
       toast.success('Đã trả lời bình luận');
       setReplyDraft('');
       setReplyParentId(null);
+      setReplyTarget(null);
       fetchComments(currentId);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Lỗi khi gửi phản hồi');
@@ -581,8 +641,11 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   };
 
-  const handleDeleteComment = async (commentId) => {
-    if (!(await askConfirm({ title: 'Xóa bình luận', message: 'Bạn có chắc chắn muốn xóa bình luận này?', confirmText: 'Xóa' }))) return;
+  const handleDeleteComment = async (commentId, hasReplies = false) => {
+    const message = hasReplies
+      ? 'Xóa bình luận này? Các phản hồi trong luồng vẫn được giữ lại.'
+      : 'Bạn có chắc chắn muốn xóa bình luận này?';
+    if (!(await askConfirm({ title: 'Xóa bình luận', message, confirmText: 'Xóa' }))) return;
     try {
       await workItemApi.deleteComment(currentId, commentId);
       toast.success('Đã xóa bình luận');
@@ -1621,7 +1684,13 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '10px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
                         />
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px 6px 12px', borderTop: '1px solid #ECECEF' }}>
-                          <span style={{ flex: 1, fontSize: 12, color: '#6B6F76' }}>Gõ @ để nhắc tên thành viên</span>
+                          <span
+                            style={{ flex: 1, fontSize: 12, color: '#6B6F76' }}
+                            title={liveConnected ? 'Bình luận mới hiện ngay, không cần tải lại' : 'Đang đồng bộ định kỳ 15 giây'}
+                          >
+                            <span aria-hidden="true" style={{ color: liveConnected ? '#16A34A' : '#A1A1AA' }}>●</span>{' '}
+                            {liveConnected ? 'Đang cập nhật trực tiếp' : 'Đồng bộ định kỳ'} · Gõ @ để nhắc tên
+                          </span>
                           <button type="submit" className="cm-btn primary" disabled={!commentDraft.trim()}>Gửi</button>
                         </div>
                       </form>
@@ -1632,72 +1701,95 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                         {comments.map((c) => {
+                          // Bình luận 2 cấp: gốc (small=false) và phản hồi (small=true); trả lời phản hồi vẫn nằm trong luồng của gốc.
                           const renderOne = (cm, small) => (
                             <div key={cm.id} id={`comment-${cm.id}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                               <span
                                 aria-hidden="true"
-                                style={{ width: small ? 22 : 26, height: small ? 22 : 26, borderRadius: '50%', background: getAvatarColor(cm.authorName || 'U'), color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: small ? 10 : 11, fontWeight: 600, flexShrink: 0, marginTop: 1 }}
+                                style={{ width: small ? 22 : 26, height: small ? 22 : 26, borderRadius: '50%', background: cm.deleted ? '#D4D4D8' : getAvatarColor(cm.authorName || 'U'), color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: small ? 10 : 11, fontWeight: 600, flexShrink: 0, marginTop: 1 }}
                               >
-                                {getInitials(cm.authorName || 'U')}
+                                {cm.deleted ? '' : getInitials(cm.authorName || 'U')}
                               </span>
                               <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                                  <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>{cm.authorName || 'Người dùng'}</span>
-                                  <span style={{ fontSize: 12, color: '#6B6F76' }}>
-                                    {formatRelativeTime(cm.createdAt)}{cm.isEdited ? ' · đã sửa' : ''}
-                                  </span>
-                                </div>
-
-                                {editingCommentId === cm.id ? (
-                                  <div className="cm-box" style={{ marginTop: 6 }}>
-                                    <MentionTextarea
-                                      rows={3}
-                                      value={editingCommentDraft}
-                                      onChange={setEditingCommentDraft}
-                                      members={members}
-                                      excludeUserId={myId}
-                                      style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '8px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
-                                    />
-                                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, padding: '6px 8px', borderTop: '1px solid #ECECEF' }}>
-                                      <button type="button" className="cm-btn" onClick={() => setEditingCommentId(null)}>Hủy</button>
-                                      <button type="button" className="cm-btn primary" onClick={() => handleSaveEditComment(cm.id)}>Lưu</button>
-                                    </div>
-                                  </div>
+                                {cm.deleted ? (
+                                  <div style={{ fontSize: 13, color: '#6B6F76', fontStyle: 'italic', lineHeight: '22px' }}>Bình luận này đã bị xóa</div>
                                 ) : (
-                                  <div style={{ marginTop: 2, fontSize: 13, color: '#3C3F45', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                                    {renderMentions(cm.body, myId)}
-                                  </div>
+                                  <>
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                                      <span style={{ fontSize: 13, fontWeight: 500, color: '#1B1B1F' }}>{cm.authorName || 'Người dùng'}</span>
+                                      <span style={{ fontSize: 12, color: '#6B6F76' }}>
+                                        {formatRelativeTime(cm.createdAt)}{cm.isEdited ? ' · đã sửa' : ''}
+                                      </span>
+                                    </div>
+
+                                    {editingCommentId === cm.id ? (
+                                      <div className="cm-box" style={{ marginTop: 6 }}>
+                                        <MentionTextarea
+                                          rows={3}
+                                          value={editingCommentDraft}
+                                          onChange={setEditingCommentDraft}
+                                          members={members}
+                                          excludeUserId={myId}
+                                          autoFocus
+                                          style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '8px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
+                                        />
+                                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, padding: '6px 8px', borderTop: '1px solid #ECECEF' }}>
+                                          <button type="button" className="cm-btn" onClick={() => setEditingCommentId(null)}>Hủy</button>
+                                          <button type="button" className="cm-btn primary" onClick={() => handleSaveEditComment(cm.id)}>Lưu</button>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div style={{ marginTop: 2, fontSize: 13, color: '#3C3F45', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                                        {renderMentions(cm.body, myId)}
+                                      </div>
+                                    )}
+
+                                    {editingCommentId !== cm.id && (
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4 }}>
+                                        {canComment && (
+                                          <button type="button" className="cm-act" onClick={() => toggleReply(c, cm)}>
+                                            Trả lời
+                                          </button>
+                                        )}
+                                        {canEditComment(cm) && (
+                                          <button
+                                            type="button"
+                                            className="cm-act"
+                                            onClick={() => {
+                                              setEditingCommentId(cm.id);
+                                              setEditingCommentDraft(cm.body);
+                                            }}
+                                          >
+                                            Sửa
+                                          </button>
+                                        )}
+                                        {canDeleteComment(cm) && (
+                                          <button
+                                            type="button"
+                                            className="cm-act danger"
+                                            onClick={() => handleDeleteComment(cm.id, !small && (cm.replies || []).length > 0)}
+                                          >
+                                            Xóa
+                                          </button>
+                                        )}
+                                      </div>
+                                    )}
+                                  </>
                                 )}
 
-                                {editingCommentId !== cm.id && (
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4 }}>
-                                    {!small && canComment && (
+                                {!small && cm.replies && cm.replies.length > 0 && (
+                                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 14, paddingLeft: 12, borderLeft: '2px solid #ECECEF' }}>
+                                    {cm.replies.length > VISIBLE_REPLIES && (
                                       <button
                                         type="button"
                                         className="cm-act"
-                                        onClick={() => {
-                                          setReplyParentId(replyParentId === cm.id ? null : cm.id);
-                                          setReplyDraft('');
-                                        }}
+                                        style={{ alignSelf: 'flex-start' }}
+                                        onClick={() => setExpandedThreads((e) => ({ ...e, [cm.id]: !e[cm.id] }))}
                                       >
-                                        Trả lời
+                                        {expandedThreads[cm.id] ? 'Thu gọn phản hồi' : `Xem thêm ${cm.replies.length - VISIBLE_REPLIES} phản hồi trước`}
                                       </button>
                                     )}
-                                    {canEditComment(cm) && (
-                                      <button
-                                        type="button"
-                                        className="cm-act"
-                                        onClick={() => {
-                                          setEditingCommentId(cm.id);
-                                          setEditingCommentDraft(cm.body);
-                                        }}
-                                      >
-                                        Sửa
-                                      </button>
-                                    )}
-                                    {canDeleteComment(cm) && (
-                                      <button type="button" className="cm-act danger" onClick={() => handleDeleteComment(cm.id)}>Xóa</button>
-                                    )}
+                                    {(expandedThreads[cm.id] ? cm.replies : cm.replies.slice(-VISIBLE_REPLIES)).map((reply) => renderOne(reply, true))}
                                   </div>
                                 )}
 
@@ -1709,20 +1801,14 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                       onChange={setReplyDraft}
                                       members={members}
                                       excludeUserId={myId}
-                                      placeholder={`Trả lời ${cm.authorName}… (gõ @ để nhắc tên)`}
+                                      placeholder={`Trả lời ${replyTarget?.authorName || cm.authorName}… (gõ @ để nhắc tên)`}
                                       autoFocus
                                       style={{ width: '100%', boxSizing: 'border-box', fontSize: 13, padding: '8px 12px', border: 0, outline: 'none', background: 'transparent', fontFamily: 'inherit', resize: 'vertical', display: 'block' }}
                                     />
                                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, padding: '6px 8px', borderTop: '1px solid #ECECEF' }}>
-                                      <button type="button" className="cm-btn" onClick={() => setReplyParentId(null)}>Hủy</button>
+                                      <button type="button" className="cm-btn" onClick={() => { setReplyParentId(null); setReplyTarget(null); }}>Hủy</button>
                                       <button type="button" className="cm-btn primary" onClick={() => handleAddReply(cm.id)} disabled={!replyDraft.trim()}>Phản hồi</button>
                                     </div>
-                                  </div>
-                                )}
-
-                                {!small && cm.replies && cm.replies.length > 0 && (
-                                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 14, paddingLeft: 12, borderLeft: '2px solid #ECECEF' }}>
-                                    {cm.replies.map((reply) => renderOne(reply, true))}
                                   </div>
                                 )}
                               </div>

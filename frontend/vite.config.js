@@ -17,7 +17,8 @@ export default defineConfig(({ mode }) => {
       proxy: {
         // Có dấu "/" cuối để không nuốt route giao diện /workspaces (mở trực tiếp / F5 bị 404 từ Gateway)
         '/identity/': { target: gateway, changeOrigin: true },
-        '/work/': { target: gateway, changeOrigin: true },
+        // ws: true cho WebSocket bình luận realtime /work/ws-work
+        '/work/': { target: gateway, changeOrigin: true, ws: true },
         '/workspace/': { target: gateway, changeOrigin: true },
         '/ai/': { target: gateway, changeOrigin: true },
         // Có dấu "/" cuối để không nuốt route giao diện /notifications; ws: true cho WebSocket /notification/ws

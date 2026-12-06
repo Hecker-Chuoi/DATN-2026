@@ -2,7 +2,7 @@
 
 ## 1. Kết quả đạt được
 
-Đồ án đã xây dựng được một hệ thống quản lý dự án và công việc theo mô hình Agile, học hỏi cách tổ chức của Jira nhưng đơn giản hơn và dùng được cho nhiều ngành nghề. Hệ thống gồm năm thành phần chạy riêng theo kiến trúc Microservice (cổng giao tiếp API, dịch vụ định danh, dịch vụ công việc, dịch vụ không gian làm việc, dịch vụ thông báo) cùng giao diện React, đóng gói bằng Docker và đã được triển khai tự động lên máy chủ AWS EC2 có HTTPS.
+Đồ án đã xây dựng được một hệ thống quản lý dự án và công việc theo mô hình Agile, học hỏi cách tổ chức của Jira nhưng đơn giản hơn và dùng được cho nhiều ngành nghề. Hệ thống gồm sáu thành phần chạy riêng theo kiến trúc Microservice (cổng giao tiếp API, dịch vụ định danh, dịch vụ công việc, dịch vụ không gian làm việc, dịch vụ thông báo, dịch vụ trợ lý AI) cùng giao diện React, đóng gói bằng Docker và đã được triển khai tự động lên máy chủ AWS EC2 có HTTPS.
 
 Về chức năng, hệ thống đáp ứng các mục tiêu đề ra ở Chương 1:
 
@@ -12,6 +12,7 @@ Về chức năng, hệ thống đáp ứng các mục tiêu đề ra ở Chươ
 - **Chất lượng công việc và công bằng.** Quy trình "Tạm hoàn thành" chỉ cho quản trị viên dự án xác nhận công việc xong; sổ ghi đóng góp chỉ thêm, tính điểm có phạt trễ hạn, có snapshot theo Sprint để đánh giá đóng góp của từng thành viên.
 - **Thông báo.** Hệ thống thông báo hướng sự kiện với 53 loại: ghi outbox cùng giao dịch, đẩy qua Kafka, lưu bằng chống trùng, đẩy xuống trình duyệt bằng WebSocket/STOMP và gửi email, có cài đặt theo nhóm và kênh, chạy được nhiều bản sao.
 - **Hỗ trợ tạo dự án.** Dự án mẫu, nhân bản sâu có ánh xạ ID và dời ngày, kiểm tra toàn vẹn của mẫu; tích hợp GitHub (OAuth, webhook, đồng bộ Issue, liên kết pull request).
+- **Trợ lý AI.** Tra cứu và thao tác công việc bằng ngôn ngữ tự nhiên qua mô hình Claude, truyền câu trả lời bằng SSE; thao tác ghi phải được người dùng duyệt, quyền được kiểm tra theo chính người đang dùng; có bộ nhớ dài hạn và hạn mức lượt gọi mỗi ngày.
 - **Vận hành.** Quy trình CI/CD bằng GitHub Actions: kiểm thử, dựng sáu ảnh Docker, đẩy lên Docker Hub, triển khai qua SSH với khóa bị hạn chế, kiểm tra sau triển khai và có thể quay về bản trước.
 
 Về chất lượng, có 540 bài kiểm thử đơn vị (work-service 344, workspace-service 48, notification-service 148) đạt trong CI; hệ thống thông báo còn được kiểm thử tích hợp với Kafka và PostgreSQL thật, kiểm thử giao diện đầu cuối và kiểm thử hai bản sao dùng chung Redis. Về tổng quát hóa, khảo sát mô phỏng 20 ngành nghề cho thấy mô hình phù hợp tốt với phần mềm, game, marketing, F&B, thương mại điện tử và sự kiện.
@@ -22,11 +23,11 @@ Về chất lượng, có 540 bài kiểm thử đơn vị (work-service 344, wo
 - Chỉ thông báo là thời gian thực; Board và danh sách công việc chưa tự cập nhật khi người khác thay đổi.
 - Chưa đo độ phủ mã, chưa có kiểm thử tự động cho frontend và kiểm thử đầu cuối trong CI.
 - Các dịch vụ dùng chung một cơ sở dữ liệu; triển khai trên một máy chủ nên chưa chịu lỗi ở mức máy chủ.
-- Trợ lý AI và dịch vụ cộng đồng mới ở mức thiết kế, chưa có mã nguồn.
+- Trợ lý AI mới ở mức cơ bản, phụ thuộc dịch vụ mô hình bên ngoài; dịch vụ cộng đồng mới ở mức thiết kế, chưa có mã nguồn.
 
 ## 3. Hướng phát triển
 
-1. **Trợ lý AI** hỗ trợ người dùng: gợi ý chia nhỏ công việc lớn, soạn mô tả, tóm tắt tiến độ Sprint, cảnh báo công việc có nguy cơ trễ hạn dựa trên nhật ký và sổ ghi công đã có sẵn.
+1. **Mở rộng trợ lý AI:** chủ động cảnh báo công việc có nguy cơ trễ hạn dựa trên nhật ký và sổ ghi công, gợi ý lập kế hoạch Sprint, đo chất lượng câu trả lời bằng bộ câu hỏi đánh giá.
 2. **Thời gian thực cho Board** theo kế hoạch đã nghiên cứu (phát sự kiện thay đổi, hiển thị người đang xem, giải quyết xung đột theo trường), tận dụng hạ tầng WebSocket của dịch vụ thông báo.
 3. **Mở rộng mô hình công việc:** thêm nhóm trạng thái ngoại lệ (hủy, tạm dừng), nhiều người thực hiện, đơn vị đo tùy chọn, giao diện quản lý trường tùy chỉnh, tự động dời lịch theo phụ thuộc.
 4. **Dịch vụ cộng đồng** (sáng kiến, bài viết chia sẻ) và tích hợp thêm các công cụ bên ngoài.

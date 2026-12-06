@@ -12,11 +12,11 @@ Các công cụ như Jira, Trello hay ClickUp đã giải quyết bài toán nà
 
 Từ thực tế đó, đồ án xây dựng một hệ thống quản lý công việc đơn giản, dễ làm quen và dùng được cho nhiều ngành nghề khác nhau, thay vì chỉ dành riêng cho lập trình viên. Hệ thống học hỏi cách tổ chức công việc của Jira nhưng lược bỏ những cấu hình rườm rà: dữ liệu chỉ chia hai cấp là không gian làm việc và dự án, trong mỗi dự án là các đầu việc được sắp xếp trên bảng theo cột trạng thái, có thể gom thành từng chặng ngắn để theo dõi tiến độ. Quy trình xử lý, trạng thái và quyền hạn của từng người đều có thể điều chỉnh để phù hợp với đặc thù của mỗi nhóm. Hệ thống còn có một số điểm riêng: công việc chỉ được đóng sau khi quản trị viên dự án xác nhận, đóng góp của từng thành viên được ghi sổ để đánh giá công bằng, người dùng có thể lập dự án mới từ dự án mẫu có sẵn, và mọi thay đổi quan trọng đều được báo ngay cho người liên quan trong ứng dụng và qua thư điện tử.
 
-Bên cạnh đó, đồ án hướng tới việc đưa trợ lý trí tuệ nhân tạo vào hỗ trợ người dùng trong công việc hằng ngày, chẳng hạn gợi ý chia nhỏ một đầu việc lớn, soạn mô tả công việc, tóm tắt tiến độ của một chặng làm việc hay cảnh báo những việc có nguy cơ trễ hạn. Nhờ vậy, người dùng không chuyên về quản lý vẫn có thể lập kế hoạch và theo dõi dự án hiệu quả. Phần trợ lý này hiện mới ở mức thiết kế, chưa được xây dựng trong phiên bản hiện tại của hệ thống.
+Bên cạnh đó, hệ thống tích hợp trợ lý trí tuệ nhân tạo để hỗ trợ người dùng trong công việc hằng ngày. Người dùng trò chuyện với trợ lý bằng ngôn ngữ tự nhiên để tra cứu công việc, xem báo cáo tiến độ, tạo, sửa, giao hoặc chuyển trạng thái công việc. Trợ lý chỉ thao tác trong phạm vi quyền của người đang dùng, và mọi thao tác làm thay đổi dữ liệu đều phải được người dùng duyệt trước khi thực hiện. Nhờ vậy, người không chuyên về quản lý vẫn có thể theo dõi và điều hành dự án hiệu quả.
 
 ### 1.1.2. Mục tiêu và phạm vi bài toán
 
-Mục tiêu của đề tài là xây dựng một nền tảng quản lý công việc nhóm theo Agile có thể sử dụng trong thực tế. Hệ thống phải bảo mật theo nguyên tắc mặc định từ chối, nghĩa là người dùng chỉ nhìn thấy và thao tác được trên những gì đã được cấp quyền. Hệ thống đồng thời phải thông báo kịp thời cho người liên quan, cung cấp báo cáo tiến độ và đóng góp có số liệu cụ thể, và được thiết kế theo kiến trúc Microservice, đóng gói bằng Docker để có thể tự động triển khai lên máy chủ.
+Mục tiêu của đề tài là xây dựng một nền tảng quản lý dự án và công việc nhóm có thể sử dụng trong thực tế. Hệ thống phải bảo mật theo nguyên tắc mặc định từ chối, nghĩa là người dùng chỉ nhìn thấy và thao tác được trên những gì đã được cấp quyền. Hệ thống đồng thời phải thông báo kịp thời cho người liên quan, cung cấp báo cáo tiến độ và đóng góp có số liệu cụ thể, và được thiết kế theo kiến trúc Microservice, đóng gói bằng Docker để có thể tự động triển khai lên máy chủ.
 
 Về phạm vi, phần đã hoàn thiện gồm các chức năng sau:
 
@@ -25,12 +25,15 @@ Về phạm vi, phần đã hoàn thiện gồm các chức năng sau:
 - Quản lý công việc: dự án, công việc, workflow, Backlog, Sprint, Board, phân quyền theo dự án và xác nhận hoàn thành công việc.
 - Hỗ trợ dự án: dự án mẫu, nhân bản dự án và tích hợp GitHub.
 - Theo dõi và thông báo: báo cáo tiến độ (burndown, velocity, CFD), quản lý đóng góp, thông báo trong ứng dụng qua WebSocket, email và trang quản trị hệ thống.
-
-Hai hướng phát triển là dịch vụ cộng đồng (sáng kiến, bài viết chia sẻ) và trợ lý AI hỗ trợ quản lý công việc mới dừng ở mức thiết kế trong tài liệu, chưa có mã nguồn và nằm ngoài phạm vi đã triển khai của đồ án.
+- Trợ lý AI: tra cứu và thao tác công việc qua hội thoại, thao tác ghi phải được người dùng duyệt, có bộ nhớ và hạn mức lượt gọi mỗi ngày.
 
 ### 1.1.3. Đối tượng người dùng
 
-Hệ thống phục vụ nhiều nhóm người dùng với mức quyền khác nhau. Quản trị hệ thống mang vai trò toàn cục `ADMIN`, chịu trách nhiệm quản lý người dùng và có quyền vượt qua các kiểm tra phân quyền ở cấp dự án. Chủ và quản trị viên Workspace quản lý thành viên, gửi lời mời và tạo dự án trong không gian làm việc của mình. Trong từng dự án, quản trị viên dự án, gồm người tạo, trưởng dự án và người giữ vai trò ADMINISTRATOR, cấu hình workflow, phân quyền cho thành viên và duyệt các yêu cầu hoàn thành công việc. Thành viên dự án là người trực tiếp thực hiện công việc, họ tạo và cập nhật công việc, bình luận và tham gia sprint. Cuối cùng, người xem chỉ có quyền theo dõi nội dung dự án mà không được chỉnh sửa.
+Hệ thống được thiết kế để phục vụ ba nhóm đối tượng người dùng chính, mỗi nhóm có vai trò và nhu cầu riêng biệt:
+
+- Người quản lý dự án: là trưởng nhóm, trưởng dự án hoặc người phụ trách một nhóm làm việc trong các lĩnh vực như phần mềm, tiếp thị, thiết kế, giáo dục hay tổ chức sự kiện. Nhu cầu của họ là lập kế hoạch, giao việc cho đúng người, theo dõi tiến độ, kiểm tra kết quả trước khi đóng công việc và có số liệu cụ thể để đánh giá đóng góp của từng thành viên.
+- Thành viên nhóm: là nhân viên, cộng tác viên hoặc sinh viên làm đồ án nhóm, những người trực tiếp thực hiện công việc. Nhu cầu của họ là biết mình được giao việc gì và hạn đến khi nào, cập nhật trạng thái, trao đổi với đồng đội ngay trên công việc và được thông báo kịp thời khi có thay đổi liên quan đến mình.
+- Quản trị viên hệ thống: là người chịu trách nhiệm vận hành hệ thống. Nhu cầu của họ là quản lý tài khoản người dùng, giám sát hoạt động và đảm bảo hệ thống chạy ổn định, an toàn.
 
 ## 1.2. Tìm hiểu về công nghệ sử dụng
 
@@ -40,7 +43,7 @@ Các công nghệ dưới đây được lựa chọn dựa trên yêu cầu c�
 
 Kiến trúc Microservice là một phong cách kiến trúc phần mềm [1], trong đó một ứng dụng lớn được chia thành tập hợp các dịch vụ nhỏ, độc lập, mỗi dịch vụ chạy trong tiến trình riêng và giao tiếp với nhau qua giao diện lập trình hoặc hàng đợi thông điệp. Đối lập với kiến trúc nguyên khối, nơi toàn bộ chức năng nằm trong một chương trình duy nhất, cách chia này cho phép mỗi phần được phát triển, kiểm thử và triển khai riêng mà không ảnh hưởng đến phần còn lại.
 
-Hệ thống được tách thành năm thành phần chạy riêng: cổng giao tiếp (api-gateway), dịch vụ định danh (identity-service), dịch vụ công việc (work-service), dịch vụ không gian làm việc (workspace-service) và dịch vụ thông báo (notification-service), cùng một module dùng chung (common) chứa các định nghĩa mà các dịch vụ cùng sử dụng. Các đặc điểm được tận dụng gồm:
+Hệ thống được tách thành sáu thành phần chạy riêng: cổng giao tiếp (api-gateway), dịch vụ định danh (identity-service), dịch vụ công việc (work-service), dịch vụ không gian làm việc (workspace-service) dịch vụ thông báo (notification-service) và dịch vụ trợ lý AI (ai-service), cùng một module dùng chung (common) chứa các định nghĩa mà các dịch vụ cùng sử dụng. Các đặc điểm được tận dụng gồm:
 
 Độc lập: mỗi dịch vụ phụ trách một mảng nghiệp vụ riêng và có thể được sửa, khởi động lại mà không dừng cả hệ thống. Chẳng hạn khi cần chỉnh phần thông báo, nhóm chỉ cần triển khai lại dịch vụ thông báo.
 
