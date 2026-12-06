@@ -3,13 +3,15 @@ import { useOutletContext, useNavigate, useParams } from 'react-router-dom';
 import { wsPath } from '../utils/workspacePath.js';
 import { Search, RefreshCw, MoreHorizontal, Link2, Trash2, Plus, LayoutGrid, List, ExternalLink } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { projectApi } from '../api.js';
+import { projectApi, progressApi } from '../api.js';
 import { useWorkspace } from '../context/WorkspaceContext.jsx';
 import { getAvatarColor } from '../utils/avatarColor.js';
 import CreateProjectModal from '../components/project/CreateProjectModal.jsx';
 import DeleteProjectModal from '../components/project/DeleteProjectModal.jsx';
 import { C } from '../components/ui/tokens.js';
 import { PrimaryButton, SecondaryButton, Spinner } from '../components/ui/kit.jsx';
+import ProjectProgressStrip from '../components/progress/ProjectProgressStrip.jsx';
+import { healthToken } from '../utils/progress.js';
 
 const TABS = [
   { id: 'ALL', label: 'Tất cả' },
@@ -21,6 +23,17 @@ const SORTS = [
   { id: 'NEWEST', label: 'Mới nhất' },
   { id: 'NAME', label: 'Tên A–Z' },
   { id: 'DUE', label: 'Hạn gần nhất' },
+  { id: 'ATTENTION', label: 'Cần chú ý trước' },
+];
+
+// Tiến độ của cả trang lấy bằng MỘT request lô (tối đa MAX_BRIEFS dự án)
+const MAX_BRIEFS = 50;
+const HEALTH_FILTERS = [
+  { id: 'ALL', label: 'Mọi tình trạng' },
+  { id: 'OFF_TRACK', label: 'Chậm tiến độ' },
+  { id: 'AT_RISK', label: 'Có rủi ro' },
+  { id: 'ON_TRACK', label: 'Đúng tiến độ' },
+  { id: 'COMPLETED', label: 'Đã hoàn thành' },
 ];
 
 const ROLE_LABEL = { ADMINISTRATOR: 'Quản trị dự án', MEMBER: 'Thành viên', VIEWER: 'Người xem' };
@@ -72,6 +85,8 @@ export default function ProjectListPage() {
     }
   });
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [briefState, setBriefState] = useState({ key: '', map: {} });
+  const [healthFilter, setHealthFilter] = useState('ALL');
   const [projectToDelete, setProjectToDelete] = useState(null);
   const [activeMenuProjectId, setActiveMenuProjectId] = useState(null);
 
@@ -138,10 +153,33 @@ export default function ProjectListPage() {
     };
   }, [base]);
 
+  // Tiến độ công việc của các dự án: tải riêng để danh sách hiện ngay
+  const briefIdsKey = useMemo(() => base.map((p) => p.id).slice(0, MAX_BRIEFS).join(','), [base]);
+  const briefs = briefState.map;
+  const briefsLoading = briefIdsKey !== '' && briefState.key !== briefIdsKey;
+
+  useEffect(() => {
+    if (!briefIdsKey) return undefined;
+    let cancelled = false;
+    (async () => {
+      const map = {};
+      try {
+        const res = await progressApi.getBriefs(briefIdsKey.split(','));
+        for (const b of res?.data || []) map[b.projectId] = b;
+      } catch (err) {
+        console.warn('Không tải được tiến độ dự án:', err);
+      }
+      if (!cancelled) setBriefState({ key: briefIdsKey, map });
+    })();
+    return () => { cancelled = true; };
+  }, [briefIdsKey]);
+
   const filteredProjects = useMemo(() => {
     const list = base.filter((proj) => {
       if (activeTab === 'SCRUM' && proj.projectType !== 'SOFTWARE_SCRUM') return false;
       if (activeTab === 'KANBAN' && proj.projectType !== 'SOFTWARE_KANBAN' && proj.projectType !== 'BUSINESS') return false;
+      // Lọc theo tình trạng tiến độ (chạy phía client trên trang đã tải)
+      if (healthFilter !== 'ALL' && briefs[proj.id]?.health !== healthFilter) return false;
       if (searchTerm.trim()) {
         const term = searchTerm.toLowerCase();
         return (
@@ -155,9 +193,13 @@ export default function ProjectListPage() {
     const sorted = [...list];
     if (sort === 'NAME') sorted.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
     else if (sort === 'DUE') sorted.sort((a, b) => (toDate(a.endDate)?.getTime() ?? Infinity) - (toDate(b.endDate)?.getTime() ?? Infinity));
-    else sorted.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    else if (sort === 'ATTENTION') {
+      // Cần chú ý trước: Chậm tiến độ → Có rủi ro → còn lại
+      const rank = (p) => (briefs[p.id] ? healthToken(briefs[p.id].health).rank : 9);
+      sorted.sort((a, b) => rank(a) - rank(b));
+    } else sorted.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
     return sorted;
-  }, [base, activeTab, searchTerm, sort]);
+  }, [base, activeTab, searchTerm, sort, healthFilter, briefs]);
 
   const open = (project) => navigate(wsPath(workspaceId, `/projects/${project.id}`));
 
@@ -252,6 +294,11 @@ export default function ProjectListPage() {
             <Search size={13} color={C.muted} aria-hidden="true" style={{ position: 'absolute', left: 10, top: 10 }} />
             <input type="search" placeholder="Tìm theo tên hoặc mã…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-search" />
           </label>
+          <select className="pl-select" aria-label="Lọc theo tình trạng tiến độ" value={healthFilter} onChange={(e) => setHealthFilter(e.target.value)}>
+            {HEALTH_FILTERS.map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </select>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: C.muted }}>
             Sắp xếp
             <select className="pl-select" value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -298,6 +345,9 @@ export default function ProjectListPage() {
                       </span>
                     </span>
                     <span className="pl-desc">{project.description || 'Chưa có mô tả'}</span>
+                    <span style={{ display: 'block', width: '100%', marginTop: -12 }}>
+                      <ProjectProgressStrip brief={briefs[project.id]} loading={briefsLoading} />
+                    </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: C.muted, width: '100%' }}>
                       <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: typeDot(project.projectType) }} />
                       <span style={{ flex: 1 }}>{typeLabel(project.projectType)}</span>
@@ -406,3 +456,4 @@ function Line({ danger, children }) {
     </div>
   );
 }
+

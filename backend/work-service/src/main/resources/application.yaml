@@ -80,6 +80,26 @@ app:
       url: http://localhost:8087
     notification:
       url: ${APP_SERVICES_NOTIFICATION_URL:http://localhost:9994}
+  # Quản lý tiến độ: ngưỡng tình trạng dự án (BR-H04)
+  progress:
+    zone: Asia/Ho_Chi_Minh
+    due-soon-days: 7
+    points-coverage-min-percent: 50
+    health:
+      off-track-gap: 25
+      at-risk-gap: 10
+      off-track-overdue-pct: 25
+      final-stretch-days: 7
+      final-stretch-min-pct: 90
+      stage-min-pct: 70
+    # Phân tích nguy cơ chậm tiến độ của thành viên (DPR = khối lượng còn lại / năng lực dự kiến)
+    workload:
+      history-days: 42
+      min-history-items: 3
+      default-points-per-day: 1.0
+      watch-ratio: 0.8
+      high-ratio: 1.0
+      not-started-warn-days: 2
 
 # ─── GitHub OAuth & Integration Configuration ───
 # Bí mật KHÔNG ghi vào file: đặt biến môi trường GITHUB_CLIENT_SECRET (IntelliJ Run Config / compose / .env).

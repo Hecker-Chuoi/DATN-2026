@@ -29,7 +29,7 @@ import { computeMove, revertMove } from '../utils/optimisticMove.js';
 import { C } from '../components/ui/tokens.js';
 import { PrimaryButton, Spinner } from '../components/ui/kit.jsx';
 import BacklogToolbar from '../components/backlog/BacklogToolbar.jsx';
-import SprintAccordion from '../components/backlog/SprintAccordion.jsx';
+import SprintAccordion, { EpicChip } from '../components/backlog/SprintAccordion.jsx';
 import BacklogIssueRow from '../components/backlog/BacklogIssueRow.jsx';
 import SprintFormModal from '../components/sprints/SprintFormModal.jsx';
 import CompleteSprintModal from '../components/sprints/CompleteSprintModal.jsx';
@@ -58,6 +58,7 @@ export default function ProjectBacklogPage() {
 
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [activeItem, setActiveItem] = useState(null);
+  const [activeEpic, setActiveEpic] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [startTarget, setStartTarget] = useState(null);
   const [editTarget, setEditTarget] = useState(null);
@@ -122,15 +123,46 @@ export default function ProjectBacklogPage() {
   };
 
   const handleDragStart = ({ active }) => {
+    if (active.data.current?.type === 'epic') {
+      setActiveEpic(active.data.current);
+      return;
+    }
     const item = groups.flatMap((g) => g.items || []).find((i) => i.id === active.id);
     setActiveItem(item || null);
   };
 
+  /**
+   * Xac dinh noi tha. over co the la: dau mot Hang muc lon (epicHead), ca khoi (sprint:<id> | backlog)
+   * hoac mot hang cong viec khac.
+   * epic: undefined = giu nguyen Hang muc; null = vung viec chua gan Hang muc; object = Hang muc dich.
+   */
+  const resolveTarget = (over, activeId) => {
+    const d = over.data.current;
+    if (d?.type === 'epicHead' || d?.type === 'noEpicHead') {
+      return { toKey: d.sprintId == null ? 'backlog' : `sprint:${d.sprintId}`, epic: d.epic ?? null, overItemId: null };
+    }
+    const id = String(over.id);
+    if (id === 'backlog' || id.startsWith('sprint:')) return { toKey: id, epic: undefined, overItemId: null };
+    const toKey = findGroupKeyByItem(over.id);
+    const toGroup = groups.find((g) => keyOf(g) === toKey);
+    const overItem = (toGroup?.items || []).find((i) => i.id === over.id);
+    // Nhom phang (khong hien Hang muc nao): tha vao day chi doi vi tri, khong tu go Hang muc cua viec dang keo.
+    const groupShowsEpics = (toGroup?.items || []).some((i) => i.id !== activeId && epicKeyOf(i));
+    const epic = !overItem ? undefined : epicOf(overItem) ?? (groupShowsEpics ? null : undefined);
+    return { toKey, epic, overItemId: over.id };
+  };
+
   const handleDragEnd = async ({ active, over }) => {
     setActiveItem(null);
+    setActiveEpic(null);
     if (!over) return;
     if (over.id === CLOSED_AREA_ID) {
       toast.error('Giai đoạn đã hoàn tất chỉ để xem lại, không thể thêm công việc.');
+      return;
+    }
+
+    if (active.data.current?.type === 'epic') {
+      await handleEpicDrop(active.data.current, resolveTarget(over, active.id).toKey);
       return;
     }
 
@@ -141,22 +173,30 @@ export default function ProjectBacklogPage() {
       return;
     }
 
-    // over.id co the la container (co tien to) hoac mot the khac.
-    const overIsContainer = String(over.id).startsWith('sprint:') || over.id === 'backlog';
-    const toKey = overIsContainer ? String(over.id) : findGroupKeyByItem(over.id);
+    const { toKey, epic: targetEpic, overItemId } = resolveTarget(over, active.id);
     if (!toKey) return;
 
     const toGroup = groups.find((g) => keyOf(g) === toKey);
-    const toIndex = overIsContainer
-      ? (toGroup?.items || []).length
-      : (toGroup?.items || []).findIndex((i) => i.id === over.id);
-
-    if (fromKey === toKey && toIndex === (toGroup?.items || []).findIndex((i) => i.id === active.id)) {
-      return; // khong doi gi
+    const toItems = toGroup?.items || [];
+    let toIndex = toItems.length;
+    if (overItemId) {
+      toIndex = toItems.findIndex((i) => i.id === overItemId);
+    } else if (targetEpic) {
+      // Tha vao dau Hang muc: xep xuong cuoi cac viec cua Hang muc do trong nhom dich.
+      const last = toItems.reduce((acc, i, idx) => (epicKeyOf(i) === targetEpic.id ? idx : acc), -1);
+      if (last !== -1) toIndex = last + 1;
     }
 
     const dragged = groups.flatMap((g) => g.items || []).find((i) => i.id === active.id);
     if (!dragged) return;
+
+    const currentEpicId = epicKeyOf(dragged);
+    // targetEpic = null: tha vao vung viec le -> go khoi Hang muc (cong viec dung doc lap).
+    const changeEpic = targetEpic !== undefined && (targetEpic?.id ?? null) !== currentEpicId;
+
+    if (!changeEpic && fromKey === toKey && toIndex === toItems.findIndex((i) => i.id === active.id)) {
+      return; // khong doi gi
+    }
 
     // Sub-task luon di theo Sprint cua cong viec cha - chan ngay tren UI.
     if (dragged.isSubtask || dragged.hierarchyLevel === -1) {
@@ -175,7 +215,11 @@ export default function ProjectBacklogPage() {
       toKey,
       toIndex,
       keyOf,
-      patch: { sprintId: targetSprintId, sprintName: toGroup?.name },
+      patch: {
+        sprintId: targetSprintId,
+        sprintName: toGroup?.name,
+        ...(changeEpic ? epicPatch(targetEpic) : {}),
+      },
     });
     if (!result) return;
 
@@ -192,6 +236,15 @@ export default function ProjectBacklogPage() {
           if (fromSprintId) await sprintApi.removeItems(fromSprintId, [active.id]);
         }
       }
+      if (changeEpic) {
+        if (targetEpic) {
+          await workItemApi.update(active.id, { parentId: targetEpic.id });
+          toast.success(`Đã chuyển ${dragged.code} sang hạng mục ${targetEpic.code || targetEpic.summary || ''}`);
+        } else {
+          await workItemApi.update(active.id, { clearParent: true });
+          toast.success(`${dragged.code} giờ là công việc độc lập (không thuộc hạng mục)`);
+        }
+      }
       await workItemApi.updateRank(active.id, result.newRank);
 
       // 3. Nhan lai su that tu server, neu khong lan keo sau se gui version cu.
@@ -201,10 +254,57 @@ export default function ProjectBacklogPage() {
       // 4. Truot ve cho cu. Interceptor da hien toast loi roi.
       applyGroups(revertMove(result.containers, result.snapshot, keyOf));
       console.warn('Không di chuyển được công việc:', err);
+      // Buoc truoc (doi Sprint/Hang muc) co the da thanh cong: lay lai su that tu server.
+      if (fromKey !== toKey || changeEpic) reload({ silent: true });
       if (err?.status === 409) {
         toast.error('Dữ liệu vừa được người khác thay đổi. Đang tải lại kho công việc.');
         reload({ silent: true });
       }
+    }
+  };
+
+  /**
+   * Keo ca Hang muc lon: chuyen moi cong viec cua no trong nhom nguon (ke ca viec dang bi bo loc an)
+   * sang nhom dich, them vao cuoi va giu thu tu tuong doi. Sub-task do server keo theo cha.
+   */
+  const handleEpicDrop = async (payload, toKey) => {
+    const fromKey = payload.sprintId == null ? 'backlog' : `sprint:${payload.sprintId}`;
+    if (!toKey || toKey === fromKey) return;
+    if (!canManage) {
+      toast.error('Bạn không có quyền thay đổi chu kỳ.');
+      return;
+    }
+
+    const fromGroup = groups.find((g) => keyOf(g) === fromKey);
+    const toGroup = groups.find((g) => keyOf(g) === toKey);
+    if (!fromGroup || !toGroup) return;
+
+    const moving = (fromGroup.items || []).filter((i) => i.hierarchyLevel !== 1 && epicKeyOf(i) === payload.epic.id);
+    if (!moving.length) return;
+    const ids = new Set(moving.map((i) => i.id));
+    const targetSprintId = toGroup.sprintId ?? null;
+
+    applyGroups(
+      groups.map((g) => {
+        if (g === fromGroup) return { ...g, items: g.items.filter((i) => !ids.has(i.id)) };
+        if (g === toGroup) {
+          const moved = moving.map((i) => ({ ...i, sprintId: targetSprintId, sprintName: toGroup.name }));
+          return { ...g, items: [...(g.items || []), ...moved] };
+        }
+        return g;
+      })
+    );
+
+    try {
+      if (targetSprintId) await sprintApi.addItems(targetSprintId, [...ids]);
+      else await sprintApi.removeItems(fromGroup.sprintId, [...ids]);
+      toast.success(`Đã chuyển ${payload.epic.code || 'hạng mục'} (${moving.length} việc) sang ${toGroup.name}`);
+    } catch (err) {
+      // Interceptor da hien toast loi; reload ben duoi tra giao dien ve dung su that.
+      console.warn('Không di chuyển được hạng mục lớn:', err);
+    } finally {
+      await reload({ silent: true });
+      bumpRefresh?.();
     }
   };
 
@@ -284,6 +384,9 @@ export default function ProjectBacklogPage() {
           startBlockedReason={startBlockedReason(group)}
           isOver={isOver}
           droppableProps={droppableProps}
+          // Mac dinh chi mo chu ky dang chay; cac khoi khac nguoi dung tu mo khi can.
+          defaultOpen={group.state === 'ACTIVE'}
+          draggableEpics={canManage}
           onSelectItem={openItemDetail}
           onStart={(g) => setStartTarget(g)}
           onEdit={(g) => setEditTarget({ ...g, id: g.sprintId })}
@@ -327,7 +430,10 @@ export default function ProjectBacklogPage() {
         measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        onDragCancel={() => setActiveItem(null)}
+        onDragCancel={() => {
+          setActiveItem(null);
+          setActiveEpic(null);
+        }}
       >
         {/* Thu tu: dang chay -> du kien -> da hoan tat (luu tru) -> Backlog (BR-B02, BR-B08) */}
         {visibleGroups.filter((g) => g.sprintId != null).map(renderGroup)}
@@ -344,6 +450,16 @@ export default function ProjectBacklogPage() {
           {activeItem ? (
             <div style={{ boxShadow: '0 0 0 2px rgba(37,99,235,0.35)', borderRadius: 6, backgroundColor: '#FFFFFF' }}>
               <BacklogIssueRow item={activeItem} />
+            </div>
+          ) : activeEpic ? (
+            <div style={epicOverlay}>
+              <EpicChip epic={activeEpic.epic} />
+              <span style={{ fontWeight: 500, fontSize: 13, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {activeEpic.epic.summary || 'Hạng mục lớn'}
+              </span>
+              <span style={{ marginLeft: 'auto', fontSize: 12, color: C.muted, whiteSpace: 'nowrap' }}>
+                {activeEpic.items.length} việc
+              </span>
             </div>
           ) : null}
         </DragOverlay>
@@ -526,6 +642,30 @@ function filterGroup(g, f, currentUserId) {
 }
 
 const sorted = (items, f) => (f.sortPriority ? sortByPriority(items) : items);
+/** Cung quy tac gom nhom voi SprintAccordion: viec co epicId/parentId nam trong khoi Hang muc lon do. */
+function epicKeyOf(item) {
+  return item.epicId || item.parentId || null;
+}
+
+/** Hang muc cua mot cong viec (cung hinh dang `section.epic` cua SprintAccordion), null neu dung le. */
+function epicOf(item) {
+  const id = epicKeyOf(item);
+  if (!id) return null;
+  return { id, code: item.epicCode || item.parentCode, summary: item.epicSummary || item.parentSummary, color: item.epicColor };
+}
+
+/** Truong can ghi de len the khi doi Hang muc, de giao dien gom nhom dung ngay ca truoc khi server tra ve. */
+function epicPatch(epic) {
+  return {
+    epicId: epic?.id ?? null,
+    parentId: epic?.id ?? null,
+    epicCode: epic?.code ?? null,
+    parentCode: epic?.code ?? null,
+    epicSummary: epic?.summary ?? null,
+    parentSummary: epic?.summary ?? null,
+    epicColor: epic?.color ?? null,
+  };
+}
 
 function matches(item, f, currentUserId) {
   if (f.q) {
@@ -550,6 +690,11 @@ const closedHeaderBtn = {
   display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', width: '100%',
   padding: '6px 2px', marginBottom: 8, border: 'none', background: 'transparent',
   color: C.muted, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
+};
+const epicOverlay = {
+  display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', minWidth: 320, maxWidth: 560,
+  borderRadius: 6, backgroundColor: '#FFFFFF', border: `1px solid ${C.border}`, cursor: 'grabbing',
+  boxShadow: '0 10px 20px rgba(0,0,0,0.15)',
 };
 const emptyHint = {
   padding: '10px 14px', borderRadius: 8, border: `1px solid ${C.border}`, color: C.muted, fontSize: 13, marginBottom: 14,

@@ -1,5 +1,7 @@
 package com.datn.workservice.repository;
 
+import com.datn.workservice.dto.model.ProgressRow;
+import com.datn.workservice.dto.model.WorkloadRow;
 import com.datn.workservice.entity.WorkItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -60,4 +62,34 @@ public interface WorkItemRepository extends JpaRepository<WorkItem, UUID>, JpaSp
     List<WorkItem> findActiveByProjectIdOrderByRankAsc(@Param("projectId") UUID projectId);
 
     List<WorkItem> findByAssigneeIdAndDeletedAtIsNull(UUID assigneeId);
+    /**
+     * Quản lý tiến độ: một truy vấn projection cho cả lô dự án (Tổng quan dùng 1 id, danh sách dự án ≤ 50 id).
+     * Chỉ lấy các cột cần cho phép tính, không nạp description / custom_fields.
+     */
+    @Query("""
+            SELECT new com.datn.workservice.dto.model.ProgressRow(
+                wi.id, wi.projectId, wi.code, wi.summary, wi.parentId,
+                t.id, t.name, t.hierarchyLevel, s.category, wi.resolution,
+                wi.priority, wi.assigneeId, wi.storyPoints,
+                wi.dueDate, wi.resolvedAt, wi.createdAt, wi.sprintId)
+            FROM WorkItem wi
+            JOIN WorkItemType t ON t.id = wi.typeId
+            JOIN Status s ON s.id = wi.statusId
+            WHERE wi.projectId IN :projectIds AND wi.deletedAt IS NULL
+            """)
+    List<ProgressRow> findProgressRows(@Param("projectIds") Collection<UUID> projectIds);
+
+    /** Phân tích nguy cơ chậm tiến độ theo thành viên: projection gọn của một dự án. */
+    @Query("""
+            SELECT new com.datn.workservice.dto.model.WorkloadRow(
+                wi.id, wi.code, wi.summary, t.hierarchyLevel, s.name, s.category, wi.resolution,
+                wi.priority, wi.assigneeId, wi.storyPoints,
+                wi.originalEstimateSeconds, wi.remainingEstimateSeconds, wi.timeSpentSeconds,
+                wi.dueDate, wi.resolvedAt)
+            FROM WorkItem wi
+            JOIN WorkItemType t ON t.id = wi.typeId
+            JOIN Status s ON s.id = wi.statusId
+            WHERE wi.projectId = :projectId AND wi.deletedAt IS NULL
+            """)
+    List<WorkloadRow> findWorkloadRows(@Param("projectId") UUID projectId);
 }

@@ -136,6 +136,7 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
                 .defaultAssigneeType(template.getDefaultAssigneeType() != null
                         ? template.getDefaultAssigneeType() : DefaultAssigneeType.PROJECT_LEADER)
                 .projectType(template.getProjectType())
+                .progressUnit(template.getProgressUnit())
                 .isTemplate(false)
                 .startDate(startDate)
                 .endDate(endDate)
@@ -168,6 +169,7 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
                 .leadUserId(currentUserId)
                 .defaultAssigneeType(source.getDefaultAssigneeType())
                 .projectType(source.getProjectType())
+                .progressUnit(source.getProgressUnit())
                 .isTemplate(true)
                 .templateCategory(request.getTemplateCategory() != null ? request.getTemplateCategory() : TemplateCategory.OTHER)
                 .startDate(source.getStartDate())
@@ -204,6 +206,7 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
                 .leadUserId(currentUserId)
                 .defaultAssigneeType(source.getDefaultAssigneeType())
                 .projectType(source.getProjectType())
+                .progressUnit(source.getProgressUnit())
                 .isTemplate(source.getIsTemplate())
                 .templateCategory(source.getTemplateCategory())
                 .startDate(request.getStartDate())

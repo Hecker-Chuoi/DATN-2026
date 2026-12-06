@@ -13,16 +13,19 @@ import SprintStateBadge from '../components/sprints/SprintStateBadge.jsx';
 import ContributionReportTab from '../components/reports/ContributionReportTab.jsx';
 import CustomSelect from '../components/common/CustomSelect.jsx';
 import SegmentedTabs from '../components/common/SegmentedTabs.jsx';
+import MemberRiskReport from '../components/reports/MemberRiskReport.jsx';
 
 /**
- * Man "Bao cao" cua du an, gom 2 tab:
+ * Man "Bao cao" cua du an, gom 3 tab:
  *  - Quan ly dong gop: ai lam duoc gi (diem, viec xong, dung han...) - truoc day la man "Dong gop" rieng.
  *  - Quan ly tien do: du an chay nhanh/cham the nao (Tien do giai đoạn, Phan bo luong trang thai, Nang suat).
+ *  - Nguy co cham tien do: thanh vien nao co nguy co tre han (DPR), xem duoc ca du an khong co giai đoạn.
  * Tab va bieu do dang xem nam tren URL (?tab=...&view=...) de deep-link duoc.
  */
 const REPORT_TABS = [
   { id: 'contributions', label: 'Quản lý đóng góp' },
   { id: 'progress', label: 'Quản lý tiến độ' },
+  { id: 'risk', label: 'Nguy cơ chậm tiến độ' },
 ];
 
 // Hai bieu do dau xem theo MOT giai đoạn; Nang suat tinh tren moi giai đoạn da hoan tat nen dat cuoi.
@@ -39,13 +42,14 @@ function readTabState(searchParams) {
   if (PROGRESS_VIEW_IDS.includes(rawTab)) return { tab: 'progress', view: rawTab };
   const rawView = searchParams.get('view');
   return {
-    tab: rawTab === 'progress' ? 'progress' : 'contributions',
+    // ?tab=members: link cu cua man Nguy co cham tien do.
+    tab: rawTab === 'progress' || rawTab === 'risk' ? rawTab : rawTab === 'members' ? 'risk' : 'contributions',
     view: PROGRESS_VIEW_IDS.includes(rawView) ? rawView : 'burndown',
   };
 }
 
 export default function ProjectReportsPage() {
-  const { projectId, isAdmin } = useProjectContext();
+  const { projectId, isAdmin, refreshKey, openItemDetail } = useProjectContext();
   const [searchParams, setSearchParams] = useSearchParams();
   const { tab, view } = readTabState(searchParams);
 
@@ -90,6 +94,8 @@ export default function ProjectReportsPage() {
         <div role="status" style={{ ...centered, display: 'flex', gap: 6, alignItems: 'center' }}>
           <Spinner /> Đang tải…
         </div>
+      ) : tab === 'risk' ? (
+        <MemberRiskReport projectId={projectId} refreshKey={refreshKey} onOpenItem={openItemDetail} />
       ) : tab === 'contributions' ? (
         <ContributionReportTab
           projectId={projectId}

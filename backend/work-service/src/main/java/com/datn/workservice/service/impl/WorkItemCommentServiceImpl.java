@@ -36,65 +36,106 @@ public class WorkItemCommentServiceImpl implements WorkItemCommentService {
     private final IdentityClient identityClient;
     private final ProjectAccessService projectAccessService;
     private final com.datn.workservice.notification.WorkItemNotifier workItemNotifier;
+    private final com.datn.workservice.realtime.WorkItemRealtimePublisher workItemRealtime;
 
+    /** Chặn vòng lặp nếu dữ liệu cũ có chu trình parent. */
+    private static final int MAX_PARENT_HOPS = 20;
+
+    /**
+     * Luồng 2 cấp: bình luận gốc chứa replies (cũ → mới). Phản hồi lồng sâu của dữ liệu cũ được gom về bình luận gốc.
+     * Bình luận gốc đã xoá nhưng còn phản hồi được giữ chỗ (deleted = true, body rỗng); phản hồi đã xoá thì ẩn.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<WorkItemCommentResponse> getCommentsTree(UUID workItemId) {
-        WorkItem item = workItemRepository.findById(workItemId)
-                .orElseThrow(() -> new ResourceNotFoundException("WorkItem not found with ID: " + workItemId));
+        if (!workItemRepository.existsById(workItemId)) {
+            throw new ResourceNotFoundException("WorkItem not found with ID: " + workItemId);
+        }
 
-        List<WorkItemComment> allComments = commentRepository.findByWorkItemIdAndDeletedAtIsNullOrderByCreatedAtAsc(workItemId);
-        if (allComments.isEmpty()) {
+        List<WorkItemComment> all = commentRepository.findByWorkItemIdOrderByCreatedAtAsc(workItemId);
+        if (all.isEmpty()) {
             return Collections.emptyList();
         }
+        Map<UUID, WorkItemComment> byId = new LinkedHashMap<>();
+        all.forEach(c -> byId.putIfAbsent(c.getId(), c));
 
-        // Collect author IDs
-        Set<UUID> authorIds = allComments.stream()
-                .map(WorkItemComment::getAuthorId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        Map<UUID, UserResponse> userMap = fetchUsersBatch(authorIds);
-
-        // Convert all to DTOs
-        Map<UUID, WorkItemCommentResponse> dtoMap = new LinkedHashMap<>();
-        for (WorkItemComment c : allComments) {
-            UserResponse author = userMap.get(c.getAuthorId());
-            String authorName = author != null
-                    ? (author.getFullName() != null && !author.getFullName().isBlank() ? author.getFullName() : author.getUsername())
-                    : "Người dùng (" + c.getAuthorId().toString().substring(0, 8) + ")";
-
-            boolean isEdited = c.getUpdatedAt() != null && c.getCreatedAt() != null && c.getUpdatedAt().isAfter(c.getCreatedAt().plusSeconds(2));
-
-            WorkItemCommentResponse dto = WorkItemCommentResponse.builder()
-                    .id(c.getId())
-                    .workItemId(c.getWorkItemId())
-                    .parentCommentId(c.getParentCommentId())
-                    .authorId(c.getAuthorId())
-                    .authorName(authorName)
-                    .authorAvatar(null)
-                    .authorEmail(author != null ? author.getEmail() : null)
-                    .body(c.getBody())
-                    .isEdited(isEdited)
-                    .createdAt(c.getCreatedAt())
-                    .updatedAt(c.getUpdatedAt())
-                    .replies(new ArrayList<>())
-                    .build();
-
-            dtoMap.put(c.getId(), dto);
-        }
-
-        // Assemble into threaded tree
-        List<WorkItemCommentResponse> rootComments = new ArrayList<>();
-        for (WorkItemCommentResponse dto : dtoMap.values()) {
-            if (dto.getParentCommentId() != null && dtoMap.containsKey(dto.getParentCommentId())) {
-                dtoMap.get(dto.getParentCommentId()).getReplies().add(dto);
-            } else {
-                rootComments.add(dto);
+        Map<UUID, List<WorkItemComment>> repliesByRoot = new HashMap<>();
+        List<WorkItemComment> roots = new ArrayList<>();
+        for (WorkItemComment c : all) {
+            UUID rootId = rootIdOf(c, byId::get);
+            if (rootId.equals(c.getId())) {
+                roots.add(c);
+            } else if (c.getDeletedAt() == null) {
+                repliesByRoot.computeIfAbsent(rootId, k -> new ArrayList<>()).add(c);
             }
         }
 
-        return rootComments;
+        Map<UUID, UserResponse> userMap = fetchUsersBatch(all.stream()
+                .map(WorkItemComment::getAuthorId).filter(Objects::nonNull).collect(Collectors.toSet()));
+
+        List<WorkItemCommentResponse> result = new ArrayList<>();
+        for (WorkItemComment root : roots) {
+            List<WorkItemComment> replies = repliesByRoot.getOrDefault(root.getId(), List.of());
+            if (root.getDeletedAt() != null && replies.isEmpty()) continue;
+            WorkItemCommentResponse dto = toDto(root, userMap.get(root.getAuthorId()));
+            for (WorkItemComment r : replies) {
+                WorkItemCommentResponse replyDto = toDto(r, userMap.get(r.getAuthorId()));
+                replyDto.setParentCommentId(root.getId());
+                dto.getReplies().add(replyDto);
+            }
+            dto.setReplyCount(dto.getReplies().size());
+            result.add(dto);
+        }
+        return result;
+    }
+
+    private WorkItemCommentResponse toDto(WorkItemComment c, UserResponse author) {
+        boolean deleted = c.getDeletedAt() != null;
+        boolean isEdited = c.getUpdatedAt() != null && c.getCreatedAt() != null
+                && c.getUpdatedAt().isAfter(c.getCreatedAt().plusSeconds(2));
+        String authorName = author != null
+                ? (author.getFullName() != null && !author.getFullName().isBlank() ? author.getFullName() : author.getUsername())
+                : "Người dùng (" + c.getAuthorId().toString().substring(0, 8) + ")";
+        return WorkItemCommentResponse.builder()
+                .id(c.getId())
+                .workItemId(c.getWorkItemId())
+                .parentCommentId(c.getParentCommentId())
+                .authorId(c.getAuthorId())
+                .authorName(authorName)
+                .authorAvatar(null)
+                .authorEmail(author != null && !deleted ? author.getEmail() : null)
+                .body(deleted ? null : c.getBody())
+                .isEdited(!deleted && isEdited)
+                .deleted(deleted)
+                .createdAt(c.getCreatedAt())
+                .updatedAt(c.getUpdatedAt())
+                .replies(new ArrayList<>())
+                .build();
+    }
+
+    /** Đi ngược parent tới bình luận gốc của luồng. */
+    static UUID rootIdOf(WorkItemComment comment, java.util.function.Function<UUID, WorkItemComment> lookup) {
+        WorkItemComment current = comment;
+        for (int hop = 0; hop < MAX_PARENT_HOPS && current.getParentCommentId() != null; hop++) {
+            WorkItemComment parent = lookup.apply(current.getParentCommentId());
+            if (parent == null) break;
+            current = parent;
+        }
+        return current.getId();
+    }
+
+    private UUID rootIdOf(WorkItemComment comment) {
+        return rootIdOf(comment, id -> commentRepository.findById(id).orElse(null));
+    }
+
+    /** Tác giả bình luận gốc + tác giả các phản hồi còn hiệu lực trong luồng. */
+    private Set<UUID> threadParticipants(UUID rootId) {
+        Set<UUID> ids = new LinkedHashSet<>();
+        commentRepository.findById(rootId)
+                .filter(c -> c.getDeletedAt() == null)
+                .ifPresent(c -> ids.add(c.getAuthorId()));
+        commentRepository.findByParentCommentIdAndDeletedAtIsNull(rootId).forEach(c -> ids.add(c.getAuthorId()));
+        return ids;
     }
 
     @Override
@@ -107,19 +148,27 @@ public class WorkItemCommentServiceImpl implements WorkItemCommentService {
             throw new BadRequestException("Không thể bình luận trên công việc đã bị xóa: " + item.getCode());
         }
 
+        // Luồng 2 cấp: trả lời một phản hồi được gom về bình luận gốc; D3 vẫn gửi cho tác giả phản hồi được trả lời
         UUID parentAuthorId = null;
+        UUID rootId = null;
+        Set<UUID> participants = Set.of();
         if (request.getParentCommentId() != null) {
             WorkItemComment parent = commentRepository.findById(request.getParentCommentId())
                     .orElseThrow(() -> new ResourceNotFoundException("Parent comment not found: " + request.getParentCommentId()));
             if (!parent.getWorkItemId().equals(workItemId)) {
                 throw new BadRequestException("Bình luận cha không thuộc về công việc này");
             }
+            if (parent.getDeletedAt() != null) {
+                throw new BadRequestException("Không thể trả lời bình luận đã bị xóa");
+            }
             parentAuthorId = parent.getAuthorId();
+            rootId = rootIdOf(parent);
+            participants = threadParticipants(rootId);
         }
 
         WorkItemComment comment = WorkItemComment.builder()
                 .workItemId(workItemId)
-                .parentCommentId(request.getParentCommentId())
+                .parentCommentId(rootId)
                 .authorId(userId)
                 .body(request.getBody().trim())
                 .build();
@@ -127,7 +176,9 @@ public class WorkItemCommentServiceImpl implements WorkItemCommentService {
         WorkItemComment saved = commentRepository.save(comment);
         log.info("User {} added comment {} on WorkItem {}", userId, saved.getId(), item.getCode());
         // D1 (nhắc tên), D3 (trả lời), D2 (bình luận mới)
-        workItemNotifier.commentAdded(item, saved, parentAuthorId, userId);
+        // + A12 (Assignee bình luận -> Quản lý), D4 (người đã tham gia luồng)
+        workItemNotifier.commentAdded(item, saved, parentAuthorId, participants, userId);
+        workItemRealtime.commentChanged(workItemId, "CREATED", saved.getId(), rootId != null ? rootId : saved.getId(), userId);
 
         UserResponse author = fetchSingleUser(userId);
         String authorName = author != null
@@ -178,6 +229,7 @@ public class WorkItemCommentServiceImpl implements WorkItemCommentService {
         // D1 chỉ cho người MỚI được nhắc tên
         workItemRepository.findById(workItemId)
                 .ifPresent(item -> workItemNotifier.commentEdited(item, updated, oldBody, userId));
+        workItemRealtime.commentChanged(workItemId, "UPDATED", commentId, rootIdOf(updated), userId);
 
         UserResponse author = fetchSingleUser(userId);
         String authorName = author != null
@@ -221,10 +273,15 @@ public class WorkItemCommentServiceImpl implements WorkItemCommentService {
                     : "Bạn chỉ có quyền xóa bình luận của chính mình");
         }
 
-        // Soft delete
+        if (comment.getDeletedAt() != null) {
+            return; // đã xoá rồi
+        }
+
+        // Xoá mềm: phản hồi trong luồng vẫn giữ, giao diện hiện "Bình luận này đã bị xóa"
         comment.setDeletedAt(LocalDateTime.now());
         commentRepository.save(comment);
         log.info("User {} deleted comment {} on WorkItem {}", userId, commentId, workItemId);
+        workItemRealtime.commentChanged(workItemId, "DELETED", commentId, rootIdOf(comment), userId);
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────

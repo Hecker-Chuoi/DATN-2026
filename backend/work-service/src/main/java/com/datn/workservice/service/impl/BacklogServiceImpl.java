@@ -159,6 +159,11 @@ public class BacklogServiceImpl implements BacklogService {
             Set<UUID> parentIds = g.getItems().stream().map(BoardCardResponse::getId).collect(Collectors.toSet());
             g.setSubItems(subCards.stream().filter(c -> parentIds.contains(c.getParentId())).toList());
         }
+        // Epic chi tinh tren cong viec con mo, de so lieu khong bi phinh theo lich su Sprint da dong.
+        Set<UUID> closedIds = closedSprints.stream().map(Sprint::getId).collect(Collectors.toSet());
+        List<BoardCardResponse> openCards = cards.stream()
+                .filter(c -> c.getSprintId() == null || !closedIds.contains(c.getSprintId()))
+                .toList();
 
         SprintResponse activeSprint = sprints.stream()
                 .filter(s -> s.getState() == SprintState.ACTIVE)
@@ -173,7 +178,7 @@ public class BacklogServiceImpl implements BacklogService {
                 .sprints(sprintGroups)
                 .closedSprints(closedGroups)
                 .backlog(backlogGroup)
-                .epics(buildEpics(cards))
+                .epics(buildEpics(openCards))
                 .statuses(buildStatuses(projectId))
                 .totalBacklogItems(backlogRows.size())
                 .generatedAt(LocalDateTime.now())
