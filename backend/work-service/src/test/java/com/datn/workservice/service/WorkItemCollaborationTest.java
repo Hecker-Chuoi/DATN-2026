@@ -72,6 +72,8 @@ class WorkItemCollaborationTest {
     private WorkItemCompletionGate completionGate;
     @Mock
     private com.datn.workservice.notification.WorkItemNotifier workItemNotifier;
+    @Mock
+    private com.datn.workservice.realtime.WorkItemRealtimePublisher workItemRealtime;
 
     private WorkItemAuditServiceImpl auditService;
     private WorkItemCommentServiceImpl commentService;
@@ -133,7 +135,8 @@ class WorkItemCollaborationTest {
                 workItemRepository,
                 identityClient,
                 projectAccessService,
-                workItemNotifier
+                workItemNotifier,
+                workItemRealtime
         );
 
         cycleDetector = new DependencyCycleDetector(linkRepository, workItemRepository);
@@ -223,7 +226,7 @@ class WorkItemCollaborationTest {
     @Test
     @DisplayName("Comments: Should create root comment and nested reply")
     void testThreadedComments() {
-        when(workItemRepository.findById(workItemId1)).thenReturn(Optional.of(item1));
+        when(workItemRepository.existsById(workItemId1)).thenReturn(true);
 
         UUID rootCommentId = UUID.randomUUID();
         WorkItemComment rootComment = WorkItemComment.builder()
@@ -246,7 +249,7 @@ class WorkItemCollaborationTest {
                 .updatedAt(LocalDateTime.now())
                 .build();
 
-        when(commentRepository.findByWorkItemIdAndDeletedAtIsNullOrderByCreatedAtAsc(workItemId1))
+        when(commentRepository.findByWorkItemIdOrderByCreatedAtAsc(workItemId1))
                 .thenReturn(List.of(rootComment, replyComment));
         when(identityClient.getUsersByIds(any())).thenReturn(ApiResponse.success(List.of(
                 UserResponse.builder().id(userId).username("dev1").firstName("Developer").lastName("One").build()
@@ -272,12 +275,13 @@ class WorkItemCollaborationTest {
                 .id(identityRowId).keycloakId(userId.toString())
                 .username("binh").firstName("Bình").lastName("Trần").build();
         when(identityClient.getUsersByIds(any())).thenReturn(ApiResponse.success(List.of(fromIdentity)));
-        when(workItemRepository.findById(workItemId1)).thenReturn(Optional.of(item1));
+        when(workItemRepository.existsById(workItemId1)).thenReturn(true);
+        lenient().when(workItemRepository.findById(workItemId1)).thenReturn(Optional.of(item1));
 
         WorkItemComment comment = WorkItemComment.builder()
                 .id(UUID.randomUUID()).workItemId(workItemId1).authorId(userId).body("Xin chào")
                 .createdAt(LocalDateTime.now()).updatedAt(LocalDateTime.now()).build();
-        when(commentRepository.findByWorkItemIdAndDeletedAtIsNullOrderByCreatedAtAsc(workItemId1))
+        when(commentRepository.findByWorkItemIdOrderByCreatedAtAsc(workItemId1))
                 .thenReturn(List.of(comment));
         assertThat(commentService.getCommentsTree(workItemId1).get(0).getAuthorName()).isEqualTo("Bình Trần");
 
@@ -472,5 +476,82 @@ class WorkItemCollaborationTest {
         assertThatThrownBy(() -> linkService.createLink(workItemId1, req, userId))
                 .isInstanceOf(CyclicDependencyException.class)
                 .hasMessageContaining("chu trình phụ thuộc vòng lặp");
+    }
+
+    // ─── Reply 2 cấp ───────────────────────────────────────────────────────────
+
+    private WorkItemComment cmt(UUID id, UUID parentId, UUID author) {
+        return WorkItemComment.builder()
+                .id(id).workItemId(workItemId1).parentCommentId(parentId).authorId(author)
+                .body("text").createdAt(LocalDateTime.now()).updatedAt(LocalDateTime.now())
+                .build();
+    }
+
+    @Test
+    @DisplayName("Reply: trả lời một phản hồi được gom về bình luận gốc; D3 cho tác giả phản hồi, D4 cho người trong luồng")
+    void replyToReplyIsFlattenedToRoot() {
+        UUID rootAuthor = UUID.randomUUID();
+        UUID replyAuthor = UUID.randomUUID();
+        WorkItemComment root = cmt(UUID.randomUUID(), null, rootAuthor);
+        WorkItemComment reply = cmt(UUID.randomUUID(), root.getId(), replyAuthor);
+
+        when(workItemRepository.findById(workItemId1)).thenReturn(Optional.of(item1));
+        when(commentRepository.findById(reply.getId())).thenReturn(Optional.of(reply));
+        when(commentRepository.findById(root.getId())).thenReturn(Optional.of(root));
+        when(commentRepository.findByParentCommentIdAndDeletedAtIsNull(root.getId())).thenReturn(List.of(reply));
+        when(commentRepository.save(any(WorkItemComment.class))).thenAnswer(invocation -> {
+            WorkItemComment c = invocation.getArgument(0);
+            c.setId(UUID.randomUUID());
+            c.setCreatedAt(LocalDateTime.now());
+            c.setUpdatedAt(LocalDateTime.now());
+            return c;
+        });
+
+        WorkItemCommentResponse res = commentService.addComment(workItemId1,
+                CreateWorkItemCommentRequest.builder().body("ok").parentCommentId(reply.getId()).build(), userId);
+
+        assertThat(res.getParentCommentId()).isEqualTo(root.getId());
+        verify(workItemNotifier).commentAdded(eq(item1), any(WorkItemComment.class), eq(replyAuthor),
+                eq(new LinkedHashSet<>(List.of(rootAuthor, replyAuthor))), eq(userId));
+        verify(workItemRealtime).commentChanged(eq(workItemId1), eq("CREATED"), any(), eq(root.getId()), eq(userId));
+    }
+
+    @Test
+    @DisplayName("Reply: không được trả lời bình luận đã xóa")
+    void cannotReplyToDeletedComment() {
+        WorkItemComment root = cmt(UUID.randomUUID(), null, UUID.randomUUID());
+        root.setDeletedAt(LocalDateTime.now());
+        when(workItemRepository.findById(workItemId1)).thenReturn(Optional.of(item1));
+        when(commentRepository.findById(root.getId())).thenReturn(Optional.of(root));
+
+        assertThatThrownBy(() -> commentService.addComment(workItemId1,
+                CreateWorkItemCommentRequest.builder().body("x").parentCommentId(root.getId()).build(), userId))
+                .isInstanceOf(BadRequestException.class);
+        verify(commentRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Reply: bình luận gốc đã xóa còn phản hồi thì giữ chỗ; đã xóa không phản hồi thì ẩn; phản hồi lồng sâu được gom")
+    void deletedRootPlaceholderAndLegacyNesting() {
+        WorkItemComment root = cmt(UUID.randomUUID(), null, userId);
+        root.setDeletedAt(LocalDateTime.now());
+        WorkItemComment reply = cmt(UUID.randomUUID(), root.getId(), userId);
+        WorkItemComment nested = cmt(UUID.randomUUID(), reply.getId(), userId); // dữ liệu cũ lồng 3 cấp
+        WorkItemComment lonelyDeleted = cmt(UUID.randomUUID(), null, userId);
+        lonelyDeleted.setDeletedAt(LocalDateTime.now());
+
+        when(workItemRepository.existsById(workItemId1)).thenReturn(true);
+        when(commentRepository.findByWorkItemIdOrderByCreatedAtAsc(workItemId1))
+                .thenReturn(List.of(root, reply, nested, lonelyDeleted));
+        lenient().when(identityClient.getUsersByIds(any())).thenReturn(ApiResponse.success(List.of()));
+
+        List<WorkItemCommentResponse> tree = commentService.getCommentsTree(workItemId1);
+
+        assertThat(tree).hasSize(1);
+        assertThat(tree.get(0).isDeleted()).isTrue();
+        assertThat(tree.get(0).getBody()).isNull();
+        assertThat(tree.get(0).getReplyCount()).isEqualTo(2);
+        assertThat(tree.get(0).getReplies()).extracting(WorkItemCommentResponse::getParentCommentId)
+                .containsOnly(root.getId());
     }
 }

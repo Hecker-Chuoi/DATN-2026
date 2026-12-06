@@ -72,6 +72,8 @@ class WorkflowEngineServiceTest {
 
     @Mock
     private com.datn.workservice.notification.WorkItemNotifier workItemNotifier;
+    @Mock
+    private com.datn.workservice.realtime.WorkItemRealtimePublisher workItemRealtime;
 
     @InjectMocks
     private WorkflowEngineServiceImpl workflowEngineService;

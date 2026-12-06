@@ -37,6 +37,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+        <!-- ─── WebSocket STOMP: đồng bộ bình luận / thay đổi Task realtime (/ws-work) ─── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
 
         <!-- ─── Spring Data JPA & AOP ─── -->
         <dependency>

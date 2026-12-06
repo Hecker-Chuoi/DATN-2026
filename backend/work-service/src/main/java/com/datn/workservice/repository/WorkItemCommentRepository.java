@@ -13,4 +13,7 @@ public interface WorkItemCommentRepository extends JpaRepository<WorkItemComment
     List<WorkItemComment> findByWorkItemIdOrderByCreatedAtDesc(UUID workItemId);
     List<WorkItemComment> findByWorkItemIdAndDeletedAtIsNullOrderByCreatedAtAsc(UUID workItemId);
     List<WorkItemComment> findByWorkItemIdInAndDeletedAtIsNull(List<UUID> workItemIds);
+    /** Gồm cả bình luận đã xoá mềm: bình luận gốc đã xoá còn phản hồi vẫn cần giữ chỗ trong luồng. */
+    List<WorkItemComment> findByWorkItemIdOrderByCreatedAtAsc(UUID workItemId);
+    List<WorkItemComment> findByParentCommentIdAndDeletedAtIsNull(UUID parentCommentId);
 }

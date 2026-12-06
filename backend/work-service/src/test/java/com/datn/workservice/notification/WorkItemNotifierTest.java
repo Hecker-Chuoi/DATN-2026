@@ -255,4 +255,122 @@ class WorkItemNotifierTest {
         notifier.commentEdited(w, c, "@[Bình](" + binh + ")", an);
         assertThat(recipientIds(t.only("COMMENT_MENTION"))).containsExactly(chi.toString());
     }
+
+    // ─── A11, A12, D4: cộng tác trên công việc ───
+
+    private final UUID admin = UUID.randomUUID(); // Quản lý dự án
+
+    private void managersAre(UUID... ids) {
+        when(t.resolver.managers(any())).thenReturn(new java.util.LinkedHashSet<>(List.of(ids)));
+    }
+
+    private WorkItemComment comment(WorkItem w, String body) {
+        return WorkItemComment.builder().id(UUID.randomUUID()).workItemId(w.getId()).body(body).build();
+    }
+
+    @Test
+    void otherEditsTitleDescriptionLabels_assigneeGetsA11WithChanges() {
+        WorkItem before = item("MOC-7", todo, binh);
+        WorkItem after = copy(before);
+        after.setSummary("Tiêu đề mới");
+        after.setDescription("Mô tả mới");
+
+        notifier.updated(before, after, an, List.of(WorkItemNotifier.change("LABELS", "ui", "ui, bug")));
+
+        Map<String, Object> a11 = t.only("TASK_UPDATED");
+        assertThat(recipients(a11)).containsExactly(Map.entry(binh.toString(), "ASSIGNEE"));
+        assertThat(data(a11)).containsEntry("fields", List.of("SUMMARY", "DESCRIPTION", "LABELS"));
+        assertThat(t.types()).doesNotContain("TASK_ASSIGNEE_ACTIVITY"); // An không phải người thực hiện
+    }
+
+    @Test
+    void priorityLowered_isA11_butRaised_isOnlyA4() {
+        WorkItem before = item("MOC-8", todo, binh);
+        WorkItem lowered = copy(before);
+        lowered.setPriority(WorkItemPriority.LOW);
+        notifier.updated(before, lowered, an);
+        assertThat(t.types()).containsExactly("TASK_UPDATED");
+    }
+
+    @Test
+    void assigneeEditsOwnTask_managersGetA12_assigneeGetsNothing() {
+        managersAre(admin, an);
+        WorkItem before = item("MOC-9", todo, binh);
+        WorkItem after = copy(before);
+        after.setDueDate(LocalDate.of(2026, 12, 1));
+        after.setPriority(WorkItemPriority.HIGH);
+
+        notifier.updated(before, after, binh);
+
+        Map<String, Object> a12 = t.only("TASK_ASSIGNEE_ACTIVITY");
+        assertThat(recipients(a12)).containsOnlyKeys(admin.toString(), an.toString())
+                .containsValue("PROJECT_MANAGER");
+        assertThat(data(a12)).containsEntry("kind", "UPDATED")
+                .containsEntry("fields", List.of("PRIORITY", "DUE_DATE"));
+        assertThat(t.types()).doesNotContain("TASK_DUE_DATE_CHANGED", "TASK_PRIORITY_RAISED"); // Bình tự sửa
+    }
+
+    @Test
+    void assigneeIsAlsoManager_noSelfMonitoring() {
+        managersAre(binh);
+        WorkItem before = item("MOC-10", todo, binh);
+        WorkItem after = copy(before);
+        after.setSummary("Đổi");
+        notifier.updated(before, after, binh);
+        verify(t.outbox, never()).record(anyString(), any(), anyString(), any());
+    }
+
+    @Test
+    void assigneeChangesStatus_managersGetA12_exceptThoseWhoGotA3() {
+        managersAre(admin, chi); // Chi là người tạo, đã nhận A3
+        WorkItem w = item("MOC-11", doing, binh);
+        notifier.statusChanged(w, todo, doing, binh, Set.of());
+
+        assertThat(recipientIds(t.only("TASK_STATUS_CHANGED"))).containsExactly(chi.toString());
+        Map<String, Object> a12 = t.only("TASK_ASSIGNEE_ACTIVITY");
+        assertThat(recipientIds(a12)).containsExactly(admin.toString());
+        assertThat(data(a12)).containsEntry("kind", "STATUS").containsEntry("fromStatus", "Cần làm")
+                .containsEntry("toStatus", "Đang thực hiện");
+    }
+
+    @Test
+    void assigneeReassignsAway_managersMonitor() {
+        managersAre(admin);
+        WorkItem w = item("MOC-12", todo, chi);
+        notifier.assigneeChanged(w, binh, chi, binh);
+        assertThat(t.types()).containsExactly("TASK_ASSIGNED", "TASK_ASSIGNEE_ACTIVITY");
+        assertThat(recipientIds(t.only("TASK_ASSIGNEE_ACTIVITY"))).containsExactly(admin.toString());
+    }
+
+    @Test
+    void assigneeComments_managersGetA12_mentionedManagerGetsOnlyD1() {
+        managersAre(admin, an);
+        WorkItem w = item("MOC-13", doing, binh);
+        WorkItemComment c = comment(w, "Nhờ @[An](" + an + ") duyệt");
+
+        notifier.commentAdded(w, c, null, Set.of(), binh);
+
+        assertThat(recipientIds(t.only("COMMENT_MENTION"))).containsExactly(an.toString());
+        assertThat(recipientIds(t.only("COMMENT_ADDED"))).containsExactly(chi.toString());
+        Map<String, Object> a12 = t.only("TASK_ASSIGNEE_ACTIVITY");
+        assertThat(recipientIds(a12)).containsExactly(admin.toString());
+        assertThat(data(a12)).containsEntry("kind", "COMMENT").containsKey("commentId");
+    }
+
+    @Test
+    void replyInThread_participantsGetD4_onlyIfNotNotifiedOtherwise() {
+        UUID dung = UUID.randomUUID();
+        UUID em = UUID.randomUUID();
+        WorkItem w = item("MOC-14", doing, null);
+        WorkItemComment c = comment(w, "Đồng ý với @[Dũng](" + dung + ")");
+
+        // An trả lời phản hồi của Bình; luồng có Chi (tác giả gốc), Bình, Dũng, Em và chính An
+        notifier.commentAdded(w, c, binh, Set.of(chi, binh, dung, em, an), an);
+
+        assertThat(recipientIds(t.only("COMMENT_MENTION"))).containsExactly(dung.toString());
+        assertThat(recipientIds(t.only("COMMENT_REPLIED"))).containsExactly(binh.toString());
+        assertThat(recipientIds(t.only("COMMENT_ADDED"))).containsExactly(chi.toString()); // người tạo việc
+        Map<String, Object> d4 = t.only("COMMENT_THREAD_REPLY");
+        assertThat(recipients(d4)).containsExactly(Map.entry(em.toString(), "THREAD_PARTICIPANT"));
+    }
 }

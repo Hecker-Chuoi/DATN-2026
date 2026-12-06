@@ -57,6 +57,7 @@ public class WorkflowEngineServiceImpl implements WorkflowEngineService {
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final com.datn.workservice.notification.WorkItemNotifier workItemNotifier;
+    private final com.datn.workservice.realtime.WorkItemRealtimePublisher workItemRealtime;
 
     @Override
     @Transactional(readOnly = true)
@@ -373,6 +374,7 @@ public class WorkflowEngineServiceImpl implements WorkflowEngineService {
             workItemNotifier.statusChanged(saved, oldStatus, toStatus, currentUserId,
                     closedRequest.map(com.datn.workservice.notification.WorkItemNotifier::requesterOf).orElse(Set.of()));
         }
+        workItemRealtime.taskChanged(saved.getId(), currentUserId);
 
         // 8. Cascade Ancestor Status Transitions (Auto-reopen on active child & Auto-start on IN_PROGRESS)
         cascadeAncestorStatusTransitions(workItem, toStatus, currentUserId);

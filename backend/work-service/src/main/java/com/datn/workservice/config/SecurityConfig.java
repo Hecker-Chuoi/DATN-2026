@@ -35,6 +35,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/**", "/public/**", "/api/v1/work/integrations/github/webhook").permitAll()
+                        // Handshake WebSocket: trình duyệt không gắn được header Authorization;
+                        // JWT được kiểm tra ở frame STOMP CONNECT (StompAuthChannelInterceptor).
+                        .requestMatchers("/ws-work", "/ws-work/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
