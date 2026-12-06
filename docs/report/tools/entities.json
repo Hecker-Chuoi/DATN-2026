@@ -98,6 +98,31 @@
    "file": "User.java"
   },
   {
+   "cls": "UserRole",
+   "table": "user_roles",
+   "file": "User.java",
+   "fields": [
+    {
+     "name": "userId",
+     "column": "user_id",
+     "jtype": "UUID",
+     "sql": "uuid",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    },
+    {
+     "name": "role",
+     "column": "role",
+     "jtype": "String",
+     "sql": "varchar(255)",
+     "pk": true,
+     "nullable": false,
+     "unique": false
+    }
+   ]
+  },
+  {
    "cls": "VerificationToken",
    "table": "verification_tokens",
    "fields": [
@@ -1370,6 +1395,15 @@
      "unique": false
     },
     {
+     "name": "progressUnit",
+     "column": "progress_unit",
+     "jtype": "ProgressUnit",
+     "sql": "varchar(50)",
+     "pk": false,
+     "nullable": true,
+     "unique": false
+    },
+    {
      "name": "createdBy",
      "column": "created_by",
      "jtype": "UUID",
@@ -2486,6 +2520,15 @@
      "sql": "uuid",
      "pk": false,
      "nullable": true,
+     "unique": false
+    },
+    {
+     "name": "inBacklog",
+     "column": "in_backlog",
+     "jtype": "boolean",
+     "sql": "boolean",
+     "pk": false,
+     "nullable": false,
      "unique": false
     },
     {
@@ -4082,7 +4125,7 @@
      "name": "summary",
      "column": "summary",
      "jtype": "String",
-     "sql": "varchar(255)",
+     "sql": "text",
      "pk": false,
      "nullable": true,
      "unique": false
@@ -4170,7 +4213,7 @@
      "name": "content",
      "column": "content",
      "jtype": "String",
-     "sql": "varchar(255)",
+     "sql": "jsonb",
      "pk": false,
      "nullable": false,
      "unique": false
@@ -4276,7 +4319,7 @@
      "name": "payload",
      "column": "payload",
      "jtype": "String",
-     "sql": "varchar(255)",
+     "sql": "jsonb",
      "pk": false,
      "nullable": false,
      "unique": false
@@ -4294,7 +4337,7 @@
      "name": "response",
      "column": "response",
      "jtype": "String",
-     "sql": "varchar(255)",
+     "sql": "jsonb",
      "pk": false,
      "nullable": true,
      "unique": false
@@ -4470,7 +4513,7 @@
      "name": "content",
      "column": "content",
      "jtype": "String",
-     "sql": "varchar(255)",
+     "sql": "text",
      "pk": false,
      "nullable": false,
      "unique": false

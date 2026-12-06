@@ -31,7 +31,6 @@ docs/deployment
 
 .antigravity
 !.env.example
-scripts
 # Bí mật GitHub cục bộ của work-service
 **/github-secrets.yml
 **/ai-secrets.yml
@@ -42,3 +41,4 @@ docs/report/img
 docs/test/log/
 docs/bugs
 docs/templates_list
+docs/checkiendo

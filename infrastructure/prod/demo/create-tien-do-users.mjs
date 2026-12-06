@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Tạo các tài khoản đăng nhập được cho bộ demo "Quản lý tiến độ"
- * (seed-demo-tien-do.sql, seed-demo-nguy-co.sql) trong Keycloak và đồng bộ bảng `users`.
+ * (seed-demo-tien-do.sql) trong Keycloak và đồng bộ bảng `users`.
  *
  *   tien        Tiến Nguyễn    chủ workspace, trưởng mọi dự án demo (biến owner của seed)
  *   user1       An Nguyễn Văn  ADMIN workspace "Demo · Quản lý tiến độ", MEMBER mọi dự án
@@ -25,7 +25,9 @@
  *   Chạy lại nhiều lần được.
  *
  * CÁCH DÙNG
- *   node scripts/create-tien-do-users.mjs
+ *   node infrastructure/prod/demo/create-tien-do-users.mjs   (chạy máy dev)
+ *
+ * PRODUCTION không dùng file này: deploy.sh gọi seed-demo.sh (cùng thư mục) — cùng việc, viết bằng bash + curl.
  *
  * Biến môi trường: KEYCLOAK_URL (mặc định http://localhost:8088, máy dùng cổng
  * cá nhân: 9998), KEYCLOAK_REALM, KC_ADMIN, KC_ADMIN_PASS, DEMO_PASSWORD

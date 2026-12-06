@@ -1,0 +1,1463 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiết kế cơ sở dữ liệu · DATN-2026</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f172a;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#0f172a;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;padding:34px 48px 46px;border-radius:6px}
+.slide.on{display:flex}
+.hd{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid #e2e8f0;padding-bottom:12px}
+.fig{font-size:15px;font-weight:700;color:#2563eb;background:#eff6ff;border-radius:6px;padding:3px 10px;white-space:nowrap}
+.fig.add{color:#b45309;background:#fffbeb}
+h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.badge{margin-left:auto;font-size:13px;color:#b45309}
+.dia{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 0}
+.dia svg{width:100%;height:100%}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px;border-top:2px solid #e2e8f0;padding-top:12px}
+.notes div{font-size:13.5px;line-height:1.42;color:#334155}
+.notes b{display:block;font-size:13.5px;color:#0f172a;font-family:Consolas,"Cascadia Mono",monospace;font-weight:600;margin-bottom:1px}
+.ft{position:absolute;right:48px;bottom:7px;font-size:11px;color:#94a3b8}
+/* SVG */
+.th{font:700 14px "Segoe UI",sans-serif;fill:#fff}
+.cn{font:13px Consolas,"Cascadia Mono",monospace;fill:#0f172a}.cn.pk{font-weight:700}
+.ct{font:11.5px "Segoe UI",sans-serif;fill:#64748b}
+.key{font:700 10px "Segoe UI",sans-serif}
+.fr{font:700 13px "Segoe UI",sans-serif;letter-spacing:.04em}
+.rel{fill:none;stroke:#475569;stroke-width:1.4;stroke-dasharray:6 4}
+.dec{fill:none;stroke:#334155;stroke-width:1.6}
+.stub{opacity:.55}
+/* tiêu đề + tổng quan */
+.cover{justify-content:center}
+.cover h1{font-size:52px;line-height:1.15;max-width:1200px;margin-bottom:18px}
+.cover p.sub{font-size:22px;color:#475569;margin-bottom:34px}
+.stats{display:flex;gap:18px;margin-bottom:34px}
+.stat{border:2px solid #e2e8f0;border-radius:12px;padding:14px 22px;min-width:150px}
+.stat b{display:block;font-size:40px;line-height:1.1;color:#2563eb}.stat span{font-size:14px;color:#475569}
+.svcs{display:flex;gap:12px;flex-wrap:wrap}
+.svc{border-radius:10px;padding:10px 16px;color:#fff;font-weight:700;font-size:15px}
+.svc small{display:block;font-weight:400;font-size:12.5px;opacity:.9}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1;margin-top:16px;min-height:0}
+.card{border:2px solid #e2e8f0;border-radius:12px;padding:16px 20px;overflow:hidden}
+.card h2{font-size:18px;margin-bottom:8px;color:#1e293b}
+.card li{font-size:14.5px;line-height:1.5;margin:0 0 5px 18px;color:#334155}
+table.x{border-collapse:collapse;width:100%;font-size:13.5px}
+table.x th{text-align:left;background:#f1f5f9;padding:6px 8px;border-bottom:2px solid #cbd5e1}
+table.x td{padding:5px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+table.x td:first-child{font-family:Consolas,monospace;font-weight:600;white-space:nowrap}
+/* điều hướng */
+#nav{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#1e293bcc;padding:6px 12px;border-radius:999px;z-index:9}
+#nav button{background:#334155;color:#fff;border:0;border-radius:999px;width:30px;height:30px;cursor:pointer;font-size:15px}
+#nav button:hover{background:#475569}#nav span{color:#cbd5e1;font-size:13px;min-width:54px;text-align:center}
+@media print{html,body{overflow:visible;background:#fff}#nav{display:none}#stage{position:static;transform:none!important;width:auto;height:auto}
+.slide{display:flex!important;position:relative;width:1600px;height:900px;page-break-after:always}@page{size:1600px 900px;margin:0}}
+</style></head><body><div id="stage"><section class="slide cover on"><h1>Thiết kế cơ sở dữ liệu cho toàn hệ thống</h1>
+<p class="sub">Mục 3.3.3 · Một PostgreSQL chung (datn_main_db), mỗi dịch vụ sở hữu nhóm bảng riêng</p>
+<div class="stats"><div class="stat"><b>53</b><span>bảng</span></div><div class="stat"><b>5</b><span>dịch vụ sở hữu dữ liệu</span></div>
+<div class="stat"><b>8</b><span>sơ đồ thực thể</span></div><div class="stat"><b>0</b><span>khóa ngoại giữa các dịch vụ</span></div></div>
+<div class="svcs"><div class="svc" style="background:#6366f1">IDENTITY · 3 bảng<small>Tài khoản, mã xác thực</small></div><div class="svc" style="background:#0d9488">WORKSPACE · 3 bảng<small>Không gian, thành viên, lời mời</small></div><div class="svc" style="background:#2563eb">WORK · 38 bảng<small>Dự án, công việc, quy trình, giai đoạn</small></div><div class="svc" style="background:#d97706">NOTIFICATION · 3 bảng<small>Thông báo và cài đặt</small></div><div class="svc" style="background:#9333ea">AI · 6 bảng<small>Trợ lý AI</small></div></div><div class="ft">← → để chuyển slide · F toàn màn hình</div></section><section class="slide"><div class="hd"><span class="fig">Nguyên tắc</span><h1>Quy ước thiết kế và chiến lược lưu trữ</h1></div>
+<div class="two"><div class="card"><h2>Quy ước ở tầng cơ sở dữ liệu</h2><ul>
+<li>Mỗi dịch vụ chỉ truy cập bảng của mình; có thể tách thành cơ sở dữ liệu riêng mà không đổi mã nghiệp vụ.</li>
+<li>Không có khóa ngoại giữa các dịch vụ: đối tượng của dịch vụ khác chỉ lưu mã (user_id là <b>sub của Keycloak</b>, workspace_id, project_id).</li>
+<li>Kiểm tra hợp lệ và trao đổi dữ liệu liên dịch vụ qua REST đồng bộ hoặc Kafka bất đồng bộ.</li>
+<li>Cấu trúc quản lý theo phiên bản bằng Flyway; riêng Identity Service do ORM tự tạo bảng.</li>
+<li>outbox_events dùng chung cho Work Service và Workspace Service để phát sự kiện cho Notification Service.</li></ul></div>
+<div class="card"><h2>Chiến lược lưu trữ</h2><ul>
+<li><b>PostgreSQL</b>: dữ liệu nghiệp vụ quan hệ chặt, giao dịch ACID; JSONB cho điều kiện, bộ kiểm tra, việc sau chuyển, dữ liệu biểu đồ báo cáo, tin nhắn AI.</li>
+<li><b>Redis</b>: dữ liệu tạm có thời hạn (khóa, bộ đếm lượt gọi).</li>
+<li><b>MinIO</b>: nội dung tệp đính kèm; bảng chỉ giữ đường dẫn.</li>
+<li><b>Kafka</b>: lưu tạm sự kiện thông báo.</li>
+<li>Ràng buộc quan trọng: mỗi dự án tối đa một giai đoạn đang chạy; mỗi công việc tối đa một yêu cầu hoàn thành chờ duyệt; mỗi giai đoạn một bản chụp báo cáo; khóa chống trùng thông báo và mã công việc là duy nhất.</li></ul></div></div></section><section class="slide"><div class="hd"><span class="fig">Hình 3.28</span><h1>Định danh, không gian làm việc và thông báo</h1></div>
+<div class="dia"><svg viewBox="0 0 986 848" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="12" y="6" width="962" height="264" rx="10" fill="#6366f1" fill-opacity=".07" stroke="#6366f1" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="26" class="fr" fill="#6366f1">IDENTITY-SERVICE</text>
+<rect x="12" y="266" width="962" height="242" rx="10" fill="#0d9488" fill-opacity=".07" stroke="#0d9488" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="286" class="fr" fill="#0d9488">WORKSPACE-SERVICE</text>
+<rect x="12" y="504" width="962" height="330" rx="10" fill="#d97706" fill-opacity=".07" stroke="#d97706" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="524" class="fr" fill="#d97706">NOTIFICATION-SERVICE</text>
+<path d="M292,108.0 H327.0 V56.0 H362" class="rel"/><path d="M303,102.0 L292,108.0 L303,114.0 M303,108.0 L292,108.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M694,86.0 H659.0 V56.0 H624" class="rel"/><path d="M683,80.0 L694,86.0 L683,92.0 M683,86.0 L694,86.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M292,368.0 H327.0 V316.0 H362" class="rel"/><path d="M303,362.0 L292,368.0 L303,374.0 M303,368.0 L292,368.0M352,310.0 L352,322.0" class="dec"/>
+<path d="M694,368.0 H659.0 V316.0 H624" class="rel"/><path d="M683,362.0 L694,368.0 L683,374.0 M683,368.0 L694,368.0M634,310.0 L634,322.0" class="dec"/>
+<g class="tbl">
+<rect x="30" y="40" width="262" height="170" rx="7" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+<path d="M30,72 V47 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V72 Z" fill="#6366f1"/>
+<text x="161.0" y="61.0" text-anchor="middle" class="th">verification_tokens</text>
+<text x="40" y="90" class="key" fill="#b45309">PK</text>
+<text x="66" y="90" class="cn pk">id</text>
+<text x="282" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="112" class="key" fill="#15803d">FK</text>
+<text x="66" y="112" class="cn">user_id</text>
+<text x="282" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="134" class="cn">token</text>
+<text x="282" y="134" text-anchor="end" class="ct">varchar(64)</text>
+<rect x="31" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="156" class="cn">type</text>
+<text x="282" y="156" text-anchor="end" class="ct">varchar(50)</text>
+<text x="66" y="178" class="cn">expires_at</text>
+<text x="282" y="178" text-anchor="end" class="ct">timestamp</text>
+<rect x="31" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="200" class="cn">used_at</text>
+<text x="282" y="200" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="362" y="40" width="262" height="214" rx="7" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+<path d="M362,72 V47 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V72 Z" fill="#6366f1"/>
+<text x="493.0" y="61.0" text-anchor="middle" class="th">users</text>
+<text x="372" y="90" class="key" fill="#b45309">PK</text>
+<text x="398" y="90" class="cn pk">id</text>
+<text x="614" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="112" class="cn">keycloak_id</text>
+<text x="614" y="112" text-anchor="end" class="ct">varchar(36)</text>
+<text x="398" y="134" class="cn">username</text>
+<text x="614" y="134" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="363" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="156" class="cn">email</text>
+<text x="614" y="156" text-anchor="end" class="ct">varchar(255)</text>
+<text x="398" y="178" class="cn">first_name</text>
+<text x="614" y="178" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="363" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="200" class="cn">last_name</text>
+<text x="614" y="200" text-anchor="end" class="ct">varchar(100)</text>
+<text x="398" y="222" class="cn">role</text>
+<text x="614" y="222" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="363" y="229" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="244" class="cn">status</text>
+<text x="614" y="244" text-anchor="end" class="ct">varchar(50)</text>
+</g>
+<g class="tbl">
+<rect x="694" y="40" width="262" height="82" rx="7" fill="#fff" stroke="#6366f1" stroke-width="1.6"/>
+<path d="M694,72 V47 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V72 Z" fill="#6366f1"/>
+<text x="825.0" y="61.0" text-anchor="middle" class="th">user_roles</text>
+<text x="704" y="90" class="key" fill="#b45309">PK</text>
+<text x="730" y="90" class="cn pk">user_id</text>
+<text x="946" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="112" class="key" fill="#b45309">PK</text>
+<text x="730" y="112" class="cn pk">role</text>
+<text x="946" y="112" text-anchor="end" class="ct">varchar(255)</text>
+</g>
+<g class="tbl">
+<rect x="30" y="300" width="262" height="170" rx="7" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+<path d="M30,332 V307 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V332 Z" fill="#0d9488"/>
+<text x="161.0" y="321.0" text-anchor="middle" class="th">workspace_members</text>
+<text x="40" y="350" class="key" fill="#b45309">PK</text>
+<text x="66" y="350" class="cn pk">id</text>
+<text x="282" y="350" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="357" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="372" class="key" fill="#15803d">FK</text>
+<text x="66" y="372" class="cn">workspace_id</text>
+<text x="282" y="372" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="394" class="cn">user_id</text>
+<text x="282" y="394" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="416" class="cn">role</text>
+<text x="282" y="416" text-anchor="end" class="ct">varchar(50)</text>
+<text x="66" y="438" class="cn">invited_by</text>
+<text x="282" y="438" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="460" class="cn">joined_at</text>
+<text x="282" y="460" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="362" y="300" width="262" height="148" rx="7" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+<path d="M362,332 V307 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V332 Z" fill="#0d9488"/>
+<text x="493.0" y="321.0" text-anchor="middle" class="th">workspaces</text>
+<text x="372" y="350" class="key" fill="#b45309">PK</text>
+<text x="398" y="350" class="cn pk">id</text>
+<text x="614" y="350" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="357" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="372" class="cn">name</text>
+<text x="614" y="372" text-anchor="end" class="ct">varchar(255)</text>
+<text x="398" y="394" class="cn">slug</text>
+<text x="614" y="394" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="363" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="416" class="cn">description</text>
+<text x="614" y="416" text-anchor="end" class="ct">text</text>
+<text x="398" y="438" class="cn">avatar_url</text>
+<text x="614" y="438" text-anchor="end" class="ct">varchar(500)</text>
+</g>
+<g class="tbl">
+<rect x="694" y="300" width="262" height="192" rx="7" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+<path d="M694,332 V307 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V332 Z" fill="#0d9488"/>
+<text x="825.0" y="321.0" text-anchor="middle" class="th">workspace_invitations</text>
+<text x="704" y="350" class="key" fill="#b45309">PK</text>
+<text x="730" y="350" class="cn pk">id</text>
+<text x="946" y="350" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="357" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="372" class="key" fill="#15803d">FK</text>
+<text x="730" y="372" class="cn">workspace_id</text>
+<text x="946" y="372" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="394" class="cn">invitee_user_id</text>
+<text x="946" y="394" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="416" class="cn">invited_by</text>
+<text x="946" y="416" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="438" class="cn">role</text>
+<text x="946" y="438" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="695" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="460" class="cn">status</text>
+<text x="946" y="460" text-anchor="end" class="ct">varchar(50)</text>
+<text x="730" y="482" class="cn">responded_at</text>
+<text x="946" y="482" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="30" y="538" width="262" height="126" rx="7" fill="#fff" stroke="#d97706" stroke-width="1.6"/>
+<path d="M30,570 V545 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V570 Z" fill="#d97706"/>
+<text x="161.0" y="559.0" text-anchor="middle" class="th">notification_preferences</text>
+<text x="40" y="588" class="key" fill="#b45309">PK</text>
+<text x="66" y="588" class="cn pk">user_id</text>
+<text x="282" y="588" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="595" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="610" class="key" fill="#b45309">PK</text>
+<text x="66" y="610" class="cn pk">category</text>
+<text x="282" y="610" text-anchor="end" class="ct">varchar(50)</text>
+<text x="66" y="632" class="cn">in_app</text>
+<text x="282" y="632" text-anchor="end" class="ct">boolean</text>
+<rect x="31" y="639" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="654" class="cn">email</text>
+<text x="282" y="654" text-anchor="end" class="ct">boolean</text>
+</g>
+<g class="tbl">
+<rect x="362" y="538" width="262" height="280" rx="7" fill="#fff" stroke="#d97706" stroke-width="1.6"/>
+<path d="M362,570 V545 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V570 Z" fill="#d97706"/>
+<text x="493.0" y="559.0" text-anchor="middle" class="th">notifications</text>
+<text x="372" y="588" class="key" fill="#b45309">PK</text>
+<text x="398" y="588" class="cn pk">id</text>
+<text x="614" y="588" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="595" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="610" class="cn">recipient_id</text>
+<text x="614" y="610" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="632" class="cn">type</text>
+<text x="614" y="632" text-anchor="end" class="ct">varchar(60)</text>
+<rect x="363" y="639" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="654" class="cn">category</text>
+<text x="614" y="654" text-anchor="end" class="ct">varchar(50)</text>
+<text x="398" y="676" class="cn">severity</text>
+<text x="614" y="676" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="363" y="683" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="698" class="cn">action_required</text>
+<text x="614" y="698" text-anchor="end" class="ct">boolean</text>
+<text x="398" y="720" class="cn">action_resolved_at</text>
+<text x="614" y="720" text-anchor="end" class="ct">timestamp</text>
+<rect x="363" y="727" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="742" class="cn">title</text>
+<text x="614" y="742" text-anchor="end" class="ct">varchar(500)</text>
+<text x="398" y="764" class="cn">body</text>
+<text x="614" y="764" text-anchor="end" class="ct">varchar(1000)</text>
+<rect x="363" y="771" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="786" class="cn">link</text>
+<text x="614" y="786" text-anchor="end" class="ct">varchar(500)</text>
+<text x="398" y="808" class="ct">… và 11 cột khác</text>
+</g>
+<g class="tbl">
+<rect x="694" y="538" width="262" height="126" rx="7" fill="#fff" stroke="#d97706" stroke-width="1.6"/>
+<path d="M694,570 V545 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V570 Z" fill="#d97706"/>
+<text x="825.0" y="559.0" text-anchor="middle" class="th">notification_project_mutes</text>
+<text x="704" y="588" class="key" fill="#b45309">PK</text>
+<text x="730" y="588" class="cn pk">user_id</text>
+<text x="946" y="588" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="595" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="610" class="key" fill="#b45309">PK</text>
+<text x="730" y="610" class="cn pk">project_id</text>
+<text x="946" y="610" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="632" class="cn">project_name</text>
+<text x="946" y="632" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="695" y="639" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="654" class="cn">muted_until</text>
+<text x="946" y="654" text-anchor="end" class="ct">timestamp</text>
+</g></svg></div><div class="notes"><div><b>users 1 – N verification_tokens</b>Mỗi tài khoản có nhiều mã dùng một lần (xác thực thư điện tử, đặt lại mật khẩu), kèm hạn dùng và thời điểm đã dùng.</div><div><b>users 1 – N user_roles</b>Bảng phụ lưu các vai trò cục bộ của tài khoản, phản chiếu vai trò trong Keycloak.</div><div><b>workspaces 1 – N workspace_members / workspace_invitations</b>Một không gian làm việc có nhiều thành viên (Chủ sở hữu, Quản trị viên, Thành viên, Khách) và nhiều lời mời; mỗi cặp (không gian, người được mời) chỉ có một lời mời đang chờ.</div><div><b>Notification Service</b>Ba bảng độc lập, không khóa ngoại: user_id là sub của Keycloak, project_id / workspace_id chỉ lưu mã. Khóa chính kép: (user_id, category) và (user_id, project_id).</div></div></section><section class="slide"><div class="hd"><span class="fig">Hình 3.29</span><h1>Dự án và phân quyền</h1></div>
+<div class="dia"><svg viewBox="0 0 986 522" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="12" y="6" width="962" height="502" rx="10" fill="#2563eb" fill-opacity=".07" stroke="#2563eb" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="26" class="fr" fill="#2563eb">WORK-SERVICE</text>
+<path d="M292,108.0 H327.0 V56.0 H362" class="rel"/><path d="M303,102.0 L292,108.0 L303,114.0 M303,108.0 L292,108.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M694,108.0 H659.0 V56.0 H624" class="rel"/><path d="M683,102.0 L694,108.0 L683,114.0 M683,108.0 L694,108.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M473.0,166 V234" class="rel"/><path d="M467.0,177 L473.0,166 L479.0,177 M473.0,177 L473.0,166M467.0,224 L479.0,224" class="dec"/>
+<path d="M694,302.0 H669.0 V56.0 H624" class="rel"/><path d="M683,296.0 L694,302.0 L683,308.0 M683,302.0 L694,302.0M634,50.0 L634,62.0" class="dec"/>
+<g class="tbl">
+<rect x="30" y="40" width="262" height="126" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,72 V47 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="161.0" y="61.0" text-anchor="middle" class="th">permission_scheme_entries</text>
+<text x="40" y="90" class="key" fill="#b45309">PK</text>
+<text x="66" y="90" class="cn pk">id</text>
+<text x="282" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="112" class="key" fill="#15803d">FK</text>
+<text x="66" y="112" class="cn">role_id</text>
+<text x="282" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="134" class="cn">project_id</text>
+<text x="282" y="134" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="156" class="cn">permission_key</text>
+<text x="282" y="156" text-anchor="end" class="ct">varchar(100)</text>
+</g>
+<g class="tbl">
+<rect x="362" y="40" width="262" height="126" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,72 V47 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="493.0" y="61.0" text-anchor="middle" class="th">project_roles</text>
+<text x="372" y="90" class="key" fill="#b45309">PK</text>
+<text x="398" y="90" class="cn pk">id</text>
+<text x="614" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="112" class="key" fill="#15803d">FK</text>
+<text x="398" y="112" class="cn">project_id</text>
+<text x="614" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="134" class="cn">name</text>
+<text x="614" y="134" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="363" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="156" class="cn">description</text>
+<text x="614" y="156" text-anchor="end" class="ct">text</text>
+</g>
+<g class="tbl">
+<rect x="694" y="40" width="262" height="148" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,72 V47 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="825.0" y="61.0" text-anchor="middle" class="th">role_assignments</text>
+<text x="704" y="90" class="key" fill="#b45309">PK</text>
+<text x="730" y="90" class="cn pk">id</text>
+<text x="946" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="112" class="key" fill="#15803d">FK</text>
+<text x="730" y="112" class="cn">role_id</text>
+<text x="946" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="134" class="cn">project_id</text>
+<text x="946" y="134" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="156" class="cn">user_id</text>
+<text x="946" y="156" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="178" class="cn">assigned_at</text>
+<text x="946" y="178" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="362" y="234" width="262" height="258" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,266 V241 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V266 Z" fill="#2563eb"/>
+<text x="493.0" y="255.0" text-anchor="middle" class="th">projects</text>
+<text x="372" y="284" class="key" fill="#b45309">PK</text>
+<text x="398" y="284" class="cn pk">id</text>
+<text x="614" y="284" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="291" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="306" class="cn">workspace_id</text>
+<text x="614" y="306" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="328" class="cn">name</text>
+<text x="614" y="328" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="363" y="335" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="350" class="cn">key</text>
+<text x="614" y="350" text-anchor="end" class="ct">varchar(20)</text>
+<text x="398" y="372" class="cn">description</text>
+<text x="614" y="372" text-anchor="end" class="ct">text</text>
+<rect x="363" y="379" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="394" class="cn">lead_user_id</text>
+<text x="614" y="394" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="416" class="cn">project_type</text>
+<text x="614" y="416" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="363" y="423" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="438" class="cn">is_template</text>
+<text x="614" y="438" text-anchor="end" class="ct">boolean</text>
+<text x="398" y="460" class="cn">start_date</text>
+<text x="614" y="460" text-anchor="end" class="ct">date</text>
+<rect x="363" y="467" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="482" class="cn">end_date</text>
+<text x="614" y="482" text-anchor="end" class="ct">date</text>
+</g>
+<g class="tbl">
+<rect x="694" y="234" width="262" height="214" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,266 V241 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V266 Z" fill="#2563eb"/>
+<text x="825.0" y="255.0" text-anchor="middle" class="th">invitations</text>
+<text x="704" y="284" class="key" fill="#b45309">PK</text>
+<text x="730" y="284" class="cn pk">id</text>
+<text x="946" y="284" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="291" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="306" class="key" fill="#15803d">FK</text>
+<text x="730" y="306" class="cn">project_role_id</text>
+<text x="946" y="306" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="328" class="cn">type</text>
+<text x="946" y="328" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="695" y="335" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="350" class="cn">target_id</text>
+<text x="946" y="350" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="372" class="cn">invitee_user_id</text>
+<text x="946" y="372" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="379" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="394" class="cn">invited_by</text>
+<text x="946" y="394" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="416" class="cn">status</text>
+<text x="946" y="416" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="695" y="423" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="438" class="cn">responded_at</text>
+<text x="946" y="438" text-anchor="end" class="ct">timestamp</text>
+</g></svg></div><div class="notes"><div><b>projects 1 – N project_roles</b>Mỗi dự án có ba vai trò mặc định: Quản trị viên, Thành viên, Người xem.</div><div><b>project_roles 1 – N permission_scheme_entries</b>Bảng quyền: vai trò nào được cấp khóa quyền nào (permission_key). Hai bảng này và role_assignments đều giữ thêm project_id.</div><div><b>project_roles 1 – N role_assignments</b>Phân vai: người dùng (sub Keycloak) giữ vai trò nào trong dự án; không có bản ghi thì bị từ chối (fail-closed).</div><div><b>project_roles 1 – N invitations</b>Lời mời tham gia dự án mang theo vai trò sẽ được gán; chỉ khi chấp nhận mới sinh role_assignments.</div></div></section><section class="slide"><div class="hd"><span class="fig">Hình 3.30</span><h1>Loại công việc, trạng thái và quy trình</h1></div>
+<div class="dia"><svg viewBox="0 0 986 588" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="12" y="6" width="962" height="568" rx="10" fill="#2563eb" fill-opacity=".07" stroke="#2563eb" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="26" class="fr" fill="#2563eb">WORK-SERVICE</text>
+<path d="M362,130.0 H327.0 V56.0 H292" class="rel"/><path d="M351,124.0 L362,130.0 L351,136.0 M351,130.0 L362,130.0M302,50.0 L302,62.0" class="dec"/>
+<path d="M624,108.0 H659.0 V56.0 H694" class="rel"/><path d="M635,102.0 L624,108.0 L635,114.0 M635,108.0 L624,108.0M684,50.0 L684,62.0" class="dec"/>
+<path d="M362,152.0 H327.0 V360.0 H292" class="rel"/><path d="M351,146.0 L362,152.0 L351,158.0 M351,152.0 L362,152.0M302,354.0 L302,366.0" class="dec"/>
+<path d="M362,412.0 H327.0 V360.0 H292" class="rel"/><path d="M351,406.0 L362,412.0 L351,418.0 M351,412.0 L362,412.0M302,354.0 L302,366.0" class="dec"/>
+<path d="M624,434.0 H659.0 V360.0 H694" class="rel"/><path d="M635,428.0 L624,434.0 L635,440.0 M635,434.0 L624,434.0M684,354.0 L684,366.0" class="dec"/>
+<path d="M624,456.0 H669.0 V360.0 H694" class="rel"/><path d="M635,450.0 L624,456.0 L635,462.0 M635,456.0 L624,456.0M684,354.0 L684,366.0" class="dec"/>
+<g class="tbl">
+<rect x="30" y="40" width="262" height="258" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,72 V47 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="161.0" y="61.0" text-anchor="middle" class="th">work_item_types</text>
+<text x="40" y="90" class="key" fill="#b45309">PK</text>
+<text x="66" y="90" class="cn pk">id</text>
+<text x="282" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="112" class="cn">project_id</text>
+<text x="282" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="134" class="cn">name</text>
+<text x="282" y="134" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="31" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="156" class="cn">code</text>
+<text x="282" y="156" text-anchor="end" class="ct">varchar(50)</text>
+<text x="66" y="178" class="cn">description</text>
+<text x="282" y="178" text-anchor="end" class="ct">text</text>
+<rect x="31" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="200" class="cn">icon_name</text>
+<text x="282" y="200" text-anchor="end" class="ct">varchar(100)</text>
+<text x="66" y="222" class="cn">color_hex</text>
+<text x="282" y="222" text-anchor="end" class="ct">varchar(20)</text>
+<rect x="31" y="229" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="244" class="cn">hierarchy_level</text>
+<text x="282" y="244" text-anchor="end" class="ct">int</text>
+<text x="66" y="266" class="cn">is_subtask</text>
+<text x="282" y="266" text-anchor="end" class="ct">boolean</text>
+<rect x="31" y="273" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="288" class="cn">is_system_default</text>
+<text x="282" y="288" text-anchor="end" class="ct">boolean</text>
+</g>
+<g class="tbl">
+<rect x="362" y="40" width="262" height="126" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,72 V47 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="493.0" y="61.0" text-anchor="middle" class="th">workflow_scheme_mappings</text>
+<text x="372" y="90" class="key" fill="#b45309">PK</text>
+<text x="398" y="90" class="cn pk">id</text>
+<text x="614" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="112" class="key" fill="#15803d">FK</text>
+<text x="398" y="112" class="cn">scheme_id</text>
+<text x="614" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="372" y="134" class="key" fill="#15803d">FK</text>
+<text x="398" y="134" class="cn">work_item_type_id</text>
+<text x="614" y="134" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="156" class="key" fill="#15803d">FK</text>
+<text x="398" y="156" class="cn">workflow_id</text>
+<text x="614" y="156" text-anchor="end" class="ct">uuid</text>
+</g>
+<g class="tbl">
+<rect x="694" y="40" width="262" height="126" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,72 V47 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="825.0" y="61.0" text-anchor="middle" class="th">workflow_schemes</text>
+<text x="704" y="90" class="key" fill="#b45309">PK</text>
+<text x="730" y="90" class="cn pk">id</text>
+<text x="946" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="112" class="cn">project_id</text>
+<text x="946" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="134" class="cn">name</text>
+<text x="946" y="134" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="695" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="156" class="cn">description</text>
+<text x="946" y="156" text-anchor="end" class="ct">text</text>
+</g>
+<g class="tbl">
+<rect x="30" y="344" width="262" height="148" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,376 V351 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V376 Z" fill="#2563eb"/>
+<text x="161.0" y="365.0" text-anchor="middle" class="th">workflows</text>
+<text x="40" y="394" class="key" fill="#b45309">PK</text>
+<text x="66" y="394" class="cn pk">id</text>
+<text x="282" y="394" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="416" class="cn">project_id</text>
+<text x="282" y="416" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="438" class="cn">name</text>
+<text x="282" y="438" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="31" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="460" class="cn">description</text>
+<text x="282" y="460" text-anchor="end" class="ct">text</text>
+<text x="66" y="482" class="cn">is_default</text>
+<text x="282" y="482" text-anchor="end" class="ct">boolean</text>
+</g>
+<g class="tbl">
+<rect x="362" y="344" width="262" height="214" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,376 V351 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V376 Z" fill="#2563eb"/>
+<text x="493.0" y="365.0" text-anchor="middle" class="th">workflow_transitions</text>
+<text x="372" y="394" class="key" fill="#b45309">PK</text>
+<text x="398" y="394" class="cn pk">id</text>
+<text x="614" y="394" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="416" class="key" fill="#15803d">FK</text>
+<text x="398" y="416" class="cn">workflow_id</text>
+<text x="614" y="416" text-anchor="end" class="ct">uuid</text>
+<text x="372" y="438" class="key" fill="#15803d">FK</text>
+<text x="398" y="438" class="cn">from_status_id</text>
+<text x="614" y="438" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="460" class="key" fill="#15803d">FK</text>
+<text x="398" y="460" class="cn">to_status_id</text>
+<text x="614" y="460" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="482" class="cn">name</text>
+<text x="614" y="482" text-anchor="end" class="ct">varchar(150)</text>
+<rect x="363" y="489" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="504" class="cn">conditions_config</text>
+<text x="614" y="504" text-anchor="end" class="ct">jsonb</text>
+<text x="398" y="526" class="cn">validators_config</text>
+<text x="614" y="526" text-anchor="end" class="ct">jsonb</text>
+<rect x="363" y="533" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="548" class="cn">post_functions_config</text>
+<text x="614" y="548" text-anchor="end" class="ct">jsonb</text>
+</g>
+<g class="tbl">
+<rect x="694" y="344" width="262" height="170" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,376 V351 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V376 Z" fill="#2563eb"/>
+<text x="825.0" y="365.0" text-anchor="middle" class="th">statuses</text>
+<text x="704" y="394" class="key" fill="#b45309">PK</text>
+<text x="730" y="394" class="cn pk">id</text>
+<text x="946" y="394" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="416" class="cn">project_id</text>
+<text x="946" y="416" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="438" class="cn">name</text>
+<text x="946" y="438" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="695" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="460" class="cn">category</text>
+<text x="946" y="460" text-anchor="end" class="ct">varchar(50)</text>
+<text x="730" y="482" class="cn">description</text>
+<text x="946" y="482" text-anchor="end" class="ct">text</text>
+<rect x="695" y="489" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="504" class="cn">color_hex</text>
+<text x="946" y="504" text-anchor="end" class="ct">varchar(20)</text>
+</g></svg></div><div class="notes"><div><b>workflow_schemes 1 – N workflow_scheme_mappings</b>Sơ đồ quy trình ánh xạ từng loại công việc sang một quy trình; mỗi bản ghi nối đúng một cặp (loại công việc, quy trình).</div><div><b>workflows 1 – N workflow_transitions</b>Quy trình gồm nhiều bước chuyển; mỗi bước đi từ trạng thái nguồn đến trạng thái đích và lưu điều kiện, bộ kiểm tra, việc tự động sau chuyển dưới dạng JSONB.</div><div><b>statuses 1 – N workflow_transitions</b>Một trạng thái có thể là nguồn hoặc đích của nhiều bước chuyển; trạng thái thuộc một trong ba nhóm Cần làm, Đang làm, Hoàn thành.</div><div><b>Phạm vi dự án</b>Cả sáu bảng đều có project_id: cấu hình được tạo riêng cho từng dự án và được nhân bản cùng dự án mẫu.</div></div></section><section class="slide"><div class="hd"><span class="fig">Hình 3.31</span><h1>Công việc</h1></div>
+<div class="dia"><svg viewBox="0 0 1318 592" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="12" y="6" width="1294" height="596" rx="10" fill="#2563eb" fill-opacity=".07" stroke="#2563eb" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="26" class="fr" fill="#2563eb">WORK-SERVICE</text>
+<path d="M362,108.0 H327.0 V56.0 H292" class="rel"/><path d="M351,102.0 L362,108.0 L351,114.0 M351,108.0 L362,108.0M302,50.0 L302,62.0" class="dec"/>
+<path d="M362,130.0 H327.0 V117.0 H292" class="rel"/><path d="M351,124.0 L362,130.0 L351,136.0 M351,130.0 L362,130.0M302,111.0 L302,123.0" class="dec"/>
+<path d="M362,152.0 H327.0 V178.0 H292" class="rel"/><path d="M351,146.0 L362,152.0 L351,158.0 M351,152.0 L362,152.0M302,172.0 L302,184.0" class="dec"/>
+<path d="M362,196.0 H327.0 V239.0 H292" class="rel"/><path d="M351,190.0 L362,196.0 L351,202.0 M351,196.0 L362,196.0M302,233.0 L302,245.0" class="dec"/>
+<path d="M362,218.0 H327.0 V300.0 H292" class="rel"/><path d="M351,212.0 L362,218.0 L351,224.0 M351,218.0 L362,218.0M302,294.0 L302,306.0" class="dec"/>
+<path d="M362,240.0 H327.0 V361.0 H292" class="rel"/><path d="M351,234.0 L362,240.0 L351,246.0 M351,240.0 L362,240.0M302,355.0 L302,367.0" class="dec"/>
+<path d="M624,174.0 H658 V56.0 H624" class="rel"/><path d="M635,168.0 L624,174.0 L635,180.0 M635,174.0 L624,174.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M694,108.0 H659.0 V56.0 H624" class="rel"/><path d="M683,102.0 L694,108.0 L683,114.0 M683,108.0 L694,108.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M694,285.0 H659.0 V56.0 H624" class="rel"/><path d="M683,279.0 L694,285.0 L683,291.0 M683,285.0 L694,285.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M694,440.0 H659.0 V56.0 H624" class="rel"/><path d="M683,434.0 L694,440.0 L683,446.0 M683,440.0 L694,440.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M1157.0,40 V26 H493.0 V40" class="rel"/><path d="M1151.0,29 L1157.0,40 L1163.0,29 M1157.0,29 L1157.0,40M487.0,30 L499.0,30" class="dec"/>
+<path d="M1171.0,261 V17 H507.0 V40" class="rel"/><path d="M1165.0,250 L1171.0,261 L1177.0,250 M1171.0,250 L1171.0,261M501.0,30 L513.0,30" class="dec"/>
+<path d="M1137.0,343 V372" class="rel"/><path d="M1131.0,354 L1137.0,343 L1143.0,354 M1137.0,354 L1137.0,343M1131.0,362 L1143.0,362" class="dec"/>
+<g class="tbl stub">
+<rect x="30" y="40" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,72 V47 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="161.0" y="61.0" text-anchor="middle" class="th">projects</text>
+</g>
+<g class="tbl stub">
+<rect x="30" y="101" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,133 V108 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V133 Z" fill="#2563eb"/>
+<text x="161.0" y="122.0" text-anchor="middle" class="th">work_item_types</text>
+</g>
+<g class="tbl stub">
+<rect x="30" y="162" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,194 V169 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V194 Z" fill="#2563eb"/>
+<text x="161.0" y="183.0" text-anchor="middle" class="th">statuses</text>
+</g>
+<g class="tbl stub">
+<rect x="30" y="223" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,255 V230 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V255 Z" fill="#2563eb"/>
+<text x="161.0" y="244.0" text-anchor="middle" class="th">sprints</text>
+</g>
+<g class="tbl stub">
+<rect x="30" y="284" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,316 V291 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V316 Z" fill="#2563eb"/>
+<text x="161.0" y="305.0" text-anchor="middle" class="th">components</text>
+</g>
+<g class="tbl stub">
+<rect x="30" y="345" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,377 V352 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V377 Z" fill="#2563eb"/>
+<text x="161.0" y="366.0" text-anchor="middle" class="th">versions</text>
+</g>
+<g class="tbl">
+<rect x="362" y="40" width="262" height="434" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,72 V47 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="493.0" y="61.0" text-anchor="middle" class="th">work_items</text>
+<text x="372" y="90" class="key" fill="#b45309">PK</text>
+<text x="398" y="90" class="cn pk">id</text>
+<text x="614" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="112" class="key" fill="#15803d">FK</text>
+<text x="398" y="112" class="cn">project_id</text>
+<text x="614" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="372" y="134" class="key" fill="#15803d">FK</text>
+<text x="398" y="134" class="cn">type_id</text>
+<text x="614" y="134" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="156" class="key" fill="#15803d">FK</text>
+<text x="398" y="156" class="cn">status_id</text>
+<text x="614" y="156" text-anchor="end" class="ct">uuid</text>
+<text x="372" y="178" class="key" fill="#15803d">FK</text>
+<text x="398" y="178" class="cn">parent_id</text>
+<text x="614" y="178" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="200" class="key" fill="#15803d">FK</text>
+<text x="398" y="200" class="cn">sprint_id</text>
+<text x="614" y="200" text-anchor="end" class="ct">uuid</text>
+<text x="372" y="222" class="key" fill="#15803d">FK</text>
+<text x="398" y="222" class="cn">component_id</text>
+<text x="614" y="222" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="229" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="244" class="key" fill="#15803d">FK</text>
+<text x="398" y="244" class="cn">fix_version_id</text>
+<text x="614" y="244" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="266" class="cn">code</text>
+<text x="614" y="266" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="363" y="273" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="288" class="cn">summary</text>
+<text x="614" y="288" text-anchor="end" class="ct">varchar(500)</text>
+<text x="398" y="310" class="cn">priority</text>
+<text x="614" y="310" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="363" y="317" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="332" class="cn">reporter_id</text>
+<text x="614" y="332" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="354" class="cn">assignee_id</text>
+<text x="614" y="354" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="361" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="376" class="cn">story_points</text>
+<text x="614" y="376" text-anchor="end" class="ct">numeric</text>
+<text x="398" y="398" class="cn">time_spent_seconds</text>
+<text x="614" y="398" text-anchor="end" class="ct">bigint</text>
+<rect x="363" y="405" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="420" class="cn">rank</text>
+<text x="614" y="420" text-anchor="end" class="ct">varchar(255)</text>
+<text x="398" y="442" class="cn">due_date</text>
+<text x="614" y="442" text-anchor="end" class="ct">date</text>
+<rect x="363" y="449" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="464" class="cn">version</text>
+<text x="614" y="464" text-anchor="end" class="ct">int</text>
+</g>
+<g class="tbl">
+<rect x="694" y="40" width="262" height="148" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,72 V47 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="825.0" y="61.0" text-anchor="middle" class="th">work_item_comments</text>
+<text x="704" y="90" class="key" fill="#b45309">PK</text>
+<text x="730" y="90" class="cn pk">id</text>
+<text x="946" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="112" class="key" fill="#15803d">FK</text>
+<text x="730" y="112" class="cn">work_item_id</text>
+<text x="946" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="134" class="cn">parent_comment_id</text>
+<text x="946" y="134" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="156" class="cn">author_id</text>
+<text x="946" y="156" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="178" class="cn">body</text>
+<text x="946" y="178" text-anchor="end" class="ct">text</text>
+</g>
+<g class="tbl">
+<rect x="694" y="217" width="262" height="126" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,249 V224 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V249 Z" fill="#2563eb"/>
+<text x="825.0" y="238.0" text-anchor="middle" class="th">work_item_links</text>
+<text x="704" y="267" class="key" fill="#b45309">PK</text>
+<text x="730" y="267" class="cn pk">id</text>
+<text x="946" y="267" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="274" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="289" class="key" fill="#15803d">FK</text>
+<text x="730" y="289" class="cn">source_item_id</text>
+<text x="946" y="289" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="311" class="cn">target_item_id</text>
+<text x="946" y="311" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="318" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="333" class="cn">link_type</text>
+<text x="946" y="333" text-anchor="end" class="ct">varchar(50)</text>
+</g>
+<g class="tbl">
+<rect x="694" y="372" width="262" height="214" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,404 V379 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V404 Z" fill="#2563eb"/>
+<text x="825.0" y="393.0" text-anchor="middle" class="th">work_item_attachments</text>
+<text x="704" y="422" class="key" fill="#b45309">PK</text>
+<text x="730" y="422" class="cn pk">id</text>
+<text x="946" y="422" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="429" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="444" class="key" fill="#15803d">FK</text>
+<text x="730" y="444" class="cn">work_item_id</text>
+<text x="946" y="444" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="466" class="cn">file_name</text>
+<text x="946" y="466" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="695" y="473" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="488" class="cn">file_url</text>
+<text x="946" y="488" text-anchor="end" class="ct">varchar(1000)</text>
+<text x="730" y="510" class="cn">file_size</text>
+<text x="946" y="510" text-anchor="end" class="ct">bigint</text>
+<rect x="695" y="517" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="532" class="cn">content_type</text>
+<text x="946" y="532" text-anchor="end" class="ct">varchar(100)</text>
+<text x="730" y="554" class="cn">uploaded_by</text>
+<text x="946" y="554" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="561" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="576" class="cn">uploaded_at</text>
+<text x="946" y="576" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="1026" y="40" width="262" height="192" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M1026,72 V47 a7,7 0 0 1 7,-7 H1281 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="1157.0" y="61.0" text-anchor="middle" class="th">work_item_changelogs</text>
+<text x="1036" y="90" class="key" fill="#b45309">PK</text>
+<text x="1062" y="90" class="cn pk">id</text>
+<text x="1278" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="1027" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="1036" y="112" class="key" fill="#15803d">FK</text>
+<text x="1062" y="112" class="cn">work_item_id</text>
+<text x="1278" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="1062" y="134" class="cn">field_name</text>
+<text x="1278" y="134" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="1027" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="1062" y="156" class="cn">old_value</text>
+<text x="1278" y="156" text-anchor="end" class="ct">text</text>
+<text x="1062" y="178" class="cn">new_value</text>
+<text x="1278" y="178" text-anchor="end" class="ct">text</text>
+<rect x="1027" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="1062" y="200" class="cn">changed_by</text>
+<text x="1278" y="200" text-anchor="end" class="ct">uuid</text>
+<text x="1062" y="222" class="cn">changed_at</text>
+<text x="1278" y="222" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="1026" y="261" width="262" height="82" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M1026,293 V268 a7,7 0 0 1 7,-7 H1281 a7,7 0 0 1 7,7 V293 Z" fill="#2563eb"/>
+<text x="1157.0" y="282.0" text-anchor="middle" class="th">work_item_label_maps</text>
+<text x="1036" y="311" class="key" fill="#b45309">PK</text>
+<text x="1062" y="311" class="cn pk">work_item_id</text>
+<text x="1278" y="311" text-anchor="end" class="ct">uuid</text>
+<rect x="1027" y="318" width="260" height="22" fill="#f4f6fb"/>
+<text x="1036" y="333" class="key" fill="#b45309">PK</text>
+<text x="1062" y="333" class="cn pk">label_id</text>
+<text x="1278" y="333" text-anchor="end" class="ct">uuid</text>
+</g>
+<g class="tbl">
+<rect x="1026" y="372" width="262" height="126" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M1026,404 V379 a7,7 0 0 1 7,-7 H1281 a7,7 0 0 1 7,7 V404 Z" fill="#2563eb"/>
+<text x="1157.0" y="393.0" text-anchor="middle" class="th">labels</text>
+<text x="1036" y="422" class="key" fill="#b45309">PK</text>
+<text x="1062" y="422" class="cn pk">id</text>
+<text x="1278" y="422" text-anchor="end" class="ct">uuid</text>
+<rect x="1027" y="429" width="260" height="22" fill="#f4f6fb"/>
+<text x="1062" y="444" class="cn">project_id</text>
+<text x="1278" y="444" text-anchor="end" class="ct">uuid</text>
+<text x="1062" y="466" class="cn">name</text>
+<text x="1278" y="466" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="1027" y="473" width="260" height="22" fill="#f4f6fb"/>
+<text x="1062" y="488" class="cn">color_hex</text>
+<text x="1278" y="488" text-anchor="end" class="ct">varchar(20)</text>
+</g></svg></div><div class="notes"><div><b>work_items → projects, work_item_types, statuses, sprints</b>Mỗi công việc thuộc một dự án, có một loại, một trạng thái và (tùy chọn) một giai đoạn; thành phần và phiên bản phát hành là tùy chọn. Các hộp mờ là bảng ở hình khác.</div><div><b>work_items 1 – N work_items (parent_id)</b>Phân cấp ba tầng (hạng mục lớn, công việc, việc con) qua công việc cha; cột rank giữ thứ tự LexoRank, version là khóa lạc quan.</div><div><b>work_items 1 – N comments / attachments / changelogs</b>Bình luận lồng nhau qua parent_comment_id; tệp đính kèm chỉ giữ đường dẫn (nội dung ở MinIO); nhật ký thay đổi chỉ thêm, ghi từng trường.</div><div><b>work_item_links, work_item_label_maps</b>work_item_links nối hai công việc (chặn, gây ra, trùng lặp, liên quan); work_item_label_maps là bảng trung gian N – N giữa công việc và nhãn. assignee_id / reporter_id là sub Keycloak, không có khóa ngoại.</div></div></section><section class="slide"><div class="hd"><span class="fig">Hình 3.32</span><h1>Giai đoạn, bảng tiến độ, hoàn thành và đóng góp</h1></div>
+<div class="dia"><svg viewBox="0 0 1318 848" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="12" y="6" width="1294" height="828" rx="10" fill="#2563eb" fill-opacity=".07" stroke="#2563eb" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="26" class="fr" fill="#2563eb">WORK-SERVICE</text>
+<path d="M292,108.0 H327.0 V56.0 H362" class="rel"/><path d="M303,102.0 L292,108.0 L303,114.0 M303,108.0 L292,108.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M694,108.0 H659.0 V56.0 H624" class="rel"/><path d="M683,102.0 L694,108.0 L683,114.0 M683,108.0 L694,108.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M805.0,256 V210" class="rel"/><path d="M799.0,245 L805.0,256 L811.0,245 M805.0,245 L805.0,256M799.0,220 L811.0,220" class="dec"/>
+<path d="M956,324.0 H991.0 V272.0 H1026" class="rel"/><path d="M967,318.0 L956,324.0 L967,330.0 M967,324.0 L956,324.0M1016,266.0 L1016,278.0" class="dec"/>
+<path d="M292,324.0 H327.0 V272.0 H362" class="rel"/><path d="M303,318.0 L292,324.0 L303,330.0 M303,324.0 L292,324.0M352,266.0 L352,278.0" class="dec"/>
+<path d="M292,606.0 H327.0 V272.0 H362" class="rel"/><path d="M303,600.0 L292,606.0 L303,612.0 M303,606.0 L292,606.0M352,266.0 L352,278.0" class="dec"/>
+<path d="M473.0,538 V492" class="rel"/><path d="M467.0,527 L473.0,538 L479.0,527 M473.0,527 L473.0,538M467.0,502 L479.0,502" class="dec"/>
+<path d="M956,606.0 H991.0 V554.0 H1026" class="rel"/><path d="M967,600.0 L956,606.0 L967,612.0 M967,606.0 L956,606.0M1016,548.0 L1016,560.0" class="dec"/>
+<path d="M956,628.0 H1001.0 V272.0 H1026" class="rel"/><path d="M967,622.0 L956,628.0 L967,634.0 M967,628.0 L956,628.0M1016,266.0 L1016,278.0" class="dec"/>
+<g class="tbl">
+<rect x="30" y="40" width="262" height="170" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,72 V47 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="161.0" y="61.0" text-anchor="middle" class="th">board_swimlanes</text>
+<text x="40" y="90" class="key" fill="#b45309">PK</text>
+<text x="66" y="90" class="cn pk">id</text>
+<text x="282" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="112" class="key" fill="#15803d">FK</text>
+<text x="66" y="112" class="cn">board_id</text>
+<text x="282" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="134" class="cn">name</text>
+<text x="282" y="134" text-anchor="end" class="ct">varchar(150)</text>
+<rect x="31" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="156" class="cn">strategy</text>
+<text x="282" y="156" text-anchor="end" class="ct">varchar(50)</text>
+<text x="66" y="178" class="cn">custom_jql</text>
+<text x="282" y="178" text-anchor="end" class="ct">text</text>
+<rect x="31" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="200" class="cn">swimlane_order</text>
+<text x="282" y="200" text-anchor="end" class="ct">int</text>
+</g>
+<g class="tbl">
+<rect x="362" y="40" width="262" height="148" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,72 V47 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="493.0" y="61.0" text-anchor="middle" class="th">boards</text>
+<text x="372" y="90" class="key" fill="#b45309">PK</text>
+<text x="398" y="90" class="cn pk">id</text>
+<text x="614" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="112" class="cn">project_id</text>
+<text x="614" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="134" class="cn">name</text>
+<text x="614" y="134" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="363" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="156" class="cn">type</text>
+<text x="614" y="156" text-anchor="end" class="ct">varchar(50)</text>
+<text x="398" y="178" class="cn">filter_jql</text>
+<text x="614" y="178" text-anchor="end" class="ct">text</text>
+</g>
+<g class="tbl">
+<rect x="694" y="40" width="262" height="170" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,72 V47 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="825.0" y="61.0" text-anchor="middle" class="th">board_columns</text>
+<text x="704" y="90" class="key" fill="#b45309">PK</text>
+<text x="730" y="90" class="cn pk">id</text>
+<text x="946" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="112" class="key" fill="#15803d">FK</text>
+<text x="730" y="112" class="cn">board_id</text>
+<text x="946" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="134" class="cn">name</text>
+<text x="946" y="134" text-anchor="end" class="ct">varchar(150)</text>
+<rect x="695" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="156" class="cn">column_order</text>
+<text x="946" y="156" text-anchor="end" class="ct">int</text>
+<text x="730" y="178" class="cn">min_wip_limit</text>
+<text x="946" y="178" text-anchor="end" class="ct">int</text>
+<rect x="695" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="200" class="cn">max_wip_limit</text>
+<text x="946" y="200" text-anchor="end" class="ct">int</text>
+</g>
+<g class="tbl">
+<rect x="30" y="256" width="262" height="236" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,288 V263 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V288 Z" fill="#2563eb"/>
+<text x="161.0" y="277.0" text-anchor="middle" class="th">sprint_report_snapshots</text>
+<text x="40" y="306" class="key" fill="#b45309">PK</text>
+<text x="66" y="306" class="cn pk">id</text>
+<text x="282" y="306" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="313" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="328" class="key" fill="#15803d">FK</text>
+<text x="66" y="328" class="cn">sprint_id</text>
+<text x="282" y="328" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="350" class="cn">total_story_points</text>
+<text x="282" y="350" text-anchor="end" class="ct">numeric</text>
+<rect x="31" y="357" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="372" class="cn">completed_story_points</text>
+<text x="282" y="372" text-anchor="end" class="ct">numeric</text>
+<text x="66" y="394" class="cn">incomplete_story_points</text>
+<text x="282" y="394" text-anchor="end" class="ct">numeric</text>
+<rect x="31" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="416" class="cn">total_items</text>
+<text x="282" y="416" text-anchor="end" class="ct">int</text>
+<text x="66" y="438" class="cn">completed_items</text>
+<text x="282" y="438" text-anchor="end" class="ct">int</text>
+<rect x="31" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="460" class="cn">snapshot_data</text>
+<text x="282" y="460" text-anchor="end" class="ct">jsonb</text>
+<text x="66" y="482" class="cn">closed_at</text>
+<text x="282" y="482" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="362" y="256" width="262" height="236" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,288 V263 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V288 Z" fill="#2563eb"/>
+<text x="493.0" y="277.0" text-anchor="middle" class="th">sprints</text>
+<text x="372" y="306" class="key" fill="#b45309">PK</text>
+<text x="398" y="306" class="cn pk">id</text>
+<text x="614" y="306" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="313" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="328" class="cn">project_id</text>
+<text x="614" y="328" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="350" class="cn">name</text>
+<text x="614" y="350" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="363" y="357" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="372" class="cn">goal</text>
+<text x="614" y="372" text-anchor="end" class="ct">text</text>
+<text x="398" y="394" class="cn">state</text>
+<text x="614" y="394" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="363" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="416" class="cn">start_date</text>
+<text x="614" y="416" text-anchor="end" class="ct">timestamp</text>
+<text x="398" y="438" class="cn">end_date</text>
+<text x="614" y="438" text-anchor="end" class="ct">timestamp</text>
+<rect x="363" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="460" class="cn">completed_date</text>
+<text x="614" y="460" text-anchor="end" class="ct">timestamp</text>
+<text x="398" y="482" class="cn">version</text>
+<text x="614" y="482" text-anchor="end" class="ct">int</text>
+</g>
+<g class="tbl">
+<rect x="694" y="256" width="262" height="82" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,288 V263 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V288 Z" fill="#2563eb"/>
+<text x="825.0" y="277.0" text-anchor="middle" class="th">board_column_statuses</text>
+<text x="704" y="306" class="key" fill="#b45309">PK</text>
+<text x="730" y="306" class="cn pk">column_id</text>
+<text x="946" y="306" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="313" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="328" class="key" fill="#b45309">PK</text>
+<text x="730" y="328" class="cn pk">status_id</text>
+<text x="946" y="328" text-anchor="end" class="ct">uuid</text>
+</g>
+<g class="tbl">
+<rect x="30" y="538" width="262" height="280" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,570 V545 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V570 Z" fill="#2563eb"/>
+<text x="161.0" y="559.0" text-anchor="middle" class="th">sprint_contribution_snapshots</text>
+<text x="40" y="588" class="key" fill="#b45309">PK</text>
+<text x="66" y="588" class="cn pk">id</text>
+<text x="282" y="588" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="595" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="610" class="key" fill="#15803d">FK</text>
+<text x="66" y="610" class="cn">sprint_id</text>
+<text x="282" y="610" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="632" class="cn">project_id</text>
+<text x="282" y="632" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="639" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="654" class="cn">user_id</text>
+<text x="282" y="654" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="676" class="cn">total_points</text>
+<text x="282" y="676" text-anchor="end" class="ct">numeric</text>
+<rect x="31" y="683" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="698" class="cn">contribution_percentage</text>
+<text x="282" y="698" text-anchor="end" class="ct">numeric</text>
+<text x="66" y="720" class="cn">completed_tasks</text>
+<text x="282" y="720" text-anchor="end" class="ct">int</text>
+<rect x="31" y="727" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="742" class="cn">discussion_count</text>
+<text x="282" y="742" text-anchor="end" class="ct">int</text>
+<text x="66" y="764" class="cn">bugs_reported</text>
+<text x="282" y="764" text-anchor="end" class="ct">int</text>
+<rect x="31" y="771" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="786" class="cn">on_time_rate</text>
+<text x="282" y="786" text-anchor="end" class="ct">numeric</text>
+<text x="66" y="808" class="ct">… và 2 cột khác</text>
+</g>
+<g class="tbl">
+<rect x="362" y="538" width="262" height="236" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,570 V545 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V570 Z" fill="#2563eb"/>
+<text x="493.0" y="559.0" text-anchor="middle" class="th">contribution_ledger_entries</text>
+<text x="372" y="588" class="key" fill="#b45309">PK</text>
+<text x="398" y="588" class="cn pk">id</text>
+<text x="614" y="588" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="595" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="610" class="key" fill="#15803d">FK</text>
+<text x="398" y="610" class="cn">sprint_id</text>
+<text x="614" y="610" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="632" class="cn">project_id</text>
+<text x="614" y="632" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="639" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="654" class="cn">work_item_id</text>
+<text x="614" y="654" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="676" class="cn">user_id</text>
+<text x="614" y="676" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="683" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="698" class="cn">points</text>
+<text x="614" y="698" text-anchor="end" class="ct">numeric</text>
+<text x="398" y="720" class="cn">entry_type</text>
+<text x="614" y="720" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="363" y="727" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="742" class="cn">note</text>
+<text x="614" y="742" text-anchor="end" class="ct">varchar(255)</text>
+<text x="398" y="764" class="cn">actor_id</text>
+<text x="614" y="764" text-anchor="end" class="ct">uuid</text>
+</g>
+<g class="tbl">
+<rect x="694" y="538" width="262" height="280" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,570 V545 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V570 Z" fill="#2563eb"/>
+<text x="825.0" y="559.0" text-anchor="middle" class="th">work_item_completion_requests</text>
+<text x="704" y="588" class="key" fill="#b45309">PK</text>
+<text x="730" y="588" class="cn pk">id</text>
+<text x="946" y="588" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="595" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="610" class="key" fill="#15803d">FK</text>
+<text x="730" y="610" class="cn">work_item_id</text>
+<text x="946" y="610" text-anchor="end" class="ct">uuid</text>
+<text x="704" y="632" class="key" fill="#15803d">FK</text>
+<text x="730" y="632" class="cn">target_status_id</text>
+<text x="946" y="632" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="639" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="654" class="cn">project_id</text>
+<text x="946" y="654" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="676" class="cn">transition_id</text>
+<text x="946" y="676" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="683" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="698" class="cn">resolution</text>
+<text x="946" y="698" text-anchor="end" class="ct">varchar(100)</text>
+<text x="730" y="720" class="cn">resolve_all_subtasks</text>
+<text x="946" y="720" text-anchor="end" class="ct">boolean</text>
+<rect x="695" y="727" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="742" class="cn">request_note</text>
+<text x="946" y="742" text-anchor="end" class="ct">text</text>
+<text x="730" y="764" class="cn">status</text>
+<text x="946" y="764" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="695" y="771" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="786" class="cn">requested_by</text>
+<text x="946" y="786" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="808" class="ct">… và 3 cột khác</text>
+</g>
+<g class="tbl stub">
+<rect x="1026" y="256" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M1026,288 V263 a7,7 0 0 1 7,-7 H1281 a7,7 0 0 1 7,7 V288 Z" fill="#2563eb"/>
+<text x="1157.0" y="277.0" text-anchor="middle" class="th">statuses</text>
+</g>
+<g class="tbl stub">
+<rect x="1026" y="538" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M1026,570 V545 a7,7 0 0 1 7,-7 H1281 a7,7 0 0 1 7,7 V570 Z" fill="#2563eb"/>
+<text x="1157.0" y="559.0" text-anchor="middle" class="th">work_items</text>
+</g></svg></div><div class="notes"><div><b>boards 1 – N board_columns / board_swimlanes</b>Bảng tiến độ có nhiều cột (thứ tự, giới hạn việc đang làm tối thiểu, tối đa) và nhiều phân làn (theo hạng mục lớn, người thực hiện, mức ưu tiên).</div><div><b>board_columns – board_column_statuses – statuses</b>Bảng trung gian gán trạng thái vào cột; một trạng thái không thuộc hai cột của cùng bảng.</div><div><b>sprints 1 – N snapshots / ledger</b>Khi đóng giai đoạn lưu một bản chụp báo cáo (duy nhất mỗi giai đoạn, kèm JSONB biểu đồ) và các bản chụp đóng góp từng thành viên. Sổ ghi công chỉ thêm điểm cộng, trừ theo công việc.</div><div><b>work_item_completion_requests</b>Yêu cầu “Tạm hoàn thành” chờ Quản trị viên duyệt, trỏ tới công việc và trạng thái đích; mỗi công việc tối đa một yêu cầu đang chờ. Mỗi dự án chỉ có một giai đoạn đang chạy.</div></div></section><section class="slide"><div class="hd"><span class="fig">Hình 3.33</span><h1>Mẫu dự án, GitHub, bộ lọc và hộp thư sự kiện</h1></div>
+<div class="dia"><svg viewBox="0 0 986 834" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="12" y="6" width="962" height="838" rx="10" fill="#2563eb" fill-opacity=".07" stroke="#2563eb" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="26" class="fr" fill="#2563eb">WORK-SERVICE</text>
+<path d="M292,108.0 H327.0 V56.0 H362" class="rel"/><path d="M303,102.0 L292,108.0 L303,114.0 M303,108.0 L292,108.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M292,130.0 H337.0 V56.0 H362" class="rel"/><path d="M303,124.0 L292,130.0 L303,136.0 M303,130.0 L292,130.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M292,373.0 H347.0 V56.0 H362" class="rel"/><path d="M303,367.0 L292,373.0 L303,379.0 M303,373.0 L292,373.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M292,550.0 H357.0 V56.0 H362" class="rel"/><path d="M303,544.0 L292,550.0 L303,556.0 M303,550.0 L292,550.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M694,108.0 H659.0 V117.0 H624" class="rel"/><path d="M683,102.0 L694,108.0 L683,114.0 M683,108.0 L694,108.0M634,111.0 L634,123.0" class="dec"/>
+<path d="M694,130.0 H669.0 V56.0 H624" class="rel"/><path d="M683,124.0 L694,130.0 L683,136.0 M683,130.0 L694,130.0M634,50.0 L634,62.0" class="dec"/>
+<g class="tbl">
+<rect x="30" y="40" width="262" height="236" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,72 V47 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="161.0" y="61.0" text-anchor="middle" class="th">project_clones</text>
+<text x="40" y="90" class="key" fill="#b45309">PK</text>
+<text x="66" y="90" class="cn pk">id</text>
+<text x="282" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="112" class="key" fill="#15803d">FK</text>
+<text x="66" y="112" class="cn">source_project_id</text>
+<text x="282" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="40" y="134" class="key" fill="#15803d">FK</text>
+<text x="66" y="134" class="cn">cloned_project_id</text>
+<text x="282" y="134" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="156" class="cn">cloned_by</text>
+<text x="282" y="156" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="178" class="cn">clone_type</text>
+<text x="282" y="178" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="31" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="200" class="cn">date_offset_days</text>
+<text x="282" y="200" text-anchor="end" class="ct">int</text>
+<text x="66" y="222" class="cn">clone_options</text>
+<text x="282" y="222" text-anchor="end" class="ct">jsonb</text>
+<rect x="31" y="229" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="244" class="cn">clone_stats</text>
+<text x="282" y="244" text-anchor="end" class="ct">jsonb</text>
+<text x="66" y="266" class="cn">cloned_at</text>
+<text x="282" y="266" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="30" y="305" width="262" height="148" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,337 V312 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V337 Z" fill="#2563eb"/>
+<text x="161.0" y="326.0" text-anchor="middle" class="th">project_github_repos</text>
+<text x="40" y="355" class="key" fill="#b45309">PK</text>
+<text x="66" y="355" class="cn pk">id</text>
+<text x="282" y="355" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="362" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="377" class="key" fill="#15803d">FK</text>
+<text x="66" y="377" class="cn">project_id</text>
+<text x="282" y="377" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="399" class="cn">repo_full_name</text>
+<text x="282" y="399" text-anchor="end" class="ct">varchar(512)</text>
+<rect x="31" y="406" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="421" class="cn">default_branch</text>
+<text x="282" y="421" text-anchor="end" class="ct">varchar(100)</text>
+<text x="66" y="443" class="cn">sync_issues_enabled</text>
+<text x="282" y="443" text-anchor="end" class="ct">boolean</text>
+</g>
+<g class="tbl">
+<rect x="30" y="482" width="262" height="192" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,514 V489 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V514 Z" fill="#2563eb"/>
+<text x="161.0" y="503.0" text-anchor="middle" class="th">saved_filters</text>
+<text x="40" y="532" class="key" fill="#b45309">PK</text>
+<text x="66" y="532" class="cn pk">id</text>
+<text x="282" y="532" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="539" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="554" class="key" fill="#15803d">FK</text>
+<text x="66" y="554" class="cn">project_id</text>
+<text x="282" y="554" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="576" class="cn">name</text>
+<text x="282" y="576" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="31" y="583" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="598" class="cn">description</text>
+<text x="282" y="598" text-anchor="end" class="ct">text</text>
+<text x="66" y="620" class="cn">jql_query</text>
+<text x="282" y="620" text-anchor="end" class="ct">text</text>
+<rect x="31" y="627" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="642" class="cn">owner_id</text>
+<text x="282" y="642" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="664" class="cn">is_shared</text>
+<text x="282" y="664" text-anchor="end" class="ct">boolean</text>
+</g>
+<g class="tbl stub">
+<rect x="362" y="40" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,72 V47 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="493.0" y="61.0" text-anchor="middle" class="th">projects</text>
+</g>
+<g class="tbl stub">
+<rect x="362" y="101" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,133 V108 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V133 Z" fill="#2563eb"/>
+<text x="493.0" y="122.0" text-anchor="middle" class="th">work_items</text>
+</g>
+<g class="tbl">
+<rect x="694" y="40" width="262" height="280" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,72 V47 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="825.0" y="61.0" text-anchor="middle" class="th">work_item_github_links</text>
+<text x="704" y="90" class="key" fill="#b45309">PK</text>
+<text x="730" y="90" class="cn pk">id</text>
+<text x="946" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="112" class="key" fill="#15803d">FK</text>
+<text x="730" y="112" class="cn">work_item_id</text>
+<text x="946" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="704" y="134" class="key" fill="#15803d">FK</text>
+<text x="730" y="134" class="cn">project_id</text>
+<text x="946" y="134" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="156" class="cn">link_type</text>
+<text x="946" y="156" text-anchor="end" class="ct">varchar(50)</text>
+<text x="730" y="178" class="cn">github_id</text>
+<text x="946" y="178" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="695" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="200" class="cn">github_number</text>
+<text x="946" y="200" text-anchor="end" class="ct">int</text>
+<text x="730" y="222" class="cn">title</text>
+<text x="946" y="222" text-anchor="end" class="ct">varchar(512)</text>
+<rect x="695" y="229" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="244" class="cn">url</text>
+<text x="946" y="244" text-anchor="end" class="ct">varchar(512)</text>
+<text x="730" y="266" class="cn">status</text>
+<text x="946" y="266" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="695" y="273" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="288" class="cn">author_name</text>
+<text x="946" y="288" text-anchor="end" class="ct">varchar(255)</text>
+<text x="730" y="310" class="cn">author_avatar_url</text>
+<text x="946" y="310" text-anchor="end" class="ct">varchar(512)</text>
+</g>
+<g class="tbl">
+<rect x="694" y="349" width="262" height="236" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,381 V356 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V381 Z" fill="#2563eb"/>
+<text x="825.0" y="370.0" text-anchor="middle" class="th">user_github_tokens</text>
+<text x="704" y="399" class="key" fill="#b45309">PK</text>
+<text x="730" y="399" class="cn pk">id</text>
+<text x="946" y="399" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="406" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="421" class="cn">user_id</text>
+<text x="946" y="421" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="443" class="cn">github_user_id</text>
+<text x="946" y="443" text-anchor="end" class="ct">bigint</text>
+<rect x="695" y="450" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="465" class="cn">github_username</text>
+<text x="946" y="465" text-anchor="end" class="ct">varchar(255)</text>
+<text x="730" y="487" class="cn">github_avatar_url</text>
+<text x="946" y="487" text-anchor="end" class="ct">varchar(512)</text>
+<rect x="695" y="494" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="509" class="cn">access_token_encrypted</text>
+<text x="946" y="509" text-anchor="end" class="ct">text</text>
+<text x="730" y="531" class="cn">refresh_token_encrypted</text>
+<text x="946" y="531" text-anchor="end" class="ct">text</text>
+<rect x="695" y="538" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="553" class="cn">expires_at</text>
+<text x="946" y="553" text-anchor="end" class="ct">timestamp</text>
+<text x="730" y="575" class="cn">refresh_token_expires_at</text>
+<text x="946" y="575" text-anchor="end" class="ct">timestamp</text>
+</g>
+<g class="tbl">
+<rect x="694" y="614" width="262" height="214" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,646 V621 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V646 Z" fill="#2563eb"/>
+<text x="825.0" y="635.0" text-anchor="middle" class="th">outbox_events</text>
+<text x="704" y="664" class="key" fill="#b45309">PK</text>
+<text x="730" y="664" class="cn pk">id</text>
+<text x="946" y="664" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="671" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="686" class="cn">aggregate_type</text>
+<text x="946" y="686" text-anchor="end" class="ct">varchar(100)</text>
+<text x="730" y="708" class="cn">aggregate_id</text>
+<text x="946" y="708" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="695" y="715" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="730" class="cn">event_type</text>
+<text x="946" y="730" text-anchor="end" class="ct">varchar(100)</text>
+<text x="730" y="752" class="cn">payload</text>
+<text x="946" y="752" text-anchor="end" class="ct">jsonb</text>
+<rect x="695" y="759" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="774" class="cn">status</text>
+<text x="946" y="774" text-anchor="end" class="ct">varchar(50)</text>
+<text x="730" y="796" class="cn">retry_count</text>
+<text x="946" y="796" text-anchor="end" class="ct">int</text>
+<rect x="695" y="803" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="818" class="cn">processed_at</text>
+<text x="946" y="818" text-anchor="end" class="ct">timestamp</text>
+</g></svg></div><div class="notes"><div><b>projects – project_clones</b>Mỗi lần tạo dự án từ mẫu, lưu thành mẫu hoặc nhân bản ghi một dòng lịch sử: dự án nguồn, dự án mới, kiểu, độ dời ngày, tùy chọn và thống kê (JSONB).</div><div><b>project_github_repos, work_item_github_links</b>Dự án liên kết một kho GitHub kèm các tùy chọn tự động; mỗi liên kết nối một công việc với yêu cầu hợp nhất hoặc Issue của kho đó (khớp qua project_id).</div><div><b>user_github_tokens</b>Tài khoản GitHub của người dùng (user_id là sub Keycloak); token truy cập và làm mới được mã hóa, không có khóa ngoại.</div><div><b>outbox_events, saved_filters</b>outbox_events ghi cùng giao dịch nghiệp vụ rồi chuyển lên Kafka, dùng chung cho Work Service và Workspace Service. saved_filters lưu bộ lọc của dự án.</div></div></section><section class="slide"><div class="hd"><span class="fig">Hình 3.34</span><h1>Trợ lý AI</h1></div>
+<div class="dia"><svg viewBox="0 0 986 610" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="12" y="6" width="962" height="590" rx="10" fill="#9333ea" fill-opacity=".07" stroke="#9333ea" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="26" class="fr" fill="#9333ea">AI-SERVICE</text>
+<path d="M292,108.0 H327.0 V56.0 H362" class="rel"/><path d="M303,102.0 L292,108.0 L303,114.0 M303,108.0 L292,108.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M694,108.0 H659.0 V56.0 H624" class="rel"/><path d="M683,102.0 L694,108.0 L683,114.0 M683,108.0 L694,108.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M292,368.0 H327.0 V56.0 H362" class="rel"/><path d="M303,362.0 L292,368.0 L303,374.0 M303,368.0 L292,368.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M473.0,300 V254" class="rel"/><path d="M467.0,289 L473.0,300 L479.0,289 M473.0,289 L473.0,300M467.0,264 L479.0,264" class="dec"/>
+<g class="tbl">
+<rect x="30" y="40" width="262" height="192" rx="7" fill="#fff" stroke="#9333ea" stroke-width="1.6"/>
+<path d="M30,72 V47 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V72 Z" fill="#9333ea"/>
+<text x="161.0" y="61.0" text-anchor="middle" class="th">ai_messages</text>
+<text x="40" y="90" class="key" fill="#b45309">PK</text>
+<text x="66" y="90" class="cn pk">id</text>
+<text x="282" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="112" class="key" fill="#15803d">FK</text>
+<text x="66" y="112" class="cn">conversation_id</text>
+<text x="282" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="134" class="cn">seq</text>
+<text x="282" y="134" text-anchor="end" class="ct">int</text>
+<rect x="31" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="156" class="cn">role</text>
+<text x="282" y="156" text-anchor="end" class="ct">varchar(50)</text>
+<text x="66" y="178" class="cn">content</text>
+<text x="282" y="178" text-anchor="end" class="ct">jsonb</text>
+<rect x="31" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="200" class="cn">input_tokens</text>
+<text x="282" y="200" text-anchor="end" class="ct">int</text>
+<text x="66" y="222" class="cn">output_tokens</text>
+<text x="282" y="222" text-anchor="end" class="ct">int</text>
+</g>
+<g class="tbl">
+<rect x="362" y="40" width="262" height="214" rx="7" fill="#fff" stroke="#9333ea" stroke-width="1.6"/>
+<path d="M362,72 V47 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V72 Z" fill="#9333ea"/>
+<text x="493.0" y="61.0" text-anchor="middle" class="th">ai_conversations</text>
+<text x="372" y="90" class="key" fill="#b45309">PK</text>
+<text x="398" y="90" class="cn pk">id</text>
+<text x="614" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="112" class="cn">user_id</text>
+<text x="614" y="112" text-anchor="end" class="ct">varchar(64)</text>
+<text x="398" y="134" class="cn">workspace_id</text>
+<text x="614" y="134" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="156" class="cn">project_id</text>
+<text x="614" y="156" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="178" class="cn">title</text>
+<text x="614" y="178" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="363" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="200" class="cn">summary</text>
+<text x="614" y="200" text-anchor="end" class="ct">text</text>
+<text x="398" y="222" class="cn">summary_seq</text>
+<text x="614" y="222" text-anchor="end" class="ct">int</text>
+<rect x="363" y="229" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="244" class="cn">status</text>
+<text x="614" y="244" text-anchor="end" class="ct">varchar(50)</text>
+</g>
+<g class="tbl">
+<rect x="694" y="40" width="262" height="192" rx="7" fill="#fff" stroke="#9333ea" stroke-width="1.6"/>
+<path d="M694,72 V47 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V72 Z" fill="#9333ea"/>
+<text x="825.0" y="61.0" text-anchor="middle" class="th">ai_user_memories</text>
+<text x="704" y="90" class="key" fill="#b45309">PK</text>
+<text x="730" y="90" class="cn pk">id</text>
+<text x="946" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="112" class="key" fill="#15803d">FK</text>
+<text x="730" y="112" class="cn">source_conversation_id</text>
+<text x="946" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="134" class="cn">user_id</text>
+<text x="946" y="134" text-anchor="end" class="ct">varchar(64)</text>
+<rect x="695" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="156" class="cn">scope</text>
+<text x="946" y="156" text-anchor="end" class="ct">varchar(50)</text>
+<text x="730" y="178" class="cn">project_id</text>
+<text x="946" y="178" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="200" class="cn">category</text>
+<text x="946" y="200" text-anchor="end" class="ct">varchar(50)</text>
+<text x="730" y="222" class="cn">content</text>
+<text x="946" y="222" text-anchor="end" class="ct">text</text>
+</g>
+<g class="tbl">
+<rect x="30" y="300" width="262" height="236" rx="7" fill="#fff" stroke="#9333ea" stroke-width="1.6"/>
+<path d="M30,332 V307 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V332 Z" fill="#9333ea"/>
+<text x="161.0" y="321.0" text-anchor="middle" class="th">ai_usage_logs</text>
+<text x="40" y="350" class="key" fill="#b45309">PK</text>
+<text x="66" y="350" class="cn pk">id</text>
+<text x="282" y="350" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="357" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="372" class="key" fill="#15803d">FK</text>
+<text x="66" y="372" class="cn">conversation_id</text>
+<text x="282" y="372" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="394" class="cn">user_id</text>
+<text x="282" y="394" text-anchor="end" class="ct">varchar(64)</text>
+<rect x="31" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="416" class="cn">model</text>
+<text x="282" y="416" text-anchor="end" class="ct">varchar(64)</text>
+<text x="66" y="438" class="cn">input_tokens</text>
+<text x="282" y="438" text-anchor="end" class="ct">int</text>
+<rect x="31" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="460" class="cn">output_tokens</text>
+<text x="282" y="460" text-anchor="end" class="ct">int</text>
+<text x="66" y="482" class="cn">thinking_tokens</text>
+<text x="282" y="482" text-anchor="end" class="ct">int</text>
+<rect x="31" y="489" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="504" class="cn">cached_tokens</text>
+<text x="282" y="504" text-anchor="end" class="ct">int</text>
+<text x="66" y="526" class="cn">cost_usd</text>
+<text x="282" y="526" text-anchor="end" class="ct">numeric</text>
+</g>
+<g class="tbl">
+<rect x="362" y="300" width="262" height="280" rx="7" fill="#fff" stroke="#9333ea" stroke-width="1.6"/>
+<path d="M362,332 V307 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V332 Z" fill="#9333ea"/>
+<text x="493.0" y="321.0" text-anchor="middle" class="th">ai_pending_interactions</text>
+<text x="372" y="350" class="key" fill="#b45309">PK</text>
+<text x="398" y="350" class="cn pk">id</text>
+<text x="614" y="350" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="357" width="260" height="22" fill="#f4f6fb"/>
+<text x="372" y="372" class="key" fill="#15803d">FK</text>
+<text x="398" y="372" class="cn">conversation_id</text>
+<text x="614" y="372" text-anchor="end" class="ct">uuid</text>
+<text x="398" y="394" class="cn">message_id</text>
+<text x="614" y="394" text-anchor="end" class="ct">uuid</text>
+<rect x="363" y="401" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="416" class="cn">call_id</text>
+<text x="614" y="416" text-anchor="end" class="ct">varchar(64)</text>
+<text x="398" y="438" class="cn">call_index</text>
+<text x="614" y="438" text-anchor="end" class="ct">int</text>
+<rect x="363" y="445" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="460" class="cn">tool_name</text>
+<text x="614" y="460" text-anchor="end" class="ct">varchar(64)</text>
+<text x="398" y="482" class="cn">type</text>
+<text x="614" y="482" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="363" y="489" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="504" class="cn">payload</text>
+<text x="614" y="504" text-anchor="end" class="ct">jsonb</text>
+<text x="398" y="526" class="cn">status</text>
+<text x="614" y="526" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="363" y="533" width="260" height="22" fill="#f4f6fb"/>
+<text x="398" y="548" class="cn">response</text>
+<text x="614" y="548" text-anchor="end" class="ct">jsonb</text>
+<text x="398" y="570" class="ct">… và 1 cột khác</text>
+</g>
+<g class="tbl">
+<rect x="694" y="300" width="262" height="104" rx="7" fill="#fff" stroke="#9333ea" stroke-width="1.6"/>
+<path d="M694,332 V307 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V332 Z" fill="#9333ea"/>
+<text x="825.0" y="321.0" text-anchor="middle" class="th">ai_user_settings</text>
+<text x="704" y="350" class="key" fill="#b45309">PK</text>
+<text x="730" y="350" class="cn pk">user_id</text>
+<text x="946" y="350" text-anchor="end" class="ct">varchar(64)</text>
+<rect x="695" y="357" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="372" class="cn">memory_enabled</text>
+<text x="946" y="372" text-anchor="end" class="ct">boolean</text>
+<text x="730" y="394" class="cn">daily_request_limit</text>
+<text x="946" y="394" text-anchor="end" class="ct">int</text>
+</g></svg></div><div class="notes"><div><b>ai_conversations 1 – N ai_messages</b>Mỗi hội thoại có nhiều tin nhắn đánh thứ tự (seq); nội dung lưu JSONB, kèm số token vào / ra.</div><div><b>ai_conversations 1 – N ai_pending_interactions</b>Thẻ xác nhận thao tác ghi hoặc câu hỏi ngược đang chờ người dùng; liên kết thêm với tin nhắn đã sinh ra nó (message_id).</div><div><b>ai_conversations 1 – N ai_usage_logs / ai_user_memories</b>Nhật ký token (đầu vào, đầu ra, suy luận, bộ nhớ đệm, chi phí) theo từng lượt gọi; bộ nhớ dài hạn ghi nhận hội thoại gốc đã sinh ra nó.</div><div><b>ai_user_settings</b>Bảng độc lập, khóa chính là user_id (sub Keycloak): bật tắt bộ nhớ và hạn mức lượt gọi mỗi ngày.</div></div></section><section class="slide"><div class="hd"><span class="fig add">Bổ sung</span><h1>Cấu hình mở rộng của dự án</h1><span class="badge">Bổ sung: chưa có trong các hình 3.28 – 3.34</span></div>
+<div class="dia"><svg viewBox="0 0 986 526" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="12" y="6" width="962" height="530" rx="10" fill="#2563eb" fill-opacity=".07" stroke="#2563eb" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="26" y="26" class="fr" fill="#2563eb">WORK-SERVICE</text>
+<path d="M292,108.0 H327.0 V56.0 H362" class="rel"/><path d="M303,102.0 L292,108.0 L303,114.0 M303,108.0 L292,108.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M292,396.0 H337.0 V56.0 H362" class="rel"/><path d="M303,390.0 L292,396.0 L303,402.0 M303,396.0 L292,396.0M352,50.0 L352,62.0" class="dec"/>
+<path d="M694,108.0 H679.0 V56.0 H624" class="rel"/><path d="M683,102.0 L694,108.0 L683,114.0 M683,108.0 L694,108.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M694,351.0 H689.0 V56.0 H624" class="rel"/><path d="M683,345.0 L694,351.0 L683,357.0 M683,351.0 L694,351.0M634,50.0 L634,62.0" class="dec"/>
+<path d="M292,263.0 H327.0 V117.0 H362" class="rel"/><path d="M303,257.0 L292,263.0 L303,269.0 M303,263.0 L292,263.0M352,111.0 L352,123.0" class="dec"/>
+<path d="M141.0,217 V188" class="rel"/><path d="M135.0,206 L141.0,217 L147.0,206 M141.0,206 L141.0,217M135.0,198 L147.0,198" class="dec"/>
+<g class="tbl">
+<rect x="30" y="40" width="262" height="148" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,72 V47 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="161.0" y="61.0" text-anchor="middle" class="th">components</text>
+<text x="40" y="90" class="key" fill="#b45309">PK</text>
+<text x="66" y="90" class="cn pk">id</text>
+<text x="282" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="112" class="key" fill="#15803d">FK</text>
+<text x="66" y="112" class="cn">project_id</text>
+<text x="282" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="134" class="cn">name</text>
+<text x="282" y="134" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="31" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="156" class="cn">description</text>
+<text x="282" y="156" text-anchor="end" class="ct">text</text>
+<text x="66" y="178" class="cn">lead_user_id</text>
+<text x="282" y="178" text-anchor="end" class="ct">uuid</text>
+</g>
+<g class="tbl">
+<rect x="30" y="217" width="262" height="82" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,249 V224 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V249 Z" fill="#2563eb"/>
+<text x="161.0" y="238.0" text-anchor="middle" class="th">work_item_component_maps</text>
+<text x="40" y="267" class="key" fill="#b45309">PK</text>
+<text x="66" y="267" class="cn pk">work_item_id</text>
+<text x="282" y="267" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="274" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="289" class="key" fill="#b45309">PK</text>
+<text x="66" y="289" class="cn pk">component_id</text>
+<text x="282" y="289" text-anchor="end" class="ct">uuid</text>
+</g>
+<g class="tbl">
+<rect x="30" y="328" width="262" height="192" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M30,360 V335 a7,7 0 0 1 7,-7 H285 a7,7 0 0 1 7,7 V360 Z" fill="#2563eb"/>
+<text x="161.0" y="349.0" text-anchor="middle" class="th">versions</text>
+<text x="40" y="378" class="key" fill="#b45309">PK</text>
+<text x="66" y="378" class="cn pk">id</text>
+<text x="282" y="378" text-anchor="end" class="ct">uuid</text>
+<rect x="31" y="385" width="260" height="22" fill="#f4f6fb"/>
+<text x="40" y="400" class="key" fill="#15803d">FK</text>
+<text x="66" y="400" class="cn">project_id</text>
+<text x="282" y="400" text-anchor="end" class="ct">uuid</text>
+<text x="66" y="422" class="cn">name</text>
+<text x="282" y="422" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="31" y="429" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="444" class="cn">description</text>
+<text x="282" y="444" text-anchor="end" class="ct">text</text>
+<text x="66" y="466" class="cn">release_date</text>
+<text x="282" y="466" text-anchor="end" class="ct">date</text>
+<rect x="31" y="473" width="260" height="22" fill="#f4f6fb"/>
+<text x="66" y="488" class="cn">is_released</text>
+<text x="282" y="488" text-anchor="end" class="ct">boolean</text>
+<text x="66" y="510" class="cn">is_archived</text>
+<text x="282" y="510" text-anchor="end" class="ct">boolean</text>
+</g>
+<g class="tbl stub">
+<rect x="362" y="40" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,72 V47 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="493.0" y="61.0" text-anchor="middle" class="th">projects</text>
+</g>
+<g class="tbl stub">
+<rect x="362" y="101" width="262" height="32" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M362,133 V108 a7,7 0 0 1 7,-7 H617 a7,7 0 0 1 7,7 V133 Z" fill="#2563eb"/>
+<text x="493.0" y="122.0" text-anchor="middle" class="th">work_items</text>
+</g>
+<g class="tbl">
+<rect x="694" y="40" width="262" height="214" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,72 V47 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V72 Z" fill="#2563eb"/>
+<text x="825.0" y="61.0" text-anchor="middle" class="th">custom_field_definitions</text>
+<text x="704" y="90" class="key" fill="#b45309">PK</text>
+<text x="730" y="90" class="cn pk">id</text>
+<text x="946" y="90" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="97" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="112" class="key" fill="#15803d">FK</text>
+<text x="730" y="112" class="cn">project_id</text>
+<text x="946" y="112" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="134" class="cn">field_key</text>
+<text x="946" y="134" text-anchor="end" class="ct">varchar(100)</text>
+<rect x="695" y="141" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="156" class="cn">name</text>
+<text x="946" y="156" text-anchor="end" class="ct">varchar(255)</text>
+<text x="730" y="178" class="cn">field_type</text>
+<text x="946" y="178" text-anchor="end" class="ct">varchar(50)</text>
+<rect x="695" y="185" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="200" class="cn">options</text>
+<text x="946" y="200" text-anchor="end" class="ct">jsonb</text>
+<text x="730" y="222" class="cn">validation_rules</text>
+<text x="946" y="222" text-anchor="end" class="ct">jsonb</text>
+<rect x="695" y="229" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="244" class="cn">applicable_type_ids</text>
+<text x="946" y="244" text-anchor="end" class="ct">varchar(255)</text>
+</g>
+<g class="tbl">
+<rect x="694" y="283" width="262" height="192" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+<path d="M694,315 V290 a7,7 0 0 1 7,-7 H949 a7,7 0 0 1 7,7 V315 Z" fill="#2563eb"/>
+<text x="825.0" y="304.0" text-anchor="middle" class="th">automation_rules</text>
+<text x="704" y="333" class="key" fill="#b45309">PK</text>
+<text x="730" y="333" class="cn pk">id</text>
+<text x="946" y="333" text-anchor="end" class="ct">uuid</text>
+<rect x="695" y="340" width="260" height="22" fill="#f4f6fb"/>
+<text x="704" y="355" class="key" fill="#15803d">FK</text>
+<text x="730" y="355" class="cn">project_id</text>
+<text x="946" y="355" text-anchor="end" class="ct">uuid</text>
+<text x="730" y="377" class="cn">name</text>
+<text x="946" y="377" text-anchor="end" class="ct">varchar(255)</text>
+<rect x="695" y="384" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="399" class="cn">trigger_type</text>
+<text x="946" y="399" text-anchor="end" class="ct">varchar(100)</text>
+<text x="730" y="421" class="cn">conditions_config</text>
+<text x="946" y="421" text-anchor="end" class="ct">jsonb</text>
+<rect x="695" y="428" width="260" height="22" fill="#f4f6fb"/>
+<text x="730" y="443" class="cn">actions_config</text>
+<text x="946" y="443" text-anchor="end" class="ct">jsonb</text>
+<text x="730" y="465" class="cn">is_active</text>
+<text x="946" y="465" text-anchor="end" class="ct">boolean</text>
+</g></svg></div><div class="notes"><div><b>projects 1 – N components / versions</b>Thành phần và phiên bản phát hành của dự án; work_items trỏ tới chúng qua component_id và fix_version_id.</div><div><b>work_item_component_maps</b>Bảng trung gian N – N giữa công việc và thành phần.</div><div><b>custom_field_definitions, automation_rules</b>Định nghĩa trường tùy chỉnh và quy tắc tự động hóa của dự án (dự phòng).</div><div><b>Tình trạng sử dụng</b>Dữ liệu các bảng này chủ yếu được nạp từ dự án mẫu, chưa có giao diện quản lý riêng; vẫn được nhân bản khi tạo dự án từ mẫu.</div></div></section><section class="slide"><div class="hd"><span class="fig">Liên dịch vụ</span><h1>Tham chiếu mềm giữa các dịch vụ (không có khóa ngoại)</h1></div>
+<div class="two" style="grid-template-columns:1.25fr 1fr"><div class="card"><table class="x"><tr><th>Mã được tham chiếu</th><th>Nguồn</th><th>Nơi lưu giá trị</th></tr>
+<tr><td>Keycloak sub</td><td>Identity (users.keycloak_id)</td><td>workspace_members.user_id, role_assignments.user_id, projects.lead_user_id, work_items.assignee_id / reporter_id, notifications.recipient_id, ai_*.user_id</td></tr>
+<tr><td>workspace_id</td><td>Workspace (workspaces.id)</td><td>projects.workspace_id, notifications.workspace_id, ai_conversations.workspace_id</td></tr>
+<tr><td>project_id</td><td>Work (projects.id)</td><td>notification_project_mutes.project_id, ai_conversations.project_id, ai_user_memories.project_id</td></tr></table></div>
+<div class="card"><h2>Cách giữ nhất quán</h2><ul>
+<li><b>users.id</b> chỉ dùng trong Identity Service; mọi bảng nghiệp vụ dùng <b>sub</b> của Keycloak làm mã người dùng.</li>
+<li>Tên người dùng được tra hàng loạt qua REST (Feign) khi cần hiển thị, không sao chép vào bảng nghiệp vụ.</li>
+<li>Sự kiện thông báo đi qua <b>outbox_events → Kafka → notifications</b>: ghi cùng giao dịch nên không mất sự kiện.</li>
+<li>Xóa mềm (deleted_at) ở workspaces, projects, work_items để giữ lịch sử.</li></ul></div></div></section></div>
+<div id="nav"><button id="prev" title="Trước">‹</button><span id="cnt"></span><button id="next" title="Sau">›</button></div><script>
+const slides=[...document.querySelectorAll('.slide')],st=document.getElementById('stage'),cnt=document.getElementById('cnt');
+let i=0;
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));cnt.textContent=(i+1)+' / '+slides.length;history.replaceState(null,'','#'+(i+1))}
+function fit(){const k=Math.min(innerWidth/1600,(innerHeight-0)/900)*0.98;st.style.transform='translate(-50%,-50%) scale('+k+')'}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1)}
+if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);
+if(e.key==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>

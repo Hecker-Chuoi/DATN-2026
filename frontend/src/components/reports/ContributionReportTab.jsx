@@ -72,6 +72,8 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
             fontWeight: 600,
             padding: '1px 6px',
             borderRadius: 999,
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
             backgroundColor: s.state === 'ACTIVE' ? '#F4F4F7' : s.state === 'CLOSED' ? '#F0F0F3' : '#F4F4F7',
             color: s.state === 'ACTIVE' ? '#3C3F45' : s.state === 'CLOSED' ? '#6B6F76' : '#B45309',
           }}

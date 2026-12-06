@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ChevronDown, ChevronRight, Plus, GripVertical } from 'lucide-react';
 import { useDndContext, useDraggable, useDroppable } from '@dnd-kit/core';
 import SprintStateBadge from '../sprints/SprintStateBadge.jsx';
@@ -35,6 +35,7 @@ export default function SprintAccordion({
   isOver = false,
   renderRow,
   draggableEpics = false,
+  expandSignal = null,
 }) {
   const isBacklog = group.sprintId == null;
   const isClosed = group.state === 'CLOSED';
@@ -42,6 +43,13 @@ export default function SprintAccordion({
   const [creating, setCreating] = useState(false);
   const [collapsedEpics, setCollapsedEpics] = useState({});
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Nút "Mở tất cả / Thu gọn tất cả" của trang: mỗi lần bấm là một tín hiệu mới { open, n }.
+  useEffect(() => {
+    if (!expandSignal) return;
+    setOpen(expandSignal.open);
+    if (expandSignal.open) setCollapsedEpics({});
+  }, [expandSignal]);
 
   // Cây: Hạng mục lớn (Epic) → công việc → công việc con.
   // Epic thuộc khối này luôn hiện, kể cả khi chưa có việc nào bên dưới.
