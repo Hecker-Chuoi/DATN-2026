@@ -22,6 +22,9 @@ public class SecurityConfig {
             // Handshake WebSocket thông báo: trình duyệt không gửi được header Authorization khi mở
             // WebSocket, nên notification-service xác thực JWT ở frame STOMP CONNECT.
             "/notification/ws/**",
+            // Tương tự cho WebSocket bình luận realtime: work-service xác thực JWT ở frame STOMP CONNECT.
+            "/work/ws-work",
+            "/work/ws-work/**",
             // GitHub gọi webhook không kèm JWT; work-service tự xác thực bằng chữ ký HMAC X-Hub-Signature-256
             "/work/api/v1/work/integrations/github/webhook"
     };

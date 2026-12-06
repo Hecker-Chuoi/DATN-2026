@@ -120,7 +120,7 @@ public class HealthEvaluator {
                 new Rule(ProjectHealth.AT_RISK, c -> c.slowStage(h.finalStretchDays(), h.stageMinPct()).isPresent(),
                         c -> {
                             StageSignal s = c.slowStage(h.finalStretchDays(), h.stageMinPct()).orElseThrow();
-                            return "Chu kỳ '%s' còn %d ngày, mới đạt %d%%."
+                            return "'%s' còn %d ngày, mới đạt %d%%."
                                     .formatted(s.name(), s.daysRemaining(), floor(nz(s.percentDone())));
                         }),
                 // 12
@@ -147,10 +147,10 @@ public class HealthEvaluator {
 
     private static String stageLateReason(StageSignal s, LocalDate today) {
         if (s.state() == SprintState.ACTIVE) {
-            return "Chu kỳ '%s' đã quá hạn %d ngày, còn %d việc chưa xong."
+            return "'%s' đã quá hạn %d ngày, còn %d việc chưa xong."
                     .formatted(s.name(), ChronoUnit.DAYS.between(s.endDate(), today), s.openItems());
         }
-        return "Chu kỳ '%s' đã lỡ lịch: dự kiến kết thúc %s nhưng chưa bắt đầu."
+        return "'%s' đã lỡ lịch: dự kiến kết thúc %s nhưng chưa bắt đầu."
                 .formatted(s.name(), s.endDate().format(VN_DATE));
     }
 

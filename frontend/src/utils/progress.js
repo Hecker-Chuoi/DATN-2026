@@ -15,7 +15,7 @@ export function healthToken(level) {
   return HEALTH_TOKENS[level] || HEALTH_TOKENS.NO_DATA;
 }
 
-/** Trạng thái hiển thị của chu kỳ (StageDisplayState từ backend). */
+/** Trạng thái hiển thị của giai đoạn (StageDisplayState từ backend). */
 export const STAGE_TOKENS = {
   RUNNING: { label: 'Đang chạy', color: '#16A34A', bg: '#DCFCE7' },
   ENDING_SOON: { label: 'Sắp hết hạn', color: '#B45309', bg: '#FEF3C7' },

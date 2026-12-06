@@ -199,7 +199,7 @@ public class NotificationCatalog {
             Map.entry("REMAINING_ESTIMATE", "thời gian còn lại"),
             Map.entry("TIME_SPENT", "thời gian đã làm"),
             Map.entry("LABELS", "nhãn"),
-            Map.entry("SPRINT", "chu kỳ"),
+            Map.entry("SPRINT", "giai đoạn"),
             Map.entry("PARENT", "công việc cha"),
             Map.entry("RESOLUTION", "kết quả xử lý"));
 

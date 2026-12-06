@@ -124,7 +124,7 @@ class HealthEvaluatorTest {
         void rule6ActiveOverdue() {
             HealthResult r = eval(in().metrics(9, 4).stages(active("Giai đoạn 1", H.minusDays(3), -3, 50, 2)));
             assertThat(r.level()).isEqualTo(ProjectHealth.OFF_TRACK);
-            assertThat(r.reasons().get(0)).isEqualTo("Chu kỳ 'Giai đoạn 1' đã quá hạn 3 ngày, còn 2 việc chưa xong.");
+            assertThat(r.reasons().get(0)).isEqualTo("'Giai đoạn 1' đã quá hạn 3 ngày, còn 2 việc chưa xong.");
         }
 
         @Test
@@ -134,7 +134,7 @@ class HealthEvaluatorTest {
                     H.minusDays(1), null, BigDecimal.ZERO, 3);
             HealthResult r = eval(in().metrics(9, 4).stages(missed));
             assertThat(r.level()).isEqualTo(ProjectHealth.OFF_TRACK);
-            assertThat(r.reasons().get(0)).startsWith("Chu kỳ 'Giai đoạn 2' đã lỡ lịch");
+            assertThat(r.reasons().get(0)).startsWith("'Giai đoạn 2' đã lỡ lịch");
         }
 
         @Test
@@ -174,7 +174,7 @@ class HealthEvaluatorTest {
         void rule11() {
             HealthResult r = eval(in().metrics(9, 4).stages(active("Giai đoạn 2", H.plusDays(2), 2, 33.3, 4)));
             assertThat(r.level()).isEqualTo(ProjectHealth.AT_RISK);
-            assertThat(r.reasons().get(0)).isEqualTo("Chu kỳ 'Giai đoạn 2' còn 2 ngày, mới đạt 33%.");
+            assertThat(r.reasons().get(0)).isEqualTo("'Giai đoạn 2' còn 2 ngày, mới đạt 33%.");
         }
 
         @Test

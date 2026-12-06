@@ -4,7 +4,7 @@ import ProgressBar from './ProgressBar.jsx';
 
 const MAX_ROWS = 5;
 
-/** Danh sách chu kỳ theo thứ tự BR-G20 (backend đã sắp) + số việc trong Kho việc. */
+/** Danh sách giai đoạn theo thứ tự BR-G20 (backend đã sắp) + số việc trong Kho việc. */
 export default function StageSummary({ stages, backlogCount, onOpenPlan }) {
   const shown = stages.slice(0, MAX_ROWS);
   return (
@@ -15,7 +15,7 @@ export default function StageSummary({ stages, backlogCount, onOpenPlan }) {
       </div>
       {shown.length === 0 && (
         <div style={{ fontSize: 13, color: SURFACE.textMuted }}>
-          Chưa có chu kỳ nào. Hãy lập chu kỳ đầu tiên ở Kho việc & Kế hoạch.
+          Chưa có giai đoạn nào. Hãy lập giai đoạn đầu tiên ở Kho việc & Kế hoạch.
         </div>
       )}
       {shown.map((s) => {
@@ -57,12 +57,12 @@ export default function StageSummary({ stages, backlogCount, onOpenPlan }) {
       })}
       {stages.length > MAX_ROWS && (
         <div style={{ fontSize: 12, color: SURFACE.textMuted, paddingTop: 6 }}>
-          … và {stages.length - MAX_ROWS} chu kỳ khác
+          … và {stages.length - MAX_ROWS} giai đoạn khác
         </div>
       )}
       {backlogCount != null && (
         <div style={{ fontSize: 12, color: SURFACE.textMuted, paddingTop: 8, borderTop: `1px solid ${SURFACE.track}` }}>
-          Kho việc: {backlogCount} việc chưa xếp vào chu kỳ
+          Kho việc: {backlogCount} việc chưa xếp vào giai đoạn
         </div>
       )}
     </div>

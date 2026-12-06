@@ -271,7 +271,7 @@ export default function ProjectBacklogPage() {
     const fromKey = payload.sprintId == null ? 'backlog' : `sprint:${payload.sprintId}`;
     if (!toKey || toKey === fromKey) return;
     if (!canManage) {
-      toast.error('Bạn không có quyền thay đổi chu kỳ.');
+      toast.error('Bạn không có quyền thay đổi giai đoạn.');
       return;
     }
 
