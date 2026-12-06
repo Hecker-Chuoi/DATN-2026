@@ -54,6 +54,10 @@ import { getStatusDisplayName, getTypeDisplayName } from '../../constants/workCo
 import { useModalBackdrop } from '../../hooks/useModalBackdrop.js';
 import MentionTextarea from '../common/MentionTextarea.jsx';
 import { renderMentions } from '../../utils/mentions.jsx';
+import { subscribeWorkItem } from '../../realtime/workItemSocket.js';
+
+/** Mỗi luồng hiện sẵn N phản hồi gần nhất, còn lại bấm "Xem thêm". */
+const VISIBLE_REPLIES = 3;
 
 const TYPE_ICONS = {
   EPIC: { icon: Bookmark, color: '#6554C0', label: 'Hạng mục lớn' },
@@ -129,6 +133,10 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const [commentDraft, setCommentDraft] = useState('');
   const [replyParentId, setReplyParentId] = useState(null);
   const [replyDraft, setReplyDraft] = useState('');
+  // Phản hồi đang trả lời (bình luận gốc hoặc một phản hồi trong luồng); server gom về bình luận gốc
+  const [replyTarget, setReplyTarget] = useState(null);
+  const [expandedThreads, setExpandedThreads] = useState({});
+  const [liveConnected, setLiveConnected] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingCommentDraft, setEditingCommentDraft] = useState('');
 
@@ -199,6 +207,21 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   };
 
+  /** Tải lại không bật loading (tránh nháy modal); giữ nguyên bản nháp đang sửa. */
+  const refreshDetailSilently = async (idToFetch = currentId) => {
+    if (!idToFetch) return;
+    try {
+      const res = await workItemApi.getById(idToFetch);
+      if (res && res.data) {
+        setItem(res.data);
+        if (!isEditingSummary) setSummaryDraft(res.data.summary || '');
+        if (!isEditingDescription) setDescriptionDraft(res.data.description || '');
+      }
+    } catch (err) {
+      console.debug('Silent detail refresh error:', err);
+    }
+  };
+
   const fetchComments = async (idToFetch = currentId) => {
     if (!idToFetch) return;
     try {
@@ -257,24 +280,45 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   }, [isOpen, currentId]);
 
-  // Đồng bộ bình luận / tệp / lịch sử từ người dùng khác khi modal đang mở.
-  // ponytail: polling 5s, dừng khi tab ẩn; nâng lên WebSocket STOMP (/work/ws-work) khi cần realtime thực sự.
+  // Đồng bộ realtime khi modal đang mở: kênh /topic/work-items/{id} của work-service.
+  // COMMENT -> tải lại bình luận; TASK (người khác đổi trạng thái, người thực hiện, tiêu đề...) -> tải lại im lặng.
   useEffect(() => {
     if (!isOpen || !currentId) return undefined;
+    return subscribeWorkItem(currentId, {
+      onStatus: setLiveConnected,
+      onSignal: (signal) => {
+        if (!signal || signal.actorId === myId) return; // thao tác của mình đã tự tải lại
+        if (signal.kind === 'COMMENT') {
+          fetchComments(currentId);
+          if (signal.type === 'CREATED' && signal.rootCommentId && signal.rootCommentId !== signal.commentId) {
+            setExpandedThreads((e) => ({ ...e, [signal.rootCommentId]: true }));
+          }
+        } else if (signal.kind === 'TASK') {
+          refreshDetailSilently(currentId);
+          fetchChangelogs(currentId);
+        }
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, currentId, myId]);
+
+  // Dự phòng khi chưa / không kết nối được WebSocket: polling 15 giây, dừng khi tab ẩn
+  useEffect(() => {
+    if (!isOpen || !currentId || liveConnected) return undefined;
     const tick = () => {
       if (document.visibilityState !== 'visible') return;
       fetchComments(currentId);
       fetchAttachments(currentId);
       fetchChangelogs(currentId);
     };
-    const timer = setInterval(tick, 5000);
+    const timer = setInterval(tick, 15000);
     document.addEventListener('visibilitychange', tick);
     return () => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', tick);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, currentId]);
+  }, [isOpen, currentId, liveConnected]);
 
   if (!isOpen) return null;
 
@@ -522,13 +566,29 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   };
 
+  /** Mở / đóng ô trả lời trong luồng của `root`, nhắm tới `target` (gốc hoặc một phản hồi); tự điền @tác-giả. */
+  const toggleReply = (root, target) => {
+    if (replyParentId === root.id && replyTarget?.id === target.id) {
+      setReplyParentId(null);
+      setReplyTarget(null);
+      return;
+    }
+    setReplyParentId(root.id);
+    setReplyTarget({ id: target.id, authorId: target.authorId, authorName: target.authorName });
+    setExpandedThreads((e) => ({ ...e, [root.id]: true }));
+    setReplyDraft(target.authorId && target.authorId !== myId && target.authorName
+      ? `@[${target.authorName}](${target.authorId}) `
+      : '');
+  };
+
   const handleAddReply = async (parentCommentId) => {
     if (!replyDraft.trim()) return;
     try {
-      await workItemApi.addComment(currentId, { body: replyDraft.trim(), parentCommentId });
+      await workItemApi.addComment(currentId, { body: replyDraft.trim(), parentCommentId: replyTarget?.id || parentCommentId });
       toast.success('Đã trả lời bình luận');
       setReplyDraft('');
       setReplyParentId(null);
+      setReplyTarget(null);
       fetchComments(currentId);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Lỗi khi gửi phản hồi');
@@ -548,8 +608,11 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   };
 
-  const handleDeleteComment = async (commentId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa bình luận này?')) return;
+  const handleDeleteComment = async (commentId, hasReplies = false) => {
+    const question = hasReplies
+      ? 'Xóa bình luận này? Các phản hồi trong luồng vẫn được giữ lại.'
+      : 'Bạn có chắc chắn muốn xóa bình luận này?';
+    if (!window.confirm(question)) return;
     try {
       await workItemApi.deleteComment(currentId, commentId);
       toast.success('Đã xóa bình luận');
@@ -1714,6 +1777,12 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                         <Send size={12} />
                         <span>Gửi bình luận</span>
                       </button>
+                      <div
+                        style={{ fontSize: 11, color: liveConnected ? '#16A34A' : '#94A3B8', marginTop: 6 }}
+                        title={liveConnected ? 'Bình luận mới hiện ngay, không cần tải lại' : 'Đang đồng bộ định kỳ 15 giây'}
+                      >
+                        ● {liveConnected ? 'Đang cập nhật trực tiếp' : 'Đồng bộ định kỳ'}
+                      </div>
                     </form>
                     )}
 
@@ -1735,6 +1804,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                               fontSize: 13,
                             }}
                           >
+                            {c.deleted ? (
+                              <div style={{ fontSize: 12, color: '#94A3B8', fontStyle: 'italic' }}>Bình luận này đã bị xóa</div>
+                            ) : (<>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <div
@@ -1819,10 +1891,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, fontSize: 11, color: '#64748B' }}>
                               {canComment && (
                               <button
-                                onClick={() => {
-                                  setReplyParentId(replyParentId === c.id ? null : c.id);
-                                  setReplyDraft('');
-                                }}
+                                onClick={() => toggleReply(c, c)}
                                 style={{
                                   border: 'none',
                                   background: 'transparent',
@@ -1851,13 +1920,15 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                               )}
                               {canDeleteComment(c) && (
                               <button
-                                onClick={() => handleDeleteComment(c.id)}
+                                onClick={() => handleDeleteComment(c.id, (c.replies || []).length > 0)}
                                 style={{ border: 'none', background: 'transparent', color: '#DC2626', cursor: 'pointer', padding: 0 }}
                               >
                                 Xóa
                               </button>
                               )}
                             </div>
+
+                            </>)}
 
                             {/* Inline Reply Form */}
                             {replyParentId === c.id && (
@@ -1868,7 +1939,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                   onChange={setReplyDraft}
                                   members={members}
                                   excludeUserId={myId}
-                                  placeholder={`Trả lời ${c.authorName}… (gõ @ để nhắc tên)`}
+                                  placeholder={`Trả lời ${replyTarget?.authorName || c.authorName}… (gõ @ để nhắc tên)`}
                                   autoFocus
                                   style={{
                                     width: '100%',
@@ -1898,7 +1969,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                     Phản hồi
                                   </button>
                                   <button
-                                    onClick={() => setReplyParentId(null)}
+                                    onClick={() => { setReplyParentId(null); setReplyTarget(null); }}
                                     style={{
                                       backgroundColor: '#F1F5F9',
                                       color: '#475569',
@@ -1918,7 +1989,15 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                             {/* Threaded Nested Replies */}
                             {c.replies && c.replies.length > 0 && (
                               <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10, paddingLeft: 16, borderLeft: '2px solid #E2E8F0' }}>
-                                {c.replies.map((reply) => (
+                                {c.replies.length > VISIBLE_REPLIES && (
+                                  <button
+                                    onClick={() => setExpandedThreads((e) => ({ ...e, [c.id]: !e[c.id] }))}
+                                    style={{ alignSelf: 'flex-start', border: 'none', background: 'transparent', color: '#2563EB', fontSize: 11, fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                                  >
+                                    {expandedThreads[c.id] ? 'Thu gọn phản hồi' : `Xem thêm ${c.replies.length - VISIBLE_REPLIES} phản hồi trước`}
+                                  </button>
+                                )}
+                                {(expandedThreads[c.id] ? c.replies : c.replies.slice(-VISIBLE_REPLIES)).map((reply) => (
                                   <div
                                     key={reply.id}
                                     id={`comment-${reply.id}`}
@@ -1948,11 +2027,61 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                           {reply.authorName ? reply.authorName.charAt(0).toUpperCase() : 'U'}
                                         </div>
                                         <span style={{ fontWeight: 700, fontSize: 12, color: '#0F172A' }}>{reply.authorName}</span>
+                                        {reply.isEdited && (
+                                          <span style={{ fontSize: 10, color: '#94A3B8', fontStyle: 'italic' }}>(đã sửa)</span>
+                                        )}
                                       </div>
                                       <span style={{ fontSize: 10, color: '#94A3B8' }}>{formatRelativeTime(reply.createdAt)}</span>
                                     </div>
-                                    <div style={{ color: '#334155', fontSize: 12, lineHeight: 1.4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{renderMentions(reply.body, myId)}</div>
+                                    {editingCommentId === reply.id ? (
+                                      <div style={{ marginTop: 6 }}>
+                                        <MentionTextarea
+                                          rows={2}
+                                          value={editingCommentDraft}
+                                          onChange={setEditingCommentDraft}
+                                          members={members}
+                                          excludeUserId={myId}
+                                          autoFocus
+                                          style={{ width: '100%', fontSize: 12, padding: 8, borderRadius: 6, border: '1px solid #2563EB', outline: 'none', fontFamily: 'inherit' }}
+                                        />
+                                        <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                                          <button
+                                            onClick={() => handleSaveEditComment(reply.id)}
+                                            style={{ backgroundColor: '#2563EB', color: '#FFF', border: 'none', padding: '4px 10px', borderRadius: 4, fontSize: 11, fontWeight: 600, cursor: 'pointer' }}
+                                          >
+                                            Lưu
+                                          </button>
+                                          <button
+                                            onClick={() => setEditingCommentId(null)}
+                                            style={{ backgroundColor: '#F1F5F9', color: '#475569', border: 'none', padding: '4px 10px', borderRadius: 4, fontSize: 11, cursor: 'pointer' }}
+                                          >
+                                            Hủy
+                                          </button>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div style={{ color: '#334155', fontSize: 12, lineHeight: 1.4, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{renderMentions(reply.body, myId)}</div>
+                                    )}
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6, fontSize: 10, color: '#64748B' }}>
+                                      {canComment && (
+                                      <button
+                                        onClick={() => toggleReply(c, reply)}
+                                        style={{ border: 'none', background: 'transparent', color: '#2563EB', fontWeight: 600, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 3 }}
+                                      >
+                                        <CornerDownRight size={11} /> Trả lời
+                                      </button>
+                                      )}
+                                      {canEditComment(reply) && (
+                                      <button
+                                        onClick={() => {
+                                          setEditingCommentId(reply.id);
+                                          setEditingCommentDraft(reply.body);
+                                        }}
+                                        style={{ border: 'none', background: 'transparent', color: '#64748B', cursor: 'pointer', padding: 0 }}
+                                      >
+                                        Chỉnh sửa
+                                      </button>
+                                      )}
                                       {canDeleteComment(reply) && (
                                       <button
                                         onClick={() => handleDeleteComment(reply.id)}

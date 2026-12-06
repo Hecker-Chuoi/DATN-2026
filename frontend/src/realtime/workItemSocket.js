@@ -1,0 +1,90 @@
+import { Client, ReconnectionTimeMode } from '@stomp/stompjs';
+import { isTokenExpired, notificationApi, userTokenStore } from '../api.js';
+
+/**
+ * Kênh realtime theo từng công việc của work-service: ws(s)://<host>/work/ws-work, đích /topic/work-items/{id}.
+ * Server chỉ gửi tín hiệu { kind: 'COMMENT' | 'TASK', type, commentId, rootCommentId, actorId }; component
+ * tự tải lại qua REST. (Thông báo cá nhân đi kênh khác: notifications/notificationSocket.js.)
+ *
+ * Một kết nối dùng chung: mở khi có người đăng ký đầu tiên, đóng khi không còn ai; tự nối lại (3 giây → 30 giây)
+ * và đăng ký lại các kênh.
+ *
+ *   const off = subscribeWorkItem(itemId, { onSignal, onStatus });
+ */
+
+let client = null;
+let connected = false;
+const subs = new Map(); // key -> { itemId, onSignal, onStatus, handle }
+let nextKey = 1;
+
+function setStatus(value) {
+  connected = value;
+  subs.forEach((s) => s.onStatus?.(value));
+}
+
+function attach(entry) {
+  if (!client || !connected) return;
+  entry.handle = client.subscribe(`/topic/work-items/${entry.itemId}`, (frame) => {
+    try {
+      entry.onSignal?.(JSON.parse(frame.body));
+    } catch {
+      // bỏ qua thông điệp hỏng
+    }
+  });
+}
+
+function ensureClient() {
+  if (client) return;
+  const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  client = new Client({
+    brokerURL: `${proto}://${window.location.host}/work/ws-work`,
+    reconnectDelay: 3000,
+    reconnectTimeMode: ReconnectionTimeMode.EXPONENTIAL,
+    maxReconnectDelay: 30000,
+    heartbeatIncoming: 10000,
+    heartbeatOutgoing: 10000,
+    beforeConnect: async () => {
+      let token = userTokenStore.get();
+      if (!token || isTokenExpired(token)) {
+        try {
+          await notificationApi.counts(); // để interceptor của api.js tự làm mới token
+        } catch {
+          // interceptor đã xử lý
+        }
+        token = userTokenStore.get();
+      }
+      client.connectHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+    },
+    onConnect: () => {
+      setStatus(true);
+      subs.forEach(attach);
+    },
+    onWebSocketClose: () => setStatus(false),
+    onStompError: () => setStatus(false),
+  });
+  client.activate();
+}
+
+export function subscribeWorkItem(itemId, { onSignal, onStatus } = {}) {
+  const key = nextKey++;
+  const entry = { itemId, onSignal, onStatus, handle: null };
+  subs.set(key, entry);
+  ensureClient();
+  onStatus?.(connected);
+  attach(entry);
+  return () => {
+    const e = subs.get(key);
+    subs.delete(key);
+    try {
+      e?.handle?.unsubscribe();
+    } catch {
+      // kết nối đã đóng
+    }
+    if (subs.size === 0 && client) {
+      const c = client;
+      client = null;
+      connected = false;
+      c.deactivate();
+    }
+  };
+}
