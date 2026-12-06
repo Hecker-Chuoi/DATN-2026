@@ -46,6 +46,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -548,7 +549,11 @@ public class SprintServiceImpl implements SprintService {
             List<UUID> missing = itemIds.stream().filter(id -> !found.contains(id)).toList();
             throw new ResourceNotFoundException("Không tìm thấy công việc: " + missing);
         }
-        return items;
+        // findAllById khong dam bao thu tu; xep theo rank de khi chuyen ca nhom (keo Hang muc lon)
+        // cac cong viec giu nguyen thu tu tuong doi o noi den.
+        return items.stream()
+                .sorted(Comparator.comparing(WorkItem::getRank, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
     }
 
     private List<BoardCardResponse> toCards(List<WorkItem> items) {

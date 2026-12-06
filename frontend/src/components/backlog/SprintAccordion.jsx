@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { ChevronDown, ChevronRight, Plus, Calendar, Bookmark, Pencil, Trash2, CheckCircle2, BarChart3 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, Calendar, Bookmark, Pencil, Trash2, CheckCircle2, BarChart3, GripVertical } from 'lucide-react';
+import { useDndContext, useDraggable, useDroppable } from '@dnd-kit/core';
 import SprintStateBadge from '../sprints/SprintStateBadge.jsx';
 import BacklogIssueRow from './BacklogIssueRow.jsx';
 import InlineCreateIssueRow from './InlineCreateIssueRow.jsx';
@@ -31,6 +32,7 @@ export default function SprintAccordion({
   droppableProps = {},
   isOver = false,
   renderRow,
+  draggableEpics = false,
 }) {
   const isBacklog = group.sprintId == null;
   const isClosed = group.state === 'CLOSED';
@@ -77,6 +79,7 @@ export default function SprintAccordion({
   };
 
   const hasEpics = groupedSections.some((s) => s.epic != null);
+  const hasLoose = groupedSections.some((s) => s.epic == null);
 
   return (
     <div
@@ -215,27 +218,12 @@ export default function SprintAccordion({
               if (!section.epic) {
                 return (
                   <div key={section.key}>
-                    {hasEpics && (
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          padding: '6px 14px',
-                          backgroundColor: '#F8FAFC',
-                          borderTop: `1px solid ${SURFACE.border}`,
-                          borderBottom: `1px solid ${SURFACE.border}`,
-                          fontSize: 11.5,
-                          fontWeight: 600,
-                          color: '#64748B',
-                        }}
-                      >
-                        <span>Công việc chưa gán Hạng mục lớn</span>
-                        <span style={{ fontSize: 11, color: '#94A3B8', marginLeft: 'auto' }}>
-                          {section.items.length} việc
-                        </span>
-                      </div>
-                    )}
+                    {hasEpics &&
+                      (draggableEpics ? (
+                        <DroppableLooseHeader group={group} count={section.items.length} />
+                      ) : (
+                        <LooseHeader count={section.items.length} />
+                      ))}
                     {section.items.map((item) =>
                       renderRow ? (
                         renderRow(item, group, false)
@@ -248,104 +236,26 @@ export default function SprintAccordion({
               }
 
               // Nhóm có Hạng mục cha (Epic)
-              const isCollapsed = Boolean(collapsedEpics[section.key]);
-              return (
-                <div key={section.key} style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
-                  {/* Epic Header */}
-                  <div
-                    onClick={() => toggleEpicCollapse(section.key)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '7px 12px 7px 14px',
-                      backgroundColor: '#FAF5FF',
-                      borderTop: `1px solid #F3E8FF`,
-                      borderBottom: `1px solid #F3E8FF`,
-                      cursor: 'pointer',
-                      userSelect: 'none',
-                    }}
-                  >
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleEpicCollapse(section.key);
-                      }}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        cursor: 'pointer',
-                        color: '#7C3AED',
-                        display: 'flex',
-                        padding: 0,
-                      }}
-                    >
-                      {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-                    </button>
-
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectItem?.(section.epic.id);
-                      }}
-                      title="Bấm để mở chi tiết Hạng mục lớn"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        padding: '2px 7px',
-                        borderRadius: 4,
-                        backgroundColor: section.epic.color || '#7C3AED',
-                        color: '#FFFFFF',
-                        fontSize: 10.5,
-                        fontWeight: 700,
-                        letterSpacing: 0.3,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <Bookmark size={10} /> {section.epic.code || 'HẠNG MỤC'}
-                    </span>
-
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectItem?.(section.epic.id);
-                      }}
-                      title="Bấm để mở chi tiết Hạng mục lớn"
-                      style={{
-                        fontWeight: 700,
-                        fontSize: 12.5,
-                        color: '#581C87',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {section.epic.summary || 'Hạng mục lớn'}
-                    </span>
-
-                    <span style={{ fontSize: 11, fontWeight: 600, color: '#9333EA', marginLeft: 'auto' }}>
-                      {section.items.length} việc
-                    </span>
-                  </div>
-
-                  {/* Danh sách công việc con thụt lề */}
-                  {!isCollapsed && (
-                    <div style={{ paddingLeft: 18, borderLeft: '3px solid #DDD6FE', marginLeft: 12 }}>
-                      {section.items.map((item) =>
-                        renderRow ? (
-                          renderRow(item, group, true)
-                        ) : (
-                          <BacklogIssueRow key={item.id} item={item} onSelect={onSelectItem} isChild={true} />
-                        )
-                      )}
-                    </div>
-                  )}
-                </div>
+              const sectionProps = {
+                section,
+                group,
+                collapsed: Boolean(collapsedEpics[section.key]),
+                onToggle: () => toggleEpicCollapse(section.key),
+                onSelectItem,
+                renderRow,
+              };
+              return draggableEpics ? (
+                <DraggableEpicSection key={section.key} {...sectionProps} />
+              ) : (
+                <EpicSection key={section.key} {...sectionProps} />
               );
             })
-          ) : (
+          ) : null}
+
+          {/* Nhóm toàn việc thuộc Hạng mục: hiện vùng "việc lẻ" khi đang kéo một công việc để có chỗ thả */}
+          {draggableEpics && hasEpics && !hasLoose && <LooseDropZoneWhileDragging group={group} />}
+
+          {!groupedSections.length && (
             <div
               style={{
                 padding: '18px 12px',
@@ -398,6 +308,213 @@ export default function SprintAccordion({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Khối Hạng mục lớn kéo được: kéo phần đầu sẽ mang theo toàn bộ công việc con của nó trong nhóm này.
+ * Trang Backlog đọc `data.current` (type 'epic' khi kéo, 'epicHead' khi thả) để biết nhóm và Hạng mục.
+ */
+function DraggableEpicSection(props) {
+  const { section, group } = props;
+  const groupKey = group.sprintId ?? 'backlog';
+  const { attributes, listeners, setNodeRef, isDragging, active } = useDraggable({
+    id: `epic:${groupKey}:${section.epic.id}`,
+    data: { type: 'epic', sprintId: group.sprintId ?? null, epic: section.epic, items: section.items },
+  });
+  // Phần đầu Hạng mục cũng là vùng thả: thả một công việc vào đây = chuyển nó sang Hạng mục này.
+  const { setNodeRef: setHeaderRef, isOver } = useDroppable({
+    id: `epichead:${groupKey}:${section.epic.id}`,
+    data: { type: 'epicHead', sprintId: group.sprintId ?? null, epic: section.epic },
+  });
+  const taskOver = isOver && active?.data.current?.type !== 'epic';
+  return (
+    <EpicSection
+      {...props}
+      sectionRef={setNodeRef}
+      headerRef={setHeaderRef}
+      dragHandleProps={{ ...attributes, ...listeners }}
+      isDragging={isDragging}
+      highlight={taskOver}
+    />
+  );
+}
+
+function EpicSection({
+  section, group, collapsed, onToggle, onSelectItem, renderRow,
+  sectionRef, headerRef, dragHandleProps, isDragging = false, highlight = false,
+}) {
+  const draggable = !!dragHandleProps;
+  return (
+    <div ref={sectionRef} style={{ borderBottom: `1px solid ${SURFACE.border}`, opacity: isDragging ? 0.35 : 1 }}>
+      {/* Epic Header */}
+      <div
+        ref={headerRef}
+        onClick={onToggle}
+        {...dragHandleProps}
+        title={draggable ? 'Kéo để chuyển cả Hạng mục lớn cùng các công việc bên trong' : undefined}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          padding: '7px 12px 7px 14px',
+          backgroundColor: highlight ? '#EDE9FE' : '#FAF5FF',
+          borderTop: `1px solid ${highlight ? '#A78BFA' : '#F3E8FF'}`,
+          borderBottom: `1px solid ${highlight ? '#A78BFA' : '#F3E8FF'}`,
+          cursor: draggable ? 'grab' : 'pointer',
+          userSelect: 'none',
+          transition: 'background-color .12s ease',
+        }}
+      >
+        {draggable && <GripVertical size={14} style={{ color: '#A78BFA', flexShrink: 0, marginLeft: -6 }} />}
+
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggle();
+          }}
+          style={{
+            border: 'none',
+            background: 'transparent',
+            cursor: 'pointer',
+            color: '#7C3AED',
+            display: 'flex',
+            padding: 0,
+          }}
+        >
+          {collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+        </button>
+
+        <EpicChip epic={section.epic} onClick={() => onSelectItem?.(section.epic.id)} />
+
+        <span
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectItem?.(section.epic.id);
+          }}
+          title="Bấm để mở chi tiết Hạng mục lớn"
+          style={{
+            fontWeight: 700,
+            fontSize: 12.5,
+            color: '#581C87',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            cursor: 'pointer',
+          }}
+        >
+          {section.epic.summary || 'Hạng mục lớn'}
+        </span>
+
+        <span style={{ fontSize: 11, fontWeight: 600, color: '#9333EA', marginLeft: 'auto' }}>
+          {section.items.length} việc
+        </span>
+      </div>
+
+      {/* Danh sách công việc con thụt lề */}
+      {!collapsed && (
+        <div style={{ paddingLeft: 18, borderLeft: '3px solid #DDD6FE', marginLeft: 12 }}>
+          {section.items.map((item) =>
+            renderRow ? (
+              renderRow(item, group, true)
+            ) : (
+              <BacklogIssueRow key={item.id} item={item} onSelect={onSelectItem} isChild={true} />
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const looseDropData = (group) => ({ type: 'noEpicHead', sprintId: group.sprintId ?? null });
+
+function LooseHeader({ count, highlight = false, headerRef }) {
+  return (
+    <div
+      ref={headerRef}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '6px 14px',
+        backgroundColor: highlight ? '#E0F2FE' : '#F8FAFC',
+        borderTop: `1px solid ${highlight ? '#7DD3FC' : SURFACE.border}`,
+        borderBottom: `1px solid ${highlight ? '#7DD3FC' : SURFACE.border}`,
+        fontSize: 11.5,
+        fontWeight: 600,
+        color: '#64748B',
+        transition: 'background-color .12s ease',
+      }}
+    >
+      <span>Công việc chưa gán Hạng mục lớn</span>
+      <span style={{ fontSize: 11, color: '#94A3B8', marginLeft: 'auto' }}>{count} việc</span>
+    </div>
+  );
+}
+
+/** Thả công việc vào đầu nhóm "chưa gán Hạng mục" = gỡ nó khỏi Hạng mục (đứng lẻ). */
+function DroppableLooseHeader({ group, count }) {
+  const { setNodeRef, isOver, active } = useDroppable({
+    id: `noepic:${group.sprintId ?? 'backlog'}`,
+    data: looseDropData(group),
+  });
+  return <LooseHeader count={count} headerRef={setNodeRef} highlight={isOver && active?.data.current?.type !== 'epic'} />;
+}
+
+function LooseDropZoneWhileDragging({ group }) {
+  const { active } = useDndContext();
+  const { setNodeRef, isOver } = useDroppable({
+    id: `noepic:${group.sprintId ?? 'backlog'}`,
+    data: looseDropData(group),
+    disabled: !active || active.data.current?.type === 'epic',
+  });
+  if (!active || active.data.current?.type === 'epic') return null;
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        margin: '8px 12px',
+        padding: '10px 12px',
+        borderRadius: 6,
+        border: `1px dashed ${isOver ? '#0EA5E9' : '#CBD5E1'}`,
+        backgroundColor: isOver ? '#E0F2FE' : '#F8FAFC',
+        color: '#64748B',
+        fontSize: 12,
+        textAlign: 'center',
+      }}
+    >
+      Thả vào đây để công việc đứng lẻ (không thuộc Hạng mục lớn)
+    </div>
+  );
+}
+
+export function EpicChip({ epic, onClick }) {
+  return (
+    <span
+      onClick={(e) => {
+        if (!onClick) return;
+        e.stopPropagation();
+        onClick();
+      }}
+      title={onClick ? 'Bấm để mở chi tiết Hạng mục lớn' : undefined}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4,
+        padding: '2px 7px',
+        borderRadius: 4,
+        backgroundColor: epic.color || '#7C3AED',
+        color: '#FFFFFF',
+        fontSize: 10.5,
+        fontWeight: 700,
+        letterSpacing: 0.3,
+        cursor: onClick ? 'pointer' : 'inherit',
+        flexShrink: 0,
+      }}
+    >
+      <Bookmark size={10} /> {epic.code || 'HẠNG MỤC'}
+    </span>
   );
 }
 
