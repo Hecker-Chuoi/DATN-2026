@@ -271,8 +271,26 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
                 </span>
               )}
               <span style={{ fontSize: 12, color: C.muted }}>Nhánh</span>
-              <span title={info.branchName} style={{ ...mono, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {info.branchName}
+              <span style={{ minWidth: 0, display: 'flex' }}>
+                <span
+                  title={info.branchName}
+                  style={{
+                    ...mono,
+                    color: C.text,
+                    background: '#F1F1F4',
+                    border: `1px solid ${C.border}`,
+                    borderRadius: 6,
+                    padding: '2px 6px',
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    userSelect: 'all',
+                    cursor: 'text',
+                  }}
+                >
+                  {info.branchName}
+                </span>
               </span>
               <span style={{ fontSize: 12, color: C.muted }}>Hoàn thành</span>
               <span style={{ fontSize: 12, color: C.textSoft }}>
