@@ -83,6 +83,15 @@ mark_current() {   # mark_current <tag> <rel>
   ln -sfn "$2" "$DATN_HOME/current"
 }
 
+seed_demo() {   # seed_demo <tag> <rel>: nạp dữ liệu demo (idempotent). Lỗi chỉ cảnh báo, KHÔNG làm hỏng deploy đã xanh.
+  local tag="$1" rel="$2" pg
+  [ -x "$rel/prod/demo/seed-demo.sh" ] || return 0
+  pg="$(compose "$tag" "$rel" ps -q postgres 2>/dev/null || true)"
+  [ -n "$pg" ] || { echo "⚠️  Bỏ qua dữ liệu demo: không thấy container postgres"; return 0; }
+  echo "== Dữ liệu demo"
+  "$rel/prod/demo/seed-demo.sh" "$DATN_HOME/secrets.env" "$pg" "http://127.0.0.1:8080"     || echo "⚠️  Nạp dữ liệu demo lỗi (deploy vẫn thành công). Chạy lại tay: $rel/prod/demo/seed-demo.sh"
+}
+
 prune() {
   # Giữ 5 bản release gần nhất + bản đang chạy / bản trước; image không dùng quá 7 ngày thì xoá (giữ lại để rollback nhanh)
   local d keep1 keep2
@@ -113,7 +122,7 @@ case "$CMD" in
     done
     # Gói tạo trên Windows có thể mang CRLF: \r dính vào giá trị trong .env làm hỏng tên miền / mật khẩu
     find "$REL" -type f \( -name '*.sh' -o -name '*.env' -o -name '*.yml' -o -name '*.yaml' \) -exec sed -i 's/\r$//' {} +
-    chmod +x "$REL"/prod/postgres/*.sh "$REL"/prod/scripts/*.sh
+    chmod +x "$REL"/prod/postgres/*.sh "$REL"/prod/scripts/*.sh "$REL"/prod/demo/*.sh 2>/dev/null || chmod +x "$REL"/prod/postgres/*.sh "$REL"/prod/scripts/*.sh
 
     case "$(public_get "$REL" APP_HOST)" in ""|*.invalid) die "public.env chưa đặt APP_HOST: chạy set-public-host.sh ở máy dev rồi commit" ;; esac
     case "$(public_get "$REL" REGISTRY)" in ""|*CHANGE_ME*) die "public.env chưa đặt REGISTRY" ;; esac
@@ -127,7 +136,7 @@ case "$CMD" in
     echo "== Deploy $TAG (đang chạy: ${PREV:-<chưa có, lần cài đầu>})"
 
     if up "$TAG" "$REL" && smoke; then
-      mark_current "$TAG" "$REL"; prune
+      mark_current "$TAG" "$REL"; seed_demo "$TAG" "$REL"; prune
       echo "✅ DATN-2026@$TAG đã chạy ($(public_get "$REL" SCHEME)://$(public_get "$REL" APP_HOST))"
     else
       echo "❌ Deploy $TAG lỗi — chẩn đoán:"; diagnose "$TAG" "$REL"

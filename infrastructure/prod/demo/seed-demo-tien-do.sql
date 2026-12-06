@@ -12,10 +12,10 @@
 --   theo thời gian; muốn trở lại trạng thái chuẩn thì xoá đi chạy lại.
 --
 --   Mã   Dự án                         Kiểu        Lịch          Kỳ vọng  Đạt     Tình trạng     Luật quyết định
---   QTC  Quán Trà Chanh Phố            Chu kỳ      H−40 → H+20   66%      57%     Có rủi ro      8: việc ưu tiên Cao quá hạn
+--   QTC  Quán Trà Chanh Phố            Giai đoạn      H−40 → H+20   66%      57%     Có rủi ro      8: việc ưu tiên Cao quá hạn
 --                                                                                                (+ luật 9, luật 11: GĐ2 còn 2 ngày mới 66%)
---   WEB  Website bán hàng trực tuyến   Chu kỳ/điểm H−30 → H+30   50%      59%     Đúng tiến độ   12 (đo theo điểm: 60/101)
---   MUA  Mùa vụ xoài VietGAP 2026      Chu kỳ      H−60 → H+30   66%      30%     Chậm tiến độ   4: chậm 36 điểm %
+--   WEB  Website bán hàng trực tuyến   Giai đoạn/điểm H−30 → H+30   50%      59%     Đúng tiến độ   12 (đo theo điểm: 60/101)
+--   MUA  Mùa vụ xoài VietGAP 2026      Giai đoạn      H−60 → H+30   66%      30%     Chậm tiến độ   4: chậm 36 điểm %
 --                                                                                                (+ luật 6: Đợt 2 quá hạn 5 ngày, luật 8, 9)
 --   CSK  Vận hành quán & CSKH          Liên tục    H−45 → (trống) —      41%     Chậm tiến độ   5: 3/7 việc mở đã quá hạn
 --                                                                                                (ghi chú: chưa đặt ngày kết thúc)
@@ -26,7 +26,7 @@
 --   Những điểm khác minh hoạ được:
 --   · QTC: GĐ1 đã hoàn tất có snapshot (6/7 → "số liệu lúc hoàn tất"), 1 việc
 --     "Sẽ không làm", việc con không cộng vào %, Kho việc còn 1 việc.
---   · WEB: 2 chu kỳ đã đóng có snapshot → biểu đồ Vận tốc có dữ liệu; đo theo điểm.
+--   · WEB: 2 giai đoạn đã đóng có snapshot → biểu đồ Vận tốc có dữ liệu; đo theo điểm.
 --   · MUA: Đợt 2 đang chạy đã quá ngày kết thúc (trạng thái "Quá hạn").
 --   · Ô "Quá hạn" / "Sắp đến hạn" bấm được để mở Bảng đã lọc.
 --
@@ -36,17 +36,17 @@
 --   Sáu thành viên demo: user1 (An, ADMIN workspace), user2 (Bình), demo.chi,
 --   demo.dung, demo.em, demo.giang (người chỉ xem - VIEWER).
 --   user1 / user2 ĐĂNG NHẬP ĐƯỢC (mật khẩu 123456) nếu chạy
---   `node scripts/create-tien-do-users.mjs` TRƯỚC script này (hoặc sau, với CSDL đã
+--   `node infrastructure/prod/demo/create-tien-do-users.mjs` TRƯỚC script này (hoặc sau, với CSDL đã
 --   seed: script giữ nguyên keycloak_id nên dữ liệu vẫn khớp). Bốn người demo.* còn
 --   lại chỉ có trong bảng users với keycloak_id ngẫu nhiên: hiện tên, nhận việc,
 --   nhưng KHÔNG đăng nhập được.
 --
 -- ĐIỀU KIỆN
---   1. Flyway work-service đã chạy tới V9 (progress_tracking).
+--   1. Flyway work-service đã chạy tới V22 (progress_tracking, cột progress_unit).
 --   2. Chưa có workspace slug `demo-tien-do`, chưa có dự án QTC/WEB/MUA/CSK/SKN/MKT/TD.
 --
 -- CHẠY (từ thư mục gốc repo)
---   docker exec -i app-db psql -U postgres -d datn_main_db -v ON_ERROR_STOP=1 < scripts/seed-demo-tien-do.sql
+--   docker exec -i app-db psql -U postgres -d datn_main_db -v ON_ERROR_STOP=1 < infrastructure/prod/demo/seed-demo-tien-do.sql
 --   Đổi chủ:  ... -v owner=ten_dang_nhap_khac ...
 --
 -- XOÁ ĐI LÀM LẠI
@@ -54,7 +54,7 @@
 --   DELETE FROM workspaces WHERE slug = 'demo-tien-do';
 --   DROP SEQUENCE IF EXISTS work_item_seq_qtc, work_item_seq_web, work_item_seq_mua,
 --       work_item_seq_csk, work_item_seq_skn, work_item_seq_mkt, work_item_seq_td;
---   (Khoá ngoại CASCADE kéo theo chu kỳ, công việc, vai trò, lịch sử, thành viên.
+--   (Khoá ngoại CASCADE kéo theo giai đoạn, công việc, vai trò, lịch sử, thành viên.
 --    Sáu tài khoản user1, user2, demo.* giữ lại; chạy lại script sẽ dùng lại.)
 --
 -- Toàn bộ nằm trong một giao dịch: sai ở đâu là quay lui hết.
@@ -94,7 +94,7 @@ BEGIN
     END IF;
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns
                    WHERE table_name = 'projects' AND column_name = 'progress_unit') THEN
-        RAISE EXCEPTION 'Thiếu cột projects.progress_unit — hãy chạy work-service để Flyway áp V9 trước.';
+        RAISE EXCEPTION 'Thiếu cột projects.progress_unit — hãy chạy work-service để Flyway áp V22 trước.';
     END IF;
 END $$;
 
@@ -182,39 +182,36 @@ FROM seed_proj p, seed_ws w, seed_owner o, seed_h h;
 
 INSERT INTO work_item_types (id, project_id, name, code, description, icon_name, color_hex,
                              hierarchy_level, is_subtask, is_system_default, created_at)
-SELECT p.type_epic, p.project_id, 'Epic', 'EPIC', 'Hạng mục lớn bao quát nhiều công việc (Epic)',
-       'Zap', '#9333EA', 1, FALSE, TRUE, now() FROM seed_proj p
+SELECT p.type_epic, p.project_id, 'Epic', 'EPIC', 'A large body of work that can be broken down into smaller tasks',
+       'bookmark', '#904EE2', 1, FALSE, TRUE, now() FROM seed_proj p
 UNION ALL
-SELECT p.type_task, p.project_id, 'Task', 'TASK', 'Công việc tiêu chuẩn (Standard task or action item)',
-       'CheckSquare', '#3B82F6', 0, FALSE, TRUE, now() FROM seed_proj p
+SELECT p.type_task, p.project_id, 'Task', 'TASK', 'A small piece of work that needs to be done',
+       'check-square', '#4BADE8', 0, FALSE, TRUE, now() FROM seed_proj p
 UNION ALL
-SELECT p.type_sub, p.project_id, 'Subtask', 'SUBTASK', 'Công việc con phụ thuộc (Sub-element of a parent task)',
-       'GitCommit', '#06B6D4', -1, TRUE, TRUE, now() FROM seed_proj p;
+SELECT p.type_sub, p.project_id, 'Sub-task', 'SUBTASK', 'A sub-component of a parent task',
+       'corner-down-right', '#4BADE8', -1, TRUE, TRUE, now() FROM seed_proj p;
 
 -- TÊN trạng thái là giá trị ghi vào changelog ở BƯỚC 6 — replayer tra theo tên.
+-- Giống ProjectServiceImpl.initProjectEcosystem (tên tiếng Việt sau V19).
 INSERT INTO statuses (id, project_id, name, category, description, color_hex, created_at)
-SELECT p.st_todo, p.project_id, 'To Do', 'TODO', 'Initial backlog state', '#64748B', now() FROM seed_proj p
+SELECT p.st_todo, p.project_id, 'Cần làm', 'TODO', 'Công việc chưa bắt đầu', '#4BADE8', now() FROM seed_proj p
 UNION ALL
-SELECT p.st_prog, p.project_id, 'In Progress', 'IN_PROGRESS', 'Work actively ongoing', '#3B82F6', now() FROM seed_proj p
+SELECT p.st_prog, p.project_id, 'Đang thực hiện', 'IN_PROGRESS', 'Công việc đang làm', '#F5A623', now() FROM seed_proj p
 UNION ALL
-SELECT p.st_done, p.project_id, 'Done', 'DONE', 'Task completed', '#10B981', now() FROM seed_proj p;
+SELECT p.st_done, p.project_id, 'Hoàn thành', 'DONE', 'Công việc đã xong và được xác nhận', '#27AE60', now() FROM seed_proj p;
 
 INSERT INTO workflows (id, project_id, name, description, is_default, created_at, updated_at)
-SELECT p.wf_id, p.project_id, p.pname || ' Default Workflow',
-       'Standard 3-state agile workflow for ' || p.pname, TRUE, now(), now()
+SELECT p.wf_id, p.project_id, p.pname || ' Workflow',
+       'Default Agile Workflow for ' || p.pname, TRUE, now(), now()
 FROM seed_proj p;
 
 INSERT INTO workflow_transitions (id, workflow_id, from_status_id, to_status_id, name)
-SELECT gen_random_uuid(), p.wf_id, NULL,      p.st_todo, 'Create'        FROM seed_proj p
-UNION ALL SELECT gen_random_uuid(), p.wf_id, p.st_todo, p.st_prog, 'Start Work'    FROM seed_proj p
-UNION ALL SELECT gen_random_uuid(), p.wf_id, p.st_prog, p.st_done, 'Complete'      FROM seed_proj p
-UNION ALL SELECT gen_random_uuid(), p.wf_id, p.st_done, p.st_prog, 'Reopen'        FROM seed_proj p
-UNION ALL SELECT gen_random_uuid(), p.wf_id, p.st_prog, p.st_todo, 'Stop Progress' FROM seed_proj p
-UNION ALL SELECT gen_random_uuid(), p.wf_id, p.st_todo, p.st_done, 'Quick Done'    FROM seed_proj p;
+SELECT gen_random_uuid(), p.wf_id, p.st_todo, p.st_prog, 'Bắt đầu làm' FROM seed_proj p
+UNION ALL SELECT gen_random_uuid(), p.wf_id, p.st_prog, p.st_done, 'Hoàn thành'  FROM seed_proj p
+UNION ALL SELECT gen_random_uuid(), p.wf_id, p.st_done, p.st_todo, 'Mở lại'      FROM seed_proj p;
 
 INSERT INTO workflow_schemes (id, project_id, name, description, created_at)
-SELECT p.scheme_id, p.project_id, p.pname || ' Workflow Scheme',
-       'Default scheme mapping all work item types to the default workflow', now()
+SELECT p.scheme_id, p.project_id, p.pname || ' Workflow Scheme', NULL, now()
 FROM seed_proj p;
 
 INSERT INTO workflow_scheme_mappings (id, scheme_id, work_item_type_id, workflow_id)
@@ -227,31 +224,26 @@ SELECT p.board_id, p.project_id, p.pname || ' Board',
 FROM seed_proj p;
 
 INSERT INTO board_columns (id, board_id, name, column_order, min_wip_limit, max_wip_limit, created_at)
-SELECT p.col_todo, p.board_id, 'TO DO', 0, NULL::int, NULL::int, now() FROM seed_proj p
+SELECT p.col_todo, p.board_id, 'Cần làm', 0, NULL::int, NULL::int, now() FROM seed_proj p
 UNION ALL
-SELECT p.col_prog, p.board_id, 'IN PROGRESS', 1, NULL::int,
-       CASE WHEN p.ptype = 'SOFTWARE_KANBAN' THEN 4 ELSE NULL END, now() FROM seed_proj p
+SELECT p.col_prog, p.board_id, 'Đang thực hiện', 1, NULL::int, NULL::int, now() FROM seed_proj p
 UNION ALL
-SELECT p.col_done, p.board_id, 'DONE', 2, NULL::int, NULL::int, now() FROM seed_proj p;
+SELECT p.col_done, p.board_id, 'Hoàn thành', 2, NULL::int, NULL::int, now() FROM seed_proj p;
 
 INSERT INTO board_column_statuses (column_id, status_id)
 SELECT p.col_todo, p.st_todo FROM seed_proj p
 UNION ALL SELECT p.col_prog, p.st_prog FROM seed_proj p
 UNION ALL SELECT p.col_done, p.st_done FROM seed_proj p;
 
-INSERT INTO board_swimlanes (id, board_id, name, strategy, swimlane_order)
-SELECT gen_random_uuid(), p.board_id, 'Theo Epic', 'BY_EPIC', 0
-FROM seed_proj p WHERE p.ptype = 'SOFTWARE_KANBAN';
-
 -- ────────────────────────────────────────────────────────────────────────────
 -- BƯỚC 4 — Vai trò và quyền trong dự án
 -- ────────────────────────────────────────────────────────────────────────────
 INSERT INTO project_roles (id, project_id, name, description, created_at)
-SELECT p.role_admin,  p.project_id, 'ADMINISTRATOR', 'Toàn quyền trong dự án',       now() FROM seed_proj p
+SELECT p.role_admin,  p.project_id, 'ADMINISTRATOR', 'Project administrator with full control',       now() FROM seed_proj p
 UNION ALL
-SELECT p.role_member, p.project_id, 'MEMBER',        'Thành viên thực thi công việc', now() FROM seed_proj p
+SELECT p.role_member, p.project_id, 'MEMBER',        'Project member with work item management abilities', now() FROM seed_proj p
 UNION ALL
-SELECT p.role_viewer, p.project_id, 'VIEWER',        'Chỉ xem và bình luận',          now() FROM seed_proj p;
+SELECT p.role_viewer, p.project_id, 'VIEWER',        'Read-only access to the project',          now() FROM seed_proj p;
 
 INSERT INTO permission_scheme_entries (id, project_id, role_id, permission_key)
 SELECT gen_random_uuid(), p.project_id, p.role_admin, k
@@ -264,14 +256,13 @@ FROM seed_proj p,
 INSERT INTO permission_scheme_entries (id, project_id, role_id, permission_key)
 SELECT gen_random_uuid(), p.project_id, p.role_member, k
 FROM seed_proj p,
-     unnest(ARRAY['PROJECT_VIEW','ISSUE_CREATE','ISSUE_EDIT','ISSUE_TRANSITION','ISSUE_ASSIGN',
-                  'COMMENT_CREATE','COMMENT_EDIT_OWN','COMMENT_DELETE_OWN',
-                  'ATTACHMENT_DELETE_OWN']) AS k;
+     unnest(ARRAY['PROJECT_VIEW','ISSUE_CREATE','ISSUE_EDIT','ISSUE_TRANSITION',
+                  'COMMENT_CREATE','COMMENT_EDIT_OWN']) AS k;   -- không ISSUE_ASSIGN (V18)
 
 INSERT INTO permission_scheme_entries (id, project_id, role_id, permission_key)
 SELECT gen_random_uuid(), p.project_id, p.role_viewer, k
 FROM seed_proj p,
-     unnest(ARRAY['PROJECT_VIEW','COMMENT_CREATE','COMMENT_EDIT_OWN','COMMENT_DELETE_OWN']) AS k;
+     unnest(ARRAY['PROJECT_VIEW']) AS k;
 
 -- Không có role_assignment thì hasPermission() từ chối (fail-closed).
 INSERT INTO role_assignments (id, project_id, user_id, role_id, assigned_at)
@@ -283,19 +274,19 @@ SELECT gen_random_uuid(), p.project_id, u.sub,
 FROM seed_proj p, seed_u u, seed_h h;
 
 -- ────────────────────────────────────────────────────────────────────────────
--- BƯỚC 5 — Chu kỳ, hạng mục lớn và công việc
+-- BƯỚC 5 — Giai đoạn, hạng mục lớn và công việc
 -- ────────────────────────────────────────────────────────────────────────────
--- moved_items / moved_pts: số việc dở đã chuyển sang chu kỳ sau khi hoàn tất (ghi vào snapshot).
+-- moved_items / moved_pts: số việc dở đã chuyển sang giai đoạn sau khi hoàn tất (ghi vào snapshot).
 CREATE TEMP TABLE seed_sprint ON COMMIT DROP AS
 SELECT gen_random_uuid() AS sprint_id, s.*
 FROM (VALUES
     ('QTC', 1, 'Giai đoạn 1: Pháp lý & Mặt bằng',      'Có mặt bằng, giấy phép và concept thương hiệu.', 'CLOSED', -40, -20, 1, 0),
     ('QTC', 2, 'Giai đoạn 2: Thi công & Thiết bị',     'Hoàn thiện quầy bar, máy móc và menu.',          'ACTIVE', -20,   2, 0, 0),
     ('QTC', 3, 'Giai đoạn 3: Tuyển dụng & Khai trương', 'Đủ nhân sự, chạy thử và khai trương.',          'FUTURE',   2,  20, 0, 0),
-    ('WEB', 1, 'Chu kỳ 1 — Danh mục sản phẩm',          'Khách xem và lọc được sản phẩm.',                'CLOSED', -30, -17, 1, 5),
-    ('WEB', 2, 'Chu kỳ 2 — Giỏ hàng',                   'Thêm vào giỏ, mã giảm giá, tồn kho.',            'CLOSED', -17,  -4, 1, 5),
-    ('WEB', 3, 'Chu kỳ 3 — Thanh toán',                 'Thanh toán trực tuyến và theo dõi đơn.',         'ACTIVE',  -4,  10, 0, 0),
-    ('WEB', 4, 'Chu kỳ 4 — Quản trị & Báo cáo',         'Báo cáo, phân quyền và đánh giá sản phẩm.',      'FUTURE',  10,  24, 0, 0),
+    ('WEB', 1, 'Giai đoạn 1 — Danh mục sản phẩm',          'Khách xem và lọc được sản phẩm.',                'CLOSED', -30, -17, 1, 5),
+    ('WEB', 2, 'Giai đoạn 2 — Giỏ hàng',                   'Thêm vào giỏ, mã giảm giá, tồn kho.',            'CLOSED', -17,  -4, 1, 5),
+    ('WEB', 3, 'Giai đoạn 3 — Thanh toán',                 'Thanh toán trực tuyến và theo dõi đơn.',         'ACTIVE',  -4,  10, 0, 0),
+    ('WEB', 4, 'Giai đoạn 4 — Quản trị & Báo cáo',         'Báo cáo, phân quyền và đánh giá sản phẩm.',      'FUTURE',  10,  24, 0, 0),
     ('MUA', 1, 'Đợt 1: Phục hồi cây & Tỉa cành',        'Cây phục hồi sau thu hoạch, tán thông thoáng.',  'CLOSED', -60, -35, 2, 0),
     ('MUA', 2, 'Đợt 2: Kích hoa & Nuôi quả non',        'Ra hoa đồng loạt, giữ quả non an toàn.',         'ACTIVE', -35,  -5, 0, 0),
     ('MUA', 3, 'Đợt 3: Bao trái, Thu hái & Xuất bán',   'Thu hoạch đạt chuẩn và bán hết lô đầu.',         'FUTURE',   1,  30, 0, 0)
@@ -329,7 +320,7 @@ FROM (VALUES
     ('MKT', 2, 'Quảng cáo',             'TODO')
 ) AS e(pkey, slot, summary, ecat);
 
--- Cột: pkey, ord, parent_ord (≠ NULL → công việc con), epic, chu kỳ, tiêu đề,
+-- Cột: pkey, ord, parent_ord (≠ NULL → công việc con), epic, giai đoạn, tiêu đề,
 --      nhóm (TODO | IN_PROGRESS | DONE | CANCELED = Done + "Sẽ không làm"), ưu tiên, điểm,
 --      hạn (ngày so với H), act (số ngày trước khi chuyển trạng thái lần cuối),
 --      người làm, c_off (số ngày trước khi tạo; NULL = ngày bắt đầu dự án).
@@ -365,7 +356,7 @@ FROM (VALUES
     -- QTC · Kho việc
     ('QTC', 24, NULL, 3, NULL, 'Đăng ký bán trên ứng dụng giao đồ ăn',            'TODO',        'LOW',     NULL, NULL, NULL, NULL, 3),
 
-    -- WEB · Chu kỳ 1, 2 (đã hoàn tất)
+    -- WEB · Giai đoạn 1, 2 (đã hoàn tất)
     ('WEB',  1, NULL, 1, 1, 'Thiết kế CSDL sản phẩm',                             'DONE',        'MEDIUM',  3, -28, 27, 'an',   NULL),
     ('WEB',  2, NULL, 1, 1, 'API danh mục sản phẩm',                              'DONE',        'MEDIUM',  5, -25, 24, 'an',   NULL),
     ('WEB',  3, NULL, 1, 1, 'Trang danh sách sản phẩm',                           'DONE',        'MEDIUM',  5, -22, 22, 'chi',  NULL),
@@ -376,7 +367,7 @@ FROM (VALUES
     ('WEB',  8, NULL, 2, 2, 'Trang chi tiết sản phẩm',                            'DONE',        'MEDIUM',  3,  -9,  9, 'chi',  NULL),
     ('WEB',  9, NULL, 3, 2, 'Quản lý tồn kho',                                    'DONE',        'MEDIUM',  5,  -7,  7, 'dung', NULL),
     ('WEB', 10, NULL, 2, 2, 'Mã giảm giá',                                        'DONE',        'LOW',     2,  -5,  5, 'binh', NULL),
-    -- WEB · Chu kỳ 3 (đang chạy: 16/31 điểm)
+    -- WEB · Giai đoạn 3 (đang chạy: 16/31 điểm)
     ('WEB', 11, NULL, 2, 3, 'Tích hợp cổng thanh toán VNPay',                     'DONE',        'HIGH',    8,   3,  2, 'binh', NULL),
     ('WEB', 12, NULL, 2, 3, 'Trang thanh toán một bước',                          'DONE',        'MEDIUM',  5,   4,  1, 'chi',  NULL),
     ('WEB', 13, NULL, 2, 3, 'Email xác nhận đơn hàng',                            'DONE',        'MEDIUM',  3,   3,  3, 'em',   NULL),
@@ -386,7 +377,7 @@ FROM (VALUES
     ('WEB', 17, NULL, 1, 3, 'Gợi ý sản phẩm liên quan',                           'TODO',        'LOW',     5,  10, NULL, 'an',   NULL),
     ('WEB', 18,   14, 3, 3, 'Truy vấn tổng hợp doanh thu',                        'DONE',        'MEDIUM',  NULL, 4, 1, 'dung', NULL),
     ('WEB', 19,   14, 3, 3, 'Vẽ biểu đồ doanh thu',                               'TODO',        'MEDIUM',  NULL, 6, NULL, 'dung', NULL),
-    -- WEB · Chu kỳ 4 (dự kiến) và Kho việc
+    -- WEB · Giai đoạn 4 (dự kiến) và Kho việc
     ('WEB', 20, NULL, 3, 4, 'Xuất báo cáo Excel',                                 'TODO',        'MEDIUM',  5, NULL, NULL, 'dung', NULL),
     ('WEB', 21, NULL, 2, 4, 'Thanh toán trả góp',                                 'TODO',        'MEDIUM',  3, NULL, NULL, 'binh', NULL),
     ('WEB', 22, NULL, 1, 4, 'Đánh giá và bình luận sản phẩm',                     'TODO',        'MEDIUM',  8, NULL, NULL, 'chi',  NULL),
@@ -482,9 +473,9 @@ JOIN seed_proj p ON p.pkey = e.pkey
 JOIN seed_seq  q ON q.item_id = e.item_id,
      seed_owner o, seed_h h;
 
--- Công việc con đi theo chu kỳ của công việc cha (BR-G05); cha được chèn cùng câu lệnh
+-- Công việc con đi theo giai đoạn của công việc cha (BR-G05); cha được chèn cùng câu lệnh
 -- nên khoá ngoại parent_id được kiểm tra ở cuối câu.
-INSERT INTO work_items (id, project_id, type_id, status_id, parent_id, sprint_id, code, summary,
+INSERT INTO work_items (id, project_id, type_id, status_id, parent_id, sprint_id, in_backlog, code, summary,
                         priority, resolution, reporter_id, assignee_id, story_points, rank, version,
                         due_date, resolved_at, created_at, updated_at)
 SELECT i.item_id, p.project_id,
@@ -492,6 +483,8 @@ SELECT i.item_id, p.project_id,
        CASE i.cat WHEN 'TODO' THEN p.st_todo WHEN 'IN_PROGRESS' THEN p.st_prog ELSE p.st_done END,
        COALESCE(par.item_id, ep.item_id),
        s.sprint_id,
+       -- Dự án Scrum: việc chưa vào giai đoạn nào nằm ở Kho việc (V20); Kanban hiện thẳng trên bảng
+       (s.sprint_id IS NULL AND p.ptype = 'SOFTWARE_SCRUM' AND i.parent_ord IS NULL),
        p.pkey || '-' || q.seq, i.summary, i.prio,
        CASE i.cat WHEN 'DONE' THEN 'DONE' WHEN 'CANCELED' THEN 'WONT_DO' END,
        o.sub, asg.sub, i.pts, q.rank,
@@ -515,7 +508,7 @@ LEFT JOIN seed_u      asg ON asg.uname = i.asg,
 -- Burndown / CFD tái dựng dòng thời gian từ bảng này (tra trạng thái theo TÊN).
 -- Việc đã xong: bắt đầu làm 2 ngày trước khi xong.
 INSERT INTO work_item_changelogs (id, work_item_id, field_name, old_value, new_value, changed_by, changed_at)
-SELECT gen_random_uuid(), i.item_id, 'STATUS', 'To Do', 'In Progress',
+SELECT gen_random_uuid(), i.item_id, 'STATUS', 'Cần làm', 'Đang thực hiện',
        COALESCE(asg.sub, o.sub),
        pg_temp.at_vn(h.h - i.act_off - CASE WHEN i.cat = 'IN_PROGRESS' THEN 0 ELSE 2 END, '10:00')
 FROM seed_item i
@@ -524,7 +517,7 @@ LEFT JOIN seed_u asg ON asg.uname = i.asg,
 WHERE i.cat <> 'TODO';
 
 INSERT INTO work_item_changelogs (id, work_item_id, field_name, old_value, new_value, changed_by, changed_at)
-SELECT gen_random_uuid(), i.item_id, 'STATUS', 'In Progress', 'Done',
+SELECT gen_random_uuid(), i.item_id, 'STATUS', 'Đang thực hiện', 'Hoàn thành',
        COALESCE(asg.sub, o.sub), pg_temp.at_vn(h.h - i.act_off, '15:00')
 FROM seed_item i
 LEFT JOIN seed_u asg ON asg.uname = i.asg,
@@ -532,17 +525,17 @@ LEFT JOIN seed_u asg ON asg.uname = i.asg,
 WHERE i.cat IN ('DONE','CANCELED');
 
 -- ────────────────────────────────────────────────────────────────────────────
--- BƯỚC 7 — Snapshot của chu kỳ đã hoàn tất
+-- BƯỚC 7 — Snapshot của giai đoạn đã hoàn tất
 -- ────────────────────────────────────────────────────────────────────────────
 -- Tổng quan đọc total_items / completed_items (BR-G11); Vận tốc đọc snapshot_data.
--- Burndown đông lạnh để rỗng (giống chu kỳ đóng trước khi có bộ tính Burndown).
+-- Burndown đông lạnh để rỗng (giống giai đoạn đóng trước khi có bộ tính Burndown).
 CREATE TEMP TABLE seed_snap ON COMMIT DROP AS
 SELECT s.sprint_id, s.pkey, s.slot, s.sname, s.goal, s.s_off, s.e_off, s.moved_items, s.moved_pts,
        count(i.*) FILTER (WHERE i.cat = 'DONE' AND i.parent_ord IS NULL)                         AS done_items,
        COALESCE(sum(i.pts) FILTER (WHERE i.cat = 'DONE' AND i.parent_ord IS NULL), 0)            AS done_pts,
        COALESCE(jsonb_agg(jsonb_build_object(
                     'id', i.item_id, 'code', s.pkey || '-' || q.seq, 'summary', i.summary,
-                    'typeName', 'Task', 'statusName', 'Done', 'statusCategory', 'DONE',
+                    'typeName', 'Task', 'statusName', 'Hoàn thành', 'statusCategory', 'DONE',
                     'storyPoints', i.pts, 'assigneeId', asg.sub))
                 FILTER (WHERE i.cat = 'DONE' AND i.parent_ord IS NULL), '[]'::jsonb)              AS done_json
 FROM seed_sprint s
@@ -621,7 +614,7 @@ SELECT p.key AS ma,
        count(*) FILTER (WHERE t.hierarchy_level = 0 AND wi.resolution = 'WONT_DO') AS da_huy,
        count(*) FILTER (WHERE t.hierarchy_level = 0 AND s.category <> 'DONE'
                           AND wi.due_date < (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) AS qua_han_cap0,
-       (SELECT count(*) FROM sprints sp WHERE sp.project_id = p.id) AS chu_ky
+       (SELECT count(*) FROM sprints sp WHERE sp.project_id = p.id) AS giai_doan
 FROM projects p
 LEFT JOIN work_items wi ON wi.project_id = p.id AND wi.deleted_at IS NULL
 LEFT JOIN work_item_types t ON t.id = wi.type_id
