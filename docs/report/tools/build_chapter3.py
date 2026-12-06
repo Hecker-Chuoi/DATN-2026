@@ -15,6 +15,7 @@ OUT_MD = os.path.join(MAIN, '04_CHUONG_3_DAC_TA_PHAN_TICH_THIET_KE.md')
 
 DESC = {
     'users': 'Tài khoản người dùng: mã Keycloak, tên đăng nhập, thư điện tử, họ tên, vai trò và trạng thái (chờ xác thực, hoạt động).',
+    'user_roles': 'Bảng phụ lưu các vai trò cục bộ của người dùng (nhiều vai trò cho một tài khoản), phản chiếu vai trò trong Keycloak.',
     'verification_tokens': 'Mã dùng một lần để xác thực thư điện tử và đặt lại mật khẩu, kèm thời hạn và thời điểm đã dùng.',
     'workspaces': 'Không gian làm việc: tên, đường dẫn định danh, mô tả, ảnh, thời điểm xóa mềm.',
     'workspace_members': 'Thành viên của không gian làm việc và vai trò (Chủ sở hữu, Quản trị viên, Thành viên, Khách).',

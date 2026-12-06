@@ -52,6 +52,9 @@ def parse(path):
                 sql = f'varchar({ln.group(1)})'
             if 'TEXT' in ann:
                 sql = 'text'
+            cd = re.search(r'columnDefinition\s*=\s*"([^"]+)"', ann)
+            if cd and cd.group(1).lower() in ('text', 'jsonb'):
+                sql = cd.group(1).lower()
         fields.append(dict(name=name, column=column, jtype=jt, sql=sql, pk='@Id' in ann,
                            nullable=not re.search(r'nullable\s*=\s*false', ann) and '@Id' not in ann,
                            unique=bool(re.search(r'unique\s*=\s*true', ann))))
@@ -68,6 +71,10 @@ for svc, rel in SERVICES.items():
                 e = parse(os.path.join(dp, f))
                 if e:
                     ents.append(e)
+    if svc == 'identity':  # bảng phụ @ElementCollection của User (user_roles)
+        ents.append(dict(cls='UserRole', table='user_roles', file='User.java', fields=[
+            dict(name='userId', column='user_id', jtype='UUID', sql='uuid', pk=True, nullable=False, unique=False),
+            dict(name='role', column='role', jtype='String', sql='varchar(255)', pk=True, nullable=False, unique=False)]))
     out[svc] = sorted(ents, key=lambda e: e['cls'])
     print(svc, len(ents))
 json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'entities.json'), 'w', encoding='utf-8'),

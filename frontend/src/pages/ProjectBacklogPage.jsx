@@ -17,7 +17,7 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -64,6 +64,9 @@ export default function ProjectBacklogPage() {
   const [editTarget, setEditTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [completeTarget, setCompleteTarget] = useState(null);
+  // Tín hiệu mở / thu gọn tất cả các khối; null = chưa bấm, mỗi khối giữ trạng thái mặc định.
+  const [expandSignal, setExpandSignal] = useState(null);
+  const allOpen = expandSignal?.open === true;
 
   const canManage = canManageSprint || isAdmin;
   const currentUserId = members?.find?.((m) => m.isCurrentUser)?.userId || null;
@@ -387,6 +390,7 @@ export default function ProjectBacklogPage() {
           // Mac dinh chi mo chu ky dang chay; cac khoi khac nguoi dung tu mo khi can.
           defaultOpen={group.state === 'ACTIVE'}
           draggableEpics={canManage}
+          expandSignal={expandSignal}
           onSelectItem={openItemDetail}
           onStart={(g) => setStartTarget(g)}
           onEdit={(g) => setEditTarget({ ...g, id: g.sprintId })}
@@ -415,7 +419,18 @@ export default function ProjectBacklogPage() {
           members={members || []}
           currentUserId={currentUserId}
         />
-        {canManage && <PrimaryButton onClick={() => setCreateOpen(true)}>Tạo giai đoạn</PrimaryButton>}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            type="button"
+            style={toggleAllBtn}
+            onClick={() => setExpandSignal({ open: !allOpen, n: Date.now() })}
+            title={allOpen ? 'Thu gọn tất cả giai đoạn' : 'Mở tất cả giai đoạn'}
+          >
+            {allOpen ? <ChevronsDownUp size={14} aria-hidden="true" /> : <ChevronsUpDown size={14} aria-hidden="true" />}
+            {allOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}
+          </button>
+          {canManage && <PrimaryButton onClick={() => setCreateOpen(true)}>Tạo giai đoạn</PrimaryButton>}
+        </div>
       </div>
 
       {!hasAnySprint && (
@@ -440,6 +455,7 @@ export default function ProjectBacklogPage() {
 
         <ClosedSprintsSection
           groups={closedGroups}
+          expandSignal={expandSignal}
           onSelectItem={openItemDetail}
           onOpenReport={openSprintReport}
         />
@@ -563,8 +579,11 @@ export default function ProjectBacklogPage() {
  * Khong xoa di sau khi hoan tat: cong viec DONE van giu sprintId cua chung va la nguon cua
  * Bao cao (tien do, nang suat, dong gop). Moi khoi mac dinh thu gon de trang gon.
  */
-function ClosedSprintsSection({ groups, onSelectItem, onOpenReport }) {
+function ClosedSprintsSection({ groups, onSelectItem, onOpenReport, expandSignal }) {
   const [open, setOpen] = useState(true);
+  useEffect(() => {
+    if (expandSignal) setOpen(expandSignal.open);
+  }, [expandSignal]);
   // Dang ky vung tha de tha nham vao day thi bi chan (xem handleDragEnd), khong roi sang khoi ben canh.
   const { setNodeRef } = useDroppable({ id: CLOSED_AREA_ID });
   if (!groups.length) return null;
@@ -587,6 +606,7 @@ function ClosedSprintsSection({ groups, onSelectItem, onOpenReport }) {
               group={g}
               readOnly
               defaultOpen={false}
+              expandSignal={expandSignal}
               canManageSprint={false}
               onSelectItem={onSelectItem}
               onOpenReport={onOpenReport}
@@ -686,6 +706,11 @@ function matches(item, f, currentUserId) {
 
 const centered = { padding: '32px 24px', color: C.muted, fontSize: 13 };
 const linkBtn = { marginLeft: 8, border: 0, background: 'transparent', color: C.accent, cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' };
+const toggleAllBtn = {
+  display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px',
+  border: `1px solid ${C.border}`, borderRadius: 6, background: '#FFFFFF', color: C.text,
+  font: '500 13px Inter, system-ui, sans-serif', cursor: 'pointer', whiteSpace: 'nowrap',
+};
 const closedHeaderBtn = {
   display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', width: '100%',
   padding: '6px 2px', marginBottom: 8, border: 'none', background: 'transparent',

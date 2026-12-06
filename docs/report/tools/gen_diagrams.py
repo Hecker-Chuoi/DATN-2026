@@ -27,7 +27,7 @@ def fk_target(table, col):
     if not col.endswith('_id') or col == 'id':
         return None
     t = TARGET.get(col[:-3])
-    if t is None and col == 'user_id' and table == 'verification_tokens':
+    if t is None and col == 'user_id' and table in ('verification_tokens', 'user_roles'):
         t = 'users'
     if t == 'SELF':
         return table
@@ -212,10 +212,11 @@ def class_diagrams_all():
 # ------------------------------------------------------------------------------------ ERD
 def er_diagrams():
     er('er_dinh_danh_khong_gian.png', [
-        ('IDENTITY-SERVICE', ['users', 'verification_tokens'], 3),
+        ('IDENTITY-SERVICE', ['users', 'verification_tokens', 'user_roles'], 3),
         ('WORKSPACE-SERVICE', ['workspace_members', 'workspaces', 'workspace_invitations'], 3),
         ('NOTIFICATION-SERVICE', ['notification_preferences', 'notifications', 'notification_project_mutes'], 3)],
         [('users', 'verification_tokens', 'one', 'many', 'h'),
+         ('users', 'user_roles', 'one', 'many', 'v'),
          ('workspaces', 'workspace_members', 'one', 'many', 'h'),
          ('workspaces', 'workspace_invitations', 'one', 'many', 'h')], n=11)
     er('er_du_an_phan_quyen.png', [

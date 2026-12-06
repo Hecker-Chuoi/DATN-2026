@@ -544,7 +544,7 @@ Hệ thống dùng một cơ sở dữ liệu PostgreSQL chung (datn_main_db); m
 
 Đặc biệt, các dịch vụ được thiết kế để giảm sự phụ thuộc lẫn nhau ở cấp cơ sở dữ liệu. Thay vì khóa ngoại giữa các dịch vụ, mỗi dịch vụ lưu mã định danh của đối tượng thuộc dịch vụ khác (ví dụ mã người dùng là sub của Keycloak, mã không gian làm việc). Việc kiểm tra tính hợp lệ hoặc trao đổi dữ liệu liên quan được thực hiện qua REST đồng bộ hoặc qua Kafka bất đồng bộ. Riêng bảng hộp thư sự kiện được Work Service và Workspace Service dùng chung vì cùng ghi sự kiện cho Notification Service.
 
-Chiến lược lưu trữ: PostgreSQL lưu dữ liệu nghiệp vụ có quan hệ chặt chẽ và cần giao dịch ACID, đồng thời hỗ trợ kiểu JSONB cho cấu hình linh hoạt (điều kiện, bộ kiểm tra, việc sau chuyển của bước chuyển; dữ liệu biểu đồ của bản chụp báo cáo). Redis lưu dữ liệu tạm thời có thời hạn (khóa, bộ đếm lượt gọi). MinIO lưu nội dung tệp đính kèm. Kafka lưu tạm sự kiện thông báo. Các sơ đồ thực thể từ Hình 3.28 đến Hình 3.34 mô tả các bảng của từng dịch vụ; cột được lấy từ lớp thực thể trong mã nguồn, các cột kiểm toán (thời điểm tạo, sửa) được lược bớt cho gọn.
+Chiến lược lưu trữ: PostgreSQL lưu dữ liệu nghiệp vụ có quan hệ chặt chẽ và cần giao dịch ACID, đồng thời hỗ trợ kiểu JSONB cho cấu hình linh hoạt (điều kiện, bộ kiểm tra, việc sau chuyển của bước chuyển; dữ liệu biểu đồ của bản chụp báo cáo). Redis lưu dữ liệu tạm thời có thời hạn (khóa, bộ đếm lượt gọi). MinIO lưu nội dung tệp đính kèm. Kafka lưu tạm sự kiện thông báo. Các sơ đồ thực thể từ Hình 3.28 đến Hình 3.34 mô tả các bảng của từng dịch vụ; cột được lấy từ lớp thực thể trong mã nguồn, các cột kiểm toán (thời điểm tạo, sửa) và một số cột mô tả phụ được lược bớt cho gọn; các sơ đồ chỉ vẽ khóa ngoại giữa các bảng cùng dịch vụ.
 
 **Hình 3.28: Cơ sở dữ liệu: định danh, không gian làm việc và thông báo**
 
@@ -579,57 +579,58 @@ Chiến lược lưu trữ: PostgreSQL lưu dữ liệu nghiệp vụ có quan h
 | STT | Tên bảng | Dịch vụ | Mô tả tóm tắt nội dung |
 | :-: | :--- | :--- | :--- |
 | 1 | users | Identity | Tài khoản người dùng: mã Keycloak, tên đăng nhập, thư điện tử, họ tên, vai trò và trạng thái (chờ xác thực, hoạt động). |
-| 2 | verification_tokens | Identity | Mã dùng một lần để xác thực thư điện tử và đặt lại mật khẩu, kèm thời hạn và thời điểm đã dùng. |
-| 3 | workspaces | Workspace | Không gian làm việc: tên, đường dẫn định danh, mô tả, ảnh, thời điểm xóa mềm. |
-| 4 | workspace_invitations | Workspace | Lời mời vào không gian làm việc và trạng thái (chờ, chấp nhận, từ chối, hủy). |
-| 5 | workspace_members | Workspace | Thành viên của không gian làm việc và vai trò (Chủ sở hữu, Quản trị viên, Thành viên, Khách). |
-| 6 | automation_rules | Work | Quy tắc tự động hóa của dự án (dự phòng, chưa có giao diện quản lý). |
-| 7 | boards | Work | Bảng tiến độ của dự án (theo chu kỳ hoặc liên tục). |
-| 8 | board_columns | Work | Cột của bảng tiến độ, thứ tự và giới hạn việc đang làm tối thiểu, tối đa. |
-| 9 | board_column_statuses | Work | Bảng trung gian gán trạng thái vào cột; một trạng thái không thuộc hai cột. |
-| 10 | board_swimlanes | Work | Phân làn của bảng theo chiến lược (hạng mục lớn, người thực hiện, mức ưu tiên). |
-| 11 | components | Work | Thành phần của dự án (dữ liệu nạp từ dự án mẫu, chưa có giao diện quản lý riêng). |
-| 12 | contribution_ledger_entries | Work | Sổ ghi công chỉ thêm: điểm cộng, trừ của từng thành viên theo công việc. |
-| 13 | custom_field_definitions | Work | Định nghĩa trường tùy chỉnh của dự án (nạp từ dự án mẫu, chưa có giao diện quản lý riêng). |
-| 14 | invitations | Work | Lời mời tham gia dự án kèm vai trò dự án và trạng thái. |
-| 15 | labels | Work | Nhãn của dự án. |
-| 16 | outbox_events | Work | Hộp thư sự kiện ghi cùng giao dịch, chờ gửi lên Kafka (Work Service và Workspace Service dùng chung). |
-| 17 | permission_scheme_entries | Work | Bảng quyền: vai trò dự án nào được cấp khóa quyền nào. |
-| 18 | projects | Work | Dự án (và dự án mẫu): tên, mã, trưởng dự án, loại dự án, ngày bắt đầu và kết thúc, cờ mẫu. |
-| 19 | project_clones | Work | Lịch sử tạo dự án từ mẫu, lưu thành mẫu và nhân bản (kiểu, độ dời ngày, thống kê). |
-| 20 | project_github_repos | Work | Kho GitHub liên kết với dự án và các tùy chọn tự động. |
-| 21 | project_roles | Work | Vai trò của dự án (mặc định gồm Quản trị viên, Thành viên, Người xem). |
-| 22 | role_assignments | Work | Phân vai: người dùng giữ vai trò nào trong dự án. |
-| 23 | saved_filters | Work | Bộ lọc đã lưu của dự án (chưa có giao diện lập trình quản lý). |
-| 24 | sprints | Work | Giai đoạn của dự án: mục tiêu, trạng thái (dự kiến, đang chạy, đã đóng), ngày bắt đầu và kết thúc. |
-| 25 | sprint_contribution_snapshots | Work | Bản chụp đóng góp của từng thành viên lúc đóng giai đoạn. |
-| 26 | sprint_report_snapshots | Work | Bản chụp số liệu báo cáo lưu lúc đóng giai đoạn (tổng điểm, số việc, dữ liệu biểu đồ). |
-| 27 | statuses | Work | Trạng thái công việc của dự án và nhóm (Cần làm, Đang làm, Hoàn thành). |
-| 28 | user_github_tokens | Work | Tài khoản GitHub của người dùng; token được mã hóa. |
-| 29 | versions | Work | Phiên bản phát hành của dự án (dữ liệu nạp từ dự án mẫu, chưa có giao diện quản lý riêng). |
-| 30 | work_items | Work | Công việc: mã, tiêu đề, loại, trạng thái, công việc cha, giai đoạn, người thực hiện, hạn chót, số phiên bản (khóa lạc quan). |
-| 31 | work_item_attachments | Work | Tệp đính kèm của công việc; nội dung ở kho tệp, bảng chỉ giữ đường dẫn. |
-| 32 | work_item_changelogs | Work | Nhật ký thay đổi từng trường của công việc (chỉ thêm). |
-| 33 | work_item_comments | Work | Bình luận của công việc, có bình luận cha để lồng nhau. |
-| 34 | work_item_completion_requests | Work | Yêu cầu "Tạm hoàn thành" chờ Quản trị viên dự án xác nhận hoặc từ chối. |
-| 35 | work_item_component_maps | Work | Bảng trung gian nối công việc và thành phần. |
-| 36 | work_item_github_links | Work | Liên kết giữa công việc với yêu cầu hợp nhất hoặc Issue của GitHub. |
-| 37 | work_item_label_maps | Work | Bảng trung gian nối công việc và nhãn. |
-| 38 | work_item_links | Work | Liên kết giữa hai công việc (chặn, gây ra, trùng lặp, liên quan). |
-| 39 | work_item_types | Work | Loại công việc của dự án, mức phân cấp (1, 0, -1) và cờ công việc con. |
-| 40 | workflows | Work | Quy trình của dự án. |
-| 41 | workflow_schemes | Work | Sơ đồ quy trình của dự án. |
-| 42 | workflow_scheme_mappings | Work | Ánh xạ loại công việc sang quy trình trong sơ đồ quy trình. |
-| 43 | workflow_transitions | Work | Bước chuyển giữa hai trạng thái, kèm điều kiện, bộ kiểm tra và việc tự động sau chuyển (JSON). |
-| 44 | notifications | Notification | Thông báo của người dùng: loại, nhóm, mức độ, cờ cần xử lý, nội dung, khóa chống trùng. |
-| 45 | notification_preferences | Notification | Cài đặt bật tắt thông báo theo nhóm và kênh (ứng dụng, thư điện tử) của từng người. |
-| 46 | notification_project_mutes | Notification | Dự án mà người dùng tắt tiếng thông báo, kèm thời hạn. |
-| 47 | ai_conversations | AI | Hội thoại giữa người dùng và trợ lý AI. |
-| 48 | ai_messages | AI | Tin nhắn của hội thoại. |
-| 49 | ai_pending_interactions | AI | Thẻ xác nhận thao tác ghi hoặc câu hỏi ngược đang chờ người dùng. |
-| 50 | ai_usage_logs | AI | Nhật ký lượng token sử dụng của từng lượt gọi mô hình. |
-| 51 | ai_user_memories | AI | Bộ nhớ dài hạn của trợ lý (sở thích, ngữ cảnh, thói quen; phạm vi toàn cục hoặc theo dự án). |
-| 52 | ai_user_settings | AI | Cài đặt của người dùng với trợ lý: bật tắt bộ nhớ, hạn mức lượt gọi mỗi ngày. |
+| 2 | user_roles | Identity | Bảng phụ lưu các vai trò cục bộ của người dùng (nhiều vai trò cho một tài khoản), phản chiếu vai trò trong Keycloak. |
+| 3 | verification_tokens | Identity | Mã dùng một lần để xác thực thư điện tử và đặt lại mật khẩu, kèm thời hạn và thời điểm đã dùng. |
+| 4 | workspaces | Workspace | Không gian làm việc: tên, đường dẫn định danh, mô tả, ảnh, thời điểm xóa mềm. |
+| 5 | workspace_invitations | Workspace | Lời mời vào không gian làm việc và trạng thái (chờ, chấp nhận, từ chối, hủy). |
+| 6 | workspace_members | Workspace | Thành viên của không gian làm việc và vai trò (Chủ sở hữu, Quản trị viên, Thành viên, Khách). |
+| 7 | automation_rules | Work | Quy tắc tự động hóa của dự án (dự phòng, chưa có giao diện quản lý). |
+| 8 | boards | Work | Bảng tiến độ của dự án (theo chu kỳ hoặc liên tục). |
+| 9 | board_columns | Work | Cột của bảng tiến độ, thứ tự và giới hạn việc đang làm tối thiểu, tối đa. |
+| 10 | board_column_statuses | Work | Bảng trung gian gán trạng thái vào cột; một trạng thái không thuộc hai cột. |
+| 11 | board_swimlanes | Work | Phân làn của bảng theo chiến lược (hạng mục lớn, người thực hiện, mức ưu tiên). |
+| 12 | components | Work | Thành phần của dự án (dữ liệu nạp từ dự án mẫu, chưa có giao diện quản lý riêng). |
+| 13 | contribution_ledger_entries | Work | Sổ ghi công chỉ thêm: điểm cộng, trừ của từng thành viên theo công việc. |
+| 14 | custom_field_definitions | Work | Định nghĩa trường tùy chỉnh của dự án (nạp từ dự án mẫu, chưa có giao diện quản lý riêng). |
+| 15 | invitations | Work | Lời mời tham gia dự án kèm vai trò dự án và trạng thái. |
+| 16 | labels | Work | Nhãn của dự án. |
+| 17 | outbox_events | Work | Hộp thư sự kiện ghi cùng giao dịch, chờ gửi lên Kafka (Work Service và Workspace Service dùng chung). |
+| 18 | permission_scheme_entries | Work | Bảng quyền: vai trò dự án nào được cấp khóa quyền nào. |
+| 19 | projects | Work | Dự án (và dự án mẫu): tên, mã, trưởng dự án, loại dự án, ngày bắt đầu và kết thúc, cờ mẫu. |
+| 20 | project_clones | Work | Lịch sử tạo dự án từ mẫu, lưu thành mẫu và nhân bản (kiểu, độ dời ngày, thống kê). |
+| 21 | project_github_repos | Work | Kho GitHub liên kết với dự án và các tùy chọn tự động. |
+| 22 | project_roles | Work | Vai trò của dự án (mặc định gồm Quản trị viên, Thành viên, Người xem). |
+| 23 | role_assignments | Work | Phân vai: người dùng giữ vai trò nào trong dự án. |
+| 24 | saved_filters | Work | Bộ lọc đã lưu của dự án (chưa có giao diện lập trình quản lý). |
+| 25 | sprints | Work | Giai đoạn của dự án: mục tiêu, trạng thái (dự kiến, đang chạy, đã đóng), ngày bắt đầu và kết thúc. |
+| 26 | sprint_contribution_snapshots | Work | Bản chụp đóng góp của từng thành viên lúc đóng giai đoạn. |
+| 27 | sprint_report_snapshots | Work | Bản chụp số liệu báo cáo lưu lúc đóng giai đoạn (tổng điểm, số việc, dữ liệu biểu đồ). |
+| 28 | statuses | Work | Trạng thái công việc của dự án và nhóm (Cần làm, Đang làm, Hoàn thành). |
+| 29 | user_github_tokens | Work | Tài khoản GitHub của người dùng; token được mã hóa. |
+| 30 | versions | Work | Phiên bản phát hành của dự án (dữ liệu nạp từ dự án mẫu, chưa có giao diện quản lý riêng). |
+| 31 | work_items | Work | Công việc: mã, tiêu đề, loại, trạng thái, công việc cha, giai đoạn, người thực hiện, hạn chót, số phiên bản (khóa lạc quan). |
+| 32 | work_item_attachments | Work | Tệp đính kèm của công việc; nội dung ở kho tệp, bảng chỉ giữ đường dẫn. |
+| 33 | work_item_changelogs | Work | Nhật ký thay đổi từng trường của công việc (chỉ thêm). |
+| 34 | work_item_comments | Work | Bình luận của công việc, có bình luận cha để lồng nhau. |
+| 35 | work_item_completion_requests | Work | Yêu cầu "Tạm hoàn thành" chờ Quản trị viên dự án xác nhận hoặc từ chối. |
+| 36 | work_item_component_maps | Work | Bảng trung gian nối công việc và thành phần. |
+| 37 | work_item_github_links | Work | Liên kết giữa công việc với yêu cầu hợp nhất hoặc Issue của GitHub. |
+| 38 | work_item_label_maps | Work | Bảng trung gian nối công việc và nhãn. |
+| 39 | work_item_links | Work | Liên kết giữa hai công việc (chặn, gây ra, trùng lặp, liên quan). |
+| 40 | work_item_types | Work | Loại công việc của dự án, mức phân cấp (1, 0, -1) và cờ công việc con. |
+| 41 | workflows | Work | Quy trình của dự án. |
+| 42 | workflow_schemes | Work | Sơ đồ quy trình của dự án. |
+| 43 | workflow_scheme_mappings | Work | Ánh xạ loại công việc sang quy trình trong sơ đồ quy trình. |
+| 44 | workflow_transitions | Work | Bước chuyển giữa hai trạng thái, kèm điều kiện, bộ kiểm tra và việc tự động sau chuyển (JSON). |
+| 45 | notifications | Notification | Thông báo của người dùng: loại, nhóm, mức độ, cờ cần xử lý, nội dung, khóa chống trùng. |
+| 46 | notification_preferences | Notification | Cài đặt bật tắt thông báo theo nhóm và kênh (ứng dụng, thư điện tử) của từng người. |
+| 47 | notification_project_mutes | Notification | Dự án mà người dùng tắt tiếng thông báo, kèm thời hạn. |
+| 48 | ai_conversations | AI | Hội thoại giữa người dùng và trợ lý AI. |
+| 49 | ai_messages | AI | Tin nhắn của hội thoại. |
+| 50 | ai_pending_interactions | AI | Thẻ xác nhận thao tác ghi hoặc câu hỏi ngược đang chờ người dùng. |
+| 51 | ai_usage_logs | AI | Nhật ký lượng token sử dụng của từng lượt gọi mô hình. |
+| 52 | ai_user_memories | AI | Bộ nhớ dài hạn của trợ lý (sở thích, ngữ cảnh, thói quen; phạm vi toàn cục hoặc theo dự án). |
+| 53 | ai_user_settings | AI | Cài đặt của người dùng với trợ lý: bật tắt bộ nhớ, hạn mức lượt gọi mỗi ngày. |
 
 Các ràng buộc quan trọng ở tầng cơ sở dữ liệu: mỗi dự án tối đa một giai đoạn đang chạy; mỗi công việc tối đa một yêu cầu hoàn thành chờ duyệt; mỗi giai đoạn một bản chụp báo cáo; khóa chống trùng của thông báo là duy nhất; mỗi lời mời chờ là duy nhất cho một cặp (đối tượng, người được mời); mã công việc là duy nhất. Tầng nhóm trung gian (Team) của phiên bản đầu đã được loại bỏ để còn kiến trúc phẳng hai cấp: không gian làm việc, dự án.
 
