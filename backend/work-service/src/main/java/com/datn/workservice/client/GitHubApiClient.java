@@ -421,6 +421,24 @@ public class GitHubApiClient {
         }
     }
 
+    /**
+     * Thu hồi access token phía GitHub khi người dùng hủy liên kết. Không throw: thu hồi lỗi vẫn cho hủy liên kết.
+     */
+    public void revokeToken(String accessToken) {
+        if (accessToken == null || accessToken.isBlank()) return;
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth(clientId, clientSecret);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(Collections.singletonList(MediaType.parseMediaType("application/vnd.github+json")));
+        headers.set(HttpHeaders.USER_AGENT, "DATN-WorkService-2026");
+        try {
+            restTemplate.exchange(URI.create(String.format("%s/applications/%s/token", apiUrl, enc(clientId))),
+                    HttpMethod.DELETE, new HttpEntity<>(Map.of("access_token", accessToken), headers), Void.class);
+        } catch (Exception e) {
+            log.warn("Không thu hồi được token GitHub: {}", e.getMessage());
+        }
+    }
+
     private static String enc(String value) {
         return URLEncoder.encode(value != null ? value : "", StandardCharsets.UTF_8);
     }

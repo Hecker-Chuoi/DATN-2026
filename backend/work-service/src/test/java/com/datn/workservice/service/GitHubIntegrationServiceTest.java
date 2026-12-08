@@ -100,6 +100,8 @@ class GitHubIntegrationServiceTest {
 
         projectId = UUID.randomUUID();
         currentUserId = UUID.randomUUID();
+        // Token chỉ được dùng khi chủ token còn trong dự án
+        lenient().when(projectMemberService.hasPermission(projectId, currentUserId, PermissionKey.PROJECT_VIEW)).thenReturn(true);
 
         project = Project.builder()
                 .id(projectId)
@@ -1026,5 +1028,57 @@ class GitHubIntegrationServiceTest {
         verify(gitHubApiClient).updateIssueState("gho_mockToken123", "datn-team", "work-service", 15, "closed");
         assertThat(link.getStatus()).isEqualTo("CLOSED");
         verify(workItemGitHubLinkRepository).save(link);
+    }
+
+    @Test
+    @DisplayName("disconnectRepository: xoá liên kết Issue / PR của dự án để repo nối sau không khớp nhầm số")
+    void testDisconnect_DeletesLinks() {
+        when(projectGitHubRepoRepository.findByProjectId(projectId)).thenReturn(Optional.of(projectRepo));
+
+        gitHubIntegrationService.disconnectRepository(projectId, currentUserId);
+
+        verify(workItemGitHubLinkRepository).deleteByProjectId(projectId);
+        verify(projectGitHubRepoRepository).delete(projectRepo);
+    }
+
+    @Test
+    @DisplayName("unlinkUserAccount: đang là người kết nối repo của dự án thì bị chặn, token giữ nguyên")
+    void testUnlink_BlockedWhileConnector() {
+        when(projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId)).thenReturn(List.of(projectRepo));
+        when(projectRepository.findAllById(List.of(projectId))).thenReturn(List.of(project));
+
+        assertThatThrownBy(() -> gitHubIntegrationService.unlinkUserAccount(currentUserId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("DATN Core Platform");
+        verify(userGitHubTokenRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("unlinkUserAccount: không còn dự án nào dùng token thì thu hồi phía GitHub rồi xoá")
+    void testUnlink_RevokesAndDeletes() {
+        when(projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId)).thenReturn(List.of());
+        when(userGitHubTokenRepository.findByUserId(currentUserId)).thenReturn(Optional.of(userToken));
+
+        gitHubIntegrationService.unlinkUserAccount(currentUserId);
+
+        verify(gitHubApiClient).revokeToken("gho_mockToken123");
+        verify(userGitHubTokenRepository).delete(userToken);
+    }
+
+    @Test
+    @DisplayName("người kết nối repo đã bị gỡ khỏi dự án: không dùng token của họ nữa")
+    void testRemovedConnectorTokenNotUsed() {
+        UUID removed = UUID.randomUUID();
+        projectRepo.setConnectedByUserId(removed);
+        project.setLeadUserId(null);
+        when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
+        when(projectGitHubRepoRepository.findByProjectId(projectId)).thenReturn(Optional.of(projectRepo));
+        when(projectMemberService.hasPermission(projectId, removed, PermissionKey.PROJECT_VIEW)).thenReturn(false);
+        when(userGitHubTokenRepository.findByUserId(currentUserId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> gitHubIntegrationService.syncIssues(projectId, currentUserId))
+                .isInstanceOf(BadRequestException.class);
+        verify(userGitHubTokenRepository, never()).findByUserId(removed);
+        verifyNoInteractions(gitHubApiClient);
     }
 }

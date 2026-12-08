@@ -494,7 +494,7 @@ export default function ProjectGitHubPage() {
                 </Row>
                 {confirming === 'repo' && (
                   <ConfirmBar
-                    text="Ngắt kết nối repo này? Task đã liên kết vẫn giữ nguyên."
+                    text="Ngắt kết nối repo này? Task vẫn giữ nguyên, nhưng liên kết Issue / PR trên các Task sẽ bị xoá."
                     actionLabel="Ngắt kết nối"
                     busy={busy}
                     onCancel={() => setConfirming(null)}
