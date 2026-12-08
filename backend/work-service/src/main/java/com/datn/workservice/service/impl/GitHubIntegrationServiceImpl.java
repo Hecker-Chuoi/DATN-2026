@@ -204,6 +204,13 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         ProjectGitHubRepo projectRepo = projectGitHubRepoRepository.findByProjectId(projectId)
                 .orElse(ProjectGitHubRepo.builder().projectId(projectId).build());
 
+        // Đổi sang repo khác: xoá liên kết Issue / PR của repo cũ, nếu không số #n của repo mới khớp nhầm Task cũ
+        if (projectRepo.getRepoFullName() != null && !projectRepo.getRepoFullName().equalsIgnoreCase(fullName)) {
+            workItemGitHubLinkRepository.deleteByProjectId(projectId);
+            workItemGitHubLinkRepository.flush();
+            projectRepo.setLastSyncedAt(null);
+        }
+
         // Đổi repo / kết nối lại: gỡ webhook cũ để không còn webhook "mồ côi" bắn về
         if (projectRepo.getWebhookId() != null) {
             deleteWebhookQuietly(projectRepo, currentUserId);
@@ -245,6 +252,8 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         ProjectGitHubRepo repo = repoOpt.get();
         deleteWebhookQuietly(repo, currentUserId);
 
+        // Liên kết chỉ có nghĩa với repo này: giữ lại thì repo nối sau sẽ khớp nhầm theo số Issue / PR
+        workItemGitHubLinkRepository.deleteByProjectId(projectId);
         projectGitHubRepoRepository.delete(repo);
         log.info("Disconnected repo {} from project {}", repo.getRepoFullName(), projectId);
     }
@@ -316,7 +325,7 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                 && !request.getDefaultBranch().trim().equals(repo.getDefaultBranch())) {
             Project project = projectRepository.findById(projectId)
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dự án với ID: " + projectId));
-            UserGitHubToken token = findFirstToken(currentUserId, repo.getConnectedByUserId(), project.getLeadUserId())
+            UserGitHubToken token = findFirstToken(projectId, currentUserId, repo.getConnectedByUserId(), project.getLeadUserId())
                     .orElseThrow(() -> new BadRequestException("Kết nối tài khoản GitHub để đổi nhánh"));
             repo.setDefaultBranch(requireExistingBranch(getValidAccessToken(token),
                     repo.getRepoOwner(), repo.getRepoName(), request.getDefaultBranch()));
@@ -336,7 +345,7 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                 .orElseThrow(() -> new BadRequestException("Dự án chưa liên kết với GitHub Repository nào"));
 
         // Chỉ dùng token của người trong dự án: người đang thao tác -> người đã kết nối repo -> Lead
-        UserGitHubToken userToken = findFirstToken(currentUserId, repo.getConnectedByUserId(), project.getLeadUserId())
+        UserGitHubToken userToken = findFirstToken(projectId, currentUserId, repo.getConnectedByUserId(), project.getLeadUserId())
                 .orElseThrow(() -> new BadRequestException(
                         "Bạn cần kết nối tài khoản GitHub (có quyền truy cập repository) để đồng bộ Issues"));
 
@@ -890,7 +899,7 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         if (project == null) return;
 
         // Người kết nối repo (chắc chắn có quyền ghi) -> Lead -> người vừa đổi trạng thái. KHÔNG lấy token người lạ.
-        UserGitHubToken token = findFirstToken(repo.getConnectedByUserId(), project.getLeadUserId(), changedByUserId)
+        UserGitHubToken token = findFirstToken(item.getProjectId(), repo.getConnectedByUserId(), project.getLeadUserId(), changedByUserId)
                 .orElse(null);
         if (token == null) {
             log.warn("Cannot sync status to GitHub: no project-related GitHub token for repo {}", repo.getRepoFullName());
@@ -1024,7 +1033,7 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         if (issueLinks.isEmpty()) return;
         Project project = projectRepository.findById(item.getProjectId()).orElse(null);
         if (project == null) return;
-        UserGitHubToken token = findFirstToken(repo.getConnectedByUserId(), project.getLeadUserId(), changedByUserId)
+        UserGitHubToken token = findFirstToken(item.getProjectId(), repo.getConnectedByUserId(), project.getLeadUserId(), changedByUserId)
                 .orElse(null);
         if (token == null) {
             log.warn("Không có token GitHub của dự án để đổi assignee trên {}", repo.getRepoFullName());
@@ -1065,7 +1074,7 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         }
         Project project = projectRepository.findById(item.getProjectId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dự án với ID: " + item.getProjectId()));
-        UserGitHubToken token = findFirstToken(currentUserId, repo.getConnectedByUserId(), project.getLeadUserId())
+        UserGitHubToken token = findFirstToken(item.getProjectId(), currentUserId, repo.getConnectedByUserId(), project.getLeadUserId())
                 .orElseThrow(() -> new BadRequestException(
                         "Dự án chưa có tài khoản GitHub nào để tạo Issue. Admin dự án cần kết nối GitHub trong trang Tích hợp GitHub"));
 
@@ -1234,11 +1243,19 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                 .build();
     }
 
-    /** Token GitHub đầu tiên tìm thấy theo thứ tự người dùng truyền vào (bỏ qua null / trùng). */
-    private Optional<UserGitHubToken> findFirstToken(UUID... userIds) {
+    /**
+     * Token GitHub đầu tiên tìm thấy theo thứ tự người dùng truyền vào (bỏ qua null / trùng).
+     * Chỉ lấy token của người còn trong dự án: người kết nối repo đã bị gỡ khỏi dự án thì không dùng token của họ nữa.
+     * Người đang gọi request đã qua kiểm tra quyền ở controller (kể cả Global ADMIN) nên không lọc lại.
+     */
+    private Optional<UserGitHubToken> findFirstToken(UUID projectId, UUID... userIds) {
+        UUID caller = com.datn.workservice.security.SecurityUtils.getCurrentUserIdOptional().orElse(null);
         Set<UUID> seen = new LinkedHashSet<>();
         for (UUID userId : userIds) {
             if (userId == null || !seen.add(userId)) {
+                continue;
+            }
+            if (!userId.equals(caller) && !projectMemberService.hasPermission(projectId, userId, PermissionKey.PROJECT_VIEW)) {
                 continue;
             }
             Optional<UserGitHubToken> token = userGitHubTokenRepository.findByUserId(userId);
@@ -1254,7 +1271,7 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
             return;
         }
         // Webhook do người kết nối tạo: ưu tiên token của họ
-        Optional<UserGitHubToken> token = findFirstToken(repo.getConnectedByUserId(), currentUserId);
+        Optional<UserGitHubToken> token = findFirstToken(repo.getProjectId(), repo.getConnectedByUserId(), currentUserId);
         if (token.isEmpty()) {
             log.warn("Không có token để gỡ webhook {} trên {}", repo.getWebhookId(), repo.getRepoFullName());
             return;
@@ -1308,8 +1325,18 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
     @Override
     @Transactional
     public void unlinkUserAccount(UUID currentUserId) {
+        // Token là của người dùng (dùng chung mọi dự án): còn dự án nào đang chạy bằng token này thì chưa cho hủy
+        List<UUID> projectIds = projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId).stream()
+                .map(ProjectGitHubRepo::getProjectId).toList();
+        List<String> names = projectIds.isEmpty() ? List.of() : projectRepository.findAllById(projectIds).stream()
+                .filter(p -> p.getDeletedAt() == null).map(Project::getName).toList();
+        if (!names.isEmpty()) {
+            throw new BadRequestException("Bạn đang là người kết nối repository của dự án: " + String.join(", ", names)
+                    + ". Hãy ngắt kết nối repository (hoặc để Admin khác kết nối lại) trước khi hủy liên kết tài khoản GitHub");
+        }
         userGitHubTokenRepository.findByUserId(currentUserId)
                 .ifPresent(token -> {
+                    gitHubApiClient.revokeToken(token.getAccessTokenEncrypted());
                     userGitHubTokenRepository.delete(token);
                     log.info("Unlinked GitHub account @{} for user {}", token.getGithubUsername(), currentUserId);
                 });
