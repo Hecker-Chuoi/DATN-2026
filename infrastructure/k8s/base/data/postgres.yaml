@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Service
+metadata: { name: postgres }
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres }
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          # 150: 2 replica x 6 service x pool 5 = 60, cộng pool của Keycloak (tối đa 100 mặc định, thực dùng ít)
+          args: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=150"]
+          env:
+            - { name: POSTGRES_USER, value: postgres }
+            - { name: APP_DB_NAME, value: datn_main_db }
+            - { name: KC_DB_NAME, value: keycloak }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: POSTGRES_PASSWORD } } }
+            - { name: APP_DB_USER, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_USERNAME } } }
+            - { name: APP_DB_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_PASSWORD } } }
+            - { name: KC_DB_USER, valueFrom: { secretKeyRef: { name: datn-secrets, key: KC_DB_USERNAME } } }
+            - { name: KC_DB_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: KC_DB_PASSWORD } } }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres"] }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: init
+          configMap: { name: postgres-init, defaultMode: 0755 }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 8Gi } } }
