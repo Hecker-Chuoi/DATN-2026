@@ -1,0 +1,2 @@
+# data/ ở đây là manifest (Postgres, Kafka, Redis, MinIO, Mailpit), không phải dữ liệu
+!data/
