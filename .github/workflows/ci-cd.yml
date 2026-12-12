@@ -1,5 +1,5 @@
-# CI/CD DATN-2026: GitHub Actions -> Docker Hub -> SSH sang server ứng dụng -> docker compose.
-# Hướng dẫn: docs/cicd/cac_buoc/06_GITHUB_ACTIONS_CICD.md
+# CI/CD DATN-2026: GitHub Actions -> Docker Hub -> SSH sang server ứng dụng -> Kubernetes (k3s).
+# Hướng dẫn: docs/cicd/cac_buoc/06_GITHUB_ACTIONS_CICD.md, phần Kubernetes: docs/cicd/deploy_kubernetes/
 #
 # - Pull request: chỉ chạy test + build frontend (không đụng tới secret, không deploy).
 # - Push vào main: test -> build + push 7 image (tag = git SHA 7 ký tự) -> deploy -> kiểm tra qua HTTPS.
@@ -149,10 +149,10 @@ jobs:
         run: bash infrastructure/ci/build-push.sh "$TAG"
 
       # Khoá SSH trên server bị khoá chặt bằng command="/home/deployer/deploy.sh": chỉ chạy được deploy | rollback | check.
-      # deploy.sh giải nén gói, pull, up -d --wait, smoke test; lỗi thì tự về bản trước và thoát mã khác 0 (job đỏ).
+      # deploy.sh (infrastructure/k8s) giải nén gói, kubectl apply, chờ rollout, smoke test; lỗi thì tự về bản trước và thoát mã khác 0 (job đỏ).
       - name: Deploy
         run: |
-          tar cz -C infrastructure docker-compose.prod.yml prod keycloak \
+          tar cz -C infrastructure k8s prod keycloak \
             | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 "deployer@$DEPLOY_HOST" "deploy $TAG"
 
       - name: Kiểm tra công khai qua HTTPS

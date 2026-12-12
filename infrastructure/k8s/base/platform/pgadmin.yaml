@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Service
+metadata: { name: pgadmin }
+spec:
+  selector: { app: pgadmin }
+  ports: [{ port: 80 }]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: pgadmin-data }
+spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 1Gi } } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: pgadmin }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: pgadmin } }
+  template:
+    metadata: { labels: { app: pgadmin } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { fsGroup: 5050 }
+      containers:
+        - name: pgadmin
+          image: dpage/pgadmin4:9.19
+          env:
+            - { name: PGADMIN_DEFAULT_EMAIL, valueFrom: { secretKeyRef: { name: datn-secrets, key: PGADMIN_EMAIL } } }
+            - { name: PGADMIN_DEFAULT_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: PGADMIN_PASSWORD } } }
+            - { name: PGADMIN_DISABLE_POSTFIX, value: "true" }
+          ports: [{ containerPort: 80 }]
+          startupProbe:
+            httpGet: { path: /misc/ping, port: 80 }
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /misc/ping, port: 80 }
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 20m, memory: 192Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/pgadmin }
+            - { name: servers, mountPath: /pgadmin4/servers.json, subPath: servers.json }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: pgadmin-data }
+        - name: servers
+          configMap: { name: pgadmin-servers }
