@@ -1,0 +1,142 @@
+diff --git a/backend/work-service/src/main/java/com/datn/workservice/cluster/RedisRealtimeConfig.java b/backend/work-service/src/main/java/com/datn/workservice/cluster/RedisRealtimeConfig.java
+new file mode 100644
+index 0000000..4dc5ed5
+--- /dev/null
++++ b/backend/work-service/src/main/java/com/datn/workservice/cluster/RedisRealtimeConfig.java
+@@ -0,0 +1,23 @@
++package com.datn.workservice.cluster;
++
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++import org.springframework.data.redis.connection.RedisConnectionFactory;
++import org.springframework.data.redis.listener.ChannelTopic;
++import org.springframework.data.redis.listener.RedisMessageListenerContainer;
++
++/** Chỉ khi chạy nhiều instance: nghe kênh tín hiệu realtime trên Redis. */
++@Configuration
++@ConditionalOnProperty(name = "app.cluster.redis-enabled", havingValue = "true")
++public class RedisRealtimeConfig {
++
++    @Bean
++    public RedisMessageListenerContainer realtimeListenerContainer(RedisConnectionFactory connectionFactory,
++                                                                   RedisRealtimeRelay relay) {
++        RedisMessageListenerContainer container = new RedisMessageListenerContainer();
++        container.setConnectionFactory(connectionFactory);
++        container.addMessageListener(relay, new ChannelTopic(RedisRealtimeRelay.CHANNEL));
++        return container;
++    }
++}
+diff --git a/backend/work-service/src/main/java/com/datn/workservice/cluster/RedisRealtimeRelay.java b/backend/work-service/src/main/java/com/datn/workservice/cluster/RedisRealtimeRelay.java
+new file mode 100644
+index 0000000..25dcd2e
+--- /dev/null
++++ b/backend/work-service/src/main/java/com/datn/workservice/cluster/RedisRealtimeRelay.java
+@@ -0,0 +1,55 @@
++package com.datn.workservice.cluster;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
++import org.springframework.data.redis.connection.Message;
++import org.springframework.data.redis.connection.MessageListener;
++import org.springframework.data.redis.core.StringRedisTemplate;
++import org.springframework.messaging.simp.SimpMessagingTemplate;
++import org.springframework.stereotype.Component;
++
++import java.nio.charset.StandardCharsets;
++import java.util.Map;
++
++/**
++ * Tín hiệu realtime khi work-service chạy nhiều instance ({@code app.cluster.redis-enabled=true}).
++ * Broker STOMP nằm trong bộ nhớ từng instance: instance xử lý request publish lên Redis, mọi instance (kể cả chính nó)
++ * nhận và đẩy cho các phiên WebSocket mình đang giữ, nên mỗi phiên nhận đúng một lần.
++ */
++@Slf4j
++@Component
++@ConditionalOnProperty(name = "app.cluster.redis-enabled", havingValue = "true")
++public class RedisRealtimeRelay implements MessageListener {
++
++    public static final String CHANNEL = "datn:work:realtime";
++
++    private final StringRedisTemplate redis;
++    private final SimpMessagingTemplate messagingTemplate;
++    private final ObjectMapper objectMapper;
++
++    public RedisRealtimeRelay(StringRedisTemplate redis, SimpMessagingTemplate messagingTemplate, ObjectMapper objectMapper) {
++        this.redis = redis;
++        this.messagingTemplate = messagingTemplate;
++        this.objectMapper = objectMapper;
++    }
++
++    /** Ném lỗi nếu Redis không nhận: bên gọi tự gửi tại chỗ thay thế. */
++    public void publish(String destination, Map<String, Object> signal) throws Exception {
++        redis.convertAndSend(CHANNEL, objectMapper.writeValueAsString(Map.of("d", destination, "m", signal)));
++    }
++
++    @Override
++    public void onMessage(Message message, byte[] pattern) {
++        try {
++            JsonNode root = objectMapper.readTree(new String(message.getBody(), StandardCharsets.UTF_8));
++            String destination = root.path("d").asText(null);
++            JsonNode payload = root.get("m");
++            if (destination == null || payload == null) return;
++            messagingTemplate.convertAndSend(destination, payload);
++        } catch (Exception e) {
++            log.warn("Bỏ qua tín hiệu realtime hỏng từ Redis: {}", e.getMessage());
++        }
++    }
++}
+diff --git a/backend/work-service/src/main/java/com/datn/workservice/realtime/WorkItemRealtimePublisher.java b/backend/work-service/src/main/java/com/datn/workservice/realtime/WorkItemRealtimePublisher.java
+index acb7ca2..5f4f8f7 100644
+--- a/backend/work-service/src/main/java/com/datn/workservice/realtime/WorkItemRealtimePublisher.java
++++ b/backend/work-service/src/main/java/com/datn/workservice/realtime/WorkItemRealtimePublisher.java
+@@ -1,7 +1,9 @@
+ package com.datn.workservice.realtime;
+ 
++import com.datn.workservice.cluster.RedisRealtimeRelay;
+ import lombok.RequiredArgsConstructor;
+ import lombok.extern.slf4j.Slf4j;
++import org.springframework.beans.factory.ObjectProvider;
+ import org.springframework.messaging.simp.SimpMessagingTemplate;
+ import org.springframework.stereotype.Component;
+ import org.springframework.transaction.support.TransactionSynchronization;
+@@ -22,6 +24,8 @@ import java.util.UUID;
+ public class WorkItemRealtimePublisher {
+ 
+     private final SimpMessagingTemplate messagingTemplate;
++    /** Chỉ có bean khi chạy nhiều instance. */
++    private final ObjectProvider<RedisRealtimeRelay> relay;
+ 
+     /** Thuộc tính công việc vừa đổi (trạng thái, người thực hiện, tiêu đề...). */
+     public void taskChanged(UUID workItemId, UUID actorId) {
+@@ -50,7 +54,7 @@ public class WorkItemRealtimePublisher {
+         if (workItemId == null) return;
+         Runnable send = () -> {
+             try {
+-                messagingTemplate.convertAndSend("/topic/work-items/" + workItemId, signal);
++                deliver("/topic/work-items/" + workItemId, signal);
+             } catch (Exception e) {
+                 log.warn("Không đẩy được tín hiệu realtime cho công việc {}: {}", workItemId, e.getMessage());
+             }
+@@ -67,6 +71,19 @@ public class WorkItemRealtimePublisher {
+         }
+     }
+ 
++    private void deliver(String destination, Map<String, Object> signal) {
++        RedisRealtimeRelay cluster = relay.getIfAvailable();
++        if (cluster != null) {
++            try {
++                cluster.publish(destination, signal);
++                return;
++            } catch (Exception e) {
++                log.warn("Redis không nhận tín hiệu realtime, gửi tại chỗ: {}", e.getMessage());
++            }
++        }
++        messagingTemplate.convertAndSend(destination, signal);
++    }
++
+     private static String str(Object o) {
+         return o == null ? null : o.toString();
+     }
