@@ -1,0 +1,418 @@
+apiVersion: v1
+kind: Service
+metadata: { name: api-gateway }
+spec:
+  selector: { app: api-gateway }
+  ports: [{ port: 8081 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api-gateway, labels: { tier: app } }
+spec:
+  replicas: 1                       # số bản thật đặt ở overlays/*
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  # maxSurge 0: không cần thêm RAM lúc cập nhật; có >= 2 replica thì luôn còn 1 bản phục vụ
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
+  selector: { matchLabels: { app: api-gateway } }
+  template:
+    metadata:
+      labels: { app: api-gateway, tier: app }
+      annotations: { datn/config-sum: "__CONFIG_SUM__" }
+    spec:
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: api-gateway
+          image: __REGISTRY__/datn-api-gateway:__TAG__
+          envFrom: [{ configMapRef: { name: datn-env } }]
+          ports: [{ containerPort: 8081 }]
+          # startupProbe dài: nhiều JVM khởi động cùng lúc trên 2 vCPU
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8081 }
+            periodSeconds: 10
+            failureThreshold: 90
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8081 }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8081 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:                # chờ Service gỡ pod khỏi danh sách rồi mới tắt
+              exec: { command: ["sleep", "10"] }
+          resources:
+            requests: { cpu: 50m, memory: 384Mi }
+            limits: { memory: 512Mi }
+          volumeMounts: [{ name: config, mountPath: /config }]
+      volumes:
+        - name: config
+          configMap: { name: api-gateway-config }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: identity-service }
+spec:
+  selector: { app: identity-service }
+  ports: [{ port: 8082 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: identity-service, labels: { tier: app } }
+spec:
+  replicas: 1                       # số bản thật đặt ở overlays/*
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  # maxSurge 0: không cần thêm RAM lúc cập nhật; có >= 2 replica thì luôn còn 1 bản phục vụ
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
+  selector: { matchLabels: { app: identity-service } }
+  template:
+    metadata:
+      labels: { app: identity-service, tier: app }
+      annotations: { datn/config-sum: "__CONFIG_SUM__" }
+    spec:
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      initContainers:
+        - name: wait-deps
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z postgres 5432; do sleep 3; done && until nc -z keycloak 8080; do sleep 3; done"]
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }
+            limits: { memory: 32Mi }
+      containers:
+        - name: identity-service
+          image: __REGISTRY__/datn-identity-service:__TAG__
+          envFrom: [{ configMapRef: { name: datn-env } }]
+          env:
+            - { name: SPRING_DATASOURCE_USERNAME, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_USERNAME } } }
+            - { name: SPRING_DATASOURCE_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_PASSWORD } } }
+            - { name: KEYCLOAK_ADMIN_USERNAME, valueFrom: { secretKeyRef: { name: datn-secrets, key: KEYCLOAK_ADMIN_USERNAME } } }
+            - { name: KEYCLOAK_ADMIN_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: KEYCLOAK_ADMIN_PASSWORD } } }
+            - { name: KEYCLOAK_CLIENT_SECRET, valueFrom: { secretKeyRef: { name: datn-secrets, key: KEYCLOAK_CLIENT_SECRET } } }
+          ports: [{ containerPort: 8082 }]
+          # startupProbe dài: nhiều JVM khởi động cùng lúc trên 2 vCPU
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8082 }
+            periodSeconds: 10
+            failureThreshold: 90
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8082 }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8082 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:                # chờ Service gỡ pod khỏi danh sách rồi mới tắt
+              exec: { command: ["sleep", "10"] }
+          resources:
+            requests: { cpu: 50m, memory: 384Mi }
+            limits: { memory: 512Mi }
+          volumeMounts: [{ name: config, mountPath: /config }]
+      volumes:
+        - name: config
+          configMap: { name: identity-service-config }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: work-service }
+spec:
+  selector: { app: work-service }
+  ports: [{ port: 8083 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: work-service, labels: { tier: app } }
+spec:
+  replicas: 1                       # số bản thật đặt ở overlays/*
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  # maxSurge 0: không cần thêm RAM lúc cập nhật; có >= 2 replica thì luôn còn 1 bản phục vụ
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
+  selector: { matchLabels: { app: work-service } }
+  template:
+    metadata:
+      labels: { app: work-service, tier: app }
+      annotations: { datn/config-sum: "__CONFIG_SUM__" }
+    spec:
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      initContainers:
+        - name: wait-deps
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z postgres 5432; do sleep 3; done && until nc -z redis 6379; do sleep 3; done && until nc -z kafka 9092; do sleep 3; done && until nc -z minio 9000; do sleep 3; done && until nc -z identity-service 8082; do sleep 3; done"]
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }
+            limits: { memory: 32Mi }
+      containers:
+        - name: work-service
+          image: __REGISTRY__/datn-work-service:__TAG__
+          envFrom: [{ configMapRef: { name: datn-env } }]
+          env:
+            - { name: SPRING_DATASOURCE_USERNAME, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_USERNAME } } }
+            - { name: SPRING_DATASOURCE_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_PASSWORD } } }
+            - { name: MINIO_ACCESS_KEY, valueFrom: { secretKeyRef: { name: datn-secrets, key: MINIO_ROOT_USER } } }
+            - { name: MINIO_SECRET_KEY, valueFrom: { secretKeyRef: { name: datn-secrets, key: MINIO_ROOT_PASSWORD } } }
+            - { name: GITHUB_CLIENT_SECRET, valueFrom: { secretKeyRef: { name: datn-secrets, key: GITHUB_CLIENT_SECRET, optional: true } } }
+            - { name: GITHUB_TOKEN_ENCRYPTION_KEY, valueFrom: { secretKeyRef: { name: datn-secrets, key: GITHUB_TOKEN_ENCRYPTION_KEY, optional: true } } }
+            - { name: GITHUB_STATE_SECRET, valueFrom: { secretKeyRef: { name: datn-secrets, key: GITHUB_STATE_SECRET, optional: true } } }
+            - { name: AI_TOOLS_API_KEY, valueFrom: { secretKeyRef: { name: datn-secrets, key: AI_TOOLS_API_KEY } } }
+          ports: [{ containerPort: 8083 }]
+          # startupProbe dài: nhiều JVM khởi động cùng lúc trên 2 vCPU
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8083 }
+            periodSeconds: 10
+            failureThreshold: 90
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8083 }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8083 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:                # chờ Service gỡ pod khỏi danh sách rồi mới tắt
+              exec: { command: ["sleep", "10"] }
+          resources:
+            requests: { cpu: 50m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          volumeMounts: [{ name: config, mountPath: /config }]
+      volumes:
+        - name: config
+          configMap: { name: work-service-config }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: workspace-service }
+spec:
+  selector: { app: workspace-service }
+  ports: [{ port: 8087 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: workspace-service, labels: { tier: app } }
+spec:
+  replicas: 1                       # số bản thật đặt ở overlays/*
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  # maxSurge 0: không cần thêm RAM lúc cập nhật; có >= 2 replica thì luôn còn 1 bản phục vụ
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
+  selector: { matchLabels: { app: workspace-service } }
+  template:
+    metadata:
+      labels: { app: workspace-service, tier: app }
+      annotations: { datn/config-sum: "__CONFIG_SUM__" }
+    spec:
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      initContainers:
+        - name: wait-deps
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z postgres 5432; do sleep 3; done && until nc -z redis 6379; do sleep 3; done && until nc -z work-service 8083; do sleep 3; done"]
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }
+            limits: { memory: 32Mi }
+      containers:
+        - name: workspace-service
+          image: __REGISTRY__/datn-workspace-service:__TAG__
+          envFrom: [{ configMapRef: { name: datn-env } }]
+          env:
+            - { name: SPRING_DATASOURCE_USERNAME, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_USERNAME } } }
+            - { name: SPRING_DATASOURCE_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_PASSWORD } } }
+          ports: [{ containerPort: 8087 }]
+          # startupProbe dài: nhiều JVM khởi động cùng lúc trên 2 vCPU
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8087 }
+            periodSeconds: 10
+            failureThreshold: 90
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8087 }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8087 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:                # chờ Service gỡ pod khỏi danh sách rồi mới tắt
+              exec: { command: ["sleep", "10"] }
+          resources:
+            requests: { cpu: 50m, memory: 384Mi }
+            limits: { memory: 512Mi }
+          volumeMounts: [{ name: config, mountPath: /config }]
+      volumes:
+        - name: config
+          configMap: { name: workspace-service-config }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: notification-service }
+spec:
+  selector: { app: notification-service }
+  ports: [{ port: 9994 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: notification-service, labels: { tier: app } }
+spec:
+  replicas: 1                       # số bản thật đặt ở overlays/*
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  # maxSurge 0: không cần thêm RAM lúc cập nhật; có >= 2 replica thì luôn còn 1 bản phục vụ
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
+  selector: { matchLabels: { app: notification-service } }
+  template:
+    metadata:
+      labels: { app: notification-service, tier: app }
+      annotations: { datn/config-sum: "__CONFIG_SUM__" }
+    spec:
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      initContainers:
+        - name: wait-deps
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z postgres 5432; do sleep 3; done && until nc -z redis 6379; do sleep 3; done && until nc -z kafka 9092; do sleep 3; done"]
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }
+            limits: { memory: 32Mi }
+      containers:
+        - name: notification-service
+          image: __REGISTRY__/datn-notification-service:__TAG__
+          envFrom: [{ configMapRef: { name: datn-env } }]
+          env:
+            - { name: SPRING_DATASOURCE_USERNAME, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_USERNAME } } }
+            - { name: SPRING_DATASOURCE_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_PASSWORD } } }
+            - { name: MAIL_USERNAME, valueFrom: { secretKeyRef: { name: datn-secrets, key: MAIL_USERNAME, optional: true } } }
+            - { name: MAIL_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: MAIL_PASSWORD, optional: true } } }
+          ports: [{ containerPort: 9994 }]
+          # startupProbe dài: nhiều JVM khởi động cùng lúc trên 2 vCPU
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 9994 }
+            periodSeconds: 10
+            failureThreshold: 90
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 9994 }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 9994 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:                # chờ Service gỡ pod khỏi danh sách rồi mới tắt
+              exec: { command: ["sleep", "10"] }
+          resources:
+            requests: { cpu: 50m, memory: 384Mi }
+            limits: { memory: 512Mi }
+          volumeMounts: [{ name: config, mountPath: /config }]
+      volumes:
+        - name: config
+          configMap: { name: notification-service-config }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ai-service }
+spec:
+  selector: { app: ai-service }
+  ports: [{ port: 8084 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ai-service, labels: { tier: app } }
+spec:
+  replicas: 1                       # số bản thật đặt ở overlays/*
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  # maxSurge 0: không cần thêm RAM lúc cập nhật; có >= 2 replica thì luôn còn 1 bản phục vụ
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
+  selector: { matchLabels: { app: ai-service } }
+  template:
+    metadata:
+      labels: { app: ai-service, tier: app }
+      annotations: { datn/config-sum: "__CONFIG_SUM__" }
+    spec:
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      initContainers:
+        - name: wait-deps
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z postgres 5432; do sleep 3; done && until nc -z redis 6379; do sleep 3; done"]
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }
+            limits: { memory: 32Mi }
+      containers:
+        - name: ai-service
+          image: __REGISTRY__/datn-ai-service:__TAG__
+          envFrom: [{ configMapRef: { name: datn-env } }]
+          env:
+            - { name: SPRING_DATASOURCE_USERNAME, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_USERNAME } } }
+            - { name: SPRING_DATASOURCE_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: APP_DB_PASSWORD } } }
+            - { name: ANTHROPIC_API_KEY, valueFrom: { secretKeyRef: { name: datn-secrets, key: ANTHROPIC_API_KEY, optional: true } } }
+            - { name: AI_TOOLS_API_KEY, valueFrom: { secretKeyRef: { name: datn-secrets, key: AI_TOOLS_API_KEY } } }
+          ports: [{ containerPort: 8084 }]
+          # startupProbe dài: nhiều JVM khởi động cùng lúc trên 2 vCPU
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8084 }
+            periodSeconds: 10
+            failureThreshold: 90
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8084 }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8084 }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:                # chờ Service gỡ pod khỏi danh sách rồi mới tắt
+              exec: { command: ["sleep", "10"] }
+          resources:
+            requests: { cpu: 50m, memory: 384Mi }
+            limits: { memory: 512Mi }
+          volumeMounts: [{ name: config, mountPath: /config }]
+      volumes:
+        - name: config
+          configMap: { name: ai-service-config }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: frontend }
+spec:
+  selector: { app: frontend }
+  ports: [{ port: 80 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: frontend, labels: { tier: app } }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } }
+  selector: { matchLabels: { app: frontend } }
+  template:
+    metadata: { labels: { app: frontend, tier: app } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: frontend
+          image: __REGISTRY__/datn-frontend:__TAG__
+          ports: [{ containerPort: 80 }]
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+          lifecycle:
+            preStop:
+              exec: { command: ["sleep", "5"] }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }

@@ -1,0 +1,52 @@
+# MỘT replica: KC_CACHE=local giữ phiên trong bộ nhớ; chạy 2 bản cần bật cụm Infinispan.
+apiVersion: v1
+kind: Service
+metadata: { name: keycloak }
+spec:
+  selector: { app: keycloak }
+  ports: [{ port: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: keycloak }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata: { labels: { app: keycloak } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:24.0.1
+          args: ["start", "--import-realm"]
+          env:
+            - { name: KC_DB, value: postgres }
+            - { name: KC_DB_URL, value: "jdbc:postgresql://postgres:5432/keycloak" }
+            - { name: KC_DB_USERNAME, valueFrom: { secretKeyRef: { name: datn-secrets, key: KC_DB_USERNAME } } }
+            - { name: KC_DB_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: KC_DB_PASSWORD } } }
+            - { name: KEYCLOAK_ADMIN, valueFrom: { secretKeyRef: { name: datn-secrets, key: KEYCLOAK_ADMIN_USERNAME } } }
+            - { name: KEYCLOAK_ADMIN_PASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: KEYCLOAK_ADMIN_PASSWORD } } }
+            - { name: KC_HOSTNAME_URL, valueFrom: { configMapKeyRef: { name: datn-env, key: KEYCLOAK_PUBLIC_URL } } }
+            - { name: KC_HOSTNAME_STRICT, value: "false" }
+            - { name: KC_HTTP_ENABLED, value: "true" }          # TLS kết thúc ở Traefik
+            - { name: KC_PROXY_HEADERS, value: xforwarded }
+            - { name: KC_HEALTH_ENABLED, value: "true" }
+            - { name: KC_CACHE, value: local }
+            - { name: JAVA_OPTS_KC_HEAP, value: "-XX:MaxRAMPercentage=40 -XX:InitialRAMPercentage=20 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20" }
+          ports: [{ containerPort: 8080 }]
+          startupProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 100m, memory: 640Mi }
+            limits: { memory: 1280Mi }
+          volumeMounts: [{ name: realm, mountPath: /opt/keycloak/data/import, readOnly: true }]
+      volumes:
+        - name: realm
+          secret: { secretName: datn-realm }

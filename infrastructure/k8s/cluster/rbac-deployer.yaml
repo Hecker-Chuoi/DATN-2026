@@ -1,0 +1,30 @@
+# ServiceAccount cho user `deployer` trên server (GitHub Actions deploy): chỉ có quyền trong namespace datn.
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: deployer, namespace: datn }
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: deployer-token
+  namespace: datn
+  annotations: { kubernetes.io/service-account.name: deployer }
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: deployer, namespace: datn }
+rules:
+  - apiGroups: ["", "apps", "batch", "autoscaling", "policy", "networking.k8s.io", "traefik.io"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/exec", "pods/portforward"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: deployer, namespace: datn }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: deployer }
+subjects:
+  - { kind: ServiceAccount, name: deployer, namespace: datn }

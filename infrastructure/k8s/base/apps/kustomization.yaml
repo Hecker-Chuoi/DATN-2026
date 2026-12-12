@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: datn
+resources: [apps.yaml]
+# Dùng lại NGUYÊN cấu hình Spring profile prod của bản compose. Đổi nội dung -> tên ConfigMap đổi -> pod tự khởi động lại.
+configMapGenerator:
+  - name: api-gateway-config
+    files: [../../../prod/spring/api-gateway/application-prod.yaml]
+  - name: identity-service-config
+    files: [../../../prod/spring/identity-service/application-prod.yaml]
+  - name: work-service-config
+    files: [../../../prod/spring/work-service/application-prod.yaml]
+  - name: workspace-service-config
+    files: [../../../prod/spring/workspace-service/application-prod.yaml]
+  - name: notification-service-config
+    files: [../../../prod/spring/notification-service/application-prod.yaml]
+  - name: ai-service-config
+    files: [../../../prod/spring/ai-service/application-prod.yaml]
