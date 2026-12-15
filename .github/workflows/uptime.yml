@@ -21,8 +21,8 @@ jobs:
           prev=$(gh run list -R "$GITHUB_REPOSITORY" --workflow=uptime.yml --status completed --limit 1 --json conclusion --jq '.[0].conclusion // "success"')
           send() { jq -n --arg c "$1" '{content:$c}' | curl -fsS -H 'Content-Type: application/json' -d @- "$WEBHOOK"; }
           bad=""
-          for url in https://app.16-179-211-188.sslip.io/identity/actuator/health \
-                     https://sso.16-179-211-188.sslip.io/realms/datn-realm/.well-known/openid-configuration; do
+          for url in https://app.taskcentral.id.vn/identity/actuator/health \
+                     https://sso.taskcentral.id.vn/realms/datn-realm/.well-known/openid-configuration; do
             ok=0
             for _ in 1 2 3; do curl -fsS -o /dev/null --max-time 15 "$url" && { ok=1; break; }; sleep 20; done
             [ "$ok" = 1 ] || bad="$bad <$url>"
