@@ -17,8 +17,8 @@ Giữ cách đặt tên `app.` / `sso.` / `pgadmin.` vì `set-public-host.sh`, I
 ## 1. Cần biết trước khi làm
 
 - **Đổi tên miền = Keycloak đổi `iss` của token**: mọi người dùng bị đăng xuất và đăng nhập lại một lần. Dữ liệu không mất.
-- **Image frontend nhúng URL Keycloak lúc build** (`VITE_KEYCLOAK_URL`), nên phải build lại image bằng GitHub Actions, không sửa tay trên server được.
-- **Keycloak chỉ import realm khi realm chưa tồn tại**. Realm đã nằm trong DB, nên `redirectUris` / `webOrigins` của client `datn-backend` vẫn là tên sslip.io. Phải sửa tay trong Admin Console (mục 6). Quên bước này thì đăng nhập báo `Invalid parameter: redirect_uri`.
+- **Image frontend nhận `VITE_KEYCLOAK_URL` lúc build** (`build-push.sh` đọc từ `public.env`), nên luôn đi qua GitHub Actions, không sửa tay trên server. Bản hiện tại của `App.jsx` khai báo biến này nhưng bundle không còn dùng (đăng nhập đi qua backend), nên bundle không chứa tên `sso.…` là bình thường.
+- **Keycloak chỉ import realm khi realm chưa tồn tại**. Realm đã nằm trong DB, nên `redirectUris` / `webOrigins` của client `datn-backend` vẫn là tên sslip.io. Phải sửa bằng kcadm hoặc Admin Console (mục 6.2); Keycloak cũng phải restart để nhận hostname mới (mục 6.1). Quên bước này thì đăng nhập báo `Invalid parameter: redirect_uri`.
 - Sau khi đổi, tên sslip.io **ngừng chạy** (Ingress chỉ còn tên mới). Cần chắc chắn trước khi bấm push.
 - Web chập chờn vài phút trong lúc deploy và xin chứng chỉ. Làm ngoài giờ dùng.
 
@@ -27,13 +27,13 @@ Giữ cách đặt tên `app.` / `sso.` / `pgadmin.` vì `set-public-host.sh`, I
 Giữ nguyên **Name Server mặc định** (`ns1.matbao.vn`, `ns2.matbao.vn`) như màn hình đang chọn; không cần đổi sang Name Server tuỳ chỉnh.
 
 1. Vào trang quản lý `taskcentral.id.vn` → tab **Bản ghi DNS** (cạnh tab Name Server).
-2. Thêm 3 bản ghi, giá trị là Elastic IP của server (`16.179.211.188`):
+2. Bấm **Tạo bản ghi**, điền Host / Loại / Giá trị / TTL rồi **Thêm bản ghi**; lặp lại cho đủ 3 bản ghi, giá trị là Elastic IP của server (`16.179.211.188`):
 
 | Loại | Tên máy (Host) | Giá trị | TTL |
 |---|---|---|---|
-| A | `app` | `16.179.211.188` | 300 (hoặc thấp nhất cho phép) |
-| A | `sso` | `16.179.211.188` | 300 |
-| A | `pgadmin` | `16.179.211.188` | 300 |
+| A | `app` | `16.179.211.188` | Mặc định (3600) |
+| A | `sso` | `16.179.211.188` | Mặc định (3600) |
+| A | `pgadmin` | `16.179.211.188` | Mặc định (3600) |
 
    - Ô Host chỉ điền `app`, không điền `app.taskcentral.id.vn` (một số giao diện tự nối đuôi, điền đầy đủ sẽ thành `app.taskcentral.id.vn.taskcentral.id.vn`). Nếu giao diện hiện sẵn tên đầy đủ sau khi lưu mà bị lặp đuôi thì sửa lại.
    - **Không** thêm bản ghi `AAAA` (IPv6): server không có IPv6, Let's Encrypt ưu tiên IPv6 sẽ xin chứng chỉ thất bại.
@@ -108,7 +108,7 @@ Mọi thứ khác (ConfigMap `datn-env`: `APP_PUBLIC_URL`, `APP_CORS_ALLOWED_ORI
    sudo rm -f /home/deployer/datn/realm.json
    ```
 
-2. 🪟 Commit và đẩy (không có dòng đồng tác giả, viết như bạn tự viết):
+2. 🪟 Commit (không có dòng đồng tác giả, viết như bạn tự viết) và đẩy:
 
    ```bash
    git add infrastructure/prod/public.env .github/workflows/uptime.yml
@@ -116,23 +116,60 @@ Mọi thứ khác (ConfigMap `datn-env`: `APP_PUBLIC_URL`, `APP_CORS_ALLOWED_ORI
    git push origin develop
    ```
 
-   Merge `develop` vào `main` như mọi lần. GitHub Actions sẽ test → build 7 image (frontend nhúng `https://sso.taskcentral.id.vn`) → `deploy.sh` áp cấu hình mới.
+3. Đưa lên `main` (nhánh này kích hoạt deploy). Cách thường dùng là mở Pull Request `develop` → `main` trên GitHub rồi Merge. Tự làm bằng dòng lệnh: `main` thường có thêm các merge commit nên `git push origin develop:main` bị từ chối (`non-fast-forward`); khi đó gộp `main` vào `develop` trước (chỉ thêm merge commit, không đổi nội dung):
 
-3. Bước cuối của workflow ("Kiểm tra công khai qua HTTPS") có thể **đỏ** vì chứng chỉ mới chưa kịp cấp. Không sao, qua mục 7 kiểm tra, rồi **Re-run failed jobs** nếu muốn workflow xanh.
+   ```bash
+   git fetch origin
+   git merge origin/main -m "Merge branch 'main' vào develop"
+   git push origin develop
+   git push origin develop:main
+   ```
 
-## 6. Sửa Keycloak sau deploy 🖥️
+   GitHub Actions: test → build 7 image → `deploy.sh` áp cấu hình mới → kiểm tra HTTPS. Lần chạy thật mất khoảng **15–25 phút**. Theo dõi ở tab Actions, hoặc 🐧 `sudo cat /home/deployer/datn/state/current_tag` đổi sang SHA mới là deploy xong.
 
-Bước này bắt buộc, làm ngay sau khi chứng chỉ ở mục 7 đã `READY`.
+4. Cert-manager tự cấp chứng chỉ mới ngay khi Ingress đổi tên máy (lần chạy thật: xong trong ~3 phút, trước khi bước "Kiểm tra công khai qua HTTPS" chạy nên workflow xanh). Nếu bước này đỏ vì chứng chỉ chưa kịp cấp: kiểm tra mục 7 rồi **Re-run failed jobs**.
 
-1. Mở `https://sso.taskcentral.id.vn/admin/`, đăng nhập tài khoản admin Keycloak (`KEYCLOAK_ADMIN_USERNAME` / `KEYCLOAK_ADMIN_PASSWORD` trong `secrets.env`).
-2. Chọn realm **datn-realm** → **Clients** → **datn-backend** → tab **Settings**:
-   - **Valid redirect URIs**: xoá hai dòng sslip.io, thêm
-     - `https://app.taskcentral.id.vn/*`
-     - `https://app.taskcentral.id.vn/auth/callback`
-   - **Web origins**: `https://app.taskcentral.id.vn`
-   - Nếu có ô **Root URL / Home URL / Admin URL**, đổi thành `https://app.taskcentral.id.vn`.
-   - **Save**.
-3. Kiểm tra: **Realm settings** → tab **General** → **Frontend URL** để trống (hostname đã đặt qua `KC_HOSTNAME_URL`).
+## 6. Khởi động lại và sửa Keycloak sau deploy 🐧
+
+**Cả hai việc đều bắt buộc.** Làm khi `kubectl get certificate` đã `READY` (mục 7).
+
+### 6.1 Khởi động lại Keycloak
+
+`deploy.sh` đã cập nhật ConfigMap `datn-env` (có `KC_HOSTNAME_URL`) nhưng pod Keycloak **không tự khởi động lại** (các service Spring thì có, Keycloak không). Không restart thì Keycloak vẫn tự nhận là `sso.…sslip.io`: `iss` của token và mọi đường dẫn đăng nhập vẫn là tên cũ, các service từ chối token (401).
+
+```bash
+alias k='sudo k3s kubectl -n datn'
+k exec deploy/keycloak -- printenv KC_HOSTNAME_URL     # còn tên cũ nghĩa là chưa restart
+k rollout restart deploy/keycloak && k rollout status deploy/keycloak --timeout=10m    # ~1–2 phút, đăng nhập tạm ngừng
+curl -s https://sso.taskcentral.id.vn/realms/datn-realm/.well-known/openid-configuration | grep -o '"issuer":"[^"]*"'
+```
+
+`issuer` phải là `https://sso.taskcentral.id.vn/realms/datn-realm`.
+
+### 6.2 Sửa client `datn-backend`
+
+Realm đã có trong DB nên Keycloak không import lại; `redirectUris` / `webOrigins` vẫn là tên cũ. Có hai cách, chọn một.
+
+**Cách A: dòng lệnh (đã chạy thật).** `kcadm.sh` nằm sẵn trong pod; dùng chính tài khoản admin trong biến môi trường của pod nên không phải gõ mật khẩu:
+
+```bash
+k exec deploy/keycloak -- bash -c '
+K=/opt/keycloak/bin/kcadm.sh
+$K config credentials --server http://localhost:8080 --realm master --user "$KEYCLOAK_ADMIN" --password "$KEYCLOAK_ADMIN_PASSWORD"
+ID=$($K get clients -r datn-realm -q clientId=datn-backend --fields id --format csv --noquotes)
+$K update clients/$ID -r datn-realm \
+  -s "redirectUris=[\"https://app.taskcentral.id.vn/*\",\"https://app.taskcentral.id.vn/auth/callback\"]" \
+  -s "webOrigins=[\"https://app.taskcentral.id.vn\"]"
+$K get clients/$ID -r datn-realm --fields redirectUris,webOrigins
+'
+```
+
+**Cách B: giao diện.** Mở `https://sso.taskcentral.id.vn/admin/`, đăng nhập admin Keycloak (`KEYCLOAK_ADMIN_USERNAME` / `KEYCLOAK_ADMIN_PASSWORD` trong `secrets.env`) → realm **datn-realm** → **Clients** → **datn-backend** → **Settings**:
+- **Valid redirect URIs**: xoá hai dòng sslip.io, thêm `https://app.taskcentral.id.vn/*` và `https://app.taskcentral.id.vn/auth/callback`
+- **Web origins**: `https://app.taskcentral.id.vn`
+- **Save**
+
+Root URL / Home URL / Admin URL của client đang để trống, không cần đổi. **Frontend URL** của realm cũng để trống (hostname đã đặt qua `KC_HOSTNAME_URL`).
 
 ## 7. Kiểm tra chứng chỉ HTTPS 🐧
 
@@ -190,9 +227,10 @@ Let's Encrypt giới hạn 5 lần thất bại / giờ cho cùng một tên: đ
 |---|---|
 | `DNS_PROBE_FINISHED_NXDOMAIN` | DNS chưa lan hoặc tên miền chưa kích hoạt (dấu chấm than đỏ). Kiểm tra mục 2 |
 | Trình duyệt báo chứng chỉ không an toàn (`TRAEFIK DEFAULT CERT`) | Chứng chỉ chưa cấp xong; xem mục 7 |
-| Đăng nhập báo `Invalid parameter: redirect_uri` | Chưa sửa client `datn-backend` ở mục 6 |
-| Trang trắng, console báo CORS / gọi `sso.…sslip.io` | Frontend còn là image cũ: kiểm tra workflow đã build lại với `public.env` mới (log bước build in `VITE_KEYCLOAK_URL: https://sso.taskcentral.id.vn`); trình duyệt xoá cache cứng (Ctrl+Shift+R) |
-| API trả 401 sau khi đăng nhập | `iss` lệch: `k get cm datn-env -o yaml \| grep KEYCLOAK` phải ra tên miền mới, và pod service đã khởi động lại. Nếu chưa: `k rollout restart deploy` |
+| Đăng nhập báo `Invalid parameter: redirect_uri` | Chưa sửa client `datn-backend` (mục 6.2) |
+| `issuer` của Keycloak vẫn là `sso.…sslip.io`, API trả 401 | Chưa restart Keycloak (mục 6.1) |
+| Trang trắng, console báo CORS / gọi tên sslip.io | Trình duyệt còn cache bản cũ (Ctrl+Shift+R), hoặc workflow chưa build lại: log bước build in `VITE_KEYCLOAK_URL: https://sso.taskcentral.id.vn` |
+| API trả 401 sau khi đăng nhập | `iss` lệch: `k get cm datn-env -o yaml \| grep KEYCLOAK` phải ra tên miền mới và Keycloak đã restart (mục 6.1). Pod Spring chưa nạp cấu hình mới thì `k rollout restart deploy` |
 | Đăng nhập Google lỗi `redirect_uri_mismatch` | Chưa thêm URI ở Google Cloud Console (mục 8) |
 | WebSocket không nối được (thông báo, bình luận realtime) | Origin bị chặn: `APP_CORS_ALLOWED_ORIGINS` phải là `https://app.taskcentral.id.vn`; kiểm tra bằng lệnh `curl` WebSocket ở mục B6.1 của `DEPLOY_KUBERNETES.md`, đổi tên miền |
 | Bước "Kiểm tra công khai qua HTTPS" của Actions đỏ | Chứng chỉ chưa kịp cấp; chờ `READY` rồi Re-run failed jobs |
@@ -206,3 +244,12 @@ Let's Encrypt giới hạn 5 lần thất bại / giờ cho cùng một tên: đ
 - **Tên miền gốc `taskcentral.id.vn` (không có `app.`)**: thêm bản ghi A `@` → `16.179.211.188`, rồi thêm vào Ingress một rule chuyển hướng sang `app.`. Chưa làm vì cần sửa `infrastructure/k8s/base/edge/ingress.yaml` và chứng chỉ; chỉ làm khi cần.
 - **Bản ghi wildcard `*`**: tiện khi sau này thêm dịch vụ mới (`grafana.`, `api.`…), nhưng cũng làm mọi tên bậc con đều phân giải về server; chứng chỉ vẫn cấp theo từng tên.
 - **Bảo vệ pgAdmin**: pgAdmin đang mở công khai bằng mật khẩu; cân nhắc chỉ cho IP của bạn vào (Security Group không chặn theo tên miền được, cần middleware Traefik `ipAllowList`).
+
+## 13. Kết quả chạy thật (15/12/2026)
+
+- DNS: Name Server Mắt Bão trả đúng ngay; `8.8.8.8` còn giữ cache "không tồn tại" thêm vài phút (cache âm), `1.1.1.1` đúng sớm hơn.
+- Deploy `7cd17f2` qua Actions: xanh, gồm cả bước kiểm tra HTTPS công khai. Chứng chỉ Let's Encrypt mới cấp trong ~3 phút cho cả 3 tên (hạn 15/03/2027).
+- Sau deploy: `issuer` Keycloak vẫn là tên cũ cho đến khi restart (mục 6.1); client `datn-backend` sửa bằng kcadm (mục 6.2).
+- Đã kiểm tra: `/identity|work|workspace/actuator/health` 200; WebSocket `notification/ws` và `work/ws-work` trả 101; HTTP → HTTPS trả 308; đăng nhập sai mật khẩu trả 401 (backend nói chuyện được với Keycloak); `google/init` trả URL `sso.taskcentral.id.vn`; Keycloak chấp nhận `redirect_uri` mới.
+- Chưa tự kiểm tra được (cần tài khoản thật, làm tay ở mục 9): đăng nhập mật khẩu và Google trên trình duyệt, bình luận realtime giữa 2 phiên, thư xác thực, kết nối lại GitHub.
+- Ghi chú cải tiến (chưa làm): thêm annotation `datn/config-sum` cho Deployment Keycloak để lần đổi tên miền sau tự restart.
