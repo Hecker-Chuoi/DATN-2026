@@ -92,20 +92,15 @@ Chúng em xin chân thành cảm ơn!
 
 | Bảng | Tên bảng | Trang |
 | :--- | :--- | :-: |
-| Bảng 2.1 | Đầu vào và đầu ra của bài toán xác thực, phân quyền | |
-| Bảng 2.2 | Đầu vào và đầu ra của bài toán quản trị dự án | |
-| Bảng 2.3 | Đầu vào và đầu ra của bài toán đóng góp, tiến độ | |
-| Bảng 2.4 | Đầu vào và đầu ra của bài toán mẫu dự án | |
-| Bảng 2.5 | Đầu vào và đầu ra của bài toán thông báo | |
-| Bảng 2.6 | Đầu vào và đầu ra của bài toán tích hợp GitHub | |
-| Bảng 2.7 | Bậc tối thiểu cho từng thao tác trong không gian làm việc | |
-| Bảng 2.8 | Các khóa quyền của dự án | |
-| Bảng 2.9 | Các loại dự án | |
-| Bảng 2.10 | Ma trận hợp lệ giữa công việc cha và công việc con | |
-| Bảng 2.11 | Các loại liên kết giữa công việc | |
-| Bảng 2.12 | Những gì người dùng được tùy biến | |
-| Bảng 2.13 | Thuộc tính chính của công việc | |
-| Bảng 2.14 | Tùy chỉnh được trước khi tạo dự án từ mẫu | |
+| Bảng 2.1 | Bậc tối thiểu cho từng thao tác trong không gian làm việc | |
+| Bảng 2.2 | Các quyền của dự án | |
+| Bảng 2.3 | Các loại dự án | |
+| Bảng 2.4 | Ma trận hợp lệ giữa công việc cha và công việc con | |
+| Bảng 2.5 | Các loại liên kết giữa công việc | |
+| Bảng 2.6 | Những gì người dùng được tùy biến | |
+| Bảng 2.7 | Thuộc tính chính của công việc | |
+| Bảng 2.8 | Tùy chỉnh được trước khi tạo dự án từ mẫu | |
+| Bảng 2.9 | Ba loại công cụ của trợ lý | |
 | Bảng 3.1 | Bảng yêu cầu chức năng | |
 | Bảng 3.2 | Bảng yêu cầu phi chức năng | |
 | Bảng 3.3 | Bảng danh sách use case trong hệ thống | |
@@ -133,8 +128,9 @@ Chúng em xin chân thành cảm ơn!
 | Bảng 4.10 | Bảng tổng hợp kết quả kiểm thử đơn vị | |
 | Bảng 4.11 | Độ phủ mã nguồn theo dịch vụ | |
 | Bảng 4.12 | Độ phủ dòng của một số lớp cốt lõi | |
-| Bảng 4.13 | Đối chiếu mục tiêu và kết quả | |
-| Bảng 4.14 | So sánh với các công cụ quản lý công việc phổ biến | |
+| Bảng 4.13 | Kết quả minh họa chỉ số DPR từ kiểm thử đơn vị | |
+| Bảng 4.14 | Đối chiếu mục tiêu và kết quả | |
+| Bảng 4.15 | So sánh với các công cụ quản lý công việc phổ biến | |
 
 > Cột "Trang" điền khi dựng bản Word (dùng chức năng danh mục bảng tự động nếu gán kiểu chú thích cho từng bảng).
 
@@ -200,10 +196,11 @@ Chúng em xin chân thành cảm ơn!
 | Hình 4.18 | Giao diện báo cáo Burndown | |
 | Hình 4.19 | Giao diện báo cáo Velocity và CFD | |
 | Hình 4.20 | Giao diện báo cáo đóng góp và sổ ghi công | |
-| Hình 4.21 | Giao diện thành viên dự án và ma trận quyền | |
-| Hình 4.22 | Giao diện chuông thông báo | |
-| Hình 4.23 | Giao diện trang thông báo và cài đặt thông báo | |
-| Hình 4.24 | Giao diện trang Lời mời | |
-| Hình 4.25 | Giao diện tích hợp GitHub | |
-| Hình 4.26 | Giao diện trợ lý AI | |
-| Hình 4.27 | Giao diện quản trị hệ thống | |
+| Hình 4.21 | Giao diện cảnh báo nguy cơ chậm tiến độ theo thành viên | |
+| Hình 4.22 | Giao diện thành viên dự án và ma trận quyền | |
+| Hình 4.23 | Giao diện chuông thông báo | |
+| Hình 4.24 | Giao diện trang thông báo và cài đặt thông báo | |
+| Hình 4.25 | Giao diện trang Lời mời | |
+| Hình 4.26 | Giao diện tích hợp GitHub | |
+| Hình 4.27 | Giao diện trợ lý AI | |
+| Hình 4.28 | Giao diện quản trị hệ thống | |

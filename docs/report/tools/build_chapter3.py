@@ -45,7 +45,7 @@ DESC = {
     'saved_filters': 'Bộ lọc đã lưu của dự án (chưa có giao diện lập trình quản lý).',
     'automation_rules': 'Quy tắc tự động hóa của dự án (dự phòng, chưa có giao diện quản lý).',
     'sprints': 'Giai đoạn của dự án: mục tiêu, trạng thái (dự kiến, đang chạy, đã đóng), ngày bắt đầu và kết thúc.',
-    'boards': 'Bảng tiến độ của dự án (theo chu kỳ hoặc liên tục).',
+    'boards': 'Bảng tiến độ của dự án (theo giai đoạn hoặc liên tục).',
     'board_columns': 'Cột của bảng tiến độ, thứ tự và giới hạn việc đang làm tối thiểu, tối đa.',
     'board_column_statuses': 'Bảng trung gian gán trạng thái vào cột; một trạng thái không thuộc hai cột.',
     'board_swimlanes': 'Phân làn của bảng theo chiến lược (hạng mục lớn, người thực hiện, mức ưu tiên).',

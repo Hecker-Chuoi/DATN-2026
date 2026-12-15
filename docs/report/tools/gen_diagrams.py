@@ -212,11 +212,11 @@ def class_diagrams_all():
 # ------------------------------------------------------------------------------------ ERD
 def er_diagrams():
     er('er_dinh_danh_khong_gian.png', [
-        ('IDENTITY-SERVICE', ['users', 'verification_tokens', 'user_roles'], 3),
+        ('IDENTITY-SERVICE', ['verification_tokens', 'users', 'user_roles'], 3),
         ('WORKSPACE-SERVICE', ['workspace_members', 'workspaces', 'workspace_invitations'], 3),
         ('NOTIFICATION-SERVICE', ['notification_preferences', 'notifications', 'notification_project_mutes'], 3)],
         [('users', 'verification_tokens', 'one', 'many', 'h'),
-         ('users', 'user_roles', 'one', 'many', 'v'),
+         ('users', 'user_roles', 'one', 'many', 'h'),
          ('workspaces', 'workspace_members', 'one', 'many', 'h'),
          ('workspaces', 'workspace_invitations', 'one', 'many', 'h')], n=11)
     er('er_du_an_phan_quyen.png', [
@@ -283,59 +283,61 @@ def er_diagrams():
 
 # -------------------------------------------------------------------------- sơ đồ kiến trúc
 def architecture():
-    cv = Canvas(13.2, 12.5)
+    cv = Canvas(13.2, 11.9)
     a = cv.ax
-    # hàng trên
-    fe = block(cv, 0.3, 0.3, 2.6, 'Frontend (React 19, Vite 8)',
-               ['Giao diện người dùng', 'Giữ hai bộ phiên, tự gia hạn mã', 'Nhận thông báo qua WebSocket'])
-    gw = block(cv, 4.0, 0.3, 4.6, 'API Gateway (Spring Cloud Gateway)',
-               ['Cổng giao tiếp giữa Frontend và các dịch vụ', 'Đọc mã đăng nhập từ tiêu đề hoặc cookie, chuyển xuống dịch vụ',
-                'Giới hạn nguồn truy cập (CORS)'])
-    cv.line([(fe[0] + fe[2], 1.0), (4.0, 1.0)])
-    cv.text(3.45, 0.85, 'REST', fontsize=8)
+    # người dùng và cụm
+    block(cv, 0.2, 0.15, 3.0, 'Người dùng (trình duyệt)', ['Truy cập app và sso qua HTTPS'])
+    a.add_patch(Rectangle((0.2, 1.45), 12.8, 8.55, fc='none', ec='#6c8ebf', lw=1.8, ls='--', zorder=1))
+    cv.text(12.8, 1.7, 'Cụm Kubernetes k3s, một nút (máy chủ AWS EC2 m7i-flex.large)', ha='right', fontsize=9, fontweight='bold')
+    # hàng vào: Ingress -> Frontend -> Gateway
+    ing = block(cv, 0.4, 2.0, 3.4, 'Traefik Ingress',
+                ['HTTPS, chứng chỉ do cert-manager cấp', 'app: vào Frontend; sso: vào Keycloak'])
+    fe = block(cv, 4.5, 2.0, 3.4, 'Frontend (React, Nginx) × 2',
+               ['Giao diện người dùng', 'Chuyển tiếp yêu cầu API, WebSocket'])
+    gw = block(cv, 8.6, 2.0, 4.2, 'API Gateway (Spring Cloud Gateway) × 2',
+               ['Đọc mã đăng nhập từ tiêu đề hoặc cookie', 'Định tuyến tới dịch vụ, giới hạn CORS'])
+    cv.line([(1.7, ing[1] - 0.0), (1.7, 1.03)])
+    cv.text(2.15, 1.25, 'HTTPS', fontsize=8)
+    cv.line([(ing[0] + ing[2], 2.25), (fe[0], 2.25)])
+    cv.line([(fe[0] + fe[2], 2.25), (gw[0], 2.25)])
     # thanh nối cổng -> dịch vụ
-    SX = [0.2 + i * 2.55 for i in range(5)]
-    SW = 2.3
-    sy = 3.3
-    cv.line([(6.3, 0.3 + gw[3]), (6.3, 2.75)])
-    cv.line([(SX[0] + SW / 2, 2.75), (SX[-1] + SW / 2, 2.75)])
-    cv.text(6.7, 2.55, 'REST', fontsize=8)
+    SX = [0.4 + i * 2.52 for i in range(5)]
+    SW = 2.32
+    sy = 4.2
+    top = 3.75
+    cv.line([(10.7, gw[1] + gw[3]), (10.7, top)])
+    cv.line([(SX[0] + SW / 2, top), (SX[-1] + SW / 2, top)])
+    cv.text(11.1, 3.55, 'REST', fontsize=8)
     for x in SX:
-        cv.line([(x + SW / 2, 2.75), (x + SW / 2, sy)])
+        cv.line([(x + SW / 2, top), (x + SW / 2, sy)])
     svcs = [
-        ('Workspace Service\n(Java - Spring Boot)', ['Quản lý không gian làm việc', 'Thành viên và vai trò', 'Lời mời không gian']),
-        ('Work Service\n(Java - Spring Boot)', ['Dự án, công việc, quy trình', 'Giai đoạn, bảng tiến độ, báo cáo', 'Đóng góp, mẫu dự án',
-                                               'Tích hợp GitHub, hộp thư sự kiện']),
-        ('Notification Service\n(Java - Spring Boot)', ['Nhận sự kiện từ Kafka', 'Lưu và đẩy thông báo (WebSocket)', 'Gửi thư điện tử']),
-        ('AI Service\n(Java - Spring Boot)', ['Hội thoại và bộ nhớ trợ lý', 'Điều phối công cụ, gọi Claude', 'Hạn mức lượt gọi mỗi ngày']),
-        ('Identity Service\n(Java - Spring Boot)', ['Đăng ký, đăng nhập, xác thực thư', 'Quên và đặt lại mật khẩu', 'Quản trị người dùng']),
+        ('Workspace Service × 1\n(Spring Boot)', ['Quản lý không gian làm việc', 'Thành viên và vai trò', 'Lời mời không gian']),
+        ('Work Service × 2\n(Spring Boot)', ['Dự án, công việc, quy trình', 'Giai đoạn, bảng, tiến độ, báo cáo', 'Đóng góp, mẫu dự án',
+                                             'GitHub, hộp thư sự kiện, WebSocket']),
+        ('Notification Service × 1\n(Spring Boot)', ['Nhận sự kiện từ Kafka', 'Lưu và đẩy thông báo (WebSocket)', 'Gửi thư điện tử']),
+        ('AI Service × 1\n(Spring Boot)', ['Hội thoại và bộ nhớ trợ lý', 'Điều phối công cụ, gọi Claude', 'Hạn mức lượt gọi mỗi ngày']),
+        ('Identity Service × 2\n(Spring Boot)', ['Đăng ký, đăng nhập, xác thực thư', 'Quên và đặt lại mật khẩu', 'Quản trị người dùng']),
     ]
-    bot = []
-    for x, (t, r) in zip(SX, svcs):
-        b = block(cv, x, sy, SW, t, r)
-        bot.append(b)
+    bot = [block(cv, x, sy, SW, t, r) for x, (t, r) in zip(SX, svcs)]
     sb = max(b[1] + b[3] for b in bot)
-    # băng hạ tầng và hệ thống ngoài
-    by = sb + 0.9
-    for x in SX:
-        cv.line([(x + SW / 2, bot[0][1] + max(b[3] for b in bot) if False else sb), (x + SW / 2, by)])
-    # chú thích vạch từng dịch vụ chưa đủ cao -> kéo dài
+    by = sb + 0.55
     for x, b in zip(SX, bot):
-        if b[1] + b[3] < sb:
-            cv.line([(x + SW / 2, b[1] + b[3]), (x + SW / 2, sb)])
-    a.add_patch(Rectangle((0.2, by), 12.6, 1.95, fc='#f3f9ee', ec=GREEN_E, lw=1.2, zorder=1))
-    cv.text(0.55, by + 0.2, 'Hạ tầng dùng chung', ha='left', fontsize=9, fontweight='bold')
+        cv.line([(x + SW / 2, b[1] + b[3]), (x + SW / 2, by)])
+    # hạ tầng trong cụm
+    a.add_patch(Rectangle((0.4, by), 12.4, 2.85, fc='#f3f9ee', ec=GREEN_E, lw=1.2, zorder=1))
+    cv.text(0.65, by + 0.2, 'Hạ tầng trong cụm (volume riêng, sao lưu PostgreSQL hằng ngày)', ha='left', fontsize=9, fontweight='bold')
     infra = [('PostgreSQL', 'datn_main_db, mỗi dịch vụ sở hữu bảng riêng'), ('Apache Kafka', 'topic notification-events'),
-             ('Redis', 'khóa, bộ đếm, đẩy WebSocket nhiều bản sao'), ('MinIO', 'tệp đính kèm công việc')]
+             ('Redis', 'khóa, bộ đếm, đẩy WebSocket nhiều bản sao'), ('MinIO', 'tệp đính kèm công việc'),
+             ('Keycloak', 'máy chủ định danh, realm datn-realm'), ('Mailpit', 'máy chủ thư (SMTP)')]
     for i, (n, d) in enumerate(infra):
-        block(cv, 0.45 + i * 3.1, by + 0.45, 2.8, n, [d])
-    ext = [('Keycloak', 'máy chủ định danh, realm datn-realm'), ('GitHub', 'OAuth, Webhook, REST API'),
-           ('Claude API', 'mô hình ngôn ngữ cho trợ lý AI'), ('Máy chủ thư điện tử', 'SMTP')]
-    ey = by + 2.5
-    a.add_patch(Rectangle((0.2, ey - 0.1), 12.6, 1.75, fc='#fdf6e8', ec='#d6b656', lw=1.2, zorder=1))
-    cv.text(0.45, ey + 0.1, 'Hệ thống ngoài', ha='left', fontsize=9, fontweight='bold')
+        block(cv, 0.6 + (i % 3) * 4.1, by + 0.45 + (i // 3) * 1.15, 3.8, n, [d])
+    # hệ thống ngoài
+    ey = 10.25
+    a.add_patch(Rectangle((0.2, ey), 12.8, 1.5, fc='#fdf6e8', ec='#d6b656', lw=1.2, zorder=1))
+    cv.text(0.45, ey + 0.2, 'Hệ thống ngoài cụm', ha='left', fontsize=9, fontweight='bold')
+    ext = [('GitHub', 'OAuth, Webhook, REST API'), ('Claude API', 'mô hình ngôn ngữ cho trợ lý AI'), ('Google', 'đăng nhập qua Keycloak')]
     for i, (n, d) in enumerate(ext):
-        block(cv, 0.45 + i * 3.1, ey + 0.35, 2.8, n, [d], fc='#fff2cc', ec='#d6b656')
+        block(cv, 0.6 + i * 4.1, ey + 0.45, 3.8, n, [d], fc='#fff2cc', ec='#d6b656')
     cv.save('kien_truc.png')
 
 
@@ -436,7 +438,7 @@ def activities():
         (1, 'Thực hiện bước chuyển trạng thái, kiểm tra giới hạn việc đang làm'),
         (0, 'Mở trang Báo cáo, chọn giai đoạn'),
         (1, 'Chọn nguồn số liệu: bản chụp lúc đóng hoặc phát lại nhật ký'),
-        (1, 'Hiển thị biểu đồ tiến độ chu kỳ, năng suất, luồng trạng thái')])
+        (1, 'Hiển thị biểu đồ tiến độ giai đoạn, năng suất, luồng trạng thái')])
     A('hd_thong_bao.png', 'Quy trình nhận thông báo', ['Người dùng', 'Hệ thống'], [
         (1, 'Ghi sự kiện cùng giao dịch với nghiệp vụ'),
         (1, 'Tiến trình nền đẩy sự kiện lên Kafka mỗi giây'),

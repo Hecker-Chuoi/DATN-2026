@@ -9,7 +9,7 @@
 > | Báo cáo tham khảo | Báo cáo này |
 > | :--- | :--- |
 > | Chương 1: Bài toán và công nghệ liên quan | Chương 1: Giới thiệu bài toán và công nghệ liên quan |
-> | Chương 2: Giải pháp đánh giá bài tập UML (phần thuật toán lõi) | Chương 2: Xây dựng các giải pháp kỹ thuật cốt lõi (phân quyền, quy trình, chu kỳ và báo cáo, hoàn thành, thông báo, dự án mẫu) |
+> | Chương 2: Giải pháp đánh giá bài tập UML (phần thuật toán lõi) | Chương 2: Xây dựng các giải pháp kỹ thuật cốt lõi (phân quyền, quy trình, giai đoạn và báo cáo, hoàn thành, thông báo, dự án mẫu) |
 > | Chương 3: Đặc tả, phân tích, thiết kế | Chương 3: Đặc tả, phân tích, thiết kế hệ thống |
 > | Chương 4: Cài đặt, kiểm thử, đánh giá | Chương 4: Cài đặt, kiểm thử và đánh giá hệ thống |
 
@@ -56,43 +56,73 @@
 - 1.2.7. MinIO
 - 1.2.8. Apache Kafka và mẫu thiết kế Outbox
 - 1.2.9. WebSocket, STOMP và thư điện tử
-- 1.2.10. Docker và quy trình triển khai tự động
+- 1.2.10. Docker, Kubernetes và quy trình triển khai tự động
 
 ---
 
 ## CHƯƠNG 2. XÂY DỰNG CÁC GIẢI PHÁP KỸ THUẬT CỐT LÕI
 
-### 2.1. Các bài toán kỹ thuật chính
-- 2.1.1. Xác thực và phân quyền
-- 2.1.2. Quản trị dự án và quản lý công việc (trọng tâm)
-- 2.1.3. Quản lý đóng góp và quản lý tiến độ
-- 2.1.4. Mẫu dự án
-- 2.1.5. Thông báo
-- 2.1.6. Tích hợp GitHub (cho dự án phần mềm)
+### 2.1. Bài toán xác thực và phân quyền
+- 2.1.1. Giới thiệu bài toán
+- 2.1.2. Đầu vào và đầu ra
+- 2.1.3. Các thách thức chính
+- 2.1.4. Xác thực tập trung
+- 2.1.5. Phân quyền trong không gian làm việc
+- 2.1.6. Phân quyền trong dự án
+- 2.1.7. Lời mời tham gia
 
-### 2.2. Giải pháp xác thực và phân quyền
-- 2.2.1. Xác thực tập trung
-- 2.2.2. Phân quyền trong không gian làm việc
-- 2.2.3. Phân quyền trong dự án
-- 2.2.4. Lời mời tham gia
+### 2.2. Bài toán quản trị dự án và quản lý công việc (trọng tâm)
+- 2.2.1. Giới thiệu bài toán
+- 2.2.2. Mục tiêu và phạm vi
+- 2.2.3. Các thách thức chính
+- 2.2.4. Tổng quan giải pháp
+- 2.2.5. Mô hình dự án và bộ sinh mã công việc
+- 2.2.6. Loại công việc và phân cấp ba tầng
+- 2.2.7. Trạng thái công việc
+- 2.2.8. Quy trình, bước chuyển và máy trạng thái
+- 2.2.9. Liên kết giữa các công việc
+- 2.2.10. Tùy biến theo ngành: trạng thái, loại công việc và trường tùy chỉnh
+- 2.2.11. Thuộc tính của công việc, tìm kiếm và sắp xếp
+- 2.2.12. Giai đoạn, kho việc và bảng tiến độ
 
-### 2.3. Giải pháp quản trị dự án và quản lý công việc (trọng tâm)
-- 2.3.1. Mô hình dự án và bộ sinh mã công việc
-- 2.3.2. Loại công việc và phân cấp ba tầng
-- 2.3.3. Trạng thái công việc
-- 2.3.4. Quy trình, bước chuyển và máy trạng thái
-- 2.3.5. Liên kết giữa các công việc
-- 2.3.6. Tùy biến theo ngành: trạng thái, loại công việc và trường tùy chỉnh
-- 2.3.7. Thuộc tính của công việc, tìm kiếm và sắp xếp
-- 2.3.8. Giai đoạn, kho việc và bảng tiến độ
+### 2.3. Bài toán quản lý đóng góp và quản lý tiến độ
+- 2.3.1. Giới thiệu bài toán
+- 2.3.2. Mục tiêu và phạm vi
+- 2.3.3. Các thách thức chính
+- 2.3.4. Xác nhận hoàn thành
+- 2.3.5. Sổ ghi đóng góp
+- 2.3.6. Quản lý tiến độ
 
-### 2.4. Giải pháp quản lý đóng góp và quản lý tiến độ
+### 2.4. Bài toán mẫu dự án
+- 2.4.1. Giới thiệu bài toán
+- 2.4.2. Phạm vi sao chép
+- 2.4.3. Các thách thức chính
+- 2.4.4. Cơ chế sao chép dùng chung
+- 2.4.5. Dời mốc thời gian
+- 2.4.6. Tùy chỉnh trước khi tạo
+- 2.4.7. Kiểm tra toàn vẹn
 
-### 2.5. Giải pháp mẫu dự án
+### 2.5. Bài toán thông báo
+- 2.5.1. Giới thiệu bài toán
+- 2.5.2. Mục tiêu và các nhóm thông báo
+- 2.5.3. Các thách thức chính
+- 2.5.4. Hộp thư sự kiện giao dịch
+- 2.5.5. Nội dung, độ tin cậy và cài đặt cá nhân
 
-### 2.6. Giải pháp thông báo
+### 2.6. Bài toán tích hợp GitHub
+- 2.6.1. Giới thiệu bài toán
+- 2.6.2. Phạm vi tích hợp
+- 2.6.3. Các thách thức chính
+- 2.6.4. Liên kết và xác thực sự kiện
+- 2.6.5. Xử lý sự kiện và đồng bộ hai chiều
 
-### 2.7. Giải pháp tích hợp GitHub
+### 2.7. Bài toán trợ lý hỗ trợ quản lý công việc
+- 2.7.1. Giới thiệu bài toán
+- 2.7.2. Mục tiêu và phạm vi
+- 2.7.3. Các thách thức chính
+- 2.7.4. Vòng lặp tác tử và ba loại công cụ
+- 2.7.5. Bảo đảm quyền và quy tắc nghiệp vụ
+- 2.7.6. Quản lý ngữ cảnh, bộ nhớ và chi phí
 
 ### 2.8. Tổng kết chương
 
@@ -174,7 +204,7 @@
 
 ## PHỤ LỤC
 - Phụ lục A: Tài liệu API (tóm tắt theo dịch vụ)
-- Phụ lục B: Danh mục 53 loại thông báo và ma trận quyền mặc định của dự án
+- Phụ lục B: Danh mục 56 loại thông báo và ma trận quyền mặc định của dự án
 - Phụ lục C: Phân công công việc của các thành viên
 
 ---
