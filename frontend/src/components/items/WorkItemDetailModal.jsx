@@ -165,6 +165,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const [linkSearchResults, setLinkSearchResults] = useState([]);
   const [selectedTargetItem, setSelectedTargetItem] = useState(null);
   const [isSearchingLinks, setIsSearchingLinks] = useState(false);
+  const linkSearchSeqRef = useRef(0); // bỏ kết quả của lần gõ cũ trả về muộn
   const [isCreatingLink, setIsCreatingLink] = useState(false);
 
   const [changelogs, setChangelogs] = useState([]);
@@ -706,19 +707,31 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
   // ─── Step 5.4: Linked Issues Logic ─────────────────────────────────────────
 
+  // Dòng phụ: loại · trạng thái · giai đoạn · công việc cha
+  const describeLinkCandidate = (it) => [
+    getTypeDisplayName(it.typeName || it.typeCode),
+    getStatusDisplayName(it.statusName),
+    it.sprintName || 'Chưa vào giai đoạn',
+    it.parentCode && `Thuộc ${it.parentCode}`,
+  ].filter(Boolean).join(' · ');
+
   const handleSearchLinkCandidates = async (query) => {
     setLinkSearchQuery(query);
+    setSelectedTargetItem(null);
+    const seq = ++linkSearchSeqRef.current;
     if (!query.trim() || !item?.projectId) {
       setLinkSearchResults([]);
+      setIsSearchingLinks(false);
       return;
     }
     setIsSearchingLinks(true);
     try {
       const res = await workItemApi.listAll({
         projectId: item.projectId,
-        search: query.trim(),
-        size: 10,
+        keyword: query.trim(),
+        size: 20,
       });
+      if (seq !== linkSearchSeqRef.current) return;
       const list = res?.data?.content || res?.data || [];
       // Exclude: current item, parent item, and direct subtasks/children (Anti-Self-Parent rule)
       const filtered = list.filter((it) => {
@@ -731,8 +744,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
       setLinkSearchResults(filtered);
     } catch (err) {
       console.debug('Failed to search link candidates:', err);
+      if (seq === linkSearchSeqRef.current) setLinkSearchResults([]);
     } finally {
-      setIsSearchingLinks(false);
+      if (seq === linkSearchSeqRef.current) setIsSearchingLinks(false);
     }
   };
 
@@ -2527,7 +2541,7 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                   />
                 </div>
                 {linkSearchResults.length > 0 && (
-                  <div style={{ maxHeight: 180, overflowY: 'auto', border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                  <div style={{ maxHeight: 220, overflowY: 'auto', border: '1px solid #E6E6EA', borderRadius: 8 }}>
                     {linkSearchResults.map((candidate, i) => (
                       <button
                         key={candidate.id}
@@ -2537,20 +2551,28 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           setLinkSearchQuery(`${candidate.code} - ${candidate.summary}`);
                           setLinkSearchResults([]);
                         }}
-                        style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 36, padding: '6px 12px', border: 0, borderTop: i === 0 ? 0 : '1px solid #ECECEF', background: selectedTargetItem?.id === candidate.id ? '#F4F5FB' : '#FFFFFF', textAlign: 'left', cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' }}
+                        style={{ display: 'block', width: '100%', minHeight: 44, padding: '6px 12px', border: 0, borderTop: i === 0 ? 0 : '1px solid #ECECEF', background: '#FFFFFF', textAlign: 'left', cursor: 'pointer', fontSize: 13, fontFamily: 'inherit' }}
                       >
-                        <span style={{ fontWeight: 600, color: '#2563EB', whiteSpace: 'nowrap', flexShrink: 0 }}>{candidate.code}</span>
-                        <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1B1B1F' }}>{candidate.summary}</span>
-                        <span style={{ fontSize: 12, color: '#6B6F76', whiteSpace: 'nowrap', flexShrink: 0 }}>{candidate.statusName}</span>
+                        <span style={{ display: 'flex', gap: 10 }}>
+                          <span style={{ fontWeight: 600, color: '#2563EB', whiteSpace: 'nowrap', flexShrink: 0 }}>{candidate.code}</span>
+                          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1B1B1F' }}>{candidate.summary}</span>
+                        </span>
+                        <span style={{ display: 'block', fontSize: 12, color: '#6B6F76' }}>{describeLinkCandidate(candidate)}</span>
                       </button>
                     ))}
+                  </div>
+                )}
+                {linkSearchQuery.trim() && !selectedTargetItem && linkSearchResults.length === 0 && (
+                  <div role="status" style={{ fontSize: 12, color: '#6B6F76' }}>
+                    {isSearchingLinks ? 'Đang tìm…' : 'Không có công việc nào khớp mã hoặc tiêu đề'}
                   </div>
                 )}
               </Field>
 
               {selectedTargetItem && (
                 <div style={{ fontSize: 12, color: '#3C3F45' }}>
-                  Đã chọn: <b style={{ fontWeight: 600 }}>{selectedTargetItem.code}</b> · {selectedTargetItem.summary}
+                  <div>Đã chọn: <b style={{ fontWeight: 600 }}>{selectedTargetItem.code}</b> · {selectedTargetItem.summary}</div>
+                  <div style={{ color: '#6B6F76' }}>{describeLinkCandidate(selectedTargetItem)}</div>
                 </div>
               )}
             </div>
