@@ -21,19 +21,13 @@ Hệ thống được phát triển và chạy thử trên máy cá nhân (Windo
 | Hàng đợi sự kiện | Apache Kafka 3.8.0 (KRaft) | Topic `notification-events` |
 | Lưu tệp | MinIO | Bucket `work-attachments` |
 | Thư điện tử (phát triển) | Mailpit | SMTP cổng 1025, giao diện web cổng 8025 |
-| Đóng gói | Docker, Docker Compose | |
+| Đóng gói và triển khai | Docker, Docker Compose (phát triển), Kubernetes k3s (máy chủ) | |
 | IDE | IntelliJ IDEA (backend), Visual Studio Code (frontend) | |
 | Kiểm soát phiên bản | Git, GitHub | Quy trình CI/CD bằng GitHub Actions |
 
-Các công cụ chính được sử dụng trong quá trình phát triển:
+Các công cụ chính trong quá trình phát triển gồm IntelliJ IDEA cho các dịch vụ Java (chạy và gỡ lỗi từng dịch vụ) và Visual Studio Code cho giao diện React. Mã nguồn được quản lý bằng Git và GitHub, toàn bộ hệ thống nằm trong một kho mã duy nhất; thư viện được quản lý bằng Maven cho backend và npm cho frontend. Cơ sở dữ liệu PostgreSQL được xem bằng pgAdmin có sẵn trong Docker Compose, còn các thành phần hạ tầng chạy trong Docker Desktop.
 
-- IDE: IntelliJ IDEA cho các dịch vụ Java (chạy và gỡ lỗi từng dịch vụ), Visual Studio Code cho giao diện React.
-- Quản lý mã nguồn: Git và GitHub, toàn bộ hệ thống nằm trong một kho mã duy nhất.
-- Quản lý thư viện: Maven cho backend, npm cho frontend.
-- Công cụ cơ sở dữ liệu: pgAdmin (có sẵn trong Docker Compose) cho PostgreSQL.
-- Container: Docker Desktop để chạy các thành phần hạ tầng.
-
-Cấu trúc kho mã gồm bốn thư mục chính: `backend/` (Maven nhiều module), `frontend/`, `infrastructure/` (các tệp Docker Compose, cấu hình Keycloak, thư mục `prod/` cho môi trường chạy thật) và `docs/` (tài liệu).
+Cấu trúc kho mã gồm bốn thư mục chính: `backend/` (Maven nhiều module), `frontend/`, `infrastructure/` (các tệp Docker Compose, cấu hình Keycloak, thư mục `prod/` chứa cấu hình chạy thật và `k8s/` chứa manifest Kubernetes) và `docs/` (tài liệu).
 
 ### 4.1.2. Cài đặt các thành phần hạ tầng với Docker Compose
 
@@ -43,7 +37,7 @@ Cấu trúc kho mã gồm bốn thư mục chính: `backend/` (Maven nhiều mod
 
 | Thành phần | Ảnh Docker | Vai trò |
 | :--- | :--- | :--- |
-| PostgreSQL | `postgres:15-alpine` | Lưu dữ liệu của cả bốn dịch vụ có cơ sở dữ liệu |
+| PostgreSQL | `postgres:15-alpine` | Lưu dữ liệu của cả năm dịch vụ có cơ sở dữ liệu |
 | Keycloak | `quay.io/keycloak/keycloak:24.0.1` | Máy chủ định danh, cấp và xác minh mã đăng nhập |
 | Apache Kafka | `apache/kafka:3.8.0` | Chuyển sự kiện thông báo từ Work Service và Workspace Service sang Notification Service |
 | Redis | `redis:7-alpine` | Bộ đếm, khóa, kênh đẩy WebSocket |
@@ -61,11 +55,7 @@ Sau khi các container chạy, cần nạp cấu hình Keycloak. Tệp xuất re
 
 Thư điện tử ở môi trường phát triển được chuyển tới Mailpit nên có thể xem nội dung thư (xác thực tài khoản, đặt lại mật khẩu, thông báo) tại cổng 8025 mà không gửi ra ngoài. Khi cần gửi thư thật, cấu hình SMTP bằng các biến môi trường `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` của notification-service. Kafka có hai địa chỉ quảng bá: `localhost:9092` cho dịch vụ chạy trực tiếp trên máy và `kafka:29092` cho dịch vụ chạy trong container; dữ liệu Kafka nằm trên volume riêng nên tạo lại container không làm mất sự kiện.
 
-Lợi ích của cách làm này:
-
-- Khởi động nhanh: một lệnh `docker compose up -d` dựng xong toàn bộ môi trường phát triển.
-- Đồng nhất: mọi thành viên dùng cùng phiên bản hạ tầng, tránh lỗi "chạy được trên máy tôi".
-- Tách biệt: môi trường ứng dụng không làm thay đổi hệ điều hành của lập trình viên.
+Cách làm này có ba lợi ích. Hạ tầng khởi động nhanh, vì một lệnh `docker compose up -d` dựng xong toàn bộ môi trường phát triển. Môi trường đồng nhất, vì mọi thành viên dùng cùng phiên bản hạ tầng nên tránh được lỗi "chạy được trên máy tôi". Cuối cùng, môi trường được tách biệt, vì các thành phần chạy trong container không làm thay đổi hệ điều hành của lập trình viên.
 
 ### 4.1.3. Cài đặt và chạy ứng dụng Backend và Frontend
 
@@ -73,12 +63,7 @@ Sau khi hạ tầng sẵn sàng, các thành phần ứng dụng được cài �
 
 **a. Backend**
 
-Mỗi dịch vụ là một ứng dụng Spring Boot độc lập. Nhóm chọn chạy trực tiếp các dịch vụ trên máy thay vì trong container ở giai đoạn phát triển để gỡ lỗi và sửa mã nhanh hơn. Quy trình gồm:
-
-- Quản lý thư viện: Maven đọc `pom.xml` cha và các module con. Module `common` chứa hợp đồng sự kiện dùng chung nên phải được cài đặt (`install`) trước, nếu thiếu sẽ gặp lỗi `NoClassDefFoundError` khi chạy dịch vụ khác.
-- Cấu hình kết nối: mỗi dịch vụ trỏ tới PostgreSQL, Keycloak, Kafka, Redis, MinIO do Docker Compose dựng. Các cổng mặc định: gateway 8081, identity 8082, work 8083, workspace 8087, notification 9994.
-- Vận hành: khởi chạy từ IDE hoặc bằng tập lệnh `start-dev.ps1` để mở lần lượt các dịch vụ và theo dõi nhật ký.
-- Cơ sở dữ liệu: work-service, workspace-service và notification-service tự áp dụng các migration Flyway khi khởi động; identity-service tự tạo bảng bằng JPA.
+Mỗi dịch vụ là một ứng dụng Spring Boot độc lập. Nhóm chọn chạy trực tiếp các dịch vụ trên máy thay vì trong container ở giai đoạn phát triển để gỡ lỗi và sửa mã nhanh hơn. Quy trình gồm bốn việc. Về thư viện, Maven đọc `pom.xml` cha và các module con; module `common` chứa hợp đồng sự kiện dùng chung nên phải được cài đặt (`install`) trước, nếu thiếu sẽ gặp lỗi `NoClassDefFoundError` khi chạy dịch vụ khác. Về cấu hình kết nối, mỗi dịch vụ trỏ tới PostgreSQL, Keycloak, Kafka, Redis và MinIO do Docker Compose dựng, với các cổng mặc định là gateway 8081, identity 8082, work 8083, ai-service 8084, workspace 8087 và notification 9994. Về vận hành, các dịch vụ được khởi chạy từ IDE hoặc bằng tập lệnh `start-dev.ps1` để mở lần lượt các dịch vụ và theo dõi nhật ký. Về cơ sở dữ liệu, work-service, workspace-service, notification-service và ai-service tự áp dụng các migration Flyway khi khởi động, còn identity-service tự tạo bảng bằng JPA.
 
 ```bash
 cd backend
@@ -95,40 +80,37 @@ Giao diện được chạy bằng Vite ở chế độ phát triển, gửi yê
 ```bash
 cd frontend
 npm install
-npm run dev        # cổng 5173, proxy /identity, /work, /workspace, /notification tới gateway
+npm run dev        # cổng 5173, proxy /identity, /work, /workspace, /ai, /notification tới gateway
 npm run build
 npm run lint
 ```
 
-Máy chủ Vite chuyển tiếp các đường dẫn `/identity`, `/work`, `/workspace`, `/notification` (kể cả WebSocket) và có thể trỏ tới địa chỉ gateway khác bằng biến `VITE_GATEWAY_URL`. Cấu hình CORS của gateway chỉ cho phép nguồn `localhost:5173` và `localhost:3000`, nên cần mở frontend bằng `localhost` chứ không dùng `127.0.0.1`.
+Máy chủ Vite chuyển tiếp các đường dẫn `/identity`, `/work`, `/workspace`, `/ai`, `/notification` (kể cả WebSocket) và có thể trỏ tới địa chỉ gateway khác bằng biến `VITE_GATEWAY_URL`. Cấu hình CORS của gateway chỉ cho phép nguồn `localhost:5173` và `localhost:3000`, nên cần mở frontend bằng `localhost` chứ không dùng `127.0.0.1`.
 
 ### 4.1.4. Triển khai production và quy trình CI/CD
 
-Môi trường chạy thật gồm một máy chủ AWS EC2 `t3.large` (2 vCPU, 8 GB RAM) chạy 13 container bằng một tệp Docker Compose (`docker-compose.prod.yml`): sáu thành phần hạ tầng (PostgreSQL, Keycloak, Kafka, Redis, MinIO, Mailpit) và bảy thành phần ứng dụng (API Gateway, Identity, Work, Workspace, Notification, AI Service, frontend). Nginx trên máy chủ nhận HTTPS (chứng chỉ Let's Encrypt) và chuyển vào frontend (cổng 3000) và Keycloak (cổng 8080) theo hai tên miền con. Mọi container có kiểm tra tình trạng, thứ tự khởi động theo `depends_on` và giới hạn bộ nhớ.
+Môi trường chạy thật là một máy chủ AWS EC2 `m7i-flex.large` (2 vCPU, 8 GB RAM) chạy k3s, một bản phân phối Kubernetes gọn nhẹ, trên một nút. Toàn bộ tài nguyên được khai báo bằng tệp manifest và ghép bằng Kustomize trong `infrastructure/k8s/`; Docker Compose chỉ còn dùng cho môi trường phát triển. Hệ thống chạy 18 pod, thuộc ba nhóm. Nhóm **ứng dụng** gồm bảy Deployment: frontend, API Gateway, Identity và Work chạy hai bản sao, còn Workspace, Notification và AI Service chạy một bản; mỗi dịch vụ có probe khởi động, sẵn sàng và còn sống, kèm mức RAM, CPU yêu cầu và giới hạn. Nhóm **hạ tầng** gồm PostgreSQL, Kafka, Redis, MinIO, Keycloak, Mailpit và pgAdmin, với dữ liệu nằm trên các volume riêng. Nhóm **đường vào** là Traefik Ingress, nhận HTTPS (chứng chỉ Let's Encrypt do cert-manager cấp) và chuyển theo ba tên miền con tới frontend, Keycloak và pgAdmin; API Gateway và các dịch vụ còn lại chỉ truy cập được bên trong cụm, và NetworkPolicy giới hạn kết nối giữa các pod.
+
+Khi cập nhật, Kubernetes thay pod lần lượt (rolling update). Dịch vụ có hai bản sao luôn còn một bản phục vụ; ba dịch vụ một bản gián đoạn ngắn trong lúc thay pod. Khi kiểm tra thật, trong lúc xóa một pod và khởi động lại identity-service, cả 103 trên 103 yêu cầu đều trả mã 200. Sau khi khởi động lại máy chủ, hệ thống tự phục hồi sau khoảng 8 phút.
 
 **Hình 4.1: Quy trình CI/CD và kiến trúc máy chủ triển khai**
 
 ![Hình 4.1: Quy trình CI/CD và kiến trúc máy chủ triển khai](../img/cicd_trien_khai.png)
 
-Quy trình CI/CD (`.github/workflows/ci-cd.yml`) có ba công việc:
+Quy trình CI/CD (`.github/workflows/ci-cd.yml`) có bốn công việc. Lần đẩy mã chỉ đổi tài liệu thì không chạy quy trình.
 
 **Bảng 4.3: Các công việc của quy trình CI/CD**
 
 | Công việc | Khi nào chạy | Nội dung |
 | :--- | :--- | :--- |
-| Test backend | Mọi pull request và push `main` | JDK 21, `mvn verify` bỏ các `*ApplicationTests` (cần cơ sở dữ liệu thật); tải lên báo cáo kiểm thử |
-| Lint và build frontend | Mọi pull request và push `main` | `npm ci`, `npm run lint`, `npm run build` |
-| Build, push và deploy | Chỉ push `main` (hoặc chạy tay có chọn deploy) | Gắn thẻ ảnh bằng 7 ký tự đầu của git SHA; đăng nhập Docker Hub; build và đẩy 7 ảnh; gửi gói cấu hình qua SSH; `deploy.sh` kéo ảnh và chạy `docker compose up -d --wait`; kiểm tra công khai qua HTTPS |
+| Test backend | Pull request và push `main` | JDK 21, `mvn verify` bỏ các `*ApplicationTests` (cần cơ sở dữ liệu thật); tải lên báo cáo kiểm thử |
+| Lint và build frontend | Pull request và push `main` | `npm ci`, `npm run lint`, `npm run build` |
+| Build, push và deploy | Chỉ push `main` (hoặc chạy tay có chọn deploy) | Gắn thẻ ảnh bằng 7 ký tự đầu của git SHA; build và đẩy 7 ảnh lên Docker Hub; gửi gói cấu hình qua SSH; `deploy.sh` áp manifest vào cụm, chờ cập nhật xong và kiểm tra; kiểm tra công khai qua HTTPS |
+| Báo Discord | Sau lượt chạy trên `main`, kể cả khi lỗi | Gửi kết quả kiểm thử và triển khai về kênh Discord của nhóm |
 
-Một số quyết định thiết kế đáng chú ý:
+Quy trình có một số quyết định thiết kế đáng chú ý. Về khóa SSH, khóa riêng của GitHub Actions trên máy chủ bị hạn chế, chỉ chạy được `deploy.sh` với bốn lệnh `data`, `deploy <tag>`, `rollback` và `check`, và thẻ ảnh phải là chuỗi SHA hợp lệ. Về cấu hình, mỗi lần triển khai gửi gói gồm manifest, cấu hình và realm theo đúng commit nên cấu hình và ảnh luôn đồng bộ; mật khẩu nằm ở `secrets.env` trên máy chủ, được nạp thành Secret của Kubernetes, không đi theo gói và không nằm trong kho mã. Về kiểm tra và quay lui, `deploy.sh` kiểm tra sức khỏe của identity, work, workspace, ai-service và trang chủ, nếu lỗi thì tự quay về bản trước (cấu trúc cơ sở dữ liệu đã chuyển đổi không được hoàn tác) và giữ năm bản phát hành gần nhất. Pull request chỉ chạy kiểm thử và build, không dùng secret và không triển khai, còn lượt chạy trên `main` không bị hủy giữa chừng. Cuối cùng, về sao lưu và giám sát, một CronJob sao lưu PostgreSQL lúc 02:00 hằng ngày, tập lệnh `monitor.sh` trên máy chủ kiểm tra đĩa, RAM, pod, bản sao lưu và chứng chỉ mỗi 5 phút, và một quy trình GitHub Actions riêng kiểm tra website từ bên ngoài mỗi 10 phút; mọi cảnh báo được gửi về Discord.
 
-- Khóa SSH bị hạn chế: khóa riêng của GitHub Actions trên máy chủ được đặt `command="/home/deployer/deploy.sh"` nên chỉ chạy được tập lệnh triển khai với ba lệnh `deploy <tag>`, `rollback` và `check`; thẻ ảnh phải là chuỗi SHA hợp lệ.
-- Cấu hình đi cùng mã: mỗi lần triển khai gửi gói gồm tệp Compose, cấu hình và realm theo đúng commit, nên cấu hình và ảnh luôn đồng bộ. Mật khẩu nằm ở `secrets.env` trên máy chủ, không đi theo gói và không nằm trong kho mã.
-- Kiểm tra sau triển khai: `deploy.sh` thực hiện kiểm tra sức khỏe của identity, work, workspace, ai-service và trang chủ; nếu lỗi có thể quay về bản chạy tốt ngay trước bằng `rollback`. Giữ năm bản phát hành gần nhất.
-- Pull request không động tới bí mật: PR chỉ chạy kiểm thử và build, không dùng secret, không deploy. Lượt chạy trên `main` không bị hủy giữa chừng.
-- Sao lưu PostgreSQL định kỳ do `backup-postgres.sh` thực hiện.
-
-Hướng dẫn từng bước nằm ở `docs/cicd/cac_buoc/`. Bản triển khai thật đã chạy được chuỗi đăng ký, xác thực email, đăng nhập và tạo Workspace qua HTTPS.
+Hướng dẫn từng bước nằm ở `docs/cicd/deploy_kubernetes/DEPLOY_KUBERNETES.md`. Bản triển khai thật đã chạy được chuỗi đăng ký, xác thực email, đăng nhập và tạo Workspace qua HTTPS.
 
 ## 4.2. Kiểm thử hệ thống
 
@@ -209,7 +191,7 @@ Các đơn vị được chọn theo hai tiêu chí: chứa quy tắc nghiệp v
 | :--- | :--- | :--- |
 | work-service | `ProjectMemberServiceImpl`, `ProjectPermissionGuard`, `WorkspaceAccessGuard` | Quyết định và cưỡng chế quyền |
 | work-service | `WorkflowEngineServiceImpl`, `WorkItemCompletionGate`, `StrictHierarchyValidator`, `DependencyCycleDetector`, `LexoRankService` | Máy trạng thái, cổng hoàn thành, thuật toán lõi |
-| work-service | `SprintServiceImpl`, `BoardServiceImpl`, `WIPLimitGuard`, `ProjectCloneEngine`, `OutboxRelay`, các lớp GitHub | Giai đoạn, bảng tiến độ, nhân bản, hộp thư sự kiện, bảo mật tích hợp |
+| work-service | `SprintServiceImpl`, `BoardServiceImpl`, `WIPLimitGuard`, `ProjectCloneEngine`, `OutboxRelay`, `MemberWorkloadAnalyzer`, các lớp GitHub | Giai đoạn, tiến độ, bảng tiến độ, nhân bản, hộp thư sự kiện, bảo mật tích hợp |
 | workspace-service | `WorkspaceServiceImpl`, `WorkspaceMemberServiceImpl`, `WorkspaceLastOwnerGuard` | Quyền và bảo vệ chủ cuối cùng |
 | notification-service | `NotificationCatalog`, `NotificationIngestService`, `NotificationPreferenceService`, `StompAuthChannelInterceptor` | Dựng nội dung, chống trùng, cài đặt, xác thực WebSocket |
 | ai-service | `ToolRegistry`, `HistoryWindow`, `MessageJson` | Đăng ký công cụ, cắt lịch sử hội thoại |
@@ -218,8 +200,7 @@ Các đơn vị được chọn theo hai tiêu chí: chứa quy tắc nghiệp v
 
 Kiểm thử đơn vị theo phương pháp hộp trắng (White-box Testing): bài kiểm thử viết dựa trên logic bên trong của mã nguồn để bao phủ các nhánh thành công, ngoại lệ và điều kiện biên. Công cụ gồm JUnit 5, Mockito (giả lập phụ thuộc), AssertJ và MockMvc độc lập cho controller; mỗi bài theo mẫu Arrange, Act, Assert.
 
-- Ưu điểm: bảo đảm chất lượng logic, phát hiện lỗi sớm, chạy nhanh và chạy được trong CI vì không cần cơ sở dữ liệu, Keycloak hay Kafka.
-- Nhược điểm: gắn chặt với cài đặt nên phải sửa khi mã đổi; đối tượng giả lập không phát hiện được lỗi ở truy vấn thật hay cấu hình môi trường, nên cần bổ sung kiểm thử hệ thống. Các bài `*ApplicationTests` cần cơ sở dữ liệu thật nên bị loại khỏi lượt chạy CI.
+Ưu điểm của phương pháp này là bảo đảm chất lượng logic, phát hiện lỗi sớm, chạy nhanh và chạy được trong CI vì không cần cơ sở dữ liệu, Keycloak hay Kafka. Nhược điểm là bài kiểm thử gắn chặt với cài đặt nên phải sửa khi mã đổi, và đối tượng giả lập không phát hiện được lỗi ở truy vấn thật hay cấu hình môi trường nên cần bổ sung kiểm thử hệ thống; các bài `*ApplicationTests` cần cơ sở dữ liệu thật nên bị loại khỏi lượt chạy CI.
 
 ### 4.3.3. Một số test case chính
 
@@ -230,12 +211,13 @@ Kiểm thử đơn vị theo phương pháp hộp trắng (White-box Testing): b
 | `DependencyCycleDetectorTest` | Tự chặn, chu trình hai và nhiều nút, đồ thị hình thoi hợp lệ | 5 | Đạt |
 | `LexoRankServiceTest` | 500 lần chèn giữa, đầu, cuối; thứ tự luôn nghiêm ngặt | 8 | Đạt |
 | `ProjectMemberServiceTest` | Quyền của trưởng dự án, người ngoài, quản trị hệ thống, thành viên; xóa quản trị viên cuối cùng | 16 | Đạt |
-| `WorkflowEngineServiceTest` | Bước chuyển bị chặn bởi `BLOCKS`, `ALL_SUBTASKS_DONE`; hoàn thành và mở lại dây chuyền; "Tạm hoàn thành" | 22 | Đạt |
+| `WorkflowEngineServiceTest` | Bước chuyển bị chặn bởi `BLOCKS`, `ALL_SUBTASKS_DONE`; hoàn thành và mở lại dây chuyền; "Tạm hoàn thành" | 26 | Đạt |
 | `SprintServiceTest` | Một giai đoạn đang chạy; bắt buộc ngày kết thúc; đóng giai đoạn chụp số liệu trước khi di chuyển | 13 | Đạt |
 | `BoardServiceTest`, `WIPLimitGuardTest` | Kéo thả qua quy trình, vượt WIP, phiên bản thẻ cũ | 8, 7 | Đạt |
 | `ProjectCloneEngineTest`, `TemplateIntegrityValidatorTest` | Ánh xạ ID, dời ngày, các lỗi toàn vẹn | 5, 11 | Đạt |
 | `OutboxRelayTest` | Phân biệt lỗi môi giới (không tăng số lần thử) và lỗi dữ liệu (đến `FAILED`) | 5 | Đạt |
-| `NotificationIngestServiceTest`, `NotificationCatalogTest` | Chống trùng bằng `dedup_key`, gộp, đóng "Cần xử lý"; dựng nội dung từng loại | 16, 72 | Đạt |
+| `NotificationIngestServiceTest`, `NotificationCatalogTest` | Chống trùng bằng `dedup_key`, gộp, đóng "Cần xử lý"; dựng nội dung từng loại | 16, 78 | Đạt |
+| `MemberWorkloadAnalyzerTest` | Khối lượng còn lại so với năng lực, xếp mức nguy cơ trễ của thành viên | 10 | Đạt |
 | `WorkspaceLastOwnerGuardTest` | Không gian làm việc không mất chủ cuối cùng | 13 | Đạt |
 | `GitHubTokenCipherTest`, `GitHubWebhookSignatureValidatorTest` | Mã hóa token; chữ ký webhook đúng và sai | 6, 5 | Đạt |
 
@@ -293,9 +275,9 @@ Toàn bộ bài kiểm thử được chạy bằng `mvn test` trên JDK 21.0.12
 **Hình 4.5: Kết quả chạy kiểm thử đơn vị của các dịch vụ (trích từ Maven)**
 
 ```text
-[INFO] Tests run: 344, Failures: 0, Errors: 0, Skipped: 0     (work-service)
+[INFO] Tests run: 421, Failures: 0, Errors: 0, Skipped: 0     (work-service)
 [INFO] Tests run: 48,  Failures: 0, Errors: 0, Skipped: 0     (workspace-service)
-[INFO] Tests run: 148, Failures: 0, Errors: 0, Skipped: 0     (notification-service)
+[INFO] Tests run: 154, Failures: 0, Errors: 0, Skipped: 0     (notification-service)
 [INFO] Tests run: 9,   Failures: 0, Errors: 0, Skipped: 0     (ai-service)
 [INFO] BUILD SUCCESS
 ```
@@ -304,13 +286,13 @@ Toàn bộ bài kiểm thử được chạy bằng `mvn test` trên JDK 21.0.12
 
 | Dịch vụ | Số tệp kiểm thử | Số bài kiểm thử | Đạt | Lỗi | Tỷ lệ đạt |
 | :--- | :-: | :-: | :-: | :-: | :-: |
-| work-service | 45 | 344 | 344 | 0 | 100% |
+| work-service | 52 | 421 | 421 | 0 | 100% |
 | workspace-service | 5 | 48 | 48 | 0 | 100% |
-| notification-service | 15 | 148 | 148 | 0 | 100% |
+| notification-service | 15 | 154 | 154 | 0 | 100% |
 | ai-service | 3 | 9 | 9 | 0 | 100% |
-| **Tổng** | **68** | **549** | **549** | **0** | **100%** |
+| **Tổng** | **75** | **632** | **632** | **0** | **100%** |
 
-Cả 549 bài đều đạt, không có lỗi hay bài bị bỏ qua, khớp với số CI ghi nhận. Số bài của notification-service lớn hơn số phương thức `@Test` (93) do có bài tham số hóa. identity-service chỉ có một bài nạp ngữ cảnh cần cơ sở dữ liệu thật nên không nằm trong lượt chạy; phần nghiệp vụ của dịch vụ này được kiểm thử ở mức hệ thống.
+Cả 632 bài đều đạt, không có lỗi hay bài bị bỏ qua; quy trình CI chạy bộ bài này trước mỗi lần triển khai. Số bài của notification-service lớn hơn số phương thức `@Test` (95) do có bài tham số hóa. identity-service chỉ có một bài nạp ngữ cảnh cần cơ sở dữ liệu thật nên không nằm trong lượt chạy; phần nghiệp vụ của dịch vụ này được kiểm thử ở mức hệ thống.
 
 ### 4.3.6. Độ phủ kiểm thử
 
@@ -320,23 +302,23 @@ Dự án chưa cấu hình công cụ đo độ phủ trong `pom.xml`, nên nhó
 
 | Dịch vụ | Số dòng được phủ / tổng | Độ phủ dòng | Độ phủ nhánh |
 | :--- | :-: | :-: | :-: |
-| work-service | 4.525 / 10.792 | 41,9% | 32,6% |
-| workspace-service | 371 / 714 | 52,0% | 44,6% |
-| notification-service | 1.053 / 1.256 | 83,8% | 63,5% |
+| work-service | 5.435 / 12.211 | 44,5% | 36,4% |
+| workspace-service | 371 / 738 | 50,3% | 43,6% |
+| notification-service | 1.112 / 1.323 | 84,1% | 62,9% |
 | ai-service | 110 / 1.083 | 10,2% | 11,0% |
-| **Toàn bộ backend** | **6.059 / 13.845** | **43,8%** | **34,0%** |
+| **Toàn bộ backend** | **7.028 / 15.355** | **45,8%** | **37,0%** |
 
 **Bảng 4.12: Độ phủ dòng của một số lớp cốt lõi**
 
 | Lớp | Độ phủ | Lớp | Độ phủ |
 | :--- | :-: | :--- | :-: |
-| `DependencyCycleDetector` | 98% | `NotificationCatalog` | 96% |
+| `DependencyCycleDetector` | 98% | `NotificationCatalog` | 94% |
 | `WorkItemCompletionGate` | 95% | `NotificationIngestService` | 95% |
 | `StrictHierarchyValidator` | 93% | `ProjectCloneEngine` | 88% |
 | `LexoRankService` | 87% | `WorkflowEngineServiceImpl` | 77% |
-| `SprintServiceImpl` | 57% | `BoardServiceImpl` | 27% |
+| `SprintServiceImpl` | 56% | `BoardServiceImpl` | 26% |
 
-Độ phủ chung chưa cao vì bài kiểm thử đơn vị tập trung vào quy tắc nghiệp vụ và thuật toán, còn nhiều lớp (controller, cấu hình, ánh xạ dữ liệu, truy vấn JPA, báo cáo, các lớp gọi mô hình ngôn ngữ) ít được kiểm thử đơn vị. Ở các thuật toán và quy tắc lõi độ phủ đạt 87% đến 98%; notification-service cao nhất (83,8%). Điểm yếu rõ nhất là `BoardServiceImpl` (27%), lớp báo cáo (2%) và phần lớn ai-service (10,2%), cần bổ sung kiểm thử (mục 4.5.4).
+Độ phủ chung chưa cao vì bài kiểm thử đơn vị tập trung vào quy tắc nghiệp vụ và thuật toán, còn nhiều lớp (controller, cấu hình, ánh xạ dữ liệu, truy vấn JPA, báo cáo, các lớp gọi mô hình ngôn ngữ) ít được kiểm thử đơn vị. Ở các thuật toán và quy tắc lõi độ phủ đạt 87% đến 98%; notification-service cao nhất (84,1%). Điểm yếu rõ nhất là `BoardServiceImpl` (26%), các lớp báo cáo (dưới 1%) và phần lớn ai-service (10,2%), cần bổ sung kiểm thử (mục 4.5.4).
 
 ## 4.4. Demo và minh họa
 
@@ -438,39 +420,56 @@ Báo cáo đóng góp: điểm của từng thành viên và sổ ghi công ch�
 
 > [CHÈN ẢNH: Báo cáo đóng góp theo thành viên và sổ ghi công]
 
+Cảnh báo nguy cơ chậm tiến độ của thành viên (mục 2.3.6): thẻ "Nguy cơ chậm tiến độ" của trang Báo cáo hiển thị số thành viên có nguy cơ, số việc quá hạn, số việc nguy cơ cao, tổng điểm còn lại, biểu đồ phân bổ khối lượng theo mức nguy cơ và đường áp lực hạn chót (DPR, gọi là "Năng suất" trên giao diện) của từng người, kèm lý do bằng lời cho mỗi thành viên.
+
+**Hình 4.21: Giao diện cảnh báo nguy cơ chậm tiến độ theo thành viên**
+
+> [CHÈN ẢNH: Thẻ "Nguy cơ chậm tiến độ": danh sách thành viên theo mức nguy cơ, biểu đồ áp lực hạn chót và bảng công việc của một thành viên]
+
+Cách tính được kiểm chứng bằng các bài kiểm thử đơn vị của `MemberWorkloadAnalyzer` (ngày giả định là thứ Hai 16/11/2026). Bảng 4.13 nêu ba tình huống đã chạy: ở tình huống thứ nhất, hai việc 2 điểm hạn thứ Sáu và một việc 3 điểm hạn thứ Sáu tuần sau cho DPR lần lượt 0,8 và 0,7 nên thành viên ở mức An toàn; ở tình huống thứ hai, năng lực lấy từ lịch sử là 3 điểm mỗi ngày nhưng việc còn lại hạn vào ngày mai đưa DPR đúng bằng 1,0, tức mức Cần theo dõi; ở tình huống thứ ba, việc quá hạn vẫn được tính vào tải và đẩy DPR tại mốc hôm nay lên 3,0.
+
+**Bảng 4.13: Kết quả minh họa chỉ số DPR từ kiểm thử đơn vị**
+
+| Tình huống | Khối lượng còn lại W | Năng lực C đến mốc | DPR = W / C | Mức nguy cơ |
+| :--- | :-: | :-: | :-: | :-: |
+| 1. Chưa đủ lịch sử, dùng mặc định 1 điểm/ngày; hạn thứ Sáu (5 ngày làm việc) | 4 điểm | 5 điểm | 0,8 | An toàn |
+| 1. Cùng thành viên, mốc thứ Sáu tuần sau (10 ngày làm việc) | 7 điểm | 10 điểm | 0,7 | An toàn |
+| 2. Xong 3 việc × 10 điểm trong 10 ngày làm việc (năng lực 3 điểm/ngày); còn 6 điểm hạn ngày mai (2 ngày) | 6 điểm | 6 điểm | 1,0 | Cần theo dõi |
+| 3. Việc 3 điểm đã quá hạn 2 ngày, tính tại mốc hôm nay (năng lực mặc định) | 3 điểm | 1 điểm | 3,0 | Quá hạn |
+
 Thành viên dự án và ma trận quyền theo vai trò.
 
-**Hình 4.21: Giao diện thành viên dự án và ma trận quyền**
+**Hình 4.22: Giao diện thành viên dự án và ma trận quyền**
 
 > [CHÈN ẢNH: Thành viên dự án và ma trận quyền theo vai trò]
 
 Chuông thông báo: số thông báo chưa đọc tăng ngay qua WebSocket; có tab "Cần xử lý".
 
-**Hình 4.22: Giao diện chuông thông báo**
+**Hình 4.23: Giao diện chuông thông báo**
 
 > [CHÈN ẢNH: Chuông thông báo và bảng thông báo (tab Cần xử lý)]
 
 Trang thông báo và cài đặt: bật tắt theo nhóm và kênh, tắt tiếng từng dự án.
 
-**Hình 4.23: Giao diện trang thông báo và cài đặt thông báo**
+**Hình 4.24: Giao diện trang thông báo và cài đặt thông báo**
 
 > [CHÈN ẢNH: Trang thông báo và cài đặt thông báo, tắt tiếng dự án]
 
 Trang Lời mời: gộp lời mời vào dự án và vào không gian làm việc.
 
-**Hình 4.24: Giao diện trang Lời mời**
+**Hình 4.25: Giao diện trang Lời mời**
 
 > [CHÈN ẢNH: Trang Lời mời (gộp lời mời dự án và Workspace)]
 
 Tích hợp GitHub: kết nối kho, liên kết pull request và Issue vào công việc.
 
-**Hình 4.25: Giao diện tích hợp GitHub**
+**Hình 4.26: Giao diện tích hợp GitHub**
 
 > [CHÈN ẢNH: Tích hợp GitHub: kết nối kho, liên kết pull request và Issue vào công việc]
 
 Trợ lý AI: khung hội thoại trong dự án; thao tác ghi hiện thẻ xác nhận để người dùng duyệt trước khi thực hiện.
 
-**Hình 4.26: Giao diện trợ lý AI**
+**Hình 4.27: Giao diện trợ lý AI**
 
 > [CHÈN ẢNH: Khung trợ lý AI với thẻ xác nhận thao tác ghi]
 
@@ -478,7 +477,7 @@ Trợ lý AI: khung hội thoại trong dự án; thao tác ghi hiện thẻ xá
 
 Trang quản trị dùng bộ phiên đăng nhập riêng: xem danh sách người dùng, gán vai trò, đặt lại mật khẩu.
 
-**Hình 4.27: Giao diện quản trị hệ thống**
+**Hình 4.28: Giao diện quản trị hệ thống**
 
 > [CHÈN ẢNH: Trang quản trị: danh sách người dùng, gán vai trò, đặt lại mật khẩu]
 
@@ -490,49 +489,44 @@ Giao diện được xây dựng bằng React 19 và JavaScript thuần, không 
 
 **a. Các điểm tích cực**
 
-- Nhất quán và gọn: ít chữ, mỗi dòng một ý, một màu nhấn duy nhất, không đổ bóng và gradient; thao tác nguy hiểm xác nhận bằng hộp thoại có mức nghiêm trọng (danger, warning) nêu rõ hậu quả.
-- Phản ánh quyền lên giao diện: nút không được phép bị ẩn hoặc làm mờ kèm lý do; cột bảng tiến độ không thể tới được bị vô hiệu hóa trước khi kéo.
-- Phản hồi nhanh: thao tác kéo thả và công tắc dùng cập nhật lạc quan, hoàn lại nếu máy chủ từ chối; thông báo đến theo thời gian thực.
-- Dễ làm quen với người ngoài ngành phần mềm: thuật ngữ được Việt hóa theo bộ quy ước chung (ví dụ Sprint hiển thị là "Giai đoạn" hoặc "Chu kỳ" tùy ngữ cảnh).
+Giao diện nhất quán và gọn: ít chữ, mỗi dòng một ý, một màu nhấn duy nhất, không đổ bóng và gradient, thao tác nguy hiểm được xác nhận bằng hộp thoại có mức nghiêm trọng (danger, warning) nêu rõ hậu quả. Giao diện phản ánh quyền của người dùng: nút không được phép bị ẩn hoặc làm mờ kèm lý do, và cột bảng tiến độ không thể tới được bị vô hiệu hóa trước khi kéo. Phản hồi của giao diện nhanh, vì thao tác kéo thả và công tắc dùng cập nhật lạc quan và hoàn lại nếu máy chủ từ chối, còn thông báo, chi tiết công việc và bình luận đang mở được cập nhật theo thời gian thực. Cuối cùng, giao diện dễ làm quen với người ngoài ngành phần mềm nhờ thuật ngữ được Việt hóa theo bộ quy ước chung (ví dụ Sprint hiển thị là "Giai đoạn").
 
 **b. Các điểm hạn chế**
 
-- Giao diện chưa có kiểm thử tự động; việc kiểm tra hiện dựa vào thao tác tay và lint.
-- Kênh thời gian thực riêng cho bảng tiến độ (nhiều người cùng thấy thẻ di chuyển ngay) mới ở mức thiết kế, hiện chỉ thông báo là thời gian thực.
-- Chưa có ứng dụng di động.
+Giao diện chưa có kiểm thử tự động, việc kiểm tra hiện dựa vào thao tác tay và lint. Kênh thời gian thực riêng cho bảng tiến độ (nhiều người cùng thấy thẻ di chuyển ngay) mới ở mức thiết kế, hiện mới có thông báo và chi tiết công việc, bình luận đang mở là thời gian thực. Ngoài ra hệ thống chưa có ứng dụng di động.
 
 ### 4.5.2. Đánh giá tính năng hệ thống
 
 **a. Các ưu điểm**
 
-**Bảng 4.13: Đối chiếu mục tiêu và kết quả**
+**Bảng 4.14: Đối chiếu mục tiêu và kết quả**
 
 | Mục tiêu | Mức đạt | Căn cứ |
 | :--- | :-: | :--- |
 | Xác thực tập trung, đăng nhập Google, xác thực email | Đạt | Keycloak, `AccountVerificationService`; chạy được trên bản triển khai thật |
 | Phân quyền mặc định từ chối theo từng dự án | Đạt | `ProjectPermissionGuard`, ma trận quyền động; test đơn vị cho các nhánh chính |
-| Quản lý công việc ba tầng, quy trình cấu hình được, phụ thuộc không chu trình | Đạt | Mục 2.3; test đơn vị (độ phủ 87% đến 98% ở các thuật toán lõi) |
-| Giai đoạn, Backlog, bảng tiến độ, WIP, phân làn | Đạt | Mục 2.3.8; test đơn vị |
+| Quản lý công việc ba tầng, quy trình cấu hình được, phụ thuộc không chu trình | Đạt | Mục 2.2; test đơn vị (độ phủ 87% đến 98% ở các thuật toán lõi) |
+| Giai đoạn, Backlog, bảng tiến độ, WIP, phân làn | Đạt | Mục 2.2.12; test đơn vị |
 | Báo cáo Burndown, Velocity, CFD không đổi theo thời gian | Đạt, thiếu test tự động | Bản chụp số liệu và phát lại nhật ký; lớp báo cáo chưa có test đơn vị |
+| Cảnh báo nguy cơ chậm tiến độ theo thành viên (DPR) | Đạt | Mục 2.3.6; Hình 4.21, Bảng 4.13; `MemberWorkloadAnalyzerTest` (10 bài) |
+| Theo dõi tiến độ dự án, cảnh báo thành viên có nguy cơ trễ | Đạt | `ProjectProgressController`, `MemberWorkloadAnalyzer`; test đơn vị |
 | Xác nhận hoàn thành và đóng góp khách quan | Đạt | Cổng xác nhận, sổ ghi công chỉ thêm, phạt trễ hạn |
-| Thông báo thời gian thực, không mất, không sai | Đạt | Outbox, Kafka, WebSocket; kiểm thử tích hợp, hai bản sao; độ phủ 83,8% |
-| Dự án mẫu, nhân bản, kiểm tra toàn vẹn | Đạt | Mục 2.5; `ProjectCloneEngine` phủ 88% |
+| Thông báo thời gian thực, không mất, không sai | Đạt | Outbox, Kafka, WebSocket; kiểm thử tích hợp, hai bản sao; độ phủ 84,1% |
+| Dự án mẫu, nhân bản, kiểm tra toàn vẹn | Đạt | Mục 2.4; `ProjectCloneEngine` phủ 88% |
 | Tích hợp GitHub | Đạt (cơ bản) | OAuth, webhook, đồng bộ Issue, liên kết pull request |
 | Trợ lý AI hỗ trợ lập kế hoạch | Đạt (cơ bản) | AI Service chạy cùng hệ thống, công cụ đọc và ghi có xác nhận; mới có test cho phần lõi (10,2%) |
-| Triển khai tự động, đóng gói Docker | Đạt | Quy trình CI/CD, bản chạy thật có HTTPS |
+| Triển khai tự động, đóng gói Docker | Đạt | Quy trình CI/CD, bản chạy thật trên Kubernetes có HTTPS |
 | Dịch vụ cộng đồng | Chưa làm | Chỉ có tài liệu thiết kế |
 
 Về chất lượng kỹ thuật, ba điểm đáng chú ý là: (1) các quy tắc quan trọng được đưa vào đúng tầng cưỡng chế (aspect, máy trạng thái, ràng buộc cơ sở dữ liệu như chỉ mục duy nhất một giai đoạn đang chạy) thay vì chỉ dựa vào giao diện; (2) dữ liệu và sự kiện nhất quán nhờ hộp thư sự kiện (outbox); (3) số liệu báo cáo ổn định nhờ bản chụp và phát lại nhật ký.
 
 **b. Các điểm hạn chế**
 
-- Mô hình công việc: giới hạn cứng ba tầng phân cấp, chỉ ba nhóm trạng thái, một người thực hiện duy nhất và đơn vị đo chỉ là điểm hoặc thời gian khiến một số ngành (xây dựng, sản xuất, kiểm toán, luật) khó dùng; chưa tự lập lịch theo đường găng; chưa có giao diện quản lý trường tùy chỉnh dù bảng dữ liệu đã có.
-- Thời gian thực: thông báo là thời gian thực, nhưng bảng tiến độ và danh sách công việc chưa tự cập nhật khi người khác thay đổi (đã có kế hoạch riêng ở `docs/services/work_service/realtime/`).
-- Trợ lý AI phụ thuộc dịch vụ mô hình bên ngoài: có chi phí theo lượt gọi (đã giới hạn 40 lượt mỗi người mỗi ngày) và chất lượng câu trả lời chưa được đo bằng bộ kiểm thử tự động.
+Về mô hình công việc, giới hạn cứng ba tầng phân cấp, chỉ ba nhóm trạng thái, một người thực hiện duy nhất và đơn vị đo chỉ là điểm hoặc thời gian khiến một số ngành (xây dựng, sản xuất, kiểm toán, luật) khó dùng; hệ thống chưa tự lập lịch theo đường găng và chưa có giao diện quản lý trường tùy chỉnh dù bảng dữ liệu đã có. Về thời gian thực, thông báo, chi tiết công việc và bình luận đang mở đã cập nhật tức thời, nhưng bảng tiến độ và danh sách công việc chưa tự cập nhật khi người khác thay đổi (đã có kế hoạch riêng ở `docs/services/work_service/realtime/`). Trợ lý AI phụ thuộc dịch vụ mô hình bên ngoài, nên có chi phí theo lượt gọi (đã giới hạn 40 lượt mỗi người mỗi ngày) và chất lượng câu trả lời chưa được đo bằng bộ kiểm thử tự động.
 
 ### 4.5.3. So sánh với Jira, Trello, ClickUp
 
-**Bảng 4.14: So sánh với các công cụ quản lý công việc phổ biến**
+**Bảng 4.15: So sánh với các công cụ quản lý công việc phổ biến**
 
 | Tiêu chí | Jira | Trello | ClickUp | Hệ thống của đồ án |
 | :--- | :--- | :--- | :--- | :--- |
@@ -541,7 +535,7 @@ Về chất lượng kỹ thuật, ba điểm đáng chú ý là: (1) các quy t
 | Xác nhận hoàn thành bởi quản trị viên | Phải tự cấu hình bằng điều kiện bước chuyển | Không có | Có thể qua tự động hóa | Mặc định có, gắn với điểm đóng góp |
 | Sổ ghi đóng góp, phạt trễ hạn | Không có sẵn | Không | Hạn chế | Có |
 | Dự án mẫu kèm dời ngày | Có (mẫu dự án) | Mẫu bảng | Mẫu | Có, kèm kiểm tra toàn vẹn |
-| Thông báo thời gian thực và email | Có | Có | Có | Có, 53 loại, gộp và tắt tiếng |
+| Thông báo thời gian thực và email | Có | Có | Có | Có, 56 loại, gộp và tắt tiếng |
 | Triển khai trên hạ tầng riêng | Phiên bản tự lưu trữ (tính phí) | Không | Không | Có, mã nguồn nằm trong tay người dùng |
 | Trợ lý AI | Có (trả phí) | Có | Có | Có (cơ bản), thao tác ghi cần người dùng xác nhận |
 | Mức hoàn thiện, hệ sinh thái | Rất cao | Rất cao | Cao | Phiên bản đồ án, chưa có tiện ích mở rộng |
@@ -550,17 +544,12 @@ Hệ thống không nhằm thay thế các sản phẩm thương mại mà tập
 
 ### 4.5.4. Hạn chế
 
-- Kiểm thử: độ phủ dòng toàn backend mới đạt 43,8% (Bảng 4.11); `BoardServiceImpl`, lớp báo cáo, các công cụ của AI Service gần như chưa có kiểm thử; chưa có kiểm thử tự động cho frontend và kiểm thử đầu cuối trong CI; nhiều test case hệ thống mới dừng ở kịch bản thủ công; chưa tích hợp JaCoCo vào Maven và CI.
-- Phát hiện chu trình: `DependencyCycleDetector` dựng đồ thị từ toàn bộ liên kết cùng loại trong cơ sở dữ liệu; với dữ liệu lớn nên giới hạn theo dự án.
-- Dữ liệu dùng chung một cơ sở dữ liệu: các dịch vụ chia sẻ một PostgreSQL; tách hẳn mỗi dịch vụ một cơ sở dữ liệu sẽ giảm ràng buộc nhưng phải xử lý nhất quán phân tán.
-- Định danh: việc identity-service có thể ghi đè `keycloak_id` khi trùng email gây dữ liệu mồ côi; cần ràng buộc chặt hơn.
-- Hạ tầng: triển khai trên một máy chủ, chưa có tự mở rộng hoặc chịu lỗi ở mức máy chủ; Mailpit đang là máy chủ thư của bản triển khai thử, cần đổi sang SMTP thật khi dùng chính thức.
-- Phạm vi: dịch vụ cộng đồng chưa được xây dựng; trợ lý AI mới ở mức cơ bản.
+Về kiểm thử, độ phủ dòng toàn backend mới đạt 45,8% (Bảng 4.11); `BoardServiceImpl`, lớp báo cáo và các công cụ của AI Service gần như chưa có kiểm thử, chưa có kiểm thử tự động cho frontend và kiểm thử đầu cuối trong CI, nhiều test case hệ thống mới dừng ở kịch bản thủ công và JaCoCo chưa được tích hợp vào Maven và CI. Về phát hiện chu trình, `DependencyCycleDetector` dựng đồ thị từ toàn bộ liên kết cùng loại trong cơ sở dữ liệu nên với dữ liệu lớn cần giới hạn theo dự án. Về dữ liệu, các dịch vụ chia sẻ một PostgreSQL theo lựa chọn đã nêu ở mục 1.2.1; tách hẳn mỗi dịch vụ một cơ sở dữ liệu sẽ giảm ràng buộc nhưng phải xử lý nhất quán phân tán. Về định danh, việc identity-service có thể ghi đè `keycloak_id` khi trùng email gây dữ liệu mồ côi nên cần ràng buộc chặt hơn. Về hạ tầng, cụm Kubernetes chỉ có một nút, chưa bật tự mở rộng và chưa chịu lỗi ở mức máy chủ, còn Mailpit đang là máy chủ thư của bản triển khai thử nên cần đổi sang SMTP thật khi dùng chính thức. Cuối cùng, về phạm vi, dịch vụ cộng đồng chưa được xây dựng và trợ lý AI mới ở mức cơ bản.
 
 ## Kết luận chương
 
-Chương 4 đã hoàn thành giai đoạn cuối của đồ án gồm cài đặt, kiểm thử và đánh giá hệ thống. Hệ thống được cài đặt theo kiến trúc nhiều dịch vụ: hạ tầng dựng bằng Docker Compose, các dịch vụ Spring Boot và giao diện React chạy từ môi trường phát triển, và bản chạy thật gồm 13 container trên một máy chủ AWS EC2 với quy trình CI/CD bằng GitHub Actions tự kiểm thử, đóng gói, triển khai và có thể quay về bản trước.
+Chương 4 đã hoàn thành giai đoạn cuối của đồ án gồm cài đặt, kiểm thử và đánh giá hệ thống. Hệ thống được cài đặt theo kiến trúc nhiều dịch vụ: hạ tầng dựng bằng Docker Compose, các dịch vụ Spring Boot và giao diện React chạy từ môi trường phát triển, và bản chạy thật là cụm Kubernetes (k3s) 18 pod trên một máy chủ AWS EC2, với quy trình CI/CD bằng GitHub Actions tự kiểm thử, đóng gói, triển khai và quay về bản trước khi lỗi.
 
-Về kiểm thử, 23 test case hệ thống được xây dựng cho năm nhóm chức năng, trong đó 14 case có bài kiểm thử đơn vị tương ứng. Cả 549 bài kiểm thử đơn vị của bốn dịch vụ đều đạt trong lượt chạy thực tế. Độ phủ dòng đo bằng JaCoCo là 43,8% toàn backend, nhưng đạt 87% đến 98% ở các thuật toán và quy tắc lõi như phát hiện chu trình, phân cấp, cổng xác nhận hoàn thành, nhân bản dự án và dựng thông báo; các phần còn thiếu kiểm thử được nêu rõ để bổ sung.
+Về kiểm thử, 23 test case hệ thống được xây dựng cho năm nhóm chức năng, trong đó 14 case có bài kiểm thử đơn vị tương ứng. Cả 632 bài kiểm thử đơn vị của bốn dịch vụ đều đạt trong lượt chạy thực tế. Độ phủ dòng đo bằng JaCoCo là 45,8% toàn backend, nhưng đạt 87% đến 98% ở các thuật toán và quy tắc lõi như phát hiện chu trình, phân cấp, cổng xác nhận hoàn thành, nhân bản dự án và dựng thông báo; các phần còn thiếu kiểm thử được nêu rõ để bổ sung.
 
 Phần minh họa và đánh giá cho thấy hệ thống đáp ứng phần lớn mục tiêu đề ra: phân quyền chặt, quy trình cấu hình được, báo cáo ổn định, đóng góp khách quan, thông báo thời gian thực và trợ lý AI cơ bản. Hệ thống vẫn còn hạn chế về mô hình công việc cho một số ngành, cập nhật thời gian thực trên bảng tiến độ và độ phủ kiểm thử; đây là các hướng phát triển được trình bày trong phần Kết luận.

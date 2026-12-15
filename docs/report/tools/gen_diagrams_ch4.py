@@ -11,7 +11,7 @@ S = 2  # hệ số phóng
 F = lambda n, b=False: ImageFont.truetype(r'C:\Windows\Fonts\arialbd.ttf' if b else r'C:\Windows\Fonts\arial.ttf', n * S)
 GREEN, GREEN_E, PALE = '#d5e8d4', '#82b366', '#f3f9ee'
 
-W, H = 1300, 860
+W, H = 1300, 900
 im = Image.new('RGB', (W * S, H * S), 'white')
 d = ImageDraw.Draw(im)
 
@@ -51,31 +51,39 @@ def line(pts, arrow=False):
 
 
 # trái
-dev = block(30, 30, 280, 'Lập trình viên', ['git push main hoặc mở pull request'])
-gh = block(30, 170, 360, 'GitHub Actions (ci-cd.yml)',
+dev = block(30, 30, 360, 'Lập trình viên', ['git push main hoặc mở pull request'])
+gh = block(30, 150, 360, 'GitHub Actions (ci-cd.yml)',
            ['Test backend: mvn verify, JDK 21', 'Lint và build frontend: npm ci, lint, build',
-            'Build và đẩy 7 ảnh Docker, thẻ là 7 ký tự đầu của git SHA', 'Gửi gói cấu hình qua SSH và gọi deploy.sh'])
-line([(170, dev[1] + dev[3]), (170, 170)], True)
-hub = block(30, 560, 360, 'Docker Hub', ['7 kho datn-*: api-gateway, identity, work, workspace, notification, ai-service, frontend'])
-line([(110, gh[1] + gh[3]), (110, 560)], True)
-text(122, 520, 'docker push', 14)
+            'Build và đẩy 7 ảnh Docker, thẻ là 7 ký tự đầu của git SHA', 'Gửi gói cấu hình qua SSH và gọi deploy.sh',
+            'Báo kết quả về Discord'])
+line([(210, dev[1] + dev[3]), (210, 150)], True)
+hub = block(30, 520, 360, 'Docker Hub', ['7 kho datn-*: api-gateway, identity, work, workspace, notification, ai-service, frontend'])
+line([(110, gh[1] + gh[3]), (110, 520)], True)
+text(122, 490, 'docker push', 14)
+dc = block(30, 720, 360, 'Discord',
+           ['Kết quả deploy; cảnh báo từ máy chủ và từ uptime.yml (kiểm tra bên ngoài)'])
 # phải: máy chủ
-rect(470, 30, 800, 800, PALE, GREEN_E, 2)
-text(490, 58, 'AWS EC2 t3.large (2 vCPU, 8 GB), Docker Compose, project "datn"', 15, True)
-block(490, 90, 350, "Nginx (HTTPS, Let's Encrypt)", ['app.<tên miền> chuyển vào frontend :3000', 'sso.<tên miền> chuyển vào Keycloak :8080'])
-block(880, 90, 370, 'deploy.sh (người dùng deployer)',
-      ['Lệnh: deploy <tag>, rollback, check', 'Khóa SSH giới hạn bằng command=', 'docker compose pull rồi up -d --wait',
-       'Kiểm tra sức khỏe, giữ 5 bản phát hành'])
-block(490, 400, 760, 'Nhóm ứng dụng (7 container)',
-      ['frontend (Nginx) chuyển yêu cầu vào api-gateway', 'api-gateway định tuyến tới identity, work, workspace, notification, ai-service'])
-block(490, 590, 760, 'Nhóm hạ tầng (6 container)',
-      ['PostgreSQL 15, Keycloak 24.0.1, Apache Kafka 3.8.0', 'Redis 7, MinIO, Mailpit'])
-text(870, 780, 'Mỗi container có kiểm tra tình trạng, thứ tự khởi động depends_on và giới hạn bộ nhớ', 13, fill='#444', anchor='mm')
+rect(470, 30, 800, 850, PALE, GREEN_E, 2)
+text(490, 58, 'AWS EC2 m7i-flex.large (2 vCPU, 8 GB), Kubernetes k3s một nút', 15, True)
+block(490, 85, 370, 'Traefik Ingress (HTTPS)',
+      ["cert-manager cấp chứng chỉ Let's Encrypt", 'app.<tên miền> vào frontend', 'sso.<tên miền> vào Keycloak',
+       'pgadmin.<tên miền> vào pgAdmin'])
+block(890, 85, 360, 'deploy.sh (người dùng deployer)',
+      ['Khóa SSH giới hạn bằng command=', 'kubectl apply, chờ rolling update', 'Kiểm tra sức khỏe, lỗi thì quay về bản trước',
+       'Giữ 5 bản phát hành'])
+block(490, 350, 760, 'Nhóm ứng dụng (Deployment, có probe sức khỏe)',
+      ['2 bản sao: frontend, api-gateway, identity, work', '1 bản sao: workspace, notification, ai-service'])
+block(490, 510, 760, 'Nhóm hạ tầng (StatefulSet, Deployment, volume riêng)',
+      ['PostgreSQL 15, Apache Kafka 3.8.0, Redis 7, MinIO', 'Keycloak 24.0.1, Mailpit, pgAdmin'])
+block(490, 670, 760, 'Vận hành',
+      ['CronJob sao lưu PostgreSQL lúc 02:00 hằng ngày', 'monitor.sh chạy 5 phút một lần: đĩa, RAM, pod, bản sao lưu, chứng chỉ'])
+text(870, 850, 'NetworkPolicy giới hạn kết nối giữa các pod; PodDisruptionBudget cho các dịch vụ chạy 2 bản', 13, fill='#444', anchor='mm')
 # nối
-line([(390, 300), (470, 300)], True)
-text(430, 282, 'SSH', 14, anchor='mm')
-line([(390, 640), (470, 640)], True)
-text(430, 622, 'pull', 14, anchor='mm')
-im = im.crop((0, 0, W * S, H * S)).resize((W * 2 - 400, H * 2 - 200)) if False else im
+line([(390, 290), (470, 290)], True)
+text(430, 272, 'SSH', 14, anchor='mm')
+line([(390, 570), (470, 570)], True)
+text(430, 552, 'pull', 14, anchor='mm')
+line([(470, 760), (390, 760)], True)
+text(430, 742, 'cảnh báo', 14, anchor='mm')
 im.save(os.path.join(OUT, 'cicd_trien_khai.png'))
 print('ok cicd_trien_khai.png')

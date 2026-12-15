@@ -19,24 +19,25 @@ Sau khi xây dựng được các giải pháp kỹ thuật ở Chương 2, chư
 | FR1.5 | Quản trị người dùng | Xem, tạo, đổi vai trò, đặt lại mật khẩu và xóa người dùng | Quản trị hệ thống | Quan trọng (4) |
 | FR2.1 | Quản lý không gian làm việc | Tạo, sửa, xóa mềm, khôi phục và rời không gian làm việc | Chủ sở hữu, Quản trị viên | Rất quan trọng (5) |
 | FR2.2 | Quản lý thành viên và lời mời không gian | Mời thành viên, trả lời lời mời, đổi vai trò (Chủ sở hữu, Quản trị viên, Thành viên, Khách), xóa thành viên; luôn còn ít nhất một Chủ sở hữu | Chủ sở hữu, Quản trị viên | Rất quan trọng (5) |
-| FR3.1 | Tạo và quản lý dự án | Tạo dự án trống hoặc từ mẫu, sửa, xóa mềm, khôi phục; chọn loại dự án (theo chu kỳ, bảng liên tục, nghiệp vụ doanh nghiệp) | Thành viên không gian | Rất quan trọng (5) |
+| FR3.1 | Tạo và quản lý dự án | Tạo dự án trống hoặc từ mẫu, sửa, xóa mềm, khôi phục; chọn loại dự án (theo giai đoạn, bảng công việc liên tục, nghiệp vụ doanh nghiệp) | Thành viên không gian | Rất quan trọng (5) |
 | FR3.2 | Quản lý thành viên dự án | Mời, chấp nhận lời mời, đổi vai trò, xóa thành viên; xem quyền của mình | Quản trị viên dự án | Rất quan trọng (5) |
 | FR3.3 | Phân quyền theo vai trò dự án | Ba vai trò mặc định (Quản trị viên, Thành viên, Người xem) với bộ quyền định sẵn trong 15 quyền; mặc định từ chối | Quản trị viên dự án | Rất quan trọng (5) |
 | FR4.1 | Quản lý công việc | Tạo, xem, sửa, xóa mềm; tìm theo mã; lọc nhiều tiêu chí; kéo thả sắp xếp | Thành viên dự án | Rất quan trọng (5) |
 | FR4.2 | Loại công việc và phân cấp ba tầng | Quản lý loại công việc; phân cấp hạng mục lớn, công việc, công việc con | Quản trị viên dự án | Quan trọng (4) |
-| FR4.3 | Giao và hủy giao công việc | Giao cho thành viên dự án, hủy giao; ghi lịch sử mọi thay đổi người thực hiện | Thành viên dự án | Rất quan trọng (5) |
+| FR4.3 | Giao và hủy giao công việc | Quản trị viên dự án giao hoặc hủy giao cho thành viên bất kỳ; thành viên tự nhận việc đang trống hoặc tự bỏ việc của mình; ghi lịch sử mọi thay đổi người thực hiện | Thành viên dự án | Rất quan trọng (5) |
 | FR4.4 | Liên kết công việc | Liên kết chặn, gây ra, trùng lặp, liên quan; chặn vòng lặp phụ thuộc | Thành viên dự án | Quan trọng (4) |
-| FR4.5 | Bình luận, nhắc tên, đính kèm tệp | Bình luận lồng nhau, nhắc tên thành viên, đính kèm và tải tệp | Thành viên dự án | Quan trọng (4) |
+| FR4.5 | Bình luận, nhắc tên, đính kèm tệp | Bình luận và trả lời bình luận, nhắc tên thành viên, đính kèm và tải tệp; bình luận, chi tiết công việc đang mở được cập nhật tức thời | Thành viên dự án | Quan trọng (4) |
 | FR4.6 | Nhật ký thay đổi | Xem lịch sử từng trường thay đổi của công việc | Thành viên dự án | Quan trọng (4) |
 | FR4.7 | Nhãn, thành phần, phiên bản | Gắn nhãn, thành phần, phiên bản phát hành vào công việc và lọc theo chúng | Thành viên dự án | Trung bình (3) |
 | FR5.1 | Cấu hình trạng thái và quy trình | Trạng thái theo ba nhóm (Cần làm, Đang làm, Hoàn thành); bước chuyển, điều kiện, bộ kiểm tra, việc tự động sau chuyển; gán quy trình theo loại công việc | Quản trị viên dự án | Rất quan trọng (5) |
 | FR5.2 | Chuyển trạng thái | Chuyển theo bước hợp lệ; lan truyền trạng thái cha–con; hoàn thành dây chuyền việc con | Thành viên dự án | Rất quan trọng (5) |
 | FR6.1 | Quản lý giai đoạn | Tạo, sửa, xóa, bắt đầu, hoàn tất giai đoạn; thêm, bớt công việc | Quản trị viên dự án | Rất quan trọng (5) |
 | FR6.2 | Kho việc | Xem kho việc cùng các giai đoạn trong một màn hình | Thành viên dự án | Quan trọng (4) |
-| FR6.3 | Bảng tiến độ | Bảng theo chu kỳ và bảng liên tục; kéo thả đổi cột; giới hạn việc đang làm; phân làn; cấu hình cột | Thành viên dự án | Rất quan trọng (5) |
+| FR6.3 | Bảng tiến độ | Bảng theo giai đoạn và bảng liên tục; kéo thả đổi cột; giới hạn việc đang làm; phân làn; cấu hình cột | Thành viên dự án | Rất quan trọng (5) |
 | FR7.1 | Xác nhận hoàn thành | Gửi yêu cầu "Tạm hoàn thành"; Quản trị viên dự án xác nhận hoặc từ chối; người gửi rút lại | Thành viên dự án, Quản trị viên dự án | Rất quan trọng (5) |
 | FR7.2 | Quản lý đóng góp | Xem đóng góp theo thành viên, sổ ghi công; điều chỉnh thủ công; xuất tệp | Quản trị viên dự án | Quan trọng (4) |
-| FR8.1 | Báo cáo tiến độ | Biểu đồ tiến độ chu kỳ, năng suất làm việc, luồng trạng thái | Thành viên dự án | Quan trọng (4) |
+| FR8.1 | Báo cáo tiến độ | Biểu đồ tiến độ giai đoạn, năng suất làm việc, luồng trạng thái | Thành viên dự án | Quan trọng (4) |
+| FR8.2 | Theo dõi tiến độ dự án | Tỷ lệ hoàn thành, mức đúng tiến độ hay có rủi ro, việc quá hạn và sắp đến hạn, cảnh báo thành viên có nguy cơ trễ | Thành viên dự án | Quan trọng (4) |
 | FR9.1 | Thư viện và dự án mẫu | Xem thư viện mẫu và bản xem trước; tùy chỉnh nhanh; tạo dự án từ mẫu | Thành viên không gian | Quan trọng (4) |
 | FR9.2 | Lưu mẫu và nhân bản | Lưu dự án thành mẫu; nhân bản dự án; kiểm tra toàn vẹn mẫu | Quản trị viên dự án | Trung bình (3) |
 | FR10.1 | Thông báo trong ứng dụng | Nhận thông báo thời gian thực trên chuông; xem, lọc, đánh dấu đã đọc, xóa và hoàn tác | Người dùng | Rất quan trọng (5) |
@@ -64,12 +65,12 @@ Sau khi xây dựng được các giải pháp kỹ thuật ở Chương 2, chư
 | 3.2 | Performance | Kéo thả chỉ cập nhật một thẻ | Vị trí xếp hạng tính theo LexoRank nên không phải ghi lại cả danh sách | Một bản ghi mỗi lần kéo |
 | 3.3 | Performance | Kho việc nạp trong một lần gọi | Màn hình kho việc lấy giai đoạn và công việc trong một yêu cầu | Một yêu cầu cho cả màn hình |
 | 4.1 | Availability | Dịch vụ tạm ngừng không làm mất sự kiện | Sự kiện nằm trong hộp thư sự kiện và Kafka, được xử lý khi dịch vụ chạy lại; lỗi lặp chuyển sang hàng đợi lỗi | 0 sự kiện bị mất khi dịch vụ thông báo ngừng |
-| 4.2 | Scalability | Dịch vụ thông báo chạy nhiều bản sao | Đẩy WebSocket qua Redis Pub/Sub, công việc định kỳ có khóa chống chạy trùng | Đẩy đúng người nhận; công việc định kỳ chạy một lần |
+| 4.2 | Scalability | Dịch vụ chạy được nhiều bản sao | Đẩy WebSocket qua Redis Pub/Sub ở dịch vụ thông báo và dịch vụ công việc; công việc định kỳ có khóa chống chạy trùng | Đẩy đúng người nhận; công việc định kỳ chạy một lần |
 | 5.1 | Usability | Giao diện tối giản, thuần Việt | Theo bộ quy chuẩn giao diện của dự án; thuật ngữ trung tính theo ngành | Một màu nhấn, không thư viện giao diện dựng sẵn |
 | 5.2 | Usability | Thao tác phá hủy có xác nhận | Xóa, đóng giai đoạn có hộp xác nhận; xóa thông báo cho hoàn tác | Hoàn tác trong 5 giây |
 | 6.1 | Maintainability | Cấu trúc dữ liệu có phiên bản | Cấu trúc bảng quản lý bằng công cụ chuyển đổi cấu trúc | Mọi thay đổi cấu trúc đi qua một bản chuyển đổi có số phiên bản |
 | 6.2 | Maintainability | Kiểm thử đơn vị độc lập hạ tầng | Kiểm thử bằng JUnit 5, Mockito, MockMvc; không cần cơ sở dữ liệu hay Keycloak | Chạy được không cần hạ tầng |
-| 7.1 | Deployability | Đóng gói và triển khai tự động | Mỗi dịch vụ đóng gói bằng Docker; quy trình CI/CD triển khai khi có mã mới | Kiểm tra sau triển khai qua HTTPS |
+| 7.1 | Deployability | Đóng gói và triển khai tự động | Mỗi dịch vụ đóng gói bằng Docker, chạy trên Kubernetes; quy trình CI/CD cập nhật cuốn chiếu khi có mã mới | Kiểm tra sau triển khai, lỗi thì tự quay về bản trước |
 | 8.1 | Cost control | Giới hạn chi phí trợ lý AI | Hạn mức lượt gọi mô hình theo người dùng mỗi ngày; giới hạn số vòng gọi công cụ mỗi lượt | 40 lượt mỗi người mỗi ngày; tối đa 8 vòng mỗi lượt |
 
 ### 3.1.3. Xác định và mô tả các Actor
@@ -90,7 +91,7 @@ Không gian làm việc có bốn bậc vai trò xếp theo thứ tự quyền g
 
 d) Vai trò trong dự án
 
-Mỗi dự án có ba vai trò mặc định, mỗi vai trò có bộ quyền định sẵn trong 15 quyền của hệ thống. Quản trị viên dự án gồm trưởng dự án, người tạo dự án hoặc người giữ vai trò Quản trị viên: người này cấu hình loại công việc, trạng thái, quy trình, phân quyền, giai đoạn, duyệt yêu cầu hoàn thành, quản lý đóng góp và tích hợp GitHub. Thành viên dự án tạo, sửa, giao việc, chuyển trạng thái, bình luận và dùng trợ lý AI; khi chuyển công việc vào nhóm Hoàn thành thì chỉ tạo được yêu cầu chờ duyệt. Người xem dự án chỉ xem nội dung dự án.
+Mỗi dự án có ba vai trò mặc định, mỗi vai trò có bộ quyền định sẵn trong 15 quyền của hệ thống. Quản trị viên dự án gồm trưởng dự án, người tạo dự án hoặc người giữ vai trò Quản trị viên: người này cấu hình loại công việc, trạng thái, quy trình, phân quyền, giai đoạn, duyệt yêu cầu hoàn thành, quản lý đóng góp và tích hợp GitHub. Thành viên dự án tạo, sửa công việc, tự nhận việc đang trống, chuyển trạng thái, bình luận và dùng trợ lý AI (mặc định chỉ Quản trị viên dự án được giao việc cho người khác); khi chuyển công việc vào nhóm Hoàn thành thì chỉ tạo được yêu cầu chờ duyệt. Người xem dự án chỉ xem nội dung dự án.
 
 e) Hệ thống tự động và hệ thống ngoài
 
@@ -134,58 +135,47 @@ Trong {{F:uc_tq}}, các actor kế thừa nhau theo bậc quyền: Chủ sở h�
 
 ### 3.1.5. Một số use case tính năng chính
 
-Hệ thống quản lý công việc bao gồm một tập hợp lớn các chức năng nghiệp vụ, tương ứng với danh sách use case đã trình bày trong {{T:uc}}. Trong phần này, đồ án tập trung trình bày chi tiết các use case chủ chốt thông qua biểu đồ, bao gồm:
-
-- Đăng ký, xác thực thư điện tử (UC01)
-- Đăng nhập, quên và đặt lại mật khẩu (UC02)
-- Tạo và cấu hình dự án (UC06)
-- Tạo, chỉnh sửa và giao công việc (UC08)
-- Liên kết công việc (UC09)
-- Chuyển trạng thái và xác nhận hoàn thành (UC10)
-- Bảng tiến độ và báo cáo tiến độ (UC13)
-- Nhận thông báo (UC14)
-- Tích hợp GitHub (UC15)
-- Trò chuyện với trợ lý AI (UC16)
+Hệ thống quản lý công việc bao gồm một tập hợp lớn các chức năng nghiệp vụ, tương ứng với danh sách use case đã trình bày trong {{T:uc}}. Trong phần này, đồ án tập trung trình bày chi tiết các use case chủ chốt thông qua biểu đồ, gồm đăng ký và xác thực thư điện tử (UC01), đăng nhập, quên và đặt lại mật khẩu (UC02), tạo và cấu hình dự án (UC06), tạo, chỉnh sửa và giao công việc (UC08), liên kết công việc (UC09), chuyển trạng thái và xác nhận hoàn thành (UC10), bảng tiến độ và báo cáo tiến độ (UC13), nhận thông báo (UC14), tích hợp GitHub (UC15) và trò chuyện với trợ lý AI (UC16).
 
 Việc lựa chọn này nhằm làm rõ các quy trình nghiệp vụ cốt lõi và xảy ra thường xuyên nhất, đặc biệt là các luồng liên quan đến quản trị dự án và công việc, quản lý đóng góp và tiến độ, thông báo và tích hợp, là trọng tâm giải quyết bài toán của đồ án.
 
-- Use case Đăng ký, xác thực thư điện tử: Khách vãng lai mở trang đăng ký và nhập tên đăng nhập, thư điện tử, mật khẩu, họ tên. Khi đăng ký, hệ thống luôn kiểm tra dữ liệu hợp lệ, kiểm tra tên đăng nhập và thư điện tử chưa được dùng, tạo tài khoản ở trạng thái chờ xác thực rồi gửi thư chứa liên kết xác thực dùng một lần qua hệ thống thư điện tử. Khách mở thư và bấm liên kết để xác thực; hệ thống kiểm tra mã còn hiệu lực rồi kích hoạt tài khoản. Nếu mã sai, hết hạn hoặc đã dùng thì khách được gửi lại thư xác thực.
+Use case Đăng ký, xác thực thư điện tử: Khách vãng lai mở trang đăng ký và nhập tên đăng nhập, thư điện tử, mật khẩu, họ tên. Khi đăng ký, hệ thống luôn kiểm tra dữ liệu hợp lệ, kiểm tra tên đăng nhập và thư điện tử chưa được dùng, tạo tài khoản ở trạng thái chờ xác thực rồi gửi thư chứa liên kết xác thực dùng một lần qua hệ thống thư điện tử. Khách mở thư và bấm liên kết để xác thực; hệ thống kiểm tra mã còn hiệu lực rồi kích hoạt tài khoản. Nếu mã sai, hết hạn hoặc đã dùng thì khách được gửi lại thư xác thực.
 
 @@FIG uc01 | Biểu đồ use case đăng ký, xác thực thư điện tử | uc01_dang_ky.png
 
-- Use case Đăng nhập, quên và đặt lại mật khẩu: Khách vãng lai đăng nhập bằng tên đăng nhập hoặc thư điện tử và mật khẩu. Mỗi lần đăng nhập, hệ thống xác thực với máy chủ định danh và kiểm tra tài khoản đã xác thực thư. Đăng nhập bằng Google là cách thay thế (extend) và tự tạo tài khoản ở lần đầu mà không cần xác thực thư. Trong phiên, giao diện tự dùng mã gia hạn để xin mã truy cập mới. Nếu quên mật khẩu, khách nhập thư điện tử để nhận liên kết đặt lại có hiệu lực 30 phút rồi đặt mật khẩu mới.
+Use case Đăng nhập, quên và đặt lại mật khẩu: Khách vãng lai đăng nhập bằng tên đăng nhập hoặc thư điện tử và mật khẩu. Mỗi lần đăng nhập, hệ thống xác thực với máy chủ định danh và kiểm tra tài khoản đã xác thực thư. Đăng nhập bằng Google là cách thay thế (extend) và tự tạo tài khoản ở lần đầu mà không cần xác thực thư. Trong phiên, giao diện tự dùng mã gia hạn để xin mã truy cập mới. Nếu quên mật khẩu, khách nhập thư điện tử để nhận liên kết đặt lại có hiệu lực 30 phút rồi đặt mật khẩu mới.
 
 @@FIG uc02 | Biểu đồ use case đăng nhập, quên và đặt lại mật khẩu | uc02_dang_nhap.png
 
-- Use case Tạo và cấu hình dự án: Thành viên không gian làm việc chọn tạo dự án theo hai cách là dự án trống hoặc dự án từ mẫu, trong đó cả hai đều là dạng cụ thể của use case Tạo dự án. Tạo từ mẫu luôn xem trước mẫu, kiểm tra toàn vẹn mẫu, nhân bản dự án trong một giao dịch, dời mọi mốc thời gian theo ngày bắt đầu mới và kiểm tra toàn vẹn kết quả; bước tùy chỉnh nhanh trước khi tạo là tùy chọn (extend). Sau khi tạo, Quản trị viên dự án cấu hình loại công việc, trạng thái và quy trình; mỗi lần cấu hình, hệ thống đều kiểm tra ràng buộc để giữ cấu hình hợp lệ.
+Use case Tạo và cấu hình dự án: Thành viên không gian làm việc chọn tạo dự án theo hai cách là dự án trống hoặc dự án từ mẫu, trong đó cả hai đều là dạng cụ thể của use case Tạo dự án. Tạo từ mẫu luôn xem trước mẫu, kiểm tra toàn vẹn mẫu, nhân bản dự án trong một giao dịch, dời mọi mốc thời gian theo ngày bắt đầu mới và kiểm tra toàn vẹn kết quả; bước tùy chỉnh nhanh trước khi tạo là tùy chọn (extend). Sau khi tạo, Quản trị viên dự án cấu hình loại công việc, trạng thái và quy trình; mỗi lần cấu hình, hệ thống đều kiểm tra ràng buộc để giữ cấu hình hợp lệ.
 
 @@FIG uc06 | Biểu đồ use case tạo và cấu hình dự án | uc06_tao_du_an.png
 
-- Use case Tạo, chỉnh sửa và giao công việc: Thành viên dự án mở kho việc hoặc bảng tiến độ rồi tạo công việc. Mỗi lần tạo, hệ thống kiểm tra quyền và quan hệ cha–con theo ba tầng, cấp mã công việc, đặt trạng thái khởi tạo và ghi nhật ký; tạo công việc con ngay trong công việc cha là một dạng mở rộng. Khi chỉnh sửa, từng trường thay đổi được ghi vào nhật ký; nếu hai người cùng sửa một thẻ thì hệ thống báo xung đột. Khi giao việc, hệ thống kiểm tra người được giao thuộc dự án, ghi lịch sử người thực hiện và gửi thông báo; hủy giao và kéo thả đổi thứ tự là các thao tác mở rộng.
+Use case Tạo, chỉnh sửa và giao công việc: Thành viên dự án mở kho việc hoặc bảng tiến độ rồi tạo công việc. Mỗi lần tạo, hệ thống kiểm tra quyền và quan hệ cha–con theo ba tầng, cấp mã công việc, đặt trạng thái khởi tạo và ghi nhật ký; tạo công việc con ngay trong công việc cha là một dạng mở rộng. Khi chỉnh sửa, từng trường thay đổi được ghi vào nhật ký; nếu hai người cùng sửa một thẻ thì hệ thống báo xung đột. Khi giao việc, hệ thống kiểm tra người được giao thuộc dự án, ghi lịch sử người thực hiện và gửi thông báo; hủy giao và kéo thả đổi thứ tự là các thao tác mở rộng.
 
 @@FIG uc08 | Biểu đồ use case tạo, chỉnh sửa và giao công việc | uc08_tao_cong_viec.png
 
-- Use case Liên kết công việc: Thành viên dự án mở công việc nguồn, chọn Thêm liên kết rồi chọn loại liên kết và công việc đích. Hệ thống luôn kiểm tra điều kiện hợp lệ và ghi nhật ký ở cả hai công việc. Với liên kết chặn hoặc gây ra, hệ thống kiểm tra thêm vòng lặp phụ thuộc; liên kết chặn còn báo cho người thực hiện việc bị chặn; liên kết trùng lặp đưa việc nguồn sang Hoàn thành theo đúng quy tắc xác nhận của use case Chuyển trạng thái. Thành viên cũng có thể xem liên kết hai chiều và gỡ liên kết.
+Use case Liên kết công việc: Thành viên dự án mở công việc nguồn, chọn Thêm liên kết rồi chọn loại liên kết và công việc đích. Hệ thống luôn kiểm tra điều kiện hợp lệ và ghi nhật ký ở cả hai công việc. Với liên kết chặn hoặc gây ra, hệ thống kiểm tra thêm vòng lặp phụ thuộc; liên kết chặn còn báo cho người thực hiện việc bị chặn; liên kết trùng lặp đưa việc nguồn sang Hoàn thành theo đúng quy tắc xác nhận của use case Chuyển trạng thái. Thành viên cũng có thể xem liên kết hai chiều và gỡ liên kết.
 
 @@FIG uc09 | Biểu đồ use case liên kết công việc | uc09_lien_ket.png
 
-- Use case Chuyển trạng thái và xác nhận hoàn thành: Thành viên dự án xem các bước chuyển hợp lệ rồi chọn một bước. Mỗi lần chuyển, hệ thống kiểm tra điều kiện chuyển (bộ kiểm tra, việc chặn, việc con, giới hạn việc đang làm), chạy việc tự động sau chuyển, lan truyền lên việc cha và ghi sổ đóng góp. Khi đích thuộc nhóm Hoàn thành mà người thực hiện không phải Quản trị viên dự án, hệ thống tạo yêu cầu "Tạm hoàn thành" và giữ nguyên trạng thái; người gửi có thể rút lại yêu cầu. Quản trị viên dự án xác nhận hoặc từ chối; xác nhận thì hệ thống chạy lại bước chuyển đã lưu, ghi điểm cho người thực hiện và báo cho người gửi.
+Use case Chuyển trạng thái và xác nhận hoàn thành: Thành viên dự án xem các bước chuyển hợp lệ rồi chọn một bước. Mỗi lần chuyển, hệ thống kiểm tra điều kiện chuyển (bộ kiểm tra, việc chặn, việc con, giới hạn việc đang làm), chạy việc tự động sau chuyển, lan truyền lên việc cha và ghi sổ đóng góp. Khi đích thuộc nhóm Hoàn thành mà người thực hiện không phải Quản trị viên dự án, hệ thống tạo yêu cầu "Tạm hoàn thành" và giữ nguyên trạng thái; người gửi có thể rút lại yêu cầu. Quản trị viên dự án xác nhận hoặc từ chối; xác nhận thì hệ thống chạy lại bước chuyển đã lưu, ghi điểm cho người thực hiện và báo cho người gửi.
 
 @@FIG uc10 | Biểu đồ use case chuyển trạng thái và xác nhận hoàn thành | uc10_chuyen_trang_thai.png
 
-- Use case Bảng tiến độ và báo cáo tiến độ: Thành viên dự án mở bảng tiến độ để xem thẻ theo cột; lọc, chia phân làn và kéo thẻ là các thao tác mở rộng, trong đó kéo thẻ sang cột khác nhúng use case Chuyển trạng thái. Trang báo cáo luôn dựng biểu đồ tiến độ chu kỳ, năng suất làm việc và luồng trạng thái; số liệu lấy từ bản chụp lưu lúc đóng nếu giai đoạn đã đóng, hoặc phát lại nhật ký thay đổi nếu giai đoạn đang chạy. Phần đóng góp theo thành viên là tùy chọn.
+Use case Bảng tiến độ và báo cáo tiến độ: Thành viên dự án mở bảng tiến độ để xem thẻ theo cột; lọc, chia phân làn và kéo thẻ là các thao tác mở rộng, trong đó kéo thẻ sang cột khác nhúng use case Chuyển trạng thái. Trang báo cáo luôn dựng biểu đồ tiến độ giai đoạn, năng suất làm việc và luồng trạng thái; số liệu lấy từ bản chụp lưu lúc đóng nếu giai đoạn đã đóng, hoặc phát lại nhật ký thay đổi nếu giai đoạn đang chạy. Phần đóng góp theo thành viên là tùy chọn.
 
 @@FIG uc13 | Biểu đồ use case bảng tiến độ và báo cáo tiến độ | uc13_bang_tien_do.png
 
-- Use case Nhận thông báo: Hệ thống tự động ghi sự kiện cùng giao dịch với nghiệp vụ, vận chuyển qua Kafka và lưu thông báo cho người nhận; công việc nhắc hạn chạy lúc 08:00 mỗi ngày. Với việc quan trọng, hệ thống gửi thêm thư điện tử. Người dùng xem thông báo trên chuông, đánh dấu đã đọc, lọc theo nhóm, đọc tất cả, xóa (hoàn tác trong 5 giây) và cài đặt bật tắt theo nhóm, kênh hoặc tắt tiếng từng dự án.
+Use case Nhận thông báo: Hệ thống tự động ghi sự kiện cùng giao dịch với nghiệp vụ, vận chuyển qua Kafka và lưu thông báo cho người nhận; công việc nhắc hạn chạy lúc 08:00 mỗi ngày. Với việc quan trọng, hệ thống gửi thêm thư điện tử. Người dùng xem thông báo trên chuông, đánh dấu đã đọc, lọc theo nhóm, đọc tất cả, xóa (hoàn tác trong 5 giây) và cài đặt bật tắt theo nhóm, kênh hoặc tắt tiếng từng dự án.
 
 @@FIG uc14 | Biểu đồ use case nhận thông báo | uc14_thong_bao.png
 
-- Use case Tích hợp GitHub: Quản trị viên dự án kết nối GitHub bằng cách cấp quyền OAuth, lưu token đã mã hóa, chọn kho, nhánh chính và các tùy chọn tự động; đồng bộ Issue là tùy chọn. Khi lập trình viên mở yêu cầu hợp nhất có chứa mã công việc, hệ thống xác thực chữ ký sự kiện rồi gắn yêu cầu vào công việc và có thể chuyển sang đang xem xét. Khi yêu cầu được gộp vào nhánh chính kèm từ khóa đóng việc, công việc được hoàn thành theo quy tắc xác nhận; ngược lại, khi công việc hoàn thành thì Issue tương ứng được đóng.
+Use case Tích hợp GitHub: Quản trị viên dự án kết nối GitHub bằng cách cấp quyền OAuth, lưu token đã mã hóa, chọn kho, nhánh chính và các tùy chọn tự động; đồng bộ Issue là tùy chọn. Khi lập trình viên mở yêu cầu hợp nhất có chứa mã công việc, hệ thống xác thực chữ ký sự kiện rồi gắn yêu cầu vào công việc và có thể chuyển sang đang xem xét. Khi yêu cầu được gộp vào nhánh chính kèm từ khóa đóng việc, công việc được hoàn thành theo quy tắc xác nhận; ngược lại, khi công việc hoàn thành thì Issue tương ứng được đóng.
 
 @@FIG uc15 | Biểu đồ use case tích hợp GitHub | uc15_github.png
 
-- Use case Trò chuyện với trợ lý AI: Thành viên dự án gửi câu hỏi cho trợ lý; mỗi lượt, hệ thống kiểm tra hạn mức ngày và nạp ngữ cảnh trang (không gian, dự án, công việc đang mở). Trợ lý tự gọi các công cụ tra cứu và chạy ngay; các thao tác ghi như tạo, sửa, giao, chuyển trạng thái, bình luận, liên kết chỉ được thực hiện sau khi người dùng duyệt thẻ xác nhận. Khi thiếu thông tin, trợ lý hỏi ngược lại người dùng. Người dùng còn quản lý bộ nhớ, cài đặt và hội thoại của trợ lý. Mô hình ngôn ngữ là hệ thống ngoài.
+Use case Trò chuyện với trợ lý AI: Thành viên dự án gửi câu hỏi cho trợ lý; mỗi lượt, hệ thống kiểm tra hạn mức ngày và nạp ngữ cảnh trang (không gian, dự án, công việc đang mở). Trợ lý tự gọi các công cụ tra cứu và chạy ngay; các thao tác ghi như tạo, sửa, giao, chuyển trạng thái, bình luận, liên kết chỉ được thực hiện sau khi người dùng duyệt thẻ xác nhận. Khi thiếu thông tin, trợ lý hỏi ngược lại người dùng. Người dùng còn quản lý bộ nhớ, cài đặt và hội thoại của trợ lý. Mô hình ngôn ngữ là hệ thống ngoài.
 
 @@FIG uc16 | Biểu đồ use case trò chuyện với trợ lý AI | uc16_tro_ly_ai.png
 
@@ -224,7 +214,7 @@ c, Kịch bản chuẩn Thành viên tạo và giao công việc:
 | Scenario | Thành viên dự án tạo và giao công việc |
 | :--- | :--- |
 | Actor | Thành viên dự án |
-| Precondition | - Người dùng là thành viên dự án và có quyền tạo công việc.<br>- Muốn giao cho người khác thì có thêm quyền giao việc, người được giao thuộc dự án. |
+| Precondition | - Người dùng là thành viên dự án và có quyền tạo công việc.<br>- Muốn giao cho người khác thì có thêm quyền giao việc (mặc định chỉ Quản trị viên dự án; trong kịch bản này Cường có quyền đó), người được giao thuộc dự án. |
 | Main Event | 1. Hệ thống đang có thành viên Lê Văn Cường đã đăng nhập và đang mở bảng tiến độ của dự án "CAFE".<br>2. Cường bấm "Tạo công việc".<br>3. Hệ thống hiển thị biểu mẫu tạo công việc.<br>4. Cường chọn loại "Task", nhập tiêu đề "Nhập thực đơn mùa hè", mức ưu tiên cao, hạn chót và chọn giai đoạn đang chạy.<br>5. Hệ thống kiểm tra quyền tạo và quan hệ cha–con theo ma trận ba tầng.<br>6. Hệ thống cấp mã "CAFE-12", đặt trạng thái khởi tạo (trạng thái đầu của nhóm Cần làm), xếp thẻ vào cuối danh sách, lưu và ghi nhật ký.<br>7. Cường chọn người thực hiện là Phạm Thị Dung.<br>8. Hệ thống kiểm tra Dung thuộc dự án và Cường có quyền giao việc, lưu và ghi lịch sử người thực hiện.<br>9. Hệ thống ghi sự kiện cùng giao dịch; Dung nhận thông báo "được giao việc CAFE-12" trên chuông. |
 | Exception | 4.1: Thiếu tiêu đề hoặc tiêu đề quá 500 ký tự: hệ thống báo lỗi.<br>5.1: Hạng mục lớn có cha; công việc con không có cha hoặc cha không phải công việc mức 0; cha khác dự án hoặc đã xóa: hệ thống từ chối kèm lý do.<br>5.2: Thiếu quyền tạo: hệ thống từ chối.<br>8.1: Giao cho người ngoài dự án, hoặc giao cho người khác khi thiếu quyền giao việc: hệ thống từ chối.<br>8.2: Hai người cùng sửa một thẻ: hệ thống báo xung đột và giao diện tải lại thẻ. |
 
@@ -279,7 +269,7 @@ h, Kịch bản chuẩn Trò chuyện với trợ lý AI:
 | Scenario | Thành viên hỏi trợ lý AI và giao việc qua trợ lý |
 | :--- | :--- |
 | Actor | Thành viên dự án |
-| Precondition | - Người dùng đã đăng nhập và đang ở trang dự án.<br>- Người dùng chưa dùng hết hạn mức lượt gọi trong ngày (mặc định 40 lượt).<br>- Dịch vụ mô hình ngôn ngữ đang hoạt động. |
+| Precondition | - Người dùng đã đăng nhập và đang ở trang dự án.<br>- Người dùng chưa dùng hết hạn mức lượt gọi trong ngày (mặc định 40 lượt).<br>- Dịch vụ mô hình ngôn ngữ đang hoạt động.<br>- Cường có quyền giao việc (mặc định chỉ Quản trị viên dự án). |
 | Main Event | 1. Hệ thống đang có thành viên Lê Văn Cường mở khung trợ lý AI trong dự án "CAFE".<br>2. Cường nhập "Liệt kê các việc của tôi đang quá hạn".<br>3. Giao diện gửi câu hỏi kèm ngữ cảnh trang (không gian, dự án, múi giờ); hệ thống kiểm tra hạn mức ngày, nạp lịch sử và bộ nhớ.<br>4. Trợ lý gọi công cụ tra cứu công việc của Cường; công cụ chạy ngay và có kiểm tra quyền như thao tác thủ công.<br>5. Hệ thống truyền câu trả lời về giao diện theo từng phần, liệt kê các công việc quá hạn.<br>6. Cường nhập "Giao CAFE-12 cho Dung".<br>7. Trợ lý chuẩn bị thao tác giao việc; vì là thao tác ghi, hệ thống dừng lại và hiện thẻ xác nhận nêu rõ thao tác.<br>8. Cường bấm "Duyệt".<br>9. Hệ thống gọi dịch vụ công việc thực hiện việc giao qua các quy tắc nghiệp vụ sẵn có; Dung nhận thông báo.<br>10. Trợ lý báo kết quả; hệ thống lưu hội thoại và ghi lượng sử dụng. |
 | Exception | 3.1: Hết hạn mức ngày: hệ thống từ chối và báo hết lượt.<br>4.1: Trợ lý thiếu thông tin (ví dụ có hai người tên Dung): trợ lý hỏi ngược, hội thoại tạm dừng chờ Cường trả lời.<br>8.1: Cường từ chối thẻ xác nhận: thao tác không được thực hiện.<br>9.1: Thiếu quyền hoặc vi phạm quy tắc nghiệp vụ: dịch vụ công việc từ chối, trợ lý báo lý do.<br>10.1: Một lượt xử lý quá 8 vòng gọi công cụ: hệ thống tạm dừng và mời Cường hỏi tiếp. |
 
@@ -287,124 +277,65 @@ h, Kịch bản chuẩn Trò chuyện với trợ lý AI:
 
 Phần này phân tích các luồng nghiệp vụ chính bằng biểu đồ hoạt động có làn (swimlane): mỗi làn là một tác nhân, các hoạt động của người dùng và của hệ thống được tách biệt rõ ràng.
 
-- Đăng ký, xác thực thư điện tử
+**Luồng đăng ký, xác thực thư điện tử**
 
 @@FIG hd_dangky | Biểu đồ hoạt động quy trình đăng ký, xác thực thư điện tử | hd_dang_ky.png
 
-Quy trình đăng ký, xác thực thư điện tử:
+Quy trình đăng ký, xác thực thư điện tử như sau. Đầu tiên, khách nhập tên đăng nhập, thư điện tử, mật khẩu, họ tên. Hệ thống kiểm tra dữ liệu hợp lệ và tên đăng nhập, thư điện tử chưa được dùng. Tiếp theo, hệ thống tạo tài khoản ở trạng thái chờ xác thực. Hệ thống gửi thư chứa liên kết xác thực dùng một lần. Sau đó, khách mở thư và bấm liên kết. Hệ thống kiểm tra mã còn hiệu lực và kích hoạt tài khoản. Cuối cùng, hệ thống thông báo xác thực thành công, khách đăng nhập được. Quy trình kết thúc. Nếu mã sai, hết hạn hoặc đã dùng thì hệ thống báo lỗi và cho gửi lại thư xác thực.
 
-1. Nhập thông tin: Khách nhập tên đăng nhập, thư điện tử, mật khẩu, họ tên. Sau đó, Hệ thống kiểm tra dữ liệu hợp lệ và tên đăng nhập, thư điện tử chưa được dùng.
-2. Tạo tài khoản: Hệ thống tạo tài khoản ở trạng thái chờ xác thực. Sau đó, Hệ thống gửi thư chứa liên kết xác thực dùng một lần.
-3. Xác thực: Khách mở thư và bấm liên kết. Sau đó, Hệ thống kiểm tra mã còn hiệu lực và kích hoạt tài khoản.
-4. Kết quả: Hệ thống thông báo xác thực thành công, khách đăng nhập được. Sau đó, quy trình kết thúc. Nếu mã sai, hết hạn hoặc đã dùng thì Hệ thống báo lỗi và cho gửi lại thư xác thực.
-
-- Đăng nhập, quên và đặt lại mật khẩu
+**Luồng đăng nhập, quên và đặt lại mật khẩu**
 
 @@FIG hd_dangnhap | Biểu đồ hoạt động quy trình đăng nhập | hd_dang_nhap.png
 
-Quy trình đăng nhập:
+Quy trình đăng nhập như sau. Đầu tiên, khách nhập tên đăng nhập hoặc thư điện tử và mật khẩu. Hệ thống xác thực với máy chủ định danh và kiểm tra tài khoản đã xác thực thư. Tiếp theo, hệ thống cấp mã truy cập, mã gia hạn và lưu mã truy cập vào cookie chỉ gửi qua giao thức web. Giao diện chuyển tới danh sách không gian làm việc. Mã hết hạn thì giao diện tự dùng mã gia hạn xin mã mới. Ngoài ra, khách có thể bấm đăng nhập bằng Google. Hệ thống chuyển sang Google, nhận kết quả, tự tạo tài khoản nếu là lần đầu rồi cấp phiên. Khi quên mật khẩu, khách nhập thư điện tử. Hệ thống gửi liên kết đặt lại có hiệu lực 30 phút; khách mở liên kết và nhập mật khẩu mới, hệ thống cập nhật mật khẩu và yêu cầu đăng nhập lại; quy trình kết thúc. Sai thông tin hoặc tài khoản chưa xác thực thì hệ thống từ chối kèm lý do.
 
-1. Đăng nhập: Khách nhập tên đăng nhập hoặc thư điện tử và mật khẩu. Sau đó, Hệ thống xác thực với máy chủ định danh và kiểm tra tài khoản đã xác thực thư.
-2. Cấp phiên: Hệ thống cấp mã truy cập, mã gia hạn và lưu mã truy cập vào cookie chỉ gửi qua giao thức web. Sau đó, Giao diện chuyển tới danh sách không gian làm việc. Mã hết hạn thì giao diện tự dùng mã gia hạn xin mã mới.
-3. Đăng nhập Google (thay thế): Khách bấm đăng nhập bằng Google. Sau đó, Hệ thống chuyển sang Google, nhận kết quả, tự tạo tài khoản nếu là lần đầu rồi cấp phiên.
-4. Quên mật khẩu: Khách nhập thư điện tử. Sau đó, Hệ thống gửi liên kết đặt lại có hiệu lực 30 phút; khách mở liên kết và nhập mật khẩu mới, Hệ thống cập nhật mật khẩu và yêu cầu đăng nhập lại; quy trình kết thúc. Sai thông tin hoặc tài khoản chưa xác thực thì Hệ thống từ chối kèm lý do.
-
-- Tạo dự án từ mẫu
+**Luồng tạo dự án từ mẫu**
 
 @@FIG hd_taoduan | Biểu đồ hoạt động quy trình tạo dự án từ mẫu | hd_tao_du_an.png
 
-Quy trình tạo dự án từ mẫu:
+Quy trình tạo dự án từ mẫu như sau. Đầu tiên, thành viên chọn tạo dự án và chọn một mẫu. Hệ thống hiển thị bản xem trước và kết quả kiểm tra toàn vẹn của mẫu. Tiếp theo, thành viên đổi tên trạng thái, loại công việc; đổi tên hoặc bỏ giai đoạn, công việc. Hệ thống ghi nhớ các tùy chỉnh trên giao diện. Sau đó, thành viên nhập tên, mã dự án, ngày bắt đầu và bấm tạo. Hệ thống tính độ dời ngày so với mốc gốc của mẫu. Tiếp theo, hệ thống nhân bản trong một giao dịch, áp tùy chỉnh, dời mọi mốc thời gian và đặt lại tiến độ công việc. Hệ thống kiểm tra toàn vẹn kết quả. Cuối cùng, hệ thống báo số bản ghi đã tạo và chuyển vào dự án mới. Lỗi giữa chừng thì hệ thống hoàn tác toàn bộ. Sau khi tạo, quản trị viên dự án cấu hình loại công việc, trạng thái, bước chuyển; hệ thống kiểm tra ràng buộc (không xóa loại hoặc trạng thái cuối cùng của mức hoặc nhóm, không xóa mục đang có việc dùng) rồi lưu hoặc từ chối kèm lý do; quy trình kết thúc.
 
-1. Chọn mẫu: Thành viên chọn tạo dự án và chọn một mẫu. Sau đó, Hệ thống hiển thị bản xem trước và kết quả kiểm tra toàn vẹn của mẫu.
-2. Tùy chỉnh nhanh: Thành viên đổi tên trạng thái, loại công việc; đổi tên hoặc bỏ giai đoạn, công việc. Sau đó, Hệ thống ghi nhớ các tùy chỉnh trên giao diện.
-3. Nhập thông tin: Thành viên nhập tên, mã dự án, ngày bắt đầu và bấm tạo. Sau đó, Hệ thống tính độ dời ngày so với mốc gốc của mẫu.
-4. Nhân bản: Hệ thống nhân bản trong một giao dịch, áp tùy chỉnh, dời mọi mốc thời gian và đặt lại tiến độ công việc. Sau đó, Hệ thống kiểm tra toàn vẹn kết quả.
-5. Kết quả: Hệ thống báo số bản ghi đã tạo và chuyển vào dự án mới. Lỗi giữa chừng thì Hệ thống hoàn tác toàn bộ. Sau khi tạo, Quản trị viên dự án cấu hình loại công việc, trạng thái, bước chuyển; Hệ thống kiểm tra ràng buộc (không xóa loại hoặc trạng thái cuối cùng của mức hoặc nhóm, không xóa mục đang có việc dùng) rồi lưu hoặc từ chối kèm lý do; quy trình kết thúc.
-
-- Tạo và giao công việc
+**Luồng tạo và giao công việc**
 
 @@FIG hd_taocongviec | Biểu đồ hoạt động quy trình tạo và giao công việc | hd_tao_cong_viec.png
 
-Quy trình tạo và giao công việc:
+Quy trình tạo và giao công việc như sau. Đầu tiên, thành viên chọn loại và nhập tiêu đề cùng các thuộc tính (mô tả, ưu tiên, điểm, hạn, cha, giai đoạn, nhãn). Hệ thống kiểm tra quyền tạo và quan hệ cha–con theo ma trận ba tầng. Tiếp theo, hệ thống cấp mã công việc, đặt trạng thái khởi tạo, xếp thẻ vào cuối danh sách. Hệ thống lưu và ghi nhật ký. Sau đó, người có quyền giao việc chọn người thực hiện (thành viên thường chỉ tự nhận việc đang trống). Hệ thống kiểm tra quyền giao việc và người được giao thuộc dự án, rồi lưu và ghi lịch sử người thực hiện. Tiếp theo, hệ thống ghi sự kiện cùng giao dịch để báo cho người được giao. Ngoài ra, thành viên sửa thuộc tính. Hệ thống ghi từng trường thay đổi vào nhật ký; hai người cùng sửa một thẻ thì hệ thống báo xung đột và giao diện tải lại. Quy trình kết thúc.
 
-1. Tạo công việc: Thành viên chọn loại và nhập tiêu đề cùng các thuộc tính (mô tả, ưu tiên, điểm, hạn, cha, giai đoạn, nhãn). Sau đó, Hệ thống kiểm tra quyền tạo và quan hệ cha–con theo ma trận ba tầng.
-2. Lưu: Hệ thống cấp mã công việc, đặt trạng thái khởi tạo, xếp thẻ vào cuối danh sách. Sau đó, Hệ thống lưu và ghi nhật ký.
-3. Giao việc: Thành viên chọn người thực hiện. Sau đó, Hệ thống kiểm tra quyền giao việc và người được giao thuộc dự án, rồi lưu và ghi lịch sử người thực hiện.
-4. Thông báo: Hệ thống ghi sự kiện cùng giao dịch để báo cho người được giao.
-5. Chỉnh sửa: Thành viên sửa thuộc tính. Sau đó, Hệ thống ghi từng trường thay đổi vào nhật ký; hai người cùng sửa một thẻ thì Hệ thống báo xung đột và giao diện tải lại. Quy trình kết thúc.
-
-- Liên kết công việc
+**Luồng liên kết công việc**
 
 @@FIG hd_lienket | Biểu đồ hoạt động quy trình liên kết công việc | hd_lien_ket.png
 
-Quy trình liên kết công việc:
+Quy trình liên kết công việc như sau. Đầu tiên, thành viên mở công việc nguồn, chọn thêm liên kết, chọn loại và công việc đích. Hệ thống kiểm tra điều kiện hợp lệ (không tự liên kết, không với việc đã xóa, không giữa cha và con ruột, không chặn trực tiếp giữa hạng mục lớn và công việc con, chưa tồn tại). Tiếp theo, với liên kết chặn hoặc gây ra, hệ thống tìm đường đi từ đích về nguồn trong các liên kết đã có. Nếu có đường đi thì hệ thống từ chối và báo chu trình. Sau đó, nếu không có đường đi, hệ thống lưu một liên kết và ghi nhật ký ở cả hai công việc. Cuối cùng, hệ thống hiển thị liên kết theo chiều tương ứng ở mỗi công việc và, với liên kết chặn, báo cho người thực hiện việc bị chặn. Quy trình kết thúc. Với liên kết trùng lặp, hệ thống còn chuyển việc nguồn sang Hoàn thành hoặc tạo yêu cầu "Tạm hoàn thành".
 
-1. Chọn liên kết: Thành viên mở công việc nguồn, chọn thêm liên kết, chọn loại và công việc đích. Sau đó, Hệ thống kiểm tra điều kiện hợp lệ (không tự liên kết, không với việc đã xóa, không giữa cha và con ruột, không chặn trực tiếp giữa hạng mục lớn và công việc con, chưa tồn tại).
-2. Kiểm tra vòng lặp: Với liên kết chặn hoặc gây ra, Hệ thống tìm đường đi từ đích về nguồn trong các liên kết đã có. Sau đó, nếu có đường đi thì Hệ thống từ chối và báo chu trình.
-3. Lưu: Nếu không có đường đi, Hệ thống lưu một liên kết và ghi nhật ký ở cả hai công việc.
-4. Kết quả: Hệ thống hiển thị liên kết theo chiều tương ứng ở mỗi công việc và, với liên kết chặn, báo cho người thực hiện việc bị chặn. Quy trình kết thúc. Với liên kết trùng lặp, Hệ thống còn chuyển việc nguồn sang Hoàn thành hoặc tạo yêu cầu "Tạm hoàn thành".
-
-- Chuyển trạng thái và xác nhận hoàn thành
+**Luồng chuyển trạng thái và xác nhận hoàn thành**
 
 @@FIG hd_chuyen | Biểu đồ hoạt động quy trình chuyển trạng thái và xác nhận hoàn thành | hd_chuyen_trang_thai.png
 
-Quy trình chuyển trạng thái và xác nhận hoàn thành:
+Quy trình chuyển trạng thái và xác nhận hoàn thành như sau. Đầu tiên, thành viên mở chi tiết công việc hoặc kéo thẻ sang cột khác. Hệ thống liệt kê các bước chuyển hợp lệ từ trạng thái hiện tại, đã lọc theo điều kiện. Tiếp theo, thành viên chọn một bước. Hệ thống kiểm tra bộ kiểm tra, việc chặn chưa xong, việc con chưa xong, giới hạn việc đang làm của cột đích. Sau đó, nếu đích không phải nhóm Hoàn thành, hoặc người dùng là quản trị viên, hệ thống đổi trạng thái, chạy các việc tự động sau chuyển, ghi nhật ký, lan truyền lên việc cha, ghi sổ đóng góp và gửi thông báo. Tiếp theo, nếu đích là nhóm Hoàn thành và người dùng không phải quản trị viên, hệ thống tạo yêu cầu "Tạm hoàn thành", giữ nguyên trạng thái và báo cho quản trị viên. Sau đó, quản trị viên xem danh sách chờ và chọn Xác nhận hoặc Từ chối. Với Xác nhận, hệ thống chạy lại bước chuyển, đưa việc sang Hoàn thành và ghi điểm cho người thực hiện; với Từ chối, hệ thống giữ nguyên công việc. Cuối cùng, hệ thống báo cho người gửi yêu cầu. Quy trình kết thúc.
 
-1. Chọn bước chuyển: Thành viên mở chi tiết công việc hoặc kéo thẻ sang cột khác. Sau đó, Hệ thống liệt kê các bước chuyển hợp lệ từ trạng thái hiện tại, đã lọc theo điều kiện.
-2. Kiểm tra: Thành viên chọn một bước. Sau đó, Hệ thống kiểm tra bộ kiểm tra, việc chặn chưa xong, việc con chưa xong, giới hạn việc đang làm của cột đích.
-3. Đổi trạng thái: Nếu đích không phải nhóm Hoàn thành, hoặc người dùng là Quản trị viên, Hệ thống đổi trạng thái, chạy các việc tự động sau chuyển, ghi nhật ký, lan truyền lên việc cha, ghi sổ đóng góp và gửi thông báo.
-4. Tạm hoàn thành: Nếu đích là nhóm Hoàn thành và người dùng không phải Quản trị viên, Hệ thống tạo yêu cầu "Tạm hoàn thành", giữ nguyên trạng thái và báo cho Quản trị viên.
-5. Xác nhận: Quản trị viên xem danh sách chờ và chọn Xác nhận hoặc Từ chối. Sau đó, Hệ thống với Xác nhận thì chạy lại bước chuyển, đưa việc sang Hoàn thành và ghi điểm cho người thực hiện; với Từ chối thì giữ nguyên công việc.
-6. Kết quả: Hệ thống báo cho người gửi yêu cầu. Quy trình kết thúc.
-
-- Bảng tiến độ và báo cáo tiến độ
+**Luồng bảng tiến độ và báo cáo tiến độ**
 
 @@FIG hd_baocao | Biểu đồ hoạt động quy trình bảng tiến độ và báo cáo tiến độ | hd_bao_cao.png
 
-Quy trình bảng tiến độ và báo cáo tiến độ:
+Quy trình bảng tiến độ và báo cáo tiến độ như sau. Đầu tiên, thành viên mở bảng tiến độ. Hệ thống hiển thị thẻ theo cột, số việc từng cột so với giới hạn và thanh đếm ngược của giai đoạn. Tiếp theo, thành viên kéo thẻ. Hệ thống đổi thứ tự nếu cùng cột, hoặc thực hiện bước chuyển trạng thái nếu sang cột khác; không hợp lệ thì thẻ trượt về chỗ cũ kèm lý do. Sau đó, thành viên mở trang báo cáo và chọn giai đoạn hoặc toàn bộ quá trình. Hệ thống xác định nguồn số liệu. Tiếp theo, giai đoạn đã đóng thì hệ thống đọc từ bản chụp; giai đoạn đang chạy thì hệ thống phát lại nhật ký thay đổi. Cuối cùng, hệ thống hiển thị biểu đồ tiến độ giai đoạn, năng suất làm việc, luồng trạng thái. Quy trình kết thúc.
 
-1. Mở bảng: Thành viên mở bảng tiến độ. Sau đó, Hệ thống hiển thị thẻ theo cột, số việc từng cột so với giới hạn và thanh đếm ngược của giai đoạn.
-2. Kéo thẻ: Thành viên kéo thẻ. Sau đó, Hệ thống đổi thứ tự nếu cùng cột, hoặc thực hiện bước chuyển trạng thái nếu sang cột khác; không hợp lệ thì thẻ trượt về chỗ cũ kèm lý do.
-3. Mở báo cáo: Thành viên mở trang báo cáo và chọn giai đoạn hoặc toàn bộ quá trình. Sau đó, Hệ thống xác định nguồn số liệu.
-4. Dựng số liệu: Giai đoạn đã đóng thì Hệ thống đọc từ bản chụp; giai đoạn đang chạy thì Hệ thống phát lại nhật ký thay đổi.
-5. Kết quả: Hệ thống hiển thị biểu đồ tiến độ chu kỳ, năng suất làm việc, luồng trạng thái. Sau đó, quy trình kết thúc.
-
-- Nhận thông báo
+**Luồng nhận thông báo**
 
 @@FIG hd_thongbao | Biểu đồ hoạt động quy trình nhận thông báo | hd_thong_bao.png
 
-Quy trình nhận thông báo:
+Quy trình nhận thông báo như sau. Đầu tiên, một thao tác (giao việc, nhắc tên, lời mời, yêu cầu hoàn thành) xảy ra. Hệ thống ghi sự kiện cùng giao dịch với nghiệp vụ. Tiếp theo, một tiến trình nền đẩy sự kiện lên Kafka mỗi giây. Dịch vụ thông báo nhận sự kiện. Sau đó, dịch vụ thông báo bỏ người thao tác, áp cài đặt cá nhân, dựng nội dung tiếng Việt, lưu thông báo và bỏ sự kiện trùng. Tiếp theo, hệ thống đẩy thông báo tới trình duyệt người nhận, số trên chuông tăng ngay; với việc quan trọng gửi thêm thư điện tử. Cuối cùng, người dùng mở bảng và bấm vào thông báo. Hệ thống đánh dấu đã đọc và chuyển tới công việc liên quan; quy trình kết thúc. Thông báo "Cần xử lý" tự chuyển sang "Đã xử lý" khi việc được giải quyết.
 
-1. Phát sinh sự kiện: Một thao tác (giao việc, nhắc tên, lời mời, yêu cầu hoàn thành) xảy ra. Sau đó, Hệ thống ghi sự kiện cùng giao dịch với nghiệp vụ.
-2. Vận chuyển: Một tiến trình nền đẩy sự kiện lên Kafka mỗi giây. Sau đó, Dịch vụ thông báo nhận sự kiện.
-3. Xử lý: Dịch vụ thông báo bỏ người thao tác, áp cài đặt cá nhân, dựng nội dung tiếng Việt, lưu thông báo và bỏ sự kiện trùng.
-4. Đẩy tới người dùng: Hệ thống đẩy thông báo tới trình duyệt người nhận, số trên chuông tăng ngay; với việc quan trọng gửi thêm thư điện tử.
-5. Đọc thông báo: Người dùng mở bảng và bấm vào thông báo. Sau đó, Hệ thống đánh dấu đã đọc và chuyển tới công việc liên quan; quy trình kết thúc. Thông báo "Cần xử lý" tự chuyển sang "Đã xử lý" khi việc được giải quyết.
-
-- Tích hợp GitHub
+**Luồng tích hợp GitHub**
 
 @@FIG hd_github | Biểu đồ hoạt động quy trình tích hợp GitHub | hd_github.png
 
-Quy trình tích hợp GitHub:
+Quy trình tích hợp GitHub như sau. Đầu tiên, quản trị viên bấm kết nối với GitHub. Hệ thống chuyển sang trang cấp quyền kèm tham số trao đổi được ký. Tiếp theo, GitHub trả về mã. Hệ thống kiểm tra tham số, đổi lấy token và lưu đã mã hóa. Sau đó, quản trị viên chọn kho, nhánh chính và các tùy chọn tự động. Hệ thống đăng ký kênh nhận sự kiện kèm khóa bí mật và có thể đồng bộ các Issue đang mở. Tiếp theo, lập trình viên mở yêu cầu hợp nhất có mã công việc. Hệ thống xác thực chữ ký, gắn yêu cầu vào công việc và chuyển sang đang xem xét. Sau đó, lập trình viên gộp yêu cầu vào nhánh chính. Nếu mô tả có từ khóa đóng việc thì hệ thống chuyển công việc sang Hoàn thành theo quy tắc xác nhận; nếu không thì chỉ giữ liên kết. Cuối cùng, công việc hoàn thành thì hệ thống đóng Issue tương ứng trên GitHub. Quy trình kết thúc.
 
-1. Cấp quyền: Quản trị viên bấm kết nối với GitHub. Sau đó, Hệ thống chuyển sang trang cấp quyền kèm tham số trao đổi được ký.
-2. Lưu token: GitHub trả về mã. Sau đó, Hệ thống kiểm tra tham số, đổi lấy token và lưu đã mã hóa.
-3. Chọn kho: Quản trị viên chọn kho, nhánh chính và các tùy chọn tự động. Sau đó, Hệ thống đăng ký kênh nhận sự kiện kèm khóa bí mật và có thể đồng bộ các Issue đang mở.
-4. Mở yêu cầu hợp nhất: Lập trình viên mở yêu cầu hợp nhất có mã công việc. Sau đó, Hệ thống xác thực chữ ký, gắn yêu cầu vào công việc và chuyển sang đang xem xét.
-5. Gộp: Lập trình viên gộp yêu cầu vào nhánh chính. Sau đó, nếu mô tả có từ khóa đóng việc thì Hệ thống chuyển công việc sang Hoàn thành theo quy tắc xác nhận; nếu không thì chỉ giữ liên kết.
-6. Kết quả: Công việc hoàn thành thì Hệ thống đóng Issue tương ứng trên GitHub. Quy trình kết thúc.
-
-- Trò chuyện với trợ lý AI
+**Luồng trò chuyện với trợ lý AI**
 
 @@FIG hd_ai | Biểu đồ hoạt động quy trình trò chuyện với trợ lý AI | hd_tro_ly_ai.png
 
-Quy trình trò chuyện với trợ lý AI:
-
-1. Gửi câu hỏi: Thành viên nhập câu hỏi cho trợ lý. Sau đó, Hệ thống kiểm tra hạn mức ngày, nạp ngữ cảnh trang, lịch sử hội thoại và bộ nhớ.
-2. Tra cứu: Trợ lý suy luận và gọi các công cụ tra cứu; các công cụ này chạy ngay và nhận kết quả.
-3. Xác nhận thao tác ghi: Khi cần thay đổi dữ liệu, Hệ thống dừng lại và hiện thẻ xác nhận. Sau đó, Thành viên duyệt thẻ xác nhận.
-4. Thực hiện: Hệ thống thực hiện thao tác qua dịch vụ công việc, có kiểm tra quyền như thao tác thủ công.
-5. Kết quả: Hệ thống truyền câu trả lời về giao diện theo từng phần, lưu hội thoại và lượng sử dụng; quy trình kết thúc. Nếu thiếu thông tin thì trợ lý hỏi ngược lại và hội thoại tạm dừng chờ trả lời.
+Quy trình trò chuyện với trợ lý AI như sau. Đầu tiên, thành viên nhập câu hỏi cho trợ lý. Hệ thống kiểm tra hạn mức ngày, nạp ngữ cảnh trang, lịch sử hội thoại và bộ nhớ. Tiếp theo, trợ lý suy luận và gọi các công cụ tra cứu; các công cụ này chạy ngay và nhận kết quả. Sau đó, khi cần thay đổi dữ liệu, hệ thống dừng lại và hiện thẻ xác nhận. Thành viên duyệt thẻ xác nhận. Tiếp theo, hệ thống thực hiện thao tác qua dịch vụ công việc, có kiểm tra quyền như thao tác thủ công. Cuối cùng, hệ thống truyền câu trả lời về giao diện theo từng phần, lưu hội thoại và lượng sử dụng; quy trình kết thúc. Nếu thiếu thông tin thì trợ lý hỏi ngược lại và hội thoại tạm dừng chờ trả lời.
 
 ## 3.3. Thiết kế hệ thống
 
@@ -412,7 +343,7 @@ Quy trình trò chuyện với trợ lý AI:
 
 Dựa trên phân tích các yêu cầu của bài toán, kiến trúc Microservice đã được lựa chọn làm nền tảng cho hệ thống, nhằm giải quyết hiệu quả các thách thức về phân tách miền nghiệp vụ, phát triển song song, cách ly lỗi và khả năng mở rộng có chọn lọc. Các nhóm chức năng độc lập nhau như định danh, không gian làm việc, công việc, thông báo và trợ lý AI được tách thành các dịch vụ riêng, mỗi dịch vụ chỉ sở hữu bảng dữ liệu của mình.
 
-Hệ thống được triển khai theo mô hình container hóa với Docker, trong đó mỗi dịch vụ được đóng gói độc lập. Kiến trúc bao gồm ba tầng chính: tầng tiếp nhận yêu cầu với API Gateway, tầng xử lý nghiệp vụ với năm dịch vụ (Workspace, Work, Notification, AI và Identity), và tầng hạ tầng dùng chung gồm PostgreSQL, Kafka, Redis, MinIO cùng các hệ thống ngoài như Keycloak, GitHub, máy chủ thư điện tử và dịch vụ mô hình ngôn ngữ Claude ({{F:kientruc}}).
+Hệ thống được triển khai theo mô hình container hóa: mỗi dịch vụ được đóng gói thành một ảnh Docker độc lập và chạy trên cụm Kubernetes (k3s) ở máy chủ. Yêu cầu từ trình duyệt đi qua Traefik Ingress (cổng vào duy nhất, dùng HTTPS), tới giao diện người dùng rồi tới API Gateway. Kiến trúc gồm ba tầng chính: tầng tiếp nhận yêu cầu với Ingress và API Gateway, tầng xử lý nghiệp vụ với năm dịch vụ (Workspace, Work, Notification, AI và Identity), và tầng hạ tầng dùng chung gồm PostgreSQL, Kafka, Redis, MinIO, Keycloak và Mailpit chạy ngay trong cụm. Bên ngoài cụm là GitHub, Google và dịch vụ mô hình ngôn ngữ Claude. Frontend, API Gateway, Identity và Work chạy hai bản sao, các dịch vụ còn lại chạy một bản (Hình 3.22).
 
 @@FIG kientruc | Tổng quan thiết kế kiến trúc hệ thống | kien_truc.png
 
@@ -422,7 +353,7 @@ Hệ thống được triển khai theo mô hình container hóa với Docker, t
 | :--- | :-: | :--- | :--- | :--- |
 | API Gateway | 8081 | Spring Cloud Gateway | - | Spring Security (OAuth2 resource server) |
 | Identity Service | 8082 | Spring Boot (Java 21) | PostgreSQL | Spring Security, Keycloak, RestTemplate |
-| Work Service | 8083 | Spring Boot (Java 21) | PostgreSQL, Redis, MinIO, Kafka | Spring Data JPA (Specification), Flyway, OpenFeign |
+| Work Service | 8083 | Spring Boot (Java 21) | PostgreSQL, Redis, MinIO, Kafka | Spring Data JPA (Specification), Flyway, OpenFeign, WebSocket (STOMP) |
 | AI Service | 8084 | Spring Boot (Java 21) | PostgreSQL, Redis | Spring Web (SSE), Flyway, Anthropic Java SDK |
 | Workspace Service | 8087 | Spring Boot (Java 21) | PostgreSQL, Kafka (qua hộp thư sự kiện) | Spring Data JPA, Flyway |
 | Notification Service | 9994 | Spring Boot (Java 21) | PostgreSQL, Kafka, Redis | Spring Kafka, WebSocket (STOMP), Spring Mail, Flyway |
@@ -463,12 +394,7 @@ Bảo mật được triển khai theo phương pháp phòng thủ nhiều lớp
 
 Khác với các hệ thống monolithic truyền thống có một sơ đồ lớp tập trung duy nhất, kiến trúc Microservice của đồ án yêu cầu phân tách sơ đồ lớp theo từng dịch vụ độc lập ({{F:cls_cv}} đến {{F:cls_ai}}). Mỗi dịch vụ được thiết kế như một bounded context, các lớp bên trong dịch vụ liên hệ chặt chẽ với nhau nhưng liên hệ lỏng lẻo với lớp của dịch vụ khác. Thuộc tính trong sơ đồ được lấy trực tiếp từ các lớp thực thể trong mã nguồn.
 
-Điểm đặc biệt trong thiết kế:
-
-- Không có quan hệ trực tiếp giữa các dịch vụ: Thay vì khóa ngoại liên dịch vụ, các dịch vụ lưu mã tham chiếu (ví dụ Project.workspaceId tham chiếu đến Workspace trong Workspace Service) và giao tiếp qua REST hoặc Kafka.
-- Thực thể người dùng không lưu trùng lặp: Dịch vụ khác chỉ lưu mã người dùng (sub của Keycloak) và gọi Identity Service khi cần tên hiển thị, bảo đảm Single Source of Truth.
-- Hộp thư sự kiện (Outbox): Công việc và dự án không gọi trực tiếp Notification Service mà ghi sự kiện cùng giao dịch, một tiến trình nền gửi lên Kafka, Notification Service tiêu thụ bất đồng bộ.
-- Quan hệ khóa ngoại chỉ tồn tại giữa các bảng cùng dịch vụ; các lớp thực thể lưu mã tham chiếu thay vì đối tượng, nên quan hệ trong sơ đồ lớp được biểu diễn theo mã.
+Thiết kế có ba điểm đặc biệt. Thứ nhất, **không có quan hệ trực tiếp giữa các dịch vụ**: thay vì khóa ngoại liên dịch vụ, các dịch vụ lưu mã tham chiếu (ví dụ `Project.workspaceId` tham chiếu đến Workspace trong Workspace Service) và giao tiếp qua REST hoặc Kafka; vì vậy quan hệ khóa ngoại chỉ tồn tại giữa các bảng cùng dịch vụ, và các lớp thực thể lưu mã tham chiếu thay vì đối tượng nên quan hệ trong sơ đồ lớp được biểu diễn theo mã. Thứ hai, **thực thể người dùng không lưu trùng lặp**: các dịch vụ khác chỉ lưu mã người dùng (`sub` của Keycloak) và gọi Identity Service khi cần tên hiển thị, bảo đảm Single Source of Truth. Thứ ba, **hộp thư sự kiện (Outbox)**: công việc và dự án không gọi trực tiếp Notification Service mà ghi sự kiện cùng giao dịch, một tiến trình nền gửi lên Kafka và Notification Service tiêu thụ bất đồng bộ.
 
 Cách tổ chức này đảm bảo tính module hóa cao, cho phép nhóm phát triển song song, dễ dàng mở rộng từng dịch vụ riêng lẻ và giảm thiểu rủi ro khi một dịch vụ gặp sự cố mà không làm sập toàn hệ thống.
 
@@ -538,13 +464,13 @@ Các module dưới đây là phần cốt lõi của hệ thống, tương ứn
 
 ### 3.4.1. Module thông báo
 
-Module thông báo được triển khai thành Notification Service độc lập. Trước tiên là tầng tiếp nhận: bộ nhận sự kiện từ Kafka, có khóa chống trùng và chuyển sự kiện lỗi lặp lại sang hàng đợi lỗi. Tầng thứ hai là tầng xử lý: bỏ người thao tác khỏi danh sách nhận, áp cài đặt cá nhân (bật tắt theo nhóm và kênh, tắt tiếng dự án; một số loại bị khóa luôn hiện), dựng nội dung tiếng Việt cho 53 loại thông báo và lưu có gộp. Tầng thứ ba là tầng phân phối: đẩy WebSocket tới trình duyệt và gửi thư điện tử theo mẫu cho việc quan trọng.
+Module thông báo được triển khai thành Notification Service độc lập. Trước tiên là tầng tiếp nhận: bộ nhận sự kiện từ Kafka, có khóa chống trùng và chuyển sự kiện lỗi lặp lại sang hàng đợi lỗi. Tầng thứ hai là tầng xử lý: bỏ người thao tác khỏi danh sách nhận, áp cài đặt cá nhân (bật tắt theo nhóm và kênh, tắt tiếng dự án; một số loại bị khóa luôn hiện), dựng nội dung tiếng Việt cho 56 loại thông báo và lưu có gộp. Tầng thứ ba là tầng phân phối: đẩy WebSocket tới trình duyệt và gửi thư điện tử theo mẫu cho việc quan trọng.
 
 Bên phát sự kiện tính danh sách người nhận (mã sub của Keycloak) còn bên nhận dựng nội dung; nhờ vậy hợp đồng sự kiện chỉ chứa dữ liệu, không chứa câu chữ. Để chạy nhiều bản sao, dịch vụ đẩy WebSocket qua Redis Pub/Sub và dùng khóa cho công việc định kỳ. Hai công việc định kỳ chính là nhắc hạn lúc 08:00 mỗi ngày (giờ Việt Nam) và dọn dẹp thông báo đã xóa lúc 03:00. Thông báo "Cần xử lý" (lời mời, yêu cầu hoàn thành) nằm ở tab riêng và tự chuyển "Đã xử lý" khi được giải quyết, kể cả do người khác giải quyết; xóa thông báo là xóa mềm, cho hoàn tác trong 5 giây.
 
 ### 3.4.2. Module báo cáo tiến độ và đóng góp
 
-Module nằm trong Work Service. Báo cáo tiến độ gồm ba biểu đồ: tiến độ chu kỳ, năng suất làm việc và luồng trạng thái. Với giai đoạn đã đóng, số liệu được đọc từ bản chụp lưu lúc đóng nên không đổi theo thời gian; với giai đoạn đang chạy, hệ thống phát lại nhật ký thay đổi để dựng số liệu theo từng ngày.
+Module nằm trong Work Service. Báo cáo tiến độ gồm ba biểu đồ: tiến độ giai đoạn, năng suất làm việc và luồng trạng thái. Với giai đoạn đã đóng, số liệu được đọc từ bản chụp lưu lúc đóng nên không đổi theo thời gian; với giai đoạn đang chạy, hệ thống phát lại nhật ký thay đổi để dựng số liệu theo từng ngày. Bên cạnh đó, thẻ tổng quan của dự án tính tỷ lệ hoàn thành, mức tiến độ (đúng tiến độ, có rủi ro, chậm tiến độ), việc quá hạn, sắp đến hạn và khối lượng còn lại của từng thành viên so với năng lực gần đây.
 
 Báo cáo đóng góp gồm tổng quan, sổ ghi công, chi tiết từng thành viên, điều chỉnh thủ công và xuất tệp. Điểm đóng góp chỉ được ghi vào sổ khi Quản trị viên xác nhận hoàn thành; sổ ghi công chỉ thêm, không sửa, không xóa, nên mọi điều chỉnh (mở lại, xóa, điều chỉnh tay) đều là một dòng mới. Khi đóng giai đoạn, hệ thống chụp lại số liệu đóng góp của từng thành viên (tổng điểm, tỷ lệ đóng góp, số việc hoàn thành, tỷ lệ đúng hạn, số lần bị mở lại). Cách tính xem Chương 2.
 

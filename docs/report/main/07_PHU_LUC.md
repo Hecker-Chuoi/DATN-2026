@@ -2,7 +2,7 @@
 
 ## Phụ lục A: Tài liệu API (tóm tắt theo dịch vụ)
 
-Mọi đường dẫn dưới đây là đường dẫn bên trong từng dịch vụ. Khi gọi từ trình duyệt qua API Gateway cần thêm tiền tố dịch vụ: `/identity`, `/work`, `/workspace`, `/notification`. Phản hồi thành công bọc trong `ApiResponse`. Mã lỗi: 400, 401, 403, 404, 409. Tài liệu chi tiết từng tham số: `docs/API_DOCUMENTATION.md`.
+Mọi đường dẫn dưới đây là đường dẫn bên trong từng dịch vụ. Khi gọi từ trình duyệt qua API Gateway cần thêm tiền tố dịch vụ: `/identity`, `/work`, `/workspace`, `/notification`, `/ai`. Phản hồi thành công bọc trong `ApiResponse`. Mã lỗi: 400, 401, 403, 404, 409. Tài liệu chi tiết từng tham số: `docs/API_DOCUMENTATION.md`.
 
 ### A.1. identity-service
 
@@ -66,7 +66,7 @@ Mọi đường dẫn dưới đây là đường dẫn bên trong từng dịch
 | POST, GET | `/projects/{projectId}/items` | `ISSUE_CREATE`; `PROJECT_VIEW` | Tạo; lọc danh sách |
 | GET | `/items/{id}`, `/items/code/{code}` | `PROJECT_VIEW` | Xem theo mã nội bộ hoặc mã `MOC-12` |
 | PUT, DELETE | `/items/{id}` | `ISSUE_EDIT`; `ISSUE_DELETE` | Sửa; xóa mềm |
-| PUT | `/items/{id}/assignee` | `ISSUE_ASSIGN` | Giao hoặc hủy giao |
+| PUT | `/items/{id}/assignee` | `ISSUE_ASSIGN`; tự nhận, tự bỏ việc: `ISSUE_TRANSITION` | Giao hoặc hủy giao |
 | PATCH | `/items/{id}/rank` | `ISSUE_EDIT` | Đổi thứ tự (LexoRank) |
 | GET, POST | `/items/{id}/subtasks` | | Sub-task |
 | GET, POST, DELETE | `/items/{itemId}/links[/{linkId}]` | | Liên kết công việc |
@@ -87,22 +87,24 @@ Mọi đường dẫn dưới đây là đường dẫn bên trong từng dịch
 | POST, PUT | `/workflows`, `/workflows/{workflowId}` | Quản lý workflow |
 | POST, PUT, DELETE | `/workflows/{workflowId}/transitions[/{transitionId}]` | Quản lý bước chuyển |
 
-**Sprint, Backlog, Board, báo cáo**
+**Giai đoạn, Kho việc, Bảng tiến độ, báo cáo**
 
 | Phương thức | Đường dẫn | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| GET, POST | `/projects/{projectId}/sprints` | `PROJECT_VIEW`; `SPRINT_MANAGE` | Liệt kê, tạo Sprint |
+| GET, POST | `/projects/{projectId}/sprints` | `PROJECT_VIEW`; `SPRINT_MANAGE` | Liệt kê, tạo giai đoạn |
 | GET, PUT, DELETE | `/sprints/{sprintId}` | `SPRINT_MANAGE` | Xem, sửa, xóa |
 | POST | `/sprints/{sprintId}/start`, `/close` (hoặc `/complete`) | `SPRINT_MANAGE` | Bắt đầu; hoàn tất |
 | POST, DELETE | `/sprints/{sprintId}/items`, `/items/remove` | `SPRINT_MANAGE` | Thêm, bớt công việc |
-| GET | `/projects/{projectId}/backlog` | `PROJECT_VIEW` | Toàn bộ màn hình Backlog trong một lần gọi |
-| GET, POST | `/projects/{projectId}/boards` | | Danh sách, tạo Board |
-| GET, PUT, DELETE | `/boards/{boardId}` | `PROJECT_ADMIN` (ghi) | Board |
-| GET | `/boards/{boardId}/data` | `PROJECT_VIEW` | Dữ liệu Board (cột, thẻ, swimlane) |
+| GET | `/projects/{projectId}/backlog` | `PROJECT_VIEW` | Toàn bộ màn hình Kho việc trong một lần gọi |
+| GET, POST | `/projects/{projectId}/boards` | | Danh sách, tạo bảng |
+| GET, PUT, DELETE | `/boards/{boardId}` | `PROJECT_ADMIN` (ghi) | Bảng |
+| GET | `/boards/{boardId}/data` | `PROJECT_VIEW` | Dữ liệu bảng (cột, thẻ, phân làn) |
 | PUT | `/boards/{boardId}/items/{itemId}/move` | `ISSUE_TRANSITION` | Kéo thẻ |
-| GET, PUT | `/boards/{boardId}/columns`, `/swimlanes` | `PROJECT_ADMIN` (ghi) | Cấu hình cột, swimlane |
+| GET, PUT | `/boards/{boardId}/columns`, `/swimlanes` | `PROJECT_ADMIN` (ghi) | Cấu hình cột, phân làn |
 | GET | `/sprints/{sprintId}/burndown` | `PROJECT_VIEW` | Burndown |
 | GET | `/projects/{projectId}/velocity`, `/cfd` | `PROJECT_VIEW` | Velocity, CFD |
+| GET | `/projects/{projectId}/progress`, `/progress/members` | `PROJECT_VIEW` | Tiến độ dự án; tiến độ, nguy cơ trễ theo thành viên |
+| GET | `/progress/projects?ids=` | Theo từng dự án | Tiến độ tóm tắt của nhiều dự án |
 
 **Hoàn thành và đóng góp**
 
@@ -129,6 +131,7 @@ Mọi đường dẫn dưới đây là đường dẫn bên trong từng dịch
 | POST | `/integrations/github/webhook` | Webhook GitHub (xác thực chữ ký, không cần JWT) |
 | GET, POST | `/items/{itemId}/github/development`, `/github/issue` | Commit, PR, Issue gắn với công việc |
 | POST | `/admin/notification-jobs/{job}/run` | Chạy tay job thông báo (ADMIN hệ thống) |
+| WebSocket | `/ws-work` | Kênh STOMP; đăng ký `/topic/work-items/{id}` để nhận tín hiệu công việc, bình luận thay đổi |
 
 ### A.4. notification-service
 
@@ -145,15 +148,27 @@ Mọi đường dẫn dưới đây là đường dẫn bên trong từng dịch
 | POST | `/internal/notifications/email`, `/email/template` | Gửi email nội bộ (không qua gateway) |
 | WebSocket | `/ws` | Kênh STOMP; đăng ký `/user/queue/notifications` |
 
+### A.5. ai-service (tiền tố `/api/v1/ai/agent`)
+
+| Phương thức | Đường dẫn | Mô tả |
+| :--- | :--- | :--- |
+| POST, GET | `/conversations` | Tạo, liệt kê hội thoại |
+| PATCH | `/conversations/{id}` | Sửa hội thoại |
+| GET | `/conversations/{id}/messages` | Tin nhắn của hội thoại |
+| POST | `/conversations/{id}/messages` | Gửi câu hỏi, nhận trả lời dạng luồng (SSE) |
+| POST | `/conversations/{id}/interactions/{interactionId}` | Duyệt, từ chối thao tác hoặc trả lời câu hỏi ngược (SSE) |
+| GET, PATCH, DELETE | `/memories[/{id}]` | Xem, sửa, xóa bộ nhớ của trợ lý |
+| GET, PUT | `/settings` | Cài đặt trợ lý |
+
 ---
 
-## Phụ lục B: Danh mục 53 loại thông báo và ma trận quyền mặc định
+## Phụ lục B: Danh mục 56 loại thông báo và ma trận quyền mặc định
 
 ### B.1. Danh mục loại thông báo
 
-Mã loại theo `docs/services/notification/1_DANH_MUC_LOAI_THONG_BAO.md` và `NotificationType`. Có 53 loại chia thành chín nhóm.
+Mã loại theo `docs/services/notification/1_DANH_MUC_LOAI_THONG_BAO.md` và `NotificationType`. Có 56 loại chia thành chín nhóm (không tính ba tín hiệu nội bộ dùng để hủy hoặc đóng thông báo).
 
-**A. Công việc (`TASK`, 10 loại)**
+**A. Công việc (`TASK`, 12 loại)**
 
 | Mã | Sự kiện |
 | :-: | :--- |
@@ -166,7 +181,9 @@ Mã loại theo `docs/services/notification/1_DANH_MUC_LOAI_THONG_BAO.md` và `N
 | A7 | Công việc cha tự mở lại vì còn công việc con chưa xong |
 | A8 | Công việc con được hoàn thành theo công việc cha |
 | A9 | Bị đóng do trùng lặp |
-| A10 | Công việc đổi chu kỳ |
+| A10 | Công việc đổi giai đoạn |
+| A11 | Người khác cập nhật thông tin công việc mình phụ trách |
+| A12 | Người thực hiện vừa cập nhật hoặc bình luận (gửi quản lý dự án để theo dõi) |
 
 **B. Phụ thuộc (`DEPENDENCY`, 2 loại)**
 
@@ -185,27 +202,28 @@ Mã loại theo `docs/services/notification/1_DANH_MUC_LOAI_THONG_BAO.md` và `N
 | C4 | Nhắc quản lý: yêu cầu chờ quá lâu (job, Cần xử lý) |
 | C5 | Yêu cầu xác nhận bị hủy |
 
-**D. Bình luận (`COMMENT`, 3 loại)**
+**D. Bình luận (`COMMENT`, 4 loại)**
 
 | Mã | Sự kiện |
 | :-: | :--- |
 | D1 | Được nhắc tên trong bình luận (có email) |
 | D2 | Có bình luận mới |
 | D3 | Có người trả lời bình luận của mình |
+| D4 | Có phản hồi mới trong luồng thảo luận đã tham gia |
 
-**E. Chu kỳ, giai đoạn (`SPRINT`, 9 loại)**
+**E. Giai đoạn (`SPRINT`, 9 loại)**
 
 | Mã | Sự kiện |
 | :-: | :--- |
-| E1 | Chu kỳ bắt đầu |
-| E2 | Chu kỳ hoàn tất |
-| E3 | Chu kỳ quá hạn (job, Cần xử lý) |
-| E4 | Chu kỳ sắp kết thúc (job) |
-| E5 | Được thêm việc vào chu kỳ đang chạy |
-| E6 | Đến ngày bắt đầu chu kỳ tiếp theo (job, Cần xử lý) |
-| E7 | Bị đưa ra khỏi chu kỳ đang chạy |
-| E8 | Chu kỳ đổi ngày |
-| E9 | Chu kỳ bị xóa |
+| E1 | Giai đoạn bắt đầu |
+| E2 | Giai đoạn hoàn tất |
+| E3 | Giai đoạn quá hạn (job, Cần xử lý) |
+| E4 | Giai đoạn sắp kết thúc (job) |
+| E5 | Được thêm việc vào giai đoạn đang chạy |
+| E6 | Đến ngày bắt đầu giai đoạn tiếp theo (job, Cần xử lý) |
+| E7 | Bị đưa ra khỏi giai đoạn đang chạy |
+| E8 | Giai đoạn đổi ngày |
+| E9 | Giai đoạn bị xóa |
 
 **F. Nhắc hạn (`REMINDER`, 8 loại)**
 
@@ -249,7 +267,7 @@ Mã loại theo `docs/services/notification/1_DANH_MUC_LOAI_THONG_BAO.md` và `N
 | Mã | Sự kiện |
 | :-: | :--- |
 | I1 | Điểm đóng góp được điều chỉnh |
-| I2 | Chốt bảng đóng góp (đóng băng số liệu Sprint) |
+| I2 | Chốt bảng đóng góp (đóng băng số liệu giai đoạn) |
 
 Mức độ: `INFO` (thông thường), `SUCCESS` (tích cực), `WARNING` (cảnh báo), `URGENT` (khẩn cấp). Có sáu loại mang cờ "Cần xử lý": C1, C4, E3, E6, G1, G8.
 
@@ -265,7 +283,7 @@ Ba vai trò mặc định được gieo khi tạo dự án (`ProjectServiceImpl`
 | `ISSUE_EDIT` | ✓ | ✓ | |
 | `ISSUE_DELETE` | ✓ | | |
 | `ISSUE_TRANSITION` | ✓ | ✓ | |
-| `ISSUE_ASSIGN` | ✓ | ✓ | |
+| `ISSUE_ASSIGN` | ✓ | | |
 | `SPRINT_MANAGE` | ✓ | | |
 | `RELEASE_MANAGE` | ✓ | | |
 | `COMMENT_CREATE` | ✓ | ✓ | |
@@ -275,7 +293,7 @@ Ba vai trò mặc định được gieo khi tạo dự án (`ProjectServiceImpl`
 | `ATTACHMENT_DELETE_OWN` | ✓ | | |
 | `ATTACHMENT_DELETE_ALL` | ✓ | | |
 
-Ma trận này là giá trị khởi tạo; quản trị viên dự án có thể thay đổi quyền của từng vai trò và tạo thêm vai trò. Thành viên có quyền `ISSUE_TRANSITION` vẫn không đưa được công việc vào nhóm DONE: họ chỉ tạo được yêu cầu "Tạm hoàn thành" (mục 2.4.1).
+Ma trận này là giá trị khởi tạo, được lưu thành dữ liệu riêng cho từng dự án; phiên bản hiện tại chưa có giao diện để chỉnh sửa. Thành viên không có `ISSUE_ASSIGN` nhưng vẫn tự nhận được việc đang trống và tự bỏ việc của mình. Thành viên có quyền `ISSUE_TRANSITION` vẫn không đưa được công việc vào nhóm DONE: họ chỉ tạo được yêu cầu "Tạm hoàn thành" (mục 2.3.4).
 
 ### B.3. Phân quyền theo phạm vi
 
@@ -296,6 +314,6 @@ Ma trận này là giá trị khởi tạo; quản trị viên dự án có th�
 
 | Thành viên | Mã sinh viên | Phân hệ phụ trách | Nội dung báo cáo phụ trách |
 | :--- | :--- | :--- | :--- |
-| Trần Xuân Sơn | (điền) | Lõi nghiệp vụ công việc: dự án, công việc, workflow, xác nhận hoàn thành, Backlog/LexoRank, Sprint, Board, dự án mẫu và nhân bản | Giải pháp ở mục 2.3, 2.4.1, 2.5; thiết kế giao diện 3.3.5; khung kiểm thử đơn vị 4.3; triển khai CI/CD 4.1.4 |
-| Nguyễn Viết Tuấn Anh | (điền) | Nền tảng, bảo mật và thông báo: identity, Keycloak, API Gateway, mô hình phân quyền, notification (Outbox, Kafka, WebSocket, email) | Giải pháp ở mục 2.2, 2.6, 2.7; kiến trúc 3.3.1; module thông báo 3.4.1; cài đặt 4.1; Phụ lục A |
-| Nguyễn Hữu Tiến | (điền) | Tổ chức, tiến độ và đóng góp: Workspace, thành viên, lời mời, trang quản trị, hồ sơ, báo cáo Agile, báo cáo đóng góp | Giải pháp ở mục 2.2.2, 2.4.2, 2.4.3; đặc tả 3.1; cơ sở dữ liệu 3.3.3; kiểm thử hệ thống 4.2; demo 4.4; ghép và biên tập báo cáo |
+| Trần Xuân Sơn | (điền) | Lõi nghiệp vụ công việc: dự án, công việc, workflow, xác nhận hoàn thành, Backlog/LexoRank, Sprint, Board, dự án mẫu và nhân bản | Giải pháp ở mục 2.2, 2.3.4, 2.4; thiết kế giao diện 3.3.5; khung kiểm thử đơn vị 4.3; triển khai CI/CD 4.1.4 |
+| Nguyễn Viết Tuấn Anh | (điền) | Nền tảng, bảo mật và thông báo: identity, Keycloak, API Gateway, mô hình phân quyền, notification (Outbox, Kafka, WebSocket, email) | Giải pháp ở mục 2.1, 2.5, 2.6; kiến trúc 3.3.1; module thông báo 3.4.1; cài đặt 4.1; Phụ lục A |
+| Nguyễn Hữu Tiến | (điền) | Tổ chức, tiến độ và đóng góp: Workspace, thành viên, lời mời, trang quản trị, hồ sơ, báo cáo Agile, báo cáo đóng góp | Giải pháp ở mục 2.1.5, 2.3.5, 2.3.6; đặc tả 3.1; cơ sở dữ liệu 3.3.3; kiểm thử hệ thống 4.2; demo 4.4; ghép và biên tập báo cáo |
