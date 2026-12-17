@@ -24,4 +24,7 @@ public interface WorkItemGitHubLinkRepository extends JpaRepository<WorkItemGitH
     Optional<WorkItemGitHubLink> findByProjectIdAndLinkTypeAndGithubNumber(UUID projectId, GitHubLinkType linkType, Integer githubNumber);
 
     void deleteByWorkItemId(UUID workItemId);
+
+    /** Ngắt / đổi repo: số Issue, PR của repo cũ không được khớp nhầm sang repo mới. */
+    void deleteByProjectId(UUID projectId);
 }

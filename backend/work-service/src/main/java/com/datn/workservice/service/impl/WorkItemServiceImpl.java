@@ -325,6 +325,14 @@ public class WorkItemServiceImpl implements WorkItemService {
         if (request.getDescription() != null) {
             item.setDescription(request.getDescription());
         }
+        // Đẩy tiêu đề / mô tả sang GitHub Issue đã liên kết (listener sau commit); chỉ gửi trường thực sự đổi
+        String changedSummary = java.util.Objects.equals(oldState.getSummary(), item.getSummary()) ? null : item.getSummary();
+        String changedDescription = java.util.Objects.equals(oldState.getDescription(), item.getDescription())
+                ? null : (item.getDescription() != null ? item.getDescription() : "");
+        if (changedSummary != null || changedDescription != null) {
+            applicationEventPublisher.publishEvent(new com.datn.workservice.event.WorkItemContentChangedEvent(
+                    item.getId(), changedSummary, changedDescription, userId));
+        }
         if (request.getTypeId() != null) {
             item.setTypeId(request.getTypeId());
         }

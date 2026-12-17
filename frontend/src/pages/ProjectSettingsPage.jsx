@@ -21,7 +21,7 @@ export default function ProjectSettingsPage() {
   const navigate = useNavigate();
   const { isAdmin, loading: permissionLoading } = useProjectPermission(projectId);
   const { project, reloadProject, canDeleteProject, requestDeleteProject } = useProjectContext();
-  const [github, setGithub] = useState({ loading: true, linked: false, repo: '' });
+  const [github, setGithub] = useState({ loading: true, linked: false, userConnected: false, repo: '' });
 
   const [form, setForm] = useState({ name: '', description: '', startDate: '', endDate: '' });
   const [loadedId, setLoadedId] = useState(null);
@@ -50,10 +50,15 @@ export default function ProjectSettingsPage() {
       .then((res) => {
         const d = res?.data || {};
         if (ignore) return;
-        setGithub({ loading: false, linked: !!(d.projectLinked ?? d.project_linked), repo: d.repoFullName || d.repo_full_name || '' });
+        setGithub({
+          loading: false,
+          linked: !!(d.projectLinked ?? d.project_linked),
+          userConnected: !!(d.userConnected ?? d.user_connected),
+          repo: d.repoFullName || d.repo_full_name || '',
+        });
       })
       .catch(() => {
-        if (!ignore) setGithub({ loading: false, linked: false, repo: '' });
+        if (!ignore) setGithub({ loading: false, linked: false, userConnected: false, repo: '' });
       });
     return () => {
       ignore = true;
@@ -190,7 +195,9 @@ export default function ProjectSettingsPage() {
               </span>
               {!github.loading && (
                 <StatusDot color={github.linked ? C.ok : C.idle}>
-                  {github.linked ? `Đã kết nối${github.repo ? ` · ${github.repo}` : ''}` : 'Chưa kết nối'}
+                  {github.linked
+                    ? `Đã kết nối${github.repo ? ` · ${github.repo}` : ''}`
+                    : github.userConnected ? 'Chưa chọn repository' : 'Chưa kết nối'}
                 </StatusDot>
               )}
               <ChevronRight size={16} color={C.muted} aria-hidden="true" />

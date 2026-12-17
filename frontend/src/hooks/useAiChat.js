@@ -7,12 +7,16 @@ import { aiApi } from '../api.js';
  * Tin nhắn dạng hiển thị: { id, role: 'user'|'model', text, tools: [{id,name,summary,ok}],
  *   interactions: [{interactionId,type,toolName,summary,payload,status}], notices: [string], error }
  */
-export function useAiChat({ workspaceId, projectId, workItemId }) {
+export function useAiChat({ workspaceId, projectId, workItemId, onToolData }) {
   const [conversations, setConversations] = useState([]);
   const [conversationId, setConversationId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef(null);
+  const onToolDataRef = useRef(onToolData);
+  useEffect(() => {
+    onToolDataRef.current = onToolData;
+  }, [onToolData]);
 
   const context = useCallback(
     () => ({ workspaceId, projectId, workItemId, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
@@ -62,6 +66,11 @@ export function useAiChat({ workspaceId, projectId, workItemId }) {
     tool_started: (d) => patchLast((m) => ({ ...m, tools: [...m.tools, { id: d.id, name: d.name, summary: d.summary, ok: null }] })),
     tool_finished: (d) =>
       patchLast((m) => ({ ...m, tools: m.tools.map((t) => (t.id === d.id ? { ...t, ok: d.ok } : t)) })),
+    // Dữ liệu tool gửi thẳng cho giao diện (vd. create_project_plan → dự án vừa tạo)
+    tool_data: (d) => {
+      patchLast((m) => ({ ...m, results: [...(m.results || []), { name: d.name, data: d.data }] }));
+      onToolDataRef.current?.(d.name, d.data);
+    },
     interaction_required: (d) =>
       patchLast((m) => ({ ...m, interactions: [...m.interactions, { ...d, status: 'PENDING' }] })),
     notice: (d) => patchLast((m) => ({ ...m, notices: [...m.notices, d.message] })),
