@@ -2,6 +2,7 @@ package com.datn.workservice.controller.internal;
 
 import com.datn.common.dto.ApiResponse;
 import com.datn.workservice.security.SecurityUtils;
+import com.datn.workservice.service.ai.AiProjectPlanService;
 import com.datn.workservice.service.ai.AiToolService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +24,7 @@ import java.util.UUID;
 public class InternalAiToolController {
 
     private final AiToolService tools;
+    private final AiProjectPlanService projectPlans;
 
     // ─── Đọc ───
     @PostMapping("/search-work-items")
@@ -82,6 +84,10 @@ public class InternalAiToolController {
 
     @PostMapping("/link-work-items")
     public ApiResponse<Object> linkWorkItems(@RequestBody Map<String, Object> in) { return ok(tools.linkWorkItems(uid(), in)); }
+
+    /** Tạo cả dự án (giai đoạn, Epic, Task, Subtask) trong một transaction; body có workspaceId thay cho projectId. */
+    @PostMapping("/create-project-plan")
+    public ApiResponse<Object> createProjectPlan(@RequestBody Map<String, Object> in) { return ok(projectPlans.createProjectPlan(uid(), in)); }
 
     private static UUID uid() {
         return SecurityUtils.getCurrentUserId();

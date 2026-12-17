@@ -67,9 +67,16 @@ export function AiLaunchButton() {
  * Khung chat bên phải. Luôn mount (ẩn bằng display:none) để giữ hội thoại khi đóng/mở.
  * Ngữ cảnh gửi kèm mỗi tin: workspaceId, projectId (từ route) và workItemId (modal đang mở).
  */
-export default function AiChatPanel({ workspaceId, projectId, projectName }) {
+export default function AiChatPanel({ workspaceId, projectId, projectName, onProjectCreated }) {
   const panel = useAiPanel();
-  const chat = useAiChat({ workspaceId, projectId, workItemId: panel?.workItemId || null });
+  const chat = useAiChat({
+    workspaceId,
+    projectId,
+    workItemId: panel?.workItemId || null,
+    onToolData: (name, data) => {
+      if (name === 'create_project_plan' && data?.projectId) onProjectCreated?.(data);
+    },
+  });
   const [view, setView] = useState('chat'); // chat | history | memory
   const [input, setInput] = useState('');
   const listRef = useRef(null);

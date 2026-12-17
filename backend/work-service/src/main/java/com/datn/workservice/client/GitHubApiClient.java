@@ -356,6 +356,35 @@ public class GitHubApiClient {
     }
 
     /**
+     * Sửa tiêu đề và / hoặc nội dung của GitHub Issue; tham số null thì giữ nguyên trường đó.
+     */
+    public boolean updateIssueContent(String accessToken, String owner, String repo, int issueNumber,
+                                      String title, String body) {
+        Map<String, String> payload = new HashMap<>();
+        if (title != null) {
+            payload.put("title", title);
+        }
+        if (body != null) {
+            payload.put("body", body);
+        }
+        if (payload.isEmpty()) {
+            return true;
+        }
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        try {
+            restTemplate.exchange(
+                    URI.create(String.format("%s/repos/%s/%s/issues/%d", apiUrl, enc(owner), enc(repo), issueNumber)),
+                    HttpMethod.PATCH, new HttpEntity<>(payload, headers), Void.class);
+            log.info("Updated {} of GitHub issue #{} on {}/{}", payload.keySet(), issueNumber, owner, repo);
+            return true;
+        } catch (Exception e) {
+            log.warn("Failed to update {} of GitHub issue #{} on {}/{}: {}", payload.keySet(), issueNumber, owner, repo, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Tạo Issue mới trên repo, trả về Issue GitHub vừa tạo (số, URL, tác giả).
      * {@code assignees}: login GitHub cần assign; GitHub từ chối (422, VD người đó chưa là collaborator)
      * thì tạo lại không assign để Issue vẫn được tạo.

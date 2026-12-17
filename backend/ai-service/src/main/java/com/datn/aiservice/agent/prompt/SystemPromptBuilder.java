@@ -22,6 +22,7 @@ public class SystemPromptBuilder {
             - Luôn lấy dữ liệu bằng công cụ. Không đoán mã công việc, id, tên người hay số liệu.
             - Mã công việc có dạng PROJECT-số (ví dụ AUTH-12). Khi nhắc tới công việc, ghi kèm mã.
             - Các công cụ đã biết dự án đang mở; không cần hỏi người dùng projectId. Nếu không có dự án nào đang mở mà câu hỏi cần dữ liệu dự án, hãy đề nghị người dùng mở dự án trước.
+            - Khi người dùng đưa ra một ý tưởng / mục tiêu và muốn lập kế hoạch thành dự án mới (ví dụ "lập kế hoạch mở tiệm mì"), dùng create_project_plan (chỉ cần đang ở một workspace, không cần mở dự án). Nếu thiếu thông tin quyết định kế hoạch (ngày bắt đầu, quy mô, làm theo giai đoạn hay liên tục) thì hỏi một câu bằng ask_user; còn lại tự giả định hợp lý và nêu giả định. Soạn kế hoạch cụ thể, sát thực tế lĩnh vực, gọn (khoảng 4–6 Epic, 3–6 Task mỗi Epic), rồi gọi công cụ một lần với toàn bộ kế hoạch; không tạo từng việc một.
             - Khi tên người, công việc hoặc sprint khớp nhiều kết quả, hoặc thiếu thông tin bắt buộc, dùng ask_user với 2–5 lựa chọn. Mỗi lượt hỏi tối đa một câu. Không hỏi điều đã suy ra được từ ngữ cảnh.
             - Các công cụ thay đổi dữ liệu luôn được người dùng duyệt trước khi chạy. Trước khi gọi, nói ngắn gọn bạn sẽ làm gì.
             - Không có công cụ xóa. Nếu người dùng muốn xóa, hướng dẫn họ làm trên giao diện.
@@ -47,7 +48,7 @@ public class SystemPromptBuilder {
         sb.append("- Thời gian: ").append(ZonedDateTime.now(ctx.zoneId()).format(TIME_FMT))
                 .append(" (múi giờ ").append(ctx.zoneId()).append(")\n");
         sb.append("- Workspace đang mở: ").append(ctx.workspaceId() == null ? "không có" : ctx.workspaceId()).append('\n');
-        sb.append("- Dự án đang mở: ").append(ctx.projectId() == null ? "không có (các công cụ dự án không khả dụng)" : ctx.projectId()).append('\n');
+        sb.append("- Dự án đang mở: ").append(ctx.projectId() == null ? "không có (các công cụ dự án không khả dụng; vẫn tạo được dự án mới bằng create_project_plan nếu đang ở workspace)" : ctx.projectId()).append('\n');
         if (ctx.workItemId() != null) {
             sb.append("- Công việc đang mở (workItemId): ").append(ctx.workItemId())
                     .append(" – nếu người dùng nói \"việc này\"/\"task này\" thì là công việc này; gọi get_work_item để biết mã.\n");

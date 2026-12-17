@@ -31,6 +31,8 @@ public class RemoteAgentTool implements AgentTool {
     private final ToolKind kind;
     private final String path;
     private final boolean requiresProject;
+    private final boolean requiresWorkspace;
+    private final boolean clientResult;
     private final String description;
     private final String summaryTemplate;
     private final Map<String, Object> parameters;
@@ -41,10 +43,23 @@ public class RemoteAgentTool implements AgentTool {
     public RemoteAgentTool(String name, ToolKind kind, String path, boolean requiresProject, String description,
                            String summaryTemplate, Map<String, Object> parameters,
                            RestClient rest, String apiKey, ObjectMapper mapper) {
+        this(name, kind, path, requiresProject, false, false, description, summaryTemplate, parameters, rest, apiKey, mapper);
+    }
+
+    /**
+     * @param requiresWorkspace chỉ có khi đang mở một workspace (tool cấp workspace, vd. tạo dự án)
+     * @param clientResult      kết quả thành công được gửi thêm cho giao diện (sự kiện tool_data)
+     */
+    public RemoteAgentTool(String name, ToolKind kind, String path, boolean requiresProject,
+                           boolean requiresWorkspace, boolean clientResult, String description,
+                           String summaryTemplate, Map<String, Object> parameters,
+                           RestClient rest, String apiKey, ObjectMapper mapper) {
         this.name = name;
         this.kind = kind;
         this.path = path;
         this.requiresProject = requiresProject;
+        this.requiresWorkspace = requiresWorkspace;
+        this.clientResult = clientResult;
         this.description = description;
         this.summaryTemplate = summaryTemplate;
         this.parameters = parameters;
@@ -60,7 +75,8 @@ public class RemoteAgentTool implements AgentTool {
 
     @Override
     public boolean isAvailable(ToolContext ctx) {
-        return !requiresProject || ctx.projectId() != null;
+        return (!requiresProject || ctx.projectId() != null)
+                && (!requiresWorkspace || ctx.workspaceId() != null);
     }
 
     /** "{field}" → giá trị tham số; "{count}" → số phần tử của mảng đầu tiên trong args. */
@@ -82,12 +98,14 @@ public class RemoteAgentTool implements AgentTool {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public ToolResult execute(Map<String, Object> args, ToolContext ctx) {
         if (apiKey == null || apiKey.isBlank()) {
             return ToolResult.error("ai-service chưa cấu hình AI_TOOLS_API_KEY nên không gọi được work-service");
         }
         Map<String, Object> body = new LinkedHashMap<>(args);
         body.put("projectId", ctx.projectId());
+        body.put("workspaceId", ctx.workspaceId());
         body.put("workItemId", ctx.workItemId());
         try {
             String json = rest.post()
@@ -103,7 +121,8 @@ public class RemoteAgentTool implements AgentTool {
             if (data == null || data.isNull()) {
                 return ToolResult.ok(root != null && root.hasNonNull("message") ? root.get("message").asText() : "OK");
             }
-            return ToolResult.ok(mapper.writeValueAsString(data));
+            ToolResult ok = ToolResult.ok(mapper.writeValueAsString(data));
+            return clientResult && data.isObject() ? ok.withClientData(mapper.convertValue(data, Map.class)) : ok;
         } catch (RestClientResponseException e) {
             String msg = extractMessage(e.getResponseBodyAsString());
             return switch (e.getStatusCode().value()) {

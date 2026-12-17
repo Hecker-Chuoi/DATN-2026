@@ -661,7 +661,7 @@ async function refreshUserToken() {
 
 /**
  * Đọc SSE bằng fetch + ReadableStream (axios không stream được trên trình duyệt).
- * handlers: { text_delta, tool_started, tool_finished, interaction_required, notice, done, error } – mỗi hàm nhận data đã parse JSON.
+ * handlers: { text_delta, tool_started, tool_finished, tool_data, interaction_required, notice, done, error } – mỗi hàm nhận data đã parse JSON.
  */
 async function streamSse(url, body, handlers, signal) {
   const doFetch = (token) =>

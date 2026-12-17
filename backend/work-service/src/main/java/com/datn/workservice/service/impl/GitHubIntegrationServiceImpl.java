@@ -809,25 +809,40 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                         .or(() -> transitions.stream().filter(t -> t.getToStatusCategory() != StatusCategory.DONE).findFirst());
                 case IN_REVIEW -> chooseReviewTransition(current, transitions);
             };
+            // Quy trình mặc định không có bước "Cần làm → Hoàn thành": đi qua một bước sang nhóm Đang làm trước
+            if (chosen.isEmpty() && followUp.target() == MoveTarget.DONE && currentCategory == StatusCategory.TODO) {
+                Optional<AvailableTransitionResponse> start = transitions.stream()
+                        .filter(t -> t.getToStatusCategory() == StatusCategory.IN_PROGRESS).findFirst();
+                if (start.isPresent()) {
+                    runGitHubTransition(item.getId(), start.get(), followUp, actorId, false);
+                    chosen = workflowEngineService.getAvailableTransitions(item.getId(), actorId).stream()
+                            .filter(t -> t.getToStatusCategory() == StatusCategory.DONE).findFirst();
+                }
+            }
             if (chosen.isEmpty()) {
                 log.info("WorkItem '{}': không có bước chuyển phù hợp ({}) theo GitHub {}",
                         item.getCode(), followUp.target(), followUp.ref());
                 return;
             }
 
-            WorkItem result = workflowEngineService.executeTransition(item.getId(), chosen.get().getTransitionId(),
-                    ExecuteTransitionRequest.builder()
-                            .transitionId(chosen.get().getTransitionId())
-                            .resolution(followUp.target() == MoveTarget.DONE ? WorkItemResolution.DONE.name() : null)
-                            .comment("Tự động theo GitHub " + followUp.ref())
-                            .build(),
-                    actorId);
-            log.info("WorkItem '{}' → {} theo GitHub {} (người thao tác {})",
-                    result.getCode(), chosen.get().getToStatusName(), followUp.ref(), actorId);
+            runGitHubTransition(item.getId(), chosen.get(), followUp, actorId, followUp.target() == MoveTarget.DONE);
         } catch (RuntimeException e) {
             log.warn("Không thể chuyển trạng thái WorkItem {} theo GitHub {}: {}",
                     followUp.workItemId(), followUp.ref(), e.getMessage());
         }
+    }
+
+    private void runGitHubTransition(UUID workItemId, AvailableTransitionResponse transition, FollowUp followUp,
+                                     UUID actorId, boolean resolveDone) {
+        WorkItem result = workflowEngineService.executeTransition(workItemId, transition.getTransitionId(),
+                ExecuteTransitionRequest.builder()
+                        .transitionId(transition.getTransitionId())
+                        .resolution(resolveDone ? WorkItemResolution.DONE.name() : null)
+                        .comment("Tự động theo GitHub " + followUp.ref())
+                        .build(),
+                actorId);
+        log.info("WorkItem '{}' → {} theo GitHub {} (người thao tác {})",
+                result.getCode(), transition.getToStatusName(), followUp.ref(), actorId);
     }
 
     /**
@@ -918,6 +933,41 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                 log.info("{} GitHub issue #{} on {} because WorkItem '{}' {}",
                         enteringDone ? "Closed" : "Reopened", link.getGithubNumber(), repo.getRepoFullName(),
                         item.getCode(), enteringDone ? "is DONE" : "moved out of DONE");
+            }
+        }
+    }
+
+    // ─── Tiêu đề / mô tả → GitHub Issue ──────────────────────────────────────
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void syncContentToGitHub(UUID workItemId, String newSummary, String newDescription, UUID changedByUserId) {
+        if (newSummary == null && newDescription == null) return;
+        WorkItem item = workItemRepository.findById(workItemId).orElse(null);
+        if (item == null) return;
+        ProjectGitHubRepo repo = projectGitHubRepoRepository.findByProjectId(item.getProjectId()).orElse(null);
+        // Dùng chung cờ "Issue mới → Tạo Task": tắt đồng bộ Issue thì không đẩy nội dung sang GitHub
+        if (repo == null || !Boolean.TRUE.equals(repo.getSyncIssuesEnabled())) return;
+        List<WorkItemGitHubLink> issueLinks = workItemGitHubLinkRepository.findByWorkItemIdOrderByCreatedAtDesc(workItemId)
+                .stream()
+                .filter(l -> l.getLinkType() == GitHubLinkType.ISSUE && l.getGithubNumber() != null)
+                .toList();
+        if (issueLinks.isEmpty()) return;
+        Project project = projectRepository.findById(item.getProjectId()).orElse(null);
+        if (project == null) return;
+        UserGitHubToken token = findFirstToken(item.getProjectId(), repo.getConnectedByUserId(), project.getLeadUserId(), changedByUserId)
+                .orElse(null);
+        if (token == null) {
+            log.warn("Không có token GitHub của dự án để sửa Issue trên {}", repo.getRepoFullName());
+            return;
+        }
+        String validToken = getValidAccessToken(token);
+        for (WorkItemGitHubLink link : issueLinks) {
+            boolean ok = gitHubApiClient.updateIssueContent(validToken, repo.getRepoOwner(), repo.getRepoName(),
+                    link.getGithubNumber(), newSummary, newDescription);
+            if (ok && newSummary != null) {
+                link.setTitle(newSummary);
+                workItemGitHubLinkRepository.save(link);
             }
         }
     }
@@ -1324,22 +1374,34 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
 
     @Override
     @Transactional
-    public void unlinkUserAccount(UUID currentUserId) {
-        // Token là của người dùng (dùng chung mọi dự án): còn dự án nào đang chạy bằng token này thì chưa cho hủy
-        List<UUID> projectIds = projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId).stream()
-                .map(ProjectGitHubRepo::getProjectId).toList();
-        List<String> names = projectIds.isEmpty() ? List.of() : projectRepository.findAllById(projectIds).stream()
-                .filter(p -> p.getDeletedAt() == null).map(Project::getName).toList();
-        if (!names.isEmpty()) {
-            throw new BadRequestException("Bạn đang là người kết nối repository của dự án: " + String.join(", ", names)
-                    + ". Hãy ngắt kết nối repository (hoặc để Admin khác kết nối lại) trước khi hủy liên kết tài khoản GitHub");
+    public List<String> unlinkUserAccount(UUID projectId, UUID currentUserId) {
+        // Huỷ ở dự án nào thì chỉ bỏ GitHub khỏi dự án đó. Token là của người dùng (dùng chung mọi dự án):
+        // còn dự án KHÁC chạy bằng token này thì giữ token, chỉ thu hồi khi không dự án nào cần nữa.
+        List<ProjectGitHubRepo> connected = projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId);
+
+        // Ngắt repo của dự án hiện tại TRƯỚC khi thu hồi token (xoá webhook cần token còn hiệu lực)
+        if (connected.stream().anyMatch(r -> r.getProjectId().equals(projectId))) {
+            disconnectRepository(projectId, currentUserId);
         }
+
+        List<UUID> otherProjectIds = connected.stream()
+                .map(ProjectGitHubRepo::getProjectId)
+                .filter(id -> !id.equals(projectId))
+                .toList();
+        List<String> stillUsedBy = otherProjectIds.isEmpty() ? List.of() : projectRepository.findAllById(otherProjectIds).stream()
+                .filter(p -> p.getDeletedAt() == null).map(Project::getName).toList();
+        if (!stillUsedBy.isEmpty()) {
+            log.info("Removed GitHub from project {} for user {}; token kept for {}", projectId, currentUserId, stillUsedBy);
+            return stillUsedBy;
+        }
+
         userGitHubTokenRepository.findByUserId(currentUserId)
                 .ifPresent(token -> {
                     gitHubApiClient.revokeToken(token.getAccessTokenEncrypted());
                     userGitHubTokenRepository.delete(token);
                     log.info("Unlinked GitHub account @{} for user {}", token.getGithubUsername(), currentUserId);
                 });
+        return List.of();
     }
 
     @Transactional
