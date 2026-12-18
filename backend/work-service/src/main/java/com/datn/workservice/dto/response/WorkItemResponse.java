@@ -49,6 +49,8 @@ public class WorkItemResponse {
     private UUID sprintId;
     private boolean inBacklog;
     private String sprintName;
+    /** Trạng thái giai đoạn đang chứa việc này (FUTURE / ACTIVE / CLOSED); null khi không thuộc giai đoạn. */
+    private com.datn.workservice.enums.SprintState sprintState;
 
     // Core content
     private String code; // e.g. "PRJ-101"

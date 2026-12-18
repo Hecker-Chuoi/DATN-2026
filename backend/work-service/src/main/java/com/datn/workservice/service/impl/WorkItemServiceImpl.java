@@ -579,8 +579,13 @@ public class WorkItemServiceImpl implements WorkItemService {
         Project project = projectRepository.findById(item.getProjectId()).orElse(null);
 
         String sprintName = null;
+        com.datn.workservice.enums.SprintState sprintState = null;
         if (item.getSprintId() != null) {
-            sprintName = sprintRepository.findById(item.getSprintId()).map(Sprint::getName).orElse(null);
+            Sprint itemSprint = sprintRepository.findById(item.getSprintId()).orElse(null);
+            if (itemSprint != null) {
+                sprintName = itemSprint.getName();
+                sprintState = itemSprint.getState();
+            }
         }
 
         String componentName = null;
@@ -691,6 +696,7 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .sprintId(item.getSprintId())
                 .inBacklog(item.isInBacklog())
                 .sprintName(sprintName)
+                .sprintState(sprintState)
                 .code(item.getCode())
                 .summary(item.getSummary())
                 .priority(item.getPriority())
