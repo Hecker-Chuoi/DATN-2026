@@ -90,7 +90,7 @@ export default function UserLoginPage({ onLoginSuccess }) {
   };
 
   return (
-    <AuthLayout hero title="Đăng nhập" subtitle="Chào mừng quay lại DevCentral.">
+    <AuthLayout hero title="Đăng nhập" subtitle="Chào mừng quay lại Task Central.">
       <button type="button" className="au-btn" onClick={handleGoogleLogin} disabled={googleLoading}>
         <GoogleMark />
         {googleLoading ? 'Đang chuyển hướng…' : 'Đăng nhập bằng Google'}
