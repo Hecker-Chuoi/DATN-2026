@@ -57,4 +57,19 @@ public class GitHubSyncEventListener {
             log.warn("Lỗi khi đồng bộ người được giao sang GitHub: {}", e.getMessage(), e);
         }
     }
+
+    /** Sửa tiêu đề / mô tả Task trong DATN thì sửa GitHub Issue đã liên kết (sau commit, luồng riêng). */
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onWorkItemContentChanged(WorkItemContentChangedEvent event) {
+        if (event == null || event.getWorkItemId() == null) {
+            return;
+        }
+        try {
+            gitHubIntegrationService.syncContentToGitHub(event.getWorkItemId(), event.getNewSummary(),
+                    event.getNewDescription(), event.getChangedByUserId());
+        } catch (Exception e) {
+            log.warn("Lỗi khi đồng bộ tiêu đề / mô tả sang GitHub: {}", e.getMessage(), e);
+        }
+    }
 }

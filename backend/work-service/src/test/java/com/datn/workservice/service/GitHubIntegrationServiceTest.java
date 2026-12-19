@@ -100,6 +100,8 @@ class GitHubIntegrationServiceTest {
 
         projectId = UUID.randomUUID();
         currentUserId = UUID.randomUUID();
+        // Token chỉ được dùng khi chủ token còn trong dự án
+        lenient().when(projectMemberService.hasPermission(projectId, currentUserId, PermissionKey.PROJECT_VIEW)).thenReturn(true);
 
         project = Project.builder()
                 .id(projectId)
@@ -329,6 +331,42 @@ class GitHubIntegrationServiceTest {
                 argThat(r -> "DONE".equals(r.getResolution())), eq(actorId));
         // Không gán thẳng statusId nữa
         verify(workItemRepository, never()).save(any(WorkItem.class));
+    }
+
+    @Test
+    @DisplayName("handleWebhook: issues.closed khi quy trình không có bước Cần làm → Hoàn thành thì đi qua Đang làm rồi Hoàn thành")
+    void testHandleWebhook_IssuesClosed_FromTodo_GoesThroughInProgress() {
+        UUID workItemId = UUID.randomUUID();
+        WorkItem existingItem = WorkItem.builder()
+                .id(workItemId)
+                .projectId(projectId)
+                .code("DATN-15")
+                .statusId(todoStatus.getId())
+                .build();
+        stubLinkedIssue15(workItemId);
+
+        UUID actorId = UUID.randomUUID();
+        UUID startTransitionId = UUID.randomUUID();
+        UUID doneTransitionId = UUID.randomUUID();
+        when(userGitHubTokenRepository.findFirstByGithubUserId(999L))
+                .thenReturn(Optional.of(UserGitHubToken.builder().userId(actorId).accessTokenEncrypted("x").build()));
+        when(projectMemberService.hasPermission(projectId, actorId, PermissionKey.ISSUE_TRANSITION)).thenReturn(true);
+        when(workItemRepository.findById(workItemId)).thenReturn(Optional.of(existingItem));
+        when(statusRepository.findById(todoStatus.getId())).thenReturn(Optional.of(todoStatus));
+        // Lần 1 (ở Cần làm): chỉ có bước sang Đang làm. Lần 2 (sau khi bắt đầu): có bước sang Hoàn thành.
+        when(workflowEngineService.getAvailableTransitions(workItemId, actorId)).thenReturn(
+                List.of(AvailableTransitionResponse.builder().transitionId(startTransitionId).toStatusCategory(StatusCategory.IN_PROGRESS).build()),
+                List.of(AvailableTransitionResponse.builder().transitionId(doneTransitionId).toStatusCategory(StatusCategory.DONE).build()));
+        when(workflowEngineService.executeTransition(eq(workItemId), any(UUID.class), any(ExecuteTransitionRequest.class), eq(actorId)))
+                .thenReturn(existingItem);
+
+        gitHubIntegrationService.handleWebhook("issues", "valid-sig", CLOSED_PAYLOAD);
+
+        var order = inOrder(workflowEngineService);
+        order.verify(workflowEngineService).executeTransition(eq(workItemId), eq(startTransitionId),
+                argThat(r -> r.getResolution() == null), eq(actorId));
+        order.verify(workflowEngineService).executeTransition(eq(workItemId), eq(doneTransitionId),
+                argThat(r -> "DONE".equals(r.getResolution())), eq(actorId));
     }
 
     @Test
@@ -607,6 +645,39 @@ class GitHubIntegrationServiceTest {
         when(workItemGitHubLinkRepository.findByWorkItemIdOrderByCreatedAtDesc(item.getId())).thenReturn(List.of());
 
         gitHubIntegrationService.syncAssigneeToGitHub(item.getId(), UUID.randomUUID(), currentUserId);
+
+        verifyNoInteractions(gitHubApiClient);
+    }
+
+    @Test
+    @DisplayName("sửa tiêu đề / mô tả Task: Issue liên kết được sửa theo, PR không bị đụng")
+    void testSyncContentToGitHub() {
+        WorkItem item = stubDevTask("DATN-15", "Đăng nhập");
+        stubDevRepo("main");
+        projectRepo.setConnectedByUserId(currentUserId);
+        when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
+        when(userGitHubTokenRepository.findByUserId(currentUserId)).thenReturn(Optional.of(userToken));
+        WorkItemGitHubLink issueLink = WorkItemGitHubLink.builder().linkType(GitHubLinkType.ISSUE).githubNumber(7).build();
+        when(workItemGitHubLinkRepository.findByWorkItemIdOrderByCreatedAtDesc(item.getId())).thenReturn(List.of(
+                issueLink,
+                WorkItemGitHubLink.builder().linkType(GitHubLinkType.PULL_REQUEST).githubNumber(21).build()));
+        when(gitHubApiClient.updateIssueContent(anyString(), anyString(), anyString(), anyInt(), any(), any())).thenReturn(true);
+
+        gitHubIntegrationService.syncContentToGitHub(item.getId(), "Đăng nhập Google", "Mô tả mới", currentUserId);
+
+        verify(gitHubApiClient).updateIssueContent("gho_mockToken123", "datn-team", "work-service", 7, "Đăng nhập Google", "Mô tả mới");
+        verify(gitHubApiClient, never()).updateIssueContent(anyString(), anyString(), anyString(), eq(21), any(), any());
+        assertThat(issueLink.getTitle()).isEqualTo("Đăng nhập Google");
+    }
+
+    @Test
+    @DisplayName("sửa mô tả Task: tắt đồng bộ Issue thì không gọi GitHub")
+    void testSyncContentToGitHub_SyncDisabled() {
+        WorkItem item = stubDevTask("DATN-15", "Đăng nhập");
+        stubDevRepo("main");
+        projectRepo.setSyncIssuesEnabled(false);
+
+        gitHubIntegrationService.syncContentToGitHub(item.getId(), null, "Mô tả mới", currentUserId);
 
         verifyNoInteractions(gitHubApiClient);
     }
@@ -1026,5 +1097,97 @@ class GitHubIntegrationServiceTest {
         verify(gitHubApiClient).updateIssueState("gho_mockToken123", "datn-team", "work-service", 15, "closed");
         assertThat(link.getStatus()).isEqualTo("CLOSED");
         verify(workItemGitHubLinkRepository).save(link);
+    }
+
+    @Test
+    @DisplayName("disconnectRepository: xoá liên kết Issue / PR của dự án để repo nối sau không khớp nhầm số")
+    void testDisconnect_DeletesLinks() {
+        when(projectGitHubRepoRepository.findByProjectId(projectId)).thenReturn(Optional.of(projectRepo));
+
+        gitHubIntegrationService.disconnectRepository(projectId, currentUserId);
+
+        verify(workItemGitHubLinkRepository).deleteByProjectId(projectId);
+        verify(projectGitHubRepoRepository).delete(projectRepo);
+    }
+
+    @Test
+    @DisplayName("unlinkUserAccount: dự án KHÁC còn dùng token thì giữ token, repo dự án kia không bị đụng")
+    void testUnlink_KeepsTokenWhileOtherProjectUsesIt() {
+        UUID otherProjectId = UUID.randomUUID();
+        projectRepo.setProjectId(otherProjectId);
+        project.setId(otherProjectId);
+        when(projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId)).thenReturn(List.of(projectRepo));
+        when(projectRepository.findAllById(List.of(otherProjectId))).thenReturn(List.of(project));
+
+        List<String> stillUsedBy = gitHubIntegrationService.unlinkUserAccount(projectId, currentUserId);
+
+        assertThat(stillUsedBy).containsExactly("DATN Core Platform");
+        verify(gitHubApiClient, never()).revokeToken(any());
+        verify(userGitHubTokenRepository, never()).delete(any());
+        verify(projectGitHubRepoRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("unlinkUserAccount: 2 dự án cùng dùng token, huỷ ở dự án 1 thì chỉ ngắt repo dự án 1")
+    void testUnlink_TwoProjects_OnlyCurrentDisconnected() {
+        UUID otherProjectId = UUID.randomUUID();
+        ProjectGitHubRepo otherRepo = ProjectGitHubRepo.builder()
+                .id(UUID.randomUUID()).projectId(otherProjectId).connectedByUserId(currentUserId).build();
+        Project other = Project.builder().id(otherProjectId).name("Dự án 2").key("DA2").build();
+        when(projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId)).thenReturn(List.of(projectRepo, otherRepo));
+        when(projectGitHubRepoRepository.findByProjectId(projectId)).thenReturn(Optional.of(projectRepo));
+        when(projectRepository.findAllById(List.of(otherProjectId))).thenReturn(List.of(other));
+
+        List<String> stillUsedBy = gitHubIntegrationService.unlinkUserAccount(projectId, currentUserId);
+
+        assertThat(stillUsedBy).containsExactly("Dự án 2");
+        verify(projectGitHubRepoRepository).delete(projectRepo);
+        verify(projectGitHubRepoRepository, never()).delete(otherRepo);
+        verify(userGitHubTokenRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("unlinkUserAccount: chỉ dự án hiện tại dùng token thì ngắt repo dự án này rồi thu hồi token")
+    void testUnlink_OnlyCurrentProject_DisconnectsThenRevokes() {
+        when(projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId)).thenReturn(List.of(projectRepo));
+        when(projectGitHubRepoRepository.findByProjectId(projectId)).thenReturn(Optional.of(projectRepo));
+        when(userGitHubTokenRepository.findByUserId(currentUserId)).thenReturn(Optional.of(userToken));
+
+        gitHubIntegrationService.unlinkUserAccount(projectId, currentUserId);
+
+        verify(workItemGitHubLinkRepository).deleteByProjectId(projectId);
+        verify(projectGitHubRepoRepository).delete(projectRepo);
+        verify(gitHubApiClient).revokeToken("gho_mockToken123");
+        verify(userGitHubTokenRepository).delete(userToken);
+    }
+
+    @Test
+    @DisplayName("unlinkUserAccount: không còn dự án nào dùng token thì thu hồi phía GitHub rồi xoá")
+    void testUnlink_RevokesAndDeletes() {
+        when(projectGitHubRepoRepository.findAllByConnectedByUserId(currentUserId)).thenReturn(List.of());
+        when(userGitHubTokenRepository.findByUserId(currentUserId)).thenReturn(Optional.of(userToken));
+
+        gitHubIntegrationService.unlinkUserAccount(projectId, currentUserId);
+
+        verify(gitHubApiClient).revokeToken("gho_mockToken123");
+        verify(userGitHubTokenRepository).delete(userToken);
+        verify(projectGitHubRepoRepository, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("người kết nối repo đã bị gỡ khỏi dự án: không dùng token của họ nữa")
+    void testRemovedConnectorTokenNotUsed() {
+        UUID removed = UUID.randomUUID();
+        projectRepo.setConnectedByUserId(removed);
+        project.setLeadUserId(null);
+        when(projectRepository.findById(projectId)).thenReturn(Optional.of(project));
+        when(projectGitHubRepoRepository.findByProjectId(projectId)).thenReturn(Optional.of(projectRepo));
+        when(projectMemberService.hasPermission(projectId, removed, PermissionKey.PROJECT_VIEW)).thenReturn(false);
+        when(userGitHubTokenRepository.findByUserId(currentUserId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> gitHubIntegrationService.syncIssues(projectId, currentUserId))
+                .isInstanceOf(BadRequestException.class);
+        verify(userGitHubTokenRepository, never()).findByUserId(removed);
+        verifyNoInteractions(gitHubApiClient);
     }
 }

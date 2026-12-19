@@ -140,9 +140,12 @@ public class GitHubIntegrationController {
      */
     @DeleteMapping("/user-account")
     @RequireProjectPermission(PermissionKey.PROJECT_VIEW)
-    public ResponseEntity<ApiResponse<Void>> unlinkUserAccount(@PathVariable UUID projectId) {
+    public ResponseEntity<ApiResponse<java.util.List<String>>> unlinkUserAccount(@PathVariable UUID projectId) {
         UUID currentUserId = SecurityUtils.getCurrentUserId();
-        gitHubIntegrationService.unlinkUserAccount(currentUserId);
-        return ResponseEntity.ok(ApiResponse.success(null, "Đã hủy liên kết tài khoản GitHub"));
+        java.util.List<String> stillUsedBy = gitHubIntegrationService.unlinkUserAccount(projectId, currentUserId);
+        String message = stillUsedBy.isEmpty()
+                ? "Đã hủy liên kết tài khoản GitHub"
+                : "Đã gỡ GitHub khỏi dự án này. Tài khoản vẫn được dùng cho: " + String.join(", ", stillUsedBy);
+        return ResponseEntity.ok(ApiResponse.success(stillUsedBy, message));
     }
 }

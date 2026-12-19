@@ -43,6 +43,11 @@ public class SseAgentEventSink implements AgentEventSink {
     }
 
     @Override
+    public void onToolData(String id, String name, Map<String, Object> data) {
+        send("tool_data", Map.of("id", id, "name", name, "data", data));
+    }
+
+    @Override
     public void onInteractionRequired(InteractionRequest r) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("interactionId", r.interactionId());

@@ -2,6 +2,28 @@ import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
+export const GITHUB_OAUTH_CHANNEL = 'datn-github-oauth';
+
+/**
+ * Gửi kết quả OAuth về trang đã mở popup. Khi GitHub bắt đăng nhập lại, trình duyệt có thể cắt
+ * window.opener (Cross-Origin-Opener-Policy của github.com) nên gửi thêm qua BroadcastChannel cùng origin.
+ * Trang nhận bỏ qua mã trùng.
+ */
+function sendToApp(message) {
+  if (window.opener) {
+    try {
+      window.opener.postMessage(message, window.location.origin);
+    } catch {
+      /* opener đã bị cắt: dùng kênh dự phòng bên dưới */
+    }
+  }
+  if (typeof BroadcastChannel !== 'undefined') {
+    const channel = new BroadcastChannel(GITHUB_OAUTH_CHANNEL);
+    channel.postMessage(message);
+    channel.close();
+  }
+}
+
 export default function GitHubCallback() {
   const [searchParams] = useSearchParams();
   const code = searchParams.get('code');
@@ -17,26 +39,16 @@ export default function GitHubCallback() {
 
     if (error) {
       hasDispatchedRef.current = true;
-      if (window.opener) {
-        window.opener.postMessage(
-          { type: 'GITHUB_OAUTH_ERROR', error: errorDescription || error },
-          window.location.origin
-        );
-        setTimeout(() => window.close(), 2500);
-      }
+      sendToApp({ type: 'GITHUB_OAUTH_ERROR', error: errorDescription || error });
+      setTimeout(() => window.close(), 2500);
       return;
     }
 
     if (code) {
       hasDispatchedRef.current = true;
-      if (window.opener) {
-        window.opener.postMessage(
-          { type: 'GITHUB_OAUTH_CODE', code, state },
-          window.location.origin
-        );
-        // Tự động đóng cửa sổ popup sau khi gửi message
-        setTimeout(() => window.close(), 800);
-      }
+      sendToApp({ type: 'GITHUB_OAUTH_CODE', code, state });
+      // Tự động đóng cửa sổ popup sau khi gửi message
+      setTimeout(() => window.close(), 800);
     }
   }, [code, state, error, errorDescription]);
 
