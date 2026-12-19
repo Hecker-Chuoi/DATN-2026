@@ -46,6 +46,11 @@ public class WorkItemResponse {
     private UUID parentId;
     private String parentCode;
     private String parentSummary;
+    private String parentTypeCode;
+    /** Ông/bà (cha của cha): với công việc con thường là hạng mục lớn chứa công việc cha. */
+    private String grandParentCode;
+    private String grandParentSummary;
+    private String grandParentTypeCode;
     private UUID sprintId;
     private boolean inBacklog;
     private String sprintName;

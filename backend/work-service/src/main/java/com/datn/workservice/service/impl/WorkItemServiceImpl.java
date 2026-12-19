@@ -600,11 +600,26 @@ public class WorkItemServiceImpl implements WorkItemService {
 
         String parentCode = null;
         String parentSummary = null;
+        String parentTypeCode = null;
+        String grandParentCode = null;
+        String grandParentSummary = null;
+        String grandParentTypeCode = null;
         if (item.getParentId() != null) {
             WorkItem parent = workItemRepository.findById(item.getParentId()).orElse(null);
             if (parent != null) {
                 parentCode = parent.getCode();
                 parentSummary = parent.getSummary();
+                parentTypeCode = workItemTypeRepository.findById(parent.getTypeId())
+                        .map(WorkItemType::getCode).orElse(null);
+                if (parent.getParentId() != null) {
+                    WorkItem grand = workItemRepository.findById(parent.getParentId()).orElse(null);
+                    if (grand != null) {
+                        grandParentCode = grand.getCode();
+                        grandParentSummary = grand.getSummary();
+                        grandParentTypeCode = workItemTypeRepository.findById(grand.getTypeId())
+                                .map(WorkItemType::getCode).orElse(null);
+                    }
+                }
             }
         }
 
@@ -693,6 +708,10 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .parentId(item.getParentId())
                 .parentCode(parentCode)
                 .parentSummary(parentSummary)
+                .parentTypeCode(parentTypeCode)
+                .grandParentCode(grandParentCode)
+                .grandParentSummary(grandParentSummary)
+                .grandParentTypeCode(grandParentTypeCode)
                 .sprintId(item.getSprintId())
                 .inBacklog(item.isInBacklog())
                 .sprintName(sprintName)
