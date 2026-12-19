@@ -13,7 +13,7 @@ KHOA CÔNG NGHỆ THÔNG TIN 1
 
 **ĐỒ ÁN TỐT NGHIỆP**
 
-**ĐỀ TÀI: XÂY DỰNG HỆ THỐNG QUẢN LÝ DỰ ÁN VÀ CÔNG VIỆC DEVCENTRAL**
+**ĐỀ TÀI: XÂY DỰNG HỆ THỐNG QUẢN LÝ DỰ ÁN VÀ CÔNG VIỆC TASK CENTRAL**
 
 Giảng viên hướng dẫn: (điền họ tên, học hàm, học vị)
 
