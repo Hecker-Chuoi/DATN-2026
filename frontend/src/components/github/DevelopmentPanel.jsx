@@ -152,7 +152,7 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
   const convention = [
     `Người làm: ${assigneeText}`,
     `Nhánh: ${info.branchName}`,
-    `Hoàn thành: ghi "${info.closeExample}" trong tiêu đề PR, merge vào ${info.baseBranch}`,
+    `Hoàn thành: tạo PR từ nhánh trên, merge vào ${info.baseBranch}`,
   ].join('\n');
 
   const togglePopover = () => {
@@ -348,7 +348,7 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
               </span>
               <span style={{ fontSize: 12, color: C.muted }}>Hoàn thành</span>
               <span style={{ fontSize: 12, color: C.textSoft }}>
-                ghi <span style={{ ...mono, color: C.text }}>{info.closeExample}</span> trong tiêu đề PR, merge vào{' '}
+                tạo PR từ nhánh trên, merge vào{' '}
                 <span style={mono}>{info.baseBranch}</span>
               </span>
             </div>

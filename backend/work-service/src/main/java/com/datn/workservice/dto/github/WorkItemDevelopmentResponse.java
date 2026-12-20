@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Bảng "Phát triển" trong chi tiết Task, dành cho người quản lý: tiến độ PR / Issue và quy ước gửi cho dev.
- * Tên nhánh và từ khoá được dựng ở server để frontend không lặp lại quy tắc đặt tên.
+ * Tên nhánh được dựng ở server để frontend không lặp lại quy tắc đặt tên.
  */
 @Data
 @Builder
@@ -26,9 +26,6 @@ public class WorkItemDevelopmentResponse {
 
     /** Tên nhánh gợi ý cho dev: {@code feat/KEY-n-slug}. */
     private String branchName;
-
-    /** Cách ghi trong tiêu đề PR để merge là Task hoàn thành, VD {@code FINAL FRONE-10}. */
-    private String closeExample;
 
     /** Người được giao của Task (null = chưa giao). */
     private java.util.UUID assigneeId;
