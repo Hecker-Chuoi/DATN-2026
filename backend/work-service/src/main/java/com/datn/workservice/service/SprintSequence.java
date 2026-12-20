@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -38,6 +39,28 @@ public final class SprintSequence {
     public static final Comparator<Sprint> DISPLAY_ORDER = Comparator
             .<Sprint, Integer>comparing(s -> STATE_WEIGHT.getOrDefault(s.getState(), 3))
             .thenComparing(PLAN_ORDER);
+
+    /**
+     * Lien ket BLOCKS (viec chan -> viec bi chan) co lam viec bi chan ket vinh vien vi giai doan khong?
+     *
+     * Viec trong Sprint FUTURE chua duoc doi trang thai, nen viec chan nam o Sprint FUTURE chi xong
+     * duoc sau khi Sprint do bat dau. Neu viec bi chan nam o Sprint ACTIVE, hoac o Sprint FUTURE duoc
+     * bat dau TRUOC Sprint cua viec chan, thi no phai cho mot viec chua the xong kip.
+     * Cung Sprint, hoac mot ben khong thuoc Sprint nao (Kho viec) thi khong ket: Kho viec doi duoc
+     * trang thai, con Sprint cua viec bi chan neu da dong thi viec chua xong da duoc chuyen di.
+     */
+    public static boolean blockerStartsTooLate(Sprint blockerSprint, Sprint blockedSprint) {
+        if (blockerSprint == null || blockedSprint == null
+                || blockerSprint.getState() != SprintState.FUTURE
+                || Objects.equals(blockerSprint.getId(), blockedSprint.getId())) {
+            return false;
+        }
+        if (blockedSprint.getState() == SprintState.ACTIVE) {
+            return true;
+        }
+        return blockedSprint.getState() == SprintState.FUTURE
+                && PLAN_ORDER.compare(blockedSprint, blockerSprint) < 0;
+    }
 
     /**
      * Sprint duy nhat duoc phep bat dau luc nay.

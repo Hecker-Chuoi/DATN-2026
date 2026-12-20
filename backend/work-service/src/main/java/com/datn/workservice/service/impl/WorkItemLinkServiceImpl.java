@@ -10,10 +10,12 @@ import com.datn.workservice.dto.request.CreateWorkItemLinkRequest;
 import com.datn.workservice.dto.response.WorkItemLinkResponse;
 import com.datn.workservice.entity.*;
 import com.datn.workservice.enums.LinkType;
+import com.datn.workservice.enums.SprintState;
 import com.datn.workservice.enums.StatusCategory;
 import com.datn.workservice.enums.WorkItemResolution;
 import com.datn.workservice.repository.*;
 import com.datn.workservice.service.DependencyCycleDetector;
+import com.datn.workservice.service.SprintSequence;
 import com.datn.workservice.service.WorkItemAuditService;
 import com.datn.workservice.service.WorkItemCompletionGate;
 import com.datn.workservice.service.WorkItemLinkService;
@@ -42,6 +44,7 @@ public class WorkItemLinkServiceImpl implements WorkItemLinkService {
     private final WorkItemCompletionGate completionGate;
     private final com.datn.workservice.notification.WorkItemNotifier workItemNotifier;
     private final org.springframework.context.ApplicationEventPublisher applicationEventPublisher;
+    private final SprintRepository sprintRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -152,6 +155,19 @@ public class WorkItemLinkServiceImpl implements WorkItemLinkService {
             if ((srcLvl == 1 && tgtLvl == -1) || (srcLvl == -1 && tgtLvl == 1)) {
                 throw new BadRequestException("Không thể tạo liên kết BLOCKS trực tiếp giữa Epic và Subtask do chênh lệch cấp độ (Scale Mismatch). Vui lòng liên kết ở cấp độ Story/Task.");
             }
+        }
+
+        // Rule 2a: không chặn Hạng mục lớn (Epic): Epic không có giai đoạn riêng nên không kiểm soát được
+        // chuyện kẹt theo giai đoạn (khớp ô tìm kiếm ở giao diện, vốn ẩn Epic khi chọn loại "chặn")
+        if (linkType == LinkType.BLOCKS && targetItemType != null
+                && targetItemType.getHierarchyLevel() != null && targetItemType.getHierarchyLevel() == 1) {
+            throw new BadRequestException("Không thể dùng liên kết chặn với Hạng mục lớn " + targetItem.getCode()
+                    + ". Hạng mục lớn không thuộc giai đoạn nào nên không kiểm soát được tiến độ chặn; hãy liên kết ở cấp công việc.");
+        }
+
+        // Rule 2b: việc chặn phải xong được trước khi việc bị chặn cần đến (xét theo giai đoạn)
+        if (linkType == LinkType.BLOCKS) {
+            assertBlockerCanFinishInTime(sourceItem, targetItem);
         }
 
         // Check if link already exists
@@ -305,6 +321,30 @@ public class WorkItemLinkServiceImpl implements WorkItemLinkService {
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    /**
+     * Việc trong giai đoạn chưa bắt đầu chưa đổi được trạng thái. Nếu việc chặn nằm ở giai đoạn như vậy
+     * mà việc bị chặn lại ở giai đoạn đang chạy (hoặc bắt đầu trước), việc bị chặn sẽ kẹt không xong được.
+     */
+    private void assertBlockerCanFinishInTime(WorkItem blocker, WorkItem blocked) {
+        if (blocker.getSprintId() == null || blocked.getSprintId() == null
+                || blocker.getSprintId().equals(blocked.getSprintId())) {
+            return;
+        }
+        Sprint blockerSprint = sprintRepository.findById(blocker.getSprintId()).orElse(null);
+        Sprint blockedSprint = sprintRepository.findById(blocked.getSprintId()).orElse(null);
+        if (!SprintSequence.blockerStartsTooLate(blockerSprint, blockedSprint)) {
+            return;
+        }
+        String blockedWhen = blockedSprint.getState() == SprintState.ACTIVE
+                ? "đang chạy"
+                : "được bắt đầu trước giai đoạn '" + blockerSprint.getName() + "'";
+        throw new BadRequestException("Không thể tạo liên kết chặn: " + blocker.getCode()
+                + " thuộc giai đoạn '" + blockerSprint.getName() + "' chưa bắt đầu nên chưa thể hoàn thành, trong khi "
+                + blocked.getCode() + " nằm ở giai đoạn '" + blockedSprint.getName() + "' " + blockedWhen
+                + ", nên sẽ bị kẹt. Hãy đưa " + blocker.getCode() + " vào giai đoạn trước hoặc cùng giai đoạn với "
+                + blocked.getCode() + ".");
+    }
 
     private String resolveRelationshipDescription(LinkType linkType, boolean isOutward) {
         if (linkType == null) return "Liên kết với";

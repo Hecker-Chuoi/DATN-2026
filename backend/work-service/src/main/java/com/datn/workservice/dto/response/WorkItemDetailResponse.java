@@ -61,6 +61,9 @@ public class WorkItemDetailResponse {
     private UUID sprintId;
     private boolean inBacklog;
     private String sprintName;
+    /** FUTURE / ACTIVE / CLOSED; null khi không thuộc giai đoạn. */
+    private com.datn.workservice.enums.SprintState sprintState;
+    private java.time.LocalDateTime sprintStartDate;
 
     /** Lý do người đang xem chưa được đổi trạng thái; null nếu được đổi. */
     private String statusLockReason;
