@@ -89,6 +89,10 @@ public class InternalAiToolController {
     @PostMapping("/create-project-plan")
     public ApiResponse<Object> createProjectPlan(@RequestBody Map<String, Object> in) { return ok(projectPlans.createProjectPlan(uid(), in)); }
 
+    /** Thêm giai đoạn, Epic, Task, Subtask vào dự án ĐANG MỞ (projectId do ngữ cảnh gắn) trong một transaction. */
+    @PostMapping("/create-work-plan")
+    public ApiResponse<Object> createWorkPlan(@RequestBody Map<String, Object> in) { return ok(projectPlans.createWorkPlan(uid(), in)); }
+
     private static UUID uid() {
         return SecurityUtils.getCurrentUserId();
     }

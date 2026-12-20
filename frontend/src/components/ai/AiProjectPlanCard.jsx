@@ -1,10 +1,20 @@
 import { useState } from 'react';
 import { ShieldCheck, ChevronRight, ChevronDown, FolderPlus } from 'lucide-react';
 
-const STATUS_LABEL = {
-  APPROVED: 'Đã duyệt và tạo dự án',
-  REJECTED: 'Đã bỏ qua',
-  EXPIRED: 'Đã bỏ qua (bạn gửi tin khác)',
+// mode 'project' = create_project_plan (dự án mới); mode 'work' = create_work_plan (thêm vào dự án đang mở)
+const TEXT = {
+  project: {
+    title: 'Cần bạn duyệt: tạo dự án mới',
+    sprints: 'Giai đoạn',
+    approve: 'Duyệt và tạo dự án',
+    approved: 'Đã duyệt và tạo dự án',
+  },
+  work: {
+    title: 'Cần bạn duyệt: thêm kế hoạch vào dự án',
+    sprints: 'Giai đoạn mới',
+    approve: 'Duyệt và thêm vào dự án',
+    approved: 'Đã duyệt và thêm vào dự án',
+  },
 };
 
 const TYPE_LABEL = {
@@ -91,8 +101,18 @@ function EpicRow({ epic, defaultOpen }) {
   );
 }
 
-/** Thẻ duyệt tool create_project_plan: xem trước cả dự án (giai đoạn, Epic → Task → Subtask), Duyệt / Bỏ qua. */
-export default function AiProjectPlanCard({ interaction, disabled, onDecide }) {
+/**
+ * Thẻ duyệt kế hoạch nhiều tầng (giai đoạn, Epic → Task → Subtask): xem trước rồi Duyệt / Bỏ qua một lần.
+ * mode 'project': create_project_plan (tạo dự án mới); mode 'work': create_work_plan (thêm vào dự án đang mở).
+ */
+export default function AiProjectPlanCard({ interaction, disabled, onDecide, mode = 'project' }) {
+  const txt = TEXT[mode] || TEXT.project;
+  const isProject = mode !== 'work';
+  const statusLabel = {
+    APPROVED: txt.approved,
+    REJECTED: 'Đã bỏ qua',
+    EXPIRED: 'Đã bỏ qua (bạn gửi tin khác)',
+  };
   const args = interaction.payload?.args || {};
   const pending = interaction.status === 'PENDING';
   const sprints = list(args.sprints);
@@ -107,16 +127,20 @@ export default function AiProjectPlanCard({ interaction, disabled, onDecide }) {
   return (
     <div style={{ marginTop: 8, background: '#FFFFFF', border: `1px solid ${border}`, borderRadius: 8, padding: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 500, fontSize: 13, color: text }}>
-        <ShieldCheck size={14} color={muted} aria-hidden="true" /> Cần bạn duyệt: tạo dự án mới
+        <ShieldCheck size={14} color={muted} aria-hidden="true" /> {txt.title}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
-        <FolderPlus size={16} color={muted} aria-hidden="true" />
-        <span style={{ fontSize: 14, fontWeight: 600, color: text }}>{args.name}</span>
-      </div>
-      {meta.length > 0 && <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>{meta.join(' · ')}</div>}
-      {args.description && (
-        <div style={{ fontSize: 12, color: text, marginTop: 6, whiteSpace: 'pre-wrap' }}>{args.description}</div>
+      {isProject && (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
+            <FolderPlus size={16} color={muted} aria-hidden="true" />
+            <span style={{ fontSize: 14, fontWeight: 600, color: text }}>{args.name}</span>
+          </div>
+          {meta.length > 0 && <div style={{ fontSize: 12, color: muted, marginTop: 2 }}>{meta.join(' · ')}</div>}
+          {args.description && (
+            <div style={{ fontSize: 12, color: text, marginTop: 6, whiteSpace: 'pre-wrap' }}>{args.description}</div>
+          )}
+        </>
       )}
 
       <div style={{ fontSize: 12, color: muted, marginTop: 8 }}>
@@ -126,7 +150,7 @@ export default function AiProjectPlanCard({ interaction, disabled, onDecide }) {
 
       {sprints.length > 0 && (
         <div style={{ marginTop: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: text, marginBottom: 2 }}>Giai đoạn</div>
+          <div style={{ fontSize: 12, fontWeight: 500, color: text, marginBottom: 2 }}>{txt.sprints}</div>
           {sprints.map((s, i) => (
             <div key={i} style={{ fontSize: 12, display: 'flex', gap: 6 }}>
               <span style={{ color: text, flex: 1 }}>{s.name}</span>
@@ -147,7 +171,7 @@ export default function AiProjectPlanCard({ interaction, disabled, onDecide }) {
       {pending ? (
         <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
           <button type="button" onClick={() => onDecide(true)} disabled={disabled} style={btn('#2563EB', '#FFFFFF')}>
-            Duyệt và tạo dự án
+            {txt.approve}
           </button>
           <button type="button" onClick={() => onDecide(false)} disabled={disabled} style={btn('#FFFFFF', text, '1px solid #DCDCE1')}>
             Bỏ qua
@@ -155,7 +179,7 @@ export default function AiProjectPlanCard({ interaction, disabled, onDecide }) {
         </div>
       ) : (
         <div style={{ marginTop: 8, fontSize: 12, color: interaction.status === 'APPROVED' ? '#2E9E5B' : muted }}>
-          {STATUS_LABEL[interaction.status] || interaction.status}
+          {statusLabel[interaction.status] || interaction.status}
         </div>
       )}
     </div>

@@ -99,49 +99,87 @@ public class AgentOrchestrator {
                 sink.onError("Tương tác này đã được xử lý trước đó");
                 return;
             }
+            decide(ctx, pi, answer, sink);
+            afterDecided(ctx, pi.getMessageId(), sink);
+        });
+    }
 
-            Map<String, Object> response;
-            if (pi.getType() == InteractionType.ASK_USER) {
-                Map<String, Object> r = new LinkedHashMap<>();
-                r.put("selectedValues", answer.selectedValues() == null ? List.of() : answer.selectedValues());
-                if (answer.freeText() != null && !answer.freeText().isBlank()) {
-                    r.put("freeText", answer.freeText().trim());
-                }
-                response = Map.of("result", r);
-                pi.setStatus(InteractionStatus.ANSWERED);
-            } else if (Boolean.TRUE.equals(answer.approved())) {
-                AgentTool tool = registry.find(pi.getToolName()).orElse(null);
-                Map<String, Object> args = answer.editedInput() != null && !answer.editedInput().isEmpty()
-                        ? answer.editedInput() : payloadArgs(pi);
-                if (tool == null) {
-                    response = Map.of("error", "Không có công cụ tên " + pi.getToolName());
-                } else {
-                    sink.onToolStarted(pi.getCallId(), tool.name(), tool.summarize(args));
-                    ToolResult r = safeExecute(tool, args, ctx);
-                    sink.onToolFinished(pi.getCallId(), tool.name(), !r.error());
-                    if (!r.error() && r.clientData() != null) sink.onToolData(pi.getCallId(), tool.name(), r.clientData());
-                    if (r.notice() != null) sink.onNotice(r.notice());
-                    response = toResponse(r);
-                }
-                pi.setStatus(InteractionStatus.APPROVED);
-            } else {
-                response = Map.of("result", "Người dùng đã từ chối, không thực hiện");
-                pi.setStatus(InteractionStatus.REJECTED);
-            }
-            pi.setResponse(json(response));
-            pi.setResolvedAt(Instant.now());
-            pendingRepo.save(pi);
-
-            boolean stillPending = pendingRepo.findByMessageIdOrderByCallIndexAsc(pi.getMessageId()).stream()
-                    .anyMatch(r -> r.getStatus() == InteractionStatus.PENDING);
-            if (stillPending) {
-                sink.onDone("WAITING_INPUT");
+    /**
+     * Duyệt (hoặc từ chối) MỘT LẦN mọi thao tác ghi đang chờ của lượt gần nhất. Các thao tác chạy lần lượt theo
+     * thứ tự model gọi; lỗi của một thao tác chỉ trả về cho model chứ không chặn các thao tác sau. Xong hết mới
+     * gửi tool_result và chạy vòng lặp đúng một lần (thay vì một vòng Claude cho mỗi thẻ). Câu hỏi ask_user không
+     * thuộc nhóm này và vẫn phải trả lời riêng.
+     */
+    public void resumeAll(ToolContext ctx, InteractionAnswerRequest answer, AgentEventSink sink) {
+        runLocked(ctx.conversationId(), sink, () -> {
+            UUID convId = ctx.conversationId();
+            List<AiPendingInteraction> approvals = pendingRepo
+                    .findByConversationIdAndStatus(convId, InteractionStatus.PENDING).stream()
+                    .filter(p -> p.getType() == InteractionType.APPROVE_ACTION)
+                    .toList();
+            if (approvals.isEmpty()) {
+                sink.onError("Không có thao tác nào đang chờ duyệt");
                 return;
             }
-            store.append(convId, MessageRole.USER, MessageJson.user(toolResultsFor(pi.getMessageId())), null, null);
-            store.setStatus(convId, ConversationStatus.ACTIVE);
-            runLoop(ctx, sink);
+            UUID messageId = approvals.get(0).getMessageId();
+            // editedInput chỉ có nghĩa với một thẻ, không áp cho tất cả
+            InteractionAnswerRequest uniform = new InteractionAnswerRequest(
+                    null, null, answer.approved(), null, answer.context());
+            approvals.stream()
+                    .filter(p -> messageId.equals(p.getMessageId()))
+                    .sorted(Comparator.comparingInt(AiPendingInteraction::getCallIndex))
+                    .forEach(p -> decide(ctx, p, uniform, sink));
+            afterDecided(ctx, messageId, sink);
         });
+    }
+
+    /** Xử lý quyết định của người dùng cho một tương tác (chạy tool nếu duyệt) và lưu kết quả vào bản ghi. */
+    private void decide(ToolContext ctx, AiPendingInteraction pi, InteractionAnswerRequest answer, AgentEventSink sink) {
+        Map<String, Object> response;
+        if (pi.getType() == InteractionType.ASK_USER) {
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("selectedValues", answer.selectedValues() == null ? List.of() : answer.selectedValues());
+            if (answer.freeText() != null && !answer.freeText().isBlank()) {
+                r.put("freeText", answer.freeText().trim());
+            }
+            response = Map.of("result", r);
+            pi.setStatus(InteractionStatus.ANSWERED);
+        } else if (Boolean.TRUE.equals(answer.approved())) {
+            AgentTool tool = registry.find(pi.getToolName()).orElse(null);
+            Map<String, Object> args = answer.editedInput() != null && !answer.editedInput().isEmpty()
+                    ? answer.editedInput() : payloadArgs(pi);
+            if (tool == null) {
+                response = Map.of("error", "Không có công cụ tên " + pi.getToolName());
+            } else {
+                sink.onToolStarted(pi.getCallId(), tool.name(), tool.summarize(args));
+                ToolResult r = safeExecute(tool, args, ctx);
+                sink.onToolFinished(pi.getCallId(), tool.name(), !r.error());
+                if (!r.error() && r.clientData() != null) sink.onToolData(pi.getCallId(), tool.name(), r.clientData());
+                if (r.notice() != null) sink.onNotice(r.notice());
+                response = toResponse(r);
+            }
+            pi.setStatus(InteractionStatus.APPROVED);
+        } else {
+            response = Map.of("result", "Người dùng đã từ chối, không thực hiện");
+            pi.setStatus(InteractionStatus.REJECTED);
+        }
+        pi.setResponse(json(response));
+        pi.setResolvedAt(Instant.now());
+        pendingRepo.save(pi);
+    }
+
+    /** Còn thẻ chờ cùng lượt thì dừng; xử lý hết thì gửi đủ tool_result cho model và chạy tiếp vòng lặp. */
+    private void afterDecided(ToolContext ctx, UUID messageId, AgentEventSink sink) {
+        boolean stillPending = pendingRepo.findByMessageIdOrderByCallIndexAsc(messageId).stream()
+                .anyMatch(r -> r.getStatus() == InteractionStatus.PENDING);
+        if (stillPending) {
+            sink.onDone("WAITING_INPUT");
+            return;
+        }
+        UUID convId = ctx.conversationId();
+        store.append(convId, MessageRole.USER, MessageJson.user(toolResultsFor(messageId)), null, null);
+        store.setStatus(convId, ConversationStatus.ACTIVE);
+        runLoop(ctx, sink);
     }
 
     // ─── Vòng lặp chính ────────────────────────────────────────────────────────

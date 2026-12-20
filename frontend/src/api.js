@@ -742,6 +742,9 @@ export const aiApi = {
   /** body: ASK_USER { selectedValues, freeText } | APPROVE_ACTION { approved, editedInput } (+ context) */
   answerInteraction: (id, interactionId, body, handlers, signal) =>
     streamSse(`${AI_BASE}/conversations/${id}/interactions/${interactionId}`, body, handlers, signal),
+  /** Duyệt / bỏ qua MỘT LẦN mọi thẻ hành động đang chờ. body: { approved } (+ context) */
+  answerAllInteractions: (id, body, handlers, signal) =>
+    streamSse(`${AI_BASE}/conversations/${id}/interactions/batch`, body, handlers, signal),
   listMemories: () => apiClient.get(`${AI_BASE}/memories`),
   updateMemory: (id, data) => apiClient.patch(`${AI_BASE}/memories/${id}`, data),
   deleteMemory: (id) => apiClient.delete(`${AI_BASE}/memories/${id}`),

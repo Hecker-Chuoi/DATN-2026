@@ -2,21 +2,30 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { aiApi } from '../api.js';
 
+// Tool ghi dữ liệu dự án đang mở: chạy thành công thì màn hình dự án cần tải lại
+const PROJECT_WRITE_TOOLS = new Set([
+  'create_work_item', 'create_subtasks', 'update_work_item', 'transition_work_item', 'assign_work_item',
+  'move_to_sprint', 'add_comment', 'link_work_items', 'create_work_plan',
+]);
+
 /**
  * State của một phiên chat với trợ lý dự án: danh sách hội thoại, tin nhắn, gửi/nhận SSE, duyệt thẻ, huỷ.
  * Tin nhắn dạng hiển thị: { id, role: 'user'|'model', text, tools: [{id,name,summary,ok}],
  *   interactions: [{interactionId,type,toolName,summary,payload,status}], notices: [string], error }
  */
-export function useAiChat({ workspaceId, projectId, workItemId, onToolData }) {
+export function useAiChat({ workspaceId, projectId, workItemId, onToolData, onDataChanged }) {
   const [conversations, setConversations] = useState([]);
   const [conversationId, setConversationId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef(null);
   const onToolDataRef = useRef(onToolData);
+  const onDataChangedRef = useRef(onDataChanged);
+  const wroteRef = useRef(false);
   useEffect(() => {
     onToolDataRef.current = onToolData;
-  }, [onToolData]);
+    onDataChangedRef.current = onDataChanged;
+  }, [onToolData, onDataChanged]);
 
   const context = useCallback(
     () => ({ workspaceId, projectId, workItemId, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
@@ -64,8 +73,10 @@ export function useAiChat({ workspaceId, projectId, workItemId, onToolData }) {
   const handlers = () => ({
     text_delta: (d) => patchLast((m) => ({ ...m, text: (m.text || '') + (d.text || '') })),
     tool_started: (d) => patchLast((m) => ({ ...m, tools: [...m.tools, { id: d.id, name: d.name, summary: d.summary, ok: null }] })),
-    tool_finished: (d) =>
-      patchLast((m) => ({ ...m, tools: m.tools.map((t) => (t.id === d.id ? { ...t, ok: d.ok } : t)) })),
+    tool_finished: (d) => {
+      if (d.ok && PROJECT_WRITE_TOOLS.has(d.name)) wroteRef.current = true;
+      patchLast((m) => ({ ...m, tools: m.tools.map((t) => (t.id === d.id ? { ...t, ok: d.ok } : t)) }));
+    },
     // Dữ liệu tool gửi thẳng cho giao diện (vd. create_project_plan → dự án vừa tạo)
     tool_data: (d) => {
       patchLast((m) => ({ ...m, results: [...(m.results || []), { name: d.name, data: d.data }] }));
@@ -100,6 +111,10 @@ export function useAiChat({ workspaceId, projectId, workItemId, onToolData }) {
       setStreaming(false);
       abortRef.current = null;
       loadConversations();
+      if (wroteRef.current) {
+        wroteRef.current = false;
+        onDataChangedRef.current?.();
+      }
     }
   };
 
@@ -143,9 +158,28 @@ export function useAiChat({ workspaceId, projectId, workItemId, onToolData }) {
     [conversationId, streaming, context]
   );
 
+  /** Duyệt / bỏ qua cùng lúc mọi thẻ hành động đang chờ (không gồm câu hỏi ask_user). */
+  const answerAll = useCallback(
+    async (approved) => {
+      if (!conversationId || streaming) return;
+      const localStatus = approved ? 'APPROVED' : 'REJECTED';
+      setMessages((prev) =>
+        prev.map((m) => ({
+          ...m,
+          interactions: m.interactions.map((i) =>
+            i.status === 'PENDING' && i.type !== 'ASK_USER' ? { ...i, status: localStatus } : i
+          ),
+        }))
+      );
+      await runStream((h, signal) => aiApi.answerAllInteractions(conversationId, { approved, context: context() }, h, signal));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [conversationId, streaming, context]
+  );
+
   const stop = useCallback(() => {
     abortRef.current?.abort();
   }, []);
 
-  return { conversations, conversationId, messages, streaming, send, answer, stop, openConversation, newConversation, loadConversations };
+  return { conversations, conversationId, messages, streaming, send, answer, answerAll, stop, openConversation, newConversation, loadConversations };
 }

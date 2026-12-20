@@ -12,7 +12,10 @@ const AiChatContext = createContext(null);
 export function AiChatProvider({ children }) {
   const [open, setOpen] = useState(false);
   const [workItemId, setWorkItemId] = useState(null);
+  // Tăng mỗi khi trợ lý ghi dữ liệu dự án (tạo việc, đổi trạng thái…) để màn hình dự án tải lại bảng
+  const [dataVersion, setDataVersion] = useState(0);
   const openerRef = useRef(null);
+  const notifyDataChanged = useCallback(() => setDataVersion((v) => v + 1), []);
 
   const registerItemOpener = useCallback((fn) => {
     openerRef.current = fn;
@@ -36,8 +39,11 @@ export function AiChatProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ open, setOpen, toggle: () => setOpen((v) => !v), workItemId, setWorkItemId, registerItemOpener, openItemByCode }),
-    [open, workItemId, registerItemOpener, openItemByCode]
+    () => ({
+      open, setOpen, toggle: () => setOpen((v) => !v), workItemId, setWorkItemId, registerItemOpener, openItemByCode,
+      dataVersion, notifyDataChanged,
+    }),
+    [open, workItemId, registerItemOpener, openItemByCode, dataVersion, notifyDataChanged]
   );
 
   return <AiChatContext.Provider value={value}>{children}</AiChatContext.Provider>;

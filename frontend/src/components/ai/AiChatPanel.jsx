@@ -76,6 +76,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName, onPro
     onToolData: (name, data) => {
       if (name === 'create_project_plan' && data?.projectId) onProjectCreated?.(data);
     },
+    onDataChanged: panel?.notifyDataChanged,
   });
   const [view, setView] = useState('chat'); // chat | history | memory
   const [input, setInput] = useState('');
@@ -214,6 +215,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName, onPro
                 isLast={i === chat.messages.length - 1}
                 onOpenCode={panel.openItemByCode}
                 onAnswer={chat.answer}
+                onAnswerAll={chat.answerAll}
               />
             ))}
           </div>
@@ -228,7 +230,7 @@ export default function AiChatPanel({ workspaceId, projectId, projectName, onPro
               aria-label="Nhập câu hỏi"
               rows={2}
               maxLength={4000}
-              placeholder="Nhập câu hỏi… (Enter gửi, Shift+Enter xuống dòng)"
+              placeholder="Nhập câu hỏi"
               style={{ flex: 1, resize: 'none', fontSize: 13, padding: '8px 10px', borderRadius: 6, border: '1px solid #DCDCE1', fontFamily: 'inherit' }}
             />
             {chat.streaming ? (

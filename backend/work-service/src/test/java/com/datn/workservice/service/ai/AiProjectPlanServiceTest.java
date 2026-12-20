@@ -1,6 +1,8 @@
 package com.datn.workservice.service.ai;
 
 import com.datn.common.exception.BadRequestException;
+import com.datn.common.exception.ForbiddenException;
+import com.datn.common.exception.ResourceNotFoundException;
 import com.datn.workservice.dto.request.CreateProjectRequest;
 import com.datn.workservice.dto.request.CreateSprintRequest;
 import com.datn.workservice.dto.request.CreateSubtaskRequest;
@@ -9,9 +11,13 @@ import com.datn.workservice.dto.response.ProjectResponse;
 import com.datn.workservice.dto.response.SprintResponse;
 import com.datn.workservice.dto.response.WorkItemDetailResponse;
 import com.datn.workservice.dto.response.WorkItemTypeResponse;
+import com.datn.workservice.entity.Project;
+import com.datn.workservice.enums.PermissionKey;
 import com.datn.workservice.enums.ProjectType;
+import com.datn.workservice.enums.SprintState;
 import com.datn.workservice.repository.ProjectRepository;
 import com.datn.workservice.security.WorkspaceAccessChecker;
+import com.datn.workservice.service.ProjectMemberService;
 import com.datn.workservice.service.ProjectService;
 import com.datn.workservice.service.SprintService;
 import com.datn.workservice.service.WorkItemService;
@@ -42,6 +48,7 @@ class AiProjectPlanServiceTest {
     @Mock private SprintService sprintService;
     @Mock private WorkItemService workItemService;
     @Mock private WorkspaceAccessChecker workspaceAccessChecker;
+    @Mock private ProjectMemberService projectMemberService;
     @Mock private AiToolResolver resolver;
 
     @InjectMocks private AiProjectPlanService service;
@@ -198,5 +205,223 @@ class AiProjectPlanServiceTest {
         assertThatThrownBy(() -> service.createProjectPlan(userId, plan()))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessage("lỗi giả lập");
+    }
+
+    // ───────────────────── create_work_plan (thêm kế hoạch vào dự án đang mở) ─────────────────────
+
+    private Map<String, Object> workPlan() {
+        Map<String, Object> in = new HashMap<>();
+        in.put("projectId", projectId.toString());
+        in.put("sprints", List.of(Map.of("name", "Chuẩn bị")));
+        in.put("epics", List.of(
+                Map.of("summary", "Mặt bằng",
+                        "tasks", List.of(
+                                Map.of("summary", "Tìm mặt bằng", "sprintName", "chuẩn bị",
+                                        "subtasks", List.of(Map.of("summary", "Khảo sát quận 1"))),
+                                Map.of("summary", "Ký hợp đồng", "sprintName", "Giai đoạn cũ"))),
+                Map.of("summary", "Thực đơn", "tasks", List.of(Map.of("summary", "Chốt món")))));
+        return in;
+    }
+
+    private void stubWorkPlanCreation() {
+        when(projectRepository.findById(projectId)).thenReturn(Optional.of(Project.builder()
+                .id(projectId).workspaceId(workspaceId).key("MI").name("Tiệm mì").build()));
+        when(workItemTypeService.getProjectWorkItemTypes(projectId)).thenReturn(List.of(
+                WorkItemTypeResponse.builder().id(epicType).hierarchyLevel(1).build(),
+                WorkItemTypeResponse.builder().id(taskType).hierarchyLevel(0).build()));
+        when(workItemService.createWorkItem(eq(projectId), any(), eq(userId)))
+                .thenAnswer(inv -> WorkItemDetailResponse.builder().id(UUID.randomUUID()).code("MI-1").build());
+    }
+
+    private void deny(PermissionKey key) {
+        when(projectMemberService.hasPermission(projectId, userId, key)).thenReturn(false);
+    }
+
+    private void grant(PermissionKey... keys) {
+        for (PermissionKey k : keys) {
+            when(projectMemberService.hasPermission(projectId, userId, k)).thenReturn(true);
+        }
+    }
+
+    @Test
+    @DisplayName("create_work_plan: thêm đủ giai đoạn, Epic, Task, Subtask vào dự án có sẵn mà không tạo dự án mới")
+    void workPlanAddsTreeToExistingProject() {
+        grant(PermissionKey.ISSUE_CREATE, PermissionKey.SPRINT_MANAGE);
+        stubWorkPlanCreation();
+        UUID newSprint = UUID.randomUUID();
+        UUID oldSprint = UUID.randomUUID();
+        when(sprintService.create(eq(projectId), any(), eq(userId)))
+                .thenReturn(SprintResponse.builder().id(newSprint).name("Chuẩn bị").build());
+        when(resolver.sprint(projectId, "Giai đoạn cũ"))
+                .thenReturn(SprintResponse.builder().id(oldSprint).name("Giai đoạn cũ").state(SprintState.FUTURE).build());
+
+        Map<String, Object> out = service.createWorkPlan(userId, workPlan());
+
+        verifyNoInteractions(projectService, workspaceAccessChecker);
+        ArgumentCaptor<CreateWorkItemRequest> items = ArgumentCaptor.forClass(CreateWorkItemRequest.class);
+        verify(workItemService, times(5)).createWorkItem(eq(projectId), items.capture(), eq(userId));
+        List<CreateWorkItemRequest> all = items.getAllValues();
+        assertThat(all.get(0).getTypeId()).isEqualTo(epicType);
+        assertThat(all.get(0).getParentId()).isNull();
+        assertThat(all.get(1).getTypeId()).isEqualTo(taskType);
+        assertThat(all.get(1).getParentId()).isNotNull();
+        assertThat(all.get(1).getSprintId()).as("giai đoạn mới tạo trong cùng kế hoạch").isEqualTo(newSprint);
+        assertThat(all.get(2).getSprintId()).as("giai đoạn đã có của dự án").isEqualTo(oldSprint);
+        verify(workItemService).createSubtask(any(), any(CreateSubtaskRequest.class), eq(userId));
+
+        assertThat(out).containsEntry("projectId", projectId)
+                .containsEntry("workspaceId", workspaceId)
+                .containsEntry("key", "MI")
+                .containsEntry("sprintCount", 1)
+                .containsEntry("epicCount", 2)
+                .containsEntry("taskCount", 3)
+                .containsEntry("subtaskCount", 1)
+                .containsEntry("path", "/w/" + workspaceId + "/projects/" + projectId)
+                .doesNotContainKey("note");
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> epics = (List<Map<String, Object>>) out.get("epics");
+        assertThat(epics).hasSize(2);
+        assertThat(epics.get(0)).containsEntry("summary", "Mặt bằng").containsEntry("taskCount", 2);
+        assertThat(epics.get(1)).containsEntry("summary", "Thực đơn").containsEntry("taskCount", 1);
+    }
+
+    @Test
+    @DisplayName("create_work_plan: không có giai đoạn nào trong kế hoạch thì không cần SPRINT_MANAGE")
+    void workPlanWithoutNewSprintsNeedsOnlyIssueCreate() {
+        grant(PermissionKey.ISSUE_CREATE);
+        stubWorkPlanCreation();
+        Map<String, Object> in = workPlan();
+        in.remove("sprints");
+        in.put("epics", List.of(Map.of("summary", "Thực đơn", "tasks", List.of(Map.of("summary", "Chốt món")))));
+
+        Map<String, Object> out = service.createWorkPlan(userId, in);
+
+        verifyNoInteractions(sprintService);
+        assertThat(out).containsEntry("sprintCount", 0).containsEntry("taskCount", 1);
+    }
+
+    @Test
+    @DisplayName("create_work_plan: thiếu ISSUE_CREATE → Forbidden, không tạo gì")
+    void workPlanRequiresIssueCreate() {
+        assertThatThrownBy(() -> service.createWorkPlan(userId, workPlan()))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessageContaining("ISSUE_CREATE");
+        verifyNoInteractions(workItemService, sprintService);
+    }
+
+    @Test
+    @DisplayName("create_work_plan: tạo giai đoạn mới mà thiếu SPRINT_MANAGE → Forbidden trước khi tạo gì")
+    void workPlanWithNewSprintsRequiresSprintManage() {
+        grant(PermissionKey.ISSUE_CREATE);
+        deny(PermissionKey.SPRINT_MANAGE);
+
+        assertThatThrownBy(() -> service.createWorkPlan(userId, workPlan()))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessageContaining("SPRINT_MANAGE");
+        verifyNoInteractions(workItemService, sprintService);
+    }
+
+    @Test
+    @DisplayName("create_work_plan: tên giai đoạn không dùng được (không có / trùng / đã đóng) → backlog kèm ghi chú")
+    void workPlanUnusableSprintFallsBackToBacklog() {
+        grant(PermissionKey.ISSUE_CREATE);
+        stubWorkPlanCreation();
+        when(resolver.sprint(projectId, "Không có")).thenThrow(new ResourceNotFoundException("Không có giai đoạn"));
+        when(resolver.sprint(projectId, "Trùng")).thenThrow(new BadRequestException("Có nhiều giai đoạn khớp"));
+        when(resolver.sprint(projectId, "Đã đóng"))
+                .thenReturn(SprintResponse.builder().id(UUID.randomUUID()).state(SprintState.CLOSED).build());
+        Map<String, Object> in = new HashMap<>();
+        in.put("projectId", projectId.toString());
+        in.put("epics", List.of(Map.of("summary", "Epic", "tasks", List.of(
+                Map.of("summary", "A", "sprintName", "Không có"),
+                Map.of("summary", "B", "sprintName", "Trùng"),
+                Map.of("summary", "C", "sprintName", "Đã đóng"),
+                Map.of("summary", "D", "sprintName", "Không có")))));
+
+        Map<String, Object> out = service.createWorkPlan(userId, in);
+
+        ArgumentCaptor<CreateWorkItemRequest> items = ArgumentCaptor.forClass(CreateWorkItemRequest.class);
+        verify(workItemService, times(5)).createWorkItem(eq(projectId), items.capture(), eq(userId));
+        assertThat(items.getAllValues().subList(1, 5)).allSatisfy(r -> assertThat(r.getSprintId()).isNull());
+        verify(resolver, times(1)).sprint(projectId, "Không có");
+        assertThat(out.get("note").toString()).contains("Không có", "Trùng", "Đã đóng");
+    }
+
+    @Test
+    @DisplayName("create_work_plan: thiếu projectId (chưa mở dự án) → BadRequest")
+    void workPlanRequiresProject() {
+        Map<String, Object> in = workPlan();
+        in.remove("projectId");
+
+        assertThatThrownBy(() -> service.createWorkPlan(userId, in))
+                .isInstanceOf(BadRequestException.class);
+        verifyNoInteractions(workItemService, projectMemberService);
+    }
+
+    @Test
+    @DisplayName("create_work_plan: kế hoạch không có Epic → BadRequest")
+    void workPlanRequiresEpics() {
+        grant(PermissionKey.ISSUE_CREATE);
+        Map<String, Object> in = new HashMap<>();
+        in.put("projectId", projectId.toString());
+        in.put("epics", List.of());
+
+        assertThatThrownBy(() -> service.createWorkPlan(userId, in))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Epic");
+        verifyNoInteractions(workItemService);
+    }
+
+    @Test
+    @DisplayName("create_work_plan: vượt giới hạn số task → BadRequest trước khi tạo gì")
+    void workPlanTooManyTasksRejected() {
+        grant(PermissionKey.ISSUE_CREATE);
+        List<Map<String, Object>> tasks = IntStream.range(0, AiProjectPlanService.MAX_TASKS + 1)
+                .mapToObj(i -> Map.<String, Object>of("summary", "Task " + i)).toList();
+        Map<String, Object> in = new HashMap<>();
+        in.put("projectId", projectId.toString());
+        in.put("epics", List.of(Map.of("summary", "Epic", "tasks", tasks)));
+
+        assertThatThrownBy(() -> service.createWorkPlan(userId, in))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining(String.valueOf(AiProjectPlanService.MAX_TASKS));
+        verifyNoInteractions(workItemService);
+    }
+
+    @Test
+    @DisplayName("create_work_plan: một mục lỗi thì ném lỗi ra ngoài (để transaction rollback)")
+    void workPlanFailurePropagates() {
+        grant(PermissionKey.ISSUE_CREATE);
+        when(projectRepository.findById(projectId)).thenReturn(Optional.of(Project.builder()
+                .id(projectId).workspaceId(workspaceId).key("MI").name("Tiệm mì").build()));
+        when(workItemTypeService.getProjectWorkItemTypes(projectId)).thenReturn(List.of(
+                WorkItemTypeResponse.builder().id(epicType).hierarchyLevel(1).build(),
+                WorkItemTypeResponse.builder().id(taskType).hierarchyLevel(0).build()));
+        when(workItemService.createWorkItem(eq(projectId), any(), eq(userId)))
+                .thenThrow(new BadRequestException("lỗi giả lập"));
+        Map<String, Object> in = new HashMap<>();
+        in.put("projectId", projectId.toString());
+        in.put("epics", List.of(Map.of("summary", "Epic")));
+
+        assertThatThrownBy(() -> service.createWorkPlan(userId, in))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("lỗi giả lập");
+    }
+
+    @Test
+    @DisplayName("create_work_plan: dự án thiếu loại Epic/Task → BadRequest (không phải 500)")
+    void workPlanMissingTypesIsBadRequest() {
+        grant(PermissionKey.ISSUE_CREATE);
+        when(projectRepository.findById(projectId)).thenReturn(Optional.of(Project.builder()
+                .id(projectId).workspaceId(workspaceId).key("MI").name("Tiệm mì").build()));
+        when(workItemTypeService.getProjectWorkItemTypes(projectId)).thenReturn(List.of(
+                WorkItemTypeResponse.builder().id(taskType).hierarchyLevel(0).build()));
+        Map<String, Object> in = new HashMap<>();
+        in.put("projectId", projectId.toString());
+        in.put("epics", List.of(Map.of("summary", "Epic")));
+
+        assertThatThrownBy(() -> service.createWorkPlan(userId, in))
+                .isInstanceOf(BadRequestException.class);
+        verifyNoInteractions(workItemService);
     }
 }

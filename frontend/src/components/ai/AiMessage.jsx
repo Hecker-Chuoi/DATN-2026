@@ -2,8 +2,12 @@ import { Check, X, Loader2, AlertCircle, FolderOpen } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import AiApprovalCard from './AiApprovalCard.jsx';
 import AiProjectPlanCard from './AiProjectPlanCard.jsx';
+import AiBatchApprovalCard from './AiBatchApprovalCard.jsx';
 import { wsPath } from '../../utils/workspacePath.js';
 import AiChoiceChips from './AiChoiceChips.jsx';
+
+// Tool kế hoạch nhiều tầng có thẻ duyệt riêng (mode của AiProjectPlanCard)
+const PLAN_TOOL_MODE = { create_project_plan: 'project', create_work_plan: 'work' };
 
 // Mã công việc dạng PROJECT-số (AUTH-12) → link mở WorkItemDetailModal
 const INLINE_RE = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\b[A-Z][A-Z0-9]{1,9}-\d{1,6}\b)/g;
@@ -106,11 +110,16 @@ function ToolChip({ tool }) {
   );
 }
 
-export default function AiMessage({ message, streaming, isLast, onOpenCode, onAnswer }) {
+export default function AiMessage({ message, streaming, isLast, onOpenCode, onAnswer, onAnswerAll }) {
   const isUser = message.role === 'user';
   const navigate = useNavigate();
   const createdProjects = (message.results || []).filter((r) => r.name === 'create_project_plan' && r.data?.projectId);
   const busy = Boolean(streaming && isLast);
+  // Từ 2 thẻ duyệt ghi trở lên trong cùng tin thì gộp thành một thẻ "Duyệt tất cả"
+  const approvals = (message.interactions || []).filter(
+    (it) => it.type === 'APPROVE_ACTION' && !PLAN_TOOL_MODE[it.toolName]
+  );
+  const grouped = approvals.length >= 2 && Boolean(onAnswerAll);
   const empty = !message.text && !message.tools?.length && !message.interactions?.length && !message.error;
 
   return (
@@ -153,22 +162,41 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
           </div>
         ))}
 
-        {message.interactions?.map((it) =>
-          it.type === 'ASK_USER' ? (
-            <AiChoiceChips
-              key={it.interactionId}
-              interaction={it}
-              disabled={streaming}
-              onSubmit={(body) => onAnswer(it.interactionId, body, 'ANSWERED')}
-            />
-          ) : it.toolName === 'create_project_plan' ? (
-            <AiProjectPlanCard
-              key={it.interactionId}
-              interaction={it}
-              disabled={streaming}
-              onDecide={(approved) => onAnswer(it.interactionId, { approved }, approved ? 'APPROVED' : 'REJECTED')}
-            />
-          ) : (
+        {message.interactions?.map((it) => {
+          if (it.type === 'ASK_USER') {
+            return (
+              <AiChoiceChips
+                key={it.interactionId}
+                interaction={it}
+                disabled={streaming}
+                onSubmit={(body) => onAnswer(it.interactionId, body, 'ANSWERED')}
+              />
+            );
+          }
+          if (PLAN_TOOL_MODE[it.toolName]) {
+            return (
+              <AiProjectPlanCard
+                key={it.interactionId}
+                interaction={it}
+                mode={PLAN_TOOL_MODE[it.toolName]}
+                disabled={streaming}
+                onDecide={(approved) => onAnswer(it.interactionId, { approved }, approved ? 'APPROVED' : 'REJECTED')}
+              />
+            );
+          }
+          if (grouped && it.type === 'APPROVE_ACTION') {
+            // một thẻ nhóm đặt tại vị trí thẻ ghi đầu tiên
+            return it === approvals[0] ? (
+              <AiBatchApprovalCard
+                key={'batch-' + it.interactionId}
+                interactions={approvals}
+                disabled={streaming}
+                onAnswer={onAnswer}
+                onAnswerAll={onAnswerAll}
+              />
+            ) : null;
+          }
+          return (
             <AiApprovalCard
               key={it.interactionId}
               interaction={it}
@@ -177,8 +205,8 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
                 onAnswer(it.interactionId, { approved, editedInput }, approved ? 'APPROVED' : 'REJECTED')
               }
             />
-          )
-        )}
+          );
+        })}
 
         {createdProjects.map(({ data }) => (
           <button
