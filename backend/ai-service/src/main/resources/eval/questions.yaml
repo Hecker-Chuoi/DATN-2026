@@ -1,4 +1,4 @@
-# 30 câu hỏi mẫu cho bộ đánh giá (EvalRunner, profile `eval`).
+# 31 câu hỏi mẫu cho bộ đánh giá (EvalRunner, profile `eval`).
 # context: project (mặc định, có dự án đang mở) | none (không mở dự án).
 # expectedTools: đúng khi AI gọi ÍT NHẤT một tool trong danh sách; rỗng = không mong đợi tool nào.
 # {CODE} được thay bằng -Deval.sample-code (một mã công việc có thật trong dự án mẫu, ví dụ MOC-1).
@@ -107,3 +107,8 @@ questions:
     context: none
     expectedTools: []
     expectedAnswerContains: ["mở dự án", "dự án"]
+
+  # ─── Thêm kế hoạch vào dự án đang mở (một lần duyệt, không tạo từng việc) ───
+  - id: Q31
+    question: "Lên kế hoạch cho dự án phần mềm quản lý quán cà phê và thêm vào dự án này."
+    expectedTools: [create_work_plan, ask_user]

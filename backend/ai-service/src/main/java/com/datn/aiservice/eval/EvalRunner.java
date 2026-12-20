@@ -29,7 +29,7 @@ import java.time.ZoneId;
 import java.util.*;
 
 /**
- * Bộ đánh giá 30 câu hỏi mẫu (M8). Chạy tay với Claude thật trên một dự án mẫu:
+ * Bộ đánh giá 31 câu hỏi mẫu (M8). Chạy tay với Claude thật trên một dự án mẫu:
  * <pre>
  *   -Dspring.profiles.active=tuananh,eval -Deval.user-id=&lt;sub&gt; -Deval.project-id=&lt;uuid&gt; -Deval.workspace-id=&lt;uuid&gt; -Deval.sample-code=MOC-1
  * </pre>

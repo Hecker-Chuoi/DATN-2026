@@ -140,6 +140,17 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
     return () => aiPanel.setWorkItemId(null);
   }, [aiPanel, isDetailModalOpen, selectedItemId]);
 
+  // Trợ lý AI vừa ghi dữ liệu (tạo kế hoạch, đổi trạng thái…) → tải lại dự án, giai đoạn và bảng
+  const aiDataVersion = aiPanel?.dataVersion ?? 0;
+  const seenAiDataVersion = useRef(aiDataVersion);
+  useEffect(() => {
+    if (aiDataVersion === seenAiDataVersion.current) return;
+    seenAiDataVersion.current = aiDataVersion;
+    fetchProject(true);
+    setBoardRefreshKey((prev) => prev + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiDataVersion]);
+
   const handleOpenCreateItem = (prefill) => {
     refreshMembers();
     setCreatePrefill(prefill || null);

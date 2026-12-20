@@ -7,9 +7,11 @@ import com.datn.aiservice.dto.*;
 import com.datn.aiservice.entity.AiConversation;
 import com.datn.aiservice.enums.ConversationStatus;
 import com.datn.aiservice.enums.InteractionStatus;
+import com.datn.aiservice.enums.InteractionType;
 import com.datn.aiservice.repository.AiPendingInteractionRepository;
 import com.datn.aiservice.service.ChatViewService;
 import com.datn.common.dto.ApiResponse;
+import com.datn.common.exception.BadRequestException;
 import com.datn.common.exception.ConflictException;
 import com.datn.common.exception.ResourceNotFoundException;
 import jakarta.validation.Valid;
@@ -96,6 +98,30 @@ public class AgentChatController {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
         SseAgentEventSink sink = new SseAgentEventSink(emitter);
         agentExecutor.submit(() -> orchestrator.resume(ctx, interactionId, req, sink));
+        return emitter;
+    }
+
+    /**
+     * Duyệt hoặc từ chối MỘT LẦN mọi thẻ hành động đang chờ của hội thoại (approved bắt buộc). Chạy lần lượt rồi
+     * tiếp tục vòng lặp đúng một lần; câu hỏi ask_user đang chờ không bị ảnh hưởng. Route literal này được ưu tiên
+     * hơn {@code /interactions/{interactionId}}.
+     */
+    @PostMapping(value = "/conversations/{id}/interactions/batch", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter answerBatch(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                                  @RequestBody InteractionAnswerRequest req) {
+        AiConversation c = store.getOwned(id, jwt.getSubject());
+        if (req.approved() == null) {
+            throw new BadRequestException("Thiếu approved (true = duyệt tất cả, false = bỏ qua tất cả)");
+        }
+        boolean hasPendingApproval = pendingRepo.findByConversationIdAndStatus(id, InteractionStatus.PENDING).stream()
+                .anyMatch(p -> p.getType() == InteractionType.APPROVE_ACTION);
+        if (!hasPendingApproval) {
+            throw new ConflictException("Không có thao tác nào đang chờ duyệt");
+        }
+        ToolContext ctx = toContext(jwt, c, req.context());
+        SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
+        SseAgentEventSink sink = new SseAgentEventSink(emitter);
+        agentExecutor.submit(() -> orchestrator.resumeAll(ctx, req, sink));
         return emitter;
     }
 

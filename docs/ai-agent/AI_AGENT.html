@@ -98,7 +98,7 @@ ol.steps li { margin: 6px 0; }
 
 <div class="grid">
   <div class="card"><h4>Module mới</h4><code>backend/ai-service</code> · cổng 8084 (profile <code>tuananh</code>: 9995) · route gateway <code>/ai/**</code></div>
-  <div class="card"><h4>Tool</h4>23 tool: 11 đọc + 8 ghi ở work-service, 4 tool trong ai-service (<code>ask_user</code>, bộ nhớ, tìm hội thoại cũ)</div>
+  <div class="card"><h4>Tool</h4>25 tool: 11 đọc + 10 ghi ở work-service, 4 tool trong ai-service (<code>ask_user</code>, bộ nhớ, tìm hội thoại cũ)</div>
   <div class="card"><h4>Bảo mật</h4>API key chỉ chứng minh "đây là ai-service"; quyền project vẫn kiểm bằng <code>hasPermission(projectId, userId, key)</code> của người dùng</div>
   <div class="card"><h4>Dữ liệu</h4>6 bảng <code>ai_*</code> trong <code>datn_main_db</code>, Flyway riêng <code>flyway_ai_schema_history</code>, lưu mỗi tin dạng JSON của Messages API (giữ nguyên thinking + signature)</div>
 </div>
@@ -181,6 +181,8 @@ ol.steps li { margin: 6px 0; }
 <tr><td><code>move_to_sprint</code></td><td><span class="tag write">WRITE</span></td><td><code>…/move-to-sprint</code></td><td><code>SprintService.addItemsToSprint / removeItemsFromSprint</code></td><td><code>SPRINT_MANAGE</code></td></tr>
 <tr><td><code>add_comment</code></td><td><span class="tag write">WRITE</span></td><td><code>…/add-comment</code></td><td><code>WorkItemCommentService.addComment</code></td><td><code>COMMENT_CREATE</code></td></tr>
 <tr><td><code>link_work_items</code></td><td><span class="tag write">WRITE</span></td><td><code>…/link-work-items</code></td><td><code>WorkItemLinkService.createLink</code></td><td><code>ISSUE_EDIT</code> (cả hai dự án nếu khác nhau)</td></tr>
+<tr><td><code>create_project_plan</code></td><td><span class="tag write">WRITE</span></td><td><code>…/create-project-plan</code></td><td><code>AiProjectPlanService.createProjectPlan</code>: tạo dự án MỚI kèm giai đoạn → Epic → Task → Subtask trong một transaction (lỗi thì rollback toàn bộ); thẻ duyệt riêng hiện cả cây</td><td>thành viên workspace (<code>MEMBER</code>)</td></tr>
+<tr><td><code>create_work_plan</code></td><td><span class="tag write">WRITE</span></td><td><code>…/create-work-plan</code></td><td><code>AiProjectPlanService.createWorkPlan</code>: thêm giai đoạn (tùy chọn) → Epic → Task → Subtask vào dự án ĐANG MỞ trong một transaction, một thẻ duyệt. Task gắn giai đoạn mới trong kế hoạch hoặc giai đoạn đã có (theo tên), không dùng được thì vào backlog kèm <code>note</code></td><td><code>ISSUE_CREATE</code> (+ <code>SPRINT_MANAGE</code> nếu tạo giai đoạn mới)</td></tr>
 <tr><td><code>ask_user</code></td><td><span class="tag int">INTERRUPT</span></td><td>—</td><td>Không thực thi; frontend hiện chip lựa chọn</td><td>—</td></tr>
 <tr><td><code>save_memory</code></td><td><span class="tag ai">ai-service</span></td><td>—</td><td><code>MemoryService.save</code>, phát <code>notice</code> "Đã ghi nhớ"</td><td>chỉ dữ liệu của chính user; từ chối khi tắt bộ nhớ</td></tr>
 <tr><td><code>delete_memory</code></td><td><span class="tag ai">ai-service</span></td><td>—</td><td><code>MemoryService.delete</code> (xóa mềm)</td><td>chỉ dữ liệu của chính user</td></tr>
@@ -211,6 +213,7 @@ ol.steps li { margin: 6px 0; }
 <tr><td>PATCH</td><td><code>/conversations/{id}</code></td><td><code>{title?, archived?}</code></td></tr>
 <tr><td>POST</td><td><code>/conversations/{id}/messages</code></td><td><strong>SSE.</strong> Body <code>{text (≤4000), context{workspaceId, projectId, workItemId, timezone}}</code></td></tr>
 <tr><td>POST</td><td><code>/conversations/{id}/interactions/{interactionId}</code></td><td><strong>SSE.</strong> ASK_USER: <code>{selectedValues[], freeText?}</code>; APPROVE_ACTION: <code>{approved, editedInput?}</code>; kèm <code>context</code>. 404 nếu không có, 409 nếu đã xử lý</td></tr>
+<tr><td>POST</td><td><code>/conversations/{id}/interactions/batch</code></td><td><strong>SSE.</strong> "Duyệt tất cả" / "Bỏ qua tất cả": <code>{approved}</code> (bắt buộc) + <code>context</code>. Xử lý lần lượt mọi thẻ <code>APPROVE_ACTION</code> đang chờ của lượt gần nhất (theo <code>callIndex</code>; bỏ qua <code>editedInput</code>), rồi gửi đủ tool_result và chạy vòng lặp Claude đúng một lần. Câu hỏi <code>ask_user</code> không bị ảnh hưởng. 409 nếu không có thẻ ghi nào đang chờ</td></tr>
 <tr><td>GET / PATCH / DELETE</td><td><code>/memories</code>, <code>/memories/{id}</code></td><td>Bộ nhớ dài hạn của chính user (xóa mềm)</td></tr>
 <tr><td>GET / PUT</td><td><code>/settings</code></td><td><code>{memoryEnabled, dailyRequestLimit}</code> (PUT chỉ đổi <code>memoryEnabled</code>)</td></tr>
 </table></div>

@@ -161,8 +161,10 @@ tools:
     path: create-work-item
     requiresProject: true
     description: >
-      Tạo một công việc mới (Epic/Story/Task/Bug) trong dự án đang mở. Chỉ chạy sau khi người dùng duyệt.
+      Tạo MỘT công việc lẻ (Epic/Story/Task/Bug) trong dự án đang mở. Chỉ chạy sau khi người dùng duyệt.
       Nếu chưa chắc tên loại/người/sprint, gọi get_project_metadata hoặc list_project_members trước.
+      Chỉ dùng khi cần 1–2 việc; muốn thêm từ 3 việc trở lên (nhất là có quan hệ Epic → Task) thì dùng create_work_plan
+      để người dùng duyệt một lần, đừng gọi công cụ này nhiều lần liên tiếp.
     summary: "Tạo {typeName}: {summary}"
     parameters:
       type: object
@@ -309,8 +311,8 @@ tools:
       Tạo MỘT DỰ ÁN MỚI trong workspace đang mở, kèm cả kế hoạch: các giai đoạn (sprint), Epic, Task dưới từng Epic
       và Subtask dưới từng Task — tất cả trong một lần duyệt, lỗi ở đâu thì không tạo gì.
       Dùng khi người dùng đưa ra một ý tưởng / mục tiêu và muốn lập kế hoạch thành dự án mới
-      (ví dụ "lập kế hoạch mở tiệm mì", "lên dự án làm app đặt lịch"). Không dùng để thêm việc vào dự án đã có
-      (dùng create_work_item / create_subtasks).
+      (ví dụ "lập kế hoạch mở tiệm mì", "lên dự án làm app đặt lịch"). Không dùng để thêm việc vào dự án đã có:
+      thêm kế hoạch nhiều việc → create_work_plan, 1–2 việc lẻ → create_work_item / create_subtasks.
       Giới hạn: tối đa 6 giai đoạn, 10 Epic, 60 Task tổng cộng, 6 Subtask mỗi Task; nên giữ gọn (khoảng 4–6 Epic,
       3–6 Task mỗi Epic). Viết bằng ngôn ngữ của người dùng, cụ thể và sát thực tế lĩnh vực của ý tưởng.
       Task gắn giai đoạn qua sprintName (phải trùng tên một mục trong sprints); bỏ trống = backlog.
@@ -370,3 +372,71 @@ tools:
                   required: [summary]
             required: [summary]
       required: [name, key, epics]
+
+  # ─── THÊM KẾ HOẠCH VÀO DỰ ÁN ĐANG MỞ ─────────────────────────────────────
+  - name: create_work_plan
+    kind: WRITE
+    path: create-work-plan
+    requiresProject: true
+    clientResult: true
+    description: >
+      Thêm MỘT KẾ HOẠCH vào dự án ĐANG MỞ: các giai đoạn (sprint) mới (tùy chọn), Epic, Task dưới từng Epic và
+      Subtask dưới từng Task — tất cả trong MỘT lần duyệt, lỗi ở đâu thì không tạo gì.
+      Dùng khi người dùng muốn lập kế hoạch / thêm từ 3 công việc trở lên có quan hệ cha-con vào dự án đang mở
+      (ví dụ "lên kế hoạch cho dự án này", "thêm các việc cần làm cho phần thanh toán", "phân rã tính năng X thành task").
+      Với 1–2 việc lẻ thì dùng create_work_item / create_subtasks. Không dùng để tạo DỰ ÁN MỚI (dùng create_project_plan).
+      Giới hạn: tối đa 6 giai đoạn mới, 10 Epic, 60 Task tổng cộng, 6 Subtask mỗi Task; nên giữ gọn (khoảng 3–6 Epic,
+      3–6 Task mỗi Epic). Viết bằng ngôn ngữ của người dùng, cụ thể và sát nội dung dự án (đã xem qua dự án trước nếu cần,
+      tránh trùng với việc đã có).
+      Task gắn giai đoạn qua sprintName: là tên một mục trong sprints (giai đoạn mới) HOẶC tên giai đoạn đã có của dự án
+      (chưa kết thúc); không khớp thì vào backlog. Bỏ trống = backlog. Không giao người (muốn giao thì dùng assign_work_item
+      sau khi tạo). Epic mới luôn nằm ở cấp cao nhất, không gắn vào Epic có sẵn.
+      Kết quả có số lượng đã tạo và danh sách Epic kèm mã công việc.
+    summary: "Thêm kế hoạch vào dự án đang mở"
+    parameters:
+      type: object
+      properties:
+        sprints:
+          type: array
+          description: "Các giai đoạn MỚI cần tạo, theo thứ tự thời gian (tùy chọn; không liệt kê giai đoạn đã có)"
+          items:
+            type: object
+            properties:
+              name: { type: string, description: "Tên giai đoạn, ví dụ \"Giai đoạn 1 – Chuẩn bị\"" }
+              goal: { type: string }
+              startDate: { type: string, description: "yyyy-MM-dd" }
+              endDate: { type: string, description: "yyyy-MM-dd" }
+            required: [name]
+        epics:
+          type: array
+          items:
+            type: object
+            properties:
+              summary: { type: string, description: "Tiêu đề Epic (một mảng công việc lớn)" }
+              description: { type: string }
+              priority: { type: string, enum: [LOWEST, LOW, MEDIUM, HIGH, HIGHEST] }
+              startDate: { type: string, description: "yyyy-MM-dd" }
+              dueDate: { type: string, description: "yyyy-MM-dd" }
+              tasks:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    summary: { type: string }
+                    description: { type: string }
+                    priority: { type: string, enum: [LOWEST, LOW, MEDIUM, HIGH, HIGHEST] }
+                    storyPoints: { type: number }
+                    sprintName: { type: string, description: "Tên giai đoạn mới trong sprints hoặc giai đoạn đã có của dự án; bỏ trống = backlog" }
+                    startDate: { type: string, description: "yyyy-MM-dd" }
+                    dueDate: { type: string, description: "yyyy-MM-dd" }
+                    subtasks:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          summary: { type: string }
+                          description: { type: string }
+                        required: [summary]
+                  required: [summary]
+            required: [summary]
+      required: [epics]
