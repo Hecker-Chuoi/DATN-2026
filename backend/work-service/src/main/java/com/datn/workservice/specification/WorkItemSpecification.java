@@ -1,12 +1,16 @@
 package com.datn.workservice.specification;
 
 import com.datn.workservice.dto.request.WorkItemFilterRequest;
+import com.datn.workservice.entity.Status;
 import com.datn.workservice.entity.WorkItem;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class WorkItemSpecification extends BaseSpecification {
 
@@ -42,6 +46,14 @@ public class WorkItemSpecification extends BaseSpecification {
             // Status IDs
             if (filter.getStatusIds() != null && !filter.getStatusIds().isEmpty()) {
                 predicates.add(root.get("statusId").in(filter.getStatusIds()));
+            }
+
+            // Status categories (TODO / IN_PROGRESS / DONE) — tra qua bảng statuses
+            if (filter.getStatusCategories() != null && !filter.getStatusCategories().isEmpty()) {
+                Subquery<UUID> sub = query.subquery(UUID.class);
+                Root<Status> st = sub.from(Status.class);
+                sub.select(st.get("id")).where(st.get("category").in(filter.getStatusCategories()));
+                predicates.add(root.get("statusId").in(sub));
             }
 
             // Priorities

@@ -325,6 +325,10 @@ public class WorkflowEngineServiceImpl implements WorkflowEngineService {
                         })
                         .toList();
                 if (!incompleteDescendants.isEmpty()) {
+                    // Việc trực thuộc chưa xong mà nằm ngoài giai đoạn đang chạy (giai đoạn kế hoạch / Kho việc...)
+                    // thì không được hoàn thành cùng cha, kể cả khi chọn "đóng đồng loạt": chúng chưa tới lượt làm.
+                    // Lời nhắn cố ý không dùng cụm "công việc con" / "Sub-task" để bảng không mở hộp đóng đồng loạt.
+                    ensureNoIncompleteOutsideRunningSprint(workItem, incompleteDescendants);
                     if (resolveAllSubtasks && needsApproval) {
                         // Chưa hoàn thành dây chuyền ngay: lựa chọn được lưu vào yêu cầu, áp dụng khi Admin xác nhận
                         log.info("WorkItem '{}': hoãn hoàn thành {} việc con tới khi Admin xác nhận",
@@ -832,6 +836,67 @@ public class WorkflowEngineServiceImpl implements WorkflowEngineService {
         // 3. Fallback to TODO if no IN_PROGRESS exists
         List<Status> todoList = statusRepository.findByCategory(StatusCategory.TODO);
         return !todoList.isEmpty() ? todoList.get(0) : null;
+    }
+
+    private static final int MAX_LISTED_OUTSIDE_ITEMS = 5;
+
+    /**
+     * Một việc "đang ở giai đoạn thực hiện" khi thuộc giai đoạn ACTIVE, hoặc không thuộc giai đoạn nào
+     * nhưng vẫn hiện trên bảng (dự án Kanban / việc lẻ). Việc trong giai đoạn kế hoạch, giai đoạn đã đóng
+     * hay Kho việc thì chưa/không còn ở trong lượt làm hiện tại.
+     */
+    private boolean isInRunningScope(WorkItem item, Map<UUID, Sprint> sprintById) {
+        if (item.getSprintId() == null) {
+            return !item.isInBacklog();
+        }
+        Sprint sprint = sprintById.get(item.getSprintId());
+        return sprint != null && sprint.getState() == SprintState.ACTIVE;
+    }
+
+    private void ensureNoIncompleteOutsideRunningSprint(WorkItem parent, List<WorkItem> incompleteDescendants) {
+        Set<UUID> sprintIds = new HashSet<>();
+        for (WorkItem d : incompleteDescendants) {
+            if (d.getSprintId() != null) {
+                sprintIds.add(d.getSprintId());
+            }
+        }
+        Map<UUID, Sprint> sprintById = new HashMap<>();
+        if (!sprintIds.isEmpty()) {
+            for (Sprint s : sprintRepository.findAllById(sprintIds)) {
+                sprintById.put(s.getId(), s);
+            }
+        }
+
+        List<WorkItem> outside = incompleteDescendants.stream()
+                .filter(d -> !isInRunningScope(d, sprintById))
+                .toList();
+        if (outside.isEmpty()) {
+            return;
+        }
+
+        StringBuilder listed = new StringBuilder();
+        for (int i = 0; i < Math.min(outside.size(), MAX_LISTED_OUTSIDE_ITEMS); i++) {
+            WorkItem d = outside.get(i);
+            if (i > 0) listed.append("; ");
+            listed.append(d.getCode()).append(" (").append(describeOutsideLocation(d, sprintById)).append(')');
+        }
+        if (outside.size() > MAX_LISTED_OUTSIDE_ITEMS) {
+            listed.append("; … và ").append(outside.size() - MAX_LISTED_OUTSIDE_ITEMS).append(" việc khác");
+        }
+        throw new BadRequestException("Không thể hoàn thành " + parent.getCode() + " vì còn " + outside.size()
+                + " công việc trực thuộc chưa xong và đang nằm ngoài giai đoạn đang chạy: " + listed
+                + ". Hãy làm xong các việc đó trong giai đoạn của chúng, hoặc chuyển chúng vào giai đoạn đang chạy, rồi hoàn thành lại.");
+    }
+
+    private String describeOutsideLocation(WorkItem item, Map<UUID, Sprint> sprintById) {
+        if (item.getSprintId() == null) {
+            return "Kho việc";
+        }
+        Sprint sprint = sprintById.get(item.getSprintId());
+        if (sprint == null) {
+            return "giai đoạn không xác định";
+        }
+        return sprint.getName() + (sprint.getState() == SprintState.CLOSED ? " – đã đóng" : " – chưa bắt đầu");
     }
 
     private List<WorkItem> findAllDescendants(UUID rootId) {

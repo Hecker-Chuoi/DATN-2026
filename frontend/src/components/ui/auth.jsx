@@ -28,9 +28,9 @@ export function AuthLayout({ title, subtitle, children, hero = false }) {
 }
 
 const PREVIEW = [
-  { dot: '#A0A3AA', name: 'Cần làm', n: 2, cards: [['Thiết kế trang đăng nhập', 'DC-12', '#7C5CFC', 'T'], ['Viết tài liệu API', 'DC-15', '#F59E0B', 'H']] },
-  { dot: '#2563EB', name: 'Đang thực hiện', n: 1, cards: [['Tích hợp thông báo thời gian thực', 'DC-09', '#2563EB', 'S']] },
-  { dot: '#2E9E5B', name: 'Hoàn thành', n: 2, cards: [['Cấu hình quy trình dự án', 'DC-04', '#14B8A6', 'L', true], ['Thiết lập phân quyền', 'DC-02', '#2563EB', 'S', true]] },
+  { dot: '#A0A3AA', name: 'Cần làm', n: 2, cards: [['Thiết kế trang đăng nhập', 'TC-12', '#7C5CFC', 'T'], ['Viết tài liệu API', 'TC-15', '#F59E0B', 'H']] },
+  { dot: '#2563EB', name: 'Đang thực hiện', n: 1, cards: [['Tích hợp thông báo thời gian thực', 'TC-09', '#2563EB', 'S']] },
+  { dot: '#2E9E5B', name: 'Hoàn thành', n: 2, cards: [['Cấu hình quy trình dự án', 'TC-04', '#14B8A6', 'L', true], ['Thiết lập phân quyền', 'TC-02', '#2563EB', 'S', true]] },
 ];
 
 /** Nửa trái: giới thiệu ngắn và bản xem trước bảng công việc (tĩnh, chỉ để minh họa). */
@@ -39,7 +39,7 @@ function AuthHero() {
     <aside className="au-hero" aria-hidden="true">
       <div className="au-hero-brand">
         <BrandMark size={28} />
-        <span>DevCentral</span>
+        <span>Task Central</span>
       </div>
       <div className="au-hero-copy">
         <h2>Mọi công việc,<br />một nơi theo dõi.</h2>

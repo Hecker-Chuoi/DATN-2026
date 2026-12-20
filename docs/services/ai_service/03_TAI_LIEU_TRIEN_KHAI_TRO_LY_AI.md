@@ -333,6 +333,7 @@ stateDiagram-v2
 | `question` | `{batchId, interactionId, question, options:[{id,label}]}` | Nút lựa chọn |
 | `memory_proposed` | `{interactionId, content}` | Chip "Ghi nhớ? Có / Không" |
 | `usage` | `{inputTokens, outputTokens, remainingToday}` | Cập nhật đồng hồ hạn mức |
+| `tool_data` | `{id, name, data}` (chỉ tool có `clientResult: true`, vd. `create_project_plan` → `{projectId, workspaceId, key, name, …}`) | Làm mới danh sách dự án, hiện nút mở dự án |
 | `done` | `{stopReason}` | Mở ô nhập |
 | `error` | `{code, message}` | Thông báo tiếng Việt |
 
@@ -500,6 +501,7 @@ record ToolResult(String content, boolean isError) {}             // content là
 | `move_to_sprint` | W | `POST /sprints/{sid}/items` `{itemIds}` / `POST /sprints/{sid}/items/remove` | **SPRINT_MANAGE** | Thẻ cảnh báo nếu `permissions/my` không có quyền |
 | `add_comment` | W | `POST /items/{id}/comments` | COMMENT_CREATE | Có thể cho "luôn cho phép trong đoạn chat này" |
 | `link_work_items` | W | `POST /items/{id}/links` | ISSUE_EDIT | |
+| `create_project_plan` | W | **MỚI** `POST /internal/ai-tools/create-project-plan` (§6.4) | thành viên workspace bậc MEMBER | Cấp workspace, không cần mở dự án; tạo cả dự án trong một transaction |
 | `ask_user` | I | — | — | 2–5 lựa chọn, tùy chọn "Khác" |
 | `save_memory` | I | — | — | **Cần xác nhận** (`CONFIRM_MEMORY`) |
 | `delete_memory` | I | — | — | Chạy ngay (chỉ xóa của chính mình) |
@@ -507,6 +509,25 @@ record ToolResult(String content, boolean isError) {}             // content là
 Tổng: 9 đọc + 8 ghi + 3 tương tác = 20 định nghĩa (17 công cụ nghiệp vụ). Chuyển sang GĐ3: `get_contribution_report`, `list_attachments`, `read_attachment`, `search_past_conversations` và nhóm lập lịch.
 
 Công cụ ghi **chỉ thao tác trong `projectId` của đoạn chat** (kiểm tra `item.projectId == ctx.projectId` trong `revalidate`), để lệnh tiêm trong một dự án không thể ghi sang dự án khác.
+
+### 6.4. `create_project_plan`: tạo cả dự án từ một ý tưởng
+
+Người dùng đưa ra ý tưởng (ví dụ "lập kế hoạch mở tiệm mì"). AI soạn **một** bản kế hoạch rồi gọi công cụ **một lần**:
+
+- **Dữ liệu vào:** `name`, `key`, `description`, `projectType` (`SOFTWARE_SCRUM` / `SOFTWARE_KANBAN` / `BUSINESS`), `startDate`, `endDate`, `sprints[{name, goal, startDate, endDate}]`, `epics[{summary, …, tasks[{summary, …, sprintName, subtasks[{summary}]}]}]`.
+- **Giới hạn:** tối đa 6 giai đoạn, 10 Epic, 60 Task, 6 Subtask mỗi Task.
+- **Điều kiện hiện tool:** chỉ cần đang mở một workspace (`requiresWorkspace: true` trong `agent-tools.yml`). `RemoteAgentTool` gửi kèm `workspaceId` trong body.
+- **Duyệt:** frontend hiện thẻ riêng `AiProjectPlanCard` (cây Epic → Task → Subtask) thay cho thẻ tham số chung.
+- **Thực thi** (`work-service` `service/ai/AiProjectPlanService`, `@Transactional`):
+  1. Kiểm tra người dùng là thành viên workspace bậc MEMBER, giống REST `POST /projects`.
+  2. Kiểm tra mã dự án chưa bị dùng; trùng thì trả lỗi kèm gợi ý mã khác để AI tự thử lại.
+  3. Gọi `ProjectService.createProject`: tự seed loại công việc, trạng thái, workflow, board, vai trò; người tạo thành lead.
+  4. Tạo giai đoạn bằng `SprintService.create`.
+  5. Tạo Epic và Task bằng `WorkItemService.createWorkItem` (loại công việc lấy theo `hierarchyLevel`), Subtask bằng `createSubtask`.
+  6. Lỗi ở bất kỳ mục nào thì rollback toàn bộ. Thông báo đi qua outbox nên cũng không phát.
+  7. Không giao người, vì dự án mới chỉ có người tạo là thành viên.
+- **Sau khi tạo:** `ToolResult.clientData` được gửi cho giao diện qua sự kiện SSE `tool_data` (bật bằng `clientResult: true`). Frontend làm mới danh sách dự án và hiện nút "Mở dự án".
+- **Giới hạn của agent:** `max-output-tokens` = 20000 (gồm cả token suy nghĩ) và `request-timeout-ms` = 240000 để một kế hoạch dài không bị cắt.
 
 ### 6.3. Viết mô tả công cụ cho tốt
 
@@ -571,7 +592,8 @@ messages:
 Bạn là trợ lý trong hệ thống quản lý công việc DATN-2026. Trả lời bằng tiếng Việt, ngắn gọn.
 
 Phạm vi: tra cứu và thao tác công việc, sprint, thành viên trong dự án hiện tại thông qua công cụ.
-Không làm được: xóa bất cứ thứ gì, tạo / bắt đầu / đóng sprint, tạo dự án, mời thành viên, đổi quyền.
+Không làm được: xóa bất cứ thứ gì, bắt đầu / đóng sprint, mời thành viên, đổi quyền.
+(Tạo dự án mới kèm cả kế hoạch thì làm được bằng create_project_plan, xem §6.4.)
 Khi được yêu cầu những việc này, nói rõ là không làm được và chỉ chỗ thao tác trên giao diện.
 
 Quy tắc:

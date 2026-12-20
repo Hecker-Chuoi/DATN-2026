@@ -325,6 +325,14 @@ public class WorkItemServiceImpl implements WorkItemService {
         if (request.getDescription() != null) {
             item.setDescription(request.getDescription());
         }
+        // Đẩy tiêu đề / mô tả sang GitHub Issue đã liên kết (listener sau commit); chỉ gửi trường thực sự đổi
+        String changedSummary = java.util.Objects.equals(oldState.getSummary(), item.getSummary()) ? null : item.getSummary();
+        String changedDescription = java.util.Objects.equals(oldState.getDescription(), item.getDescription())
+                ? null : (item.getDescription() != null ? item.getDescription() : "");
+        if (changedSummary != null || changedDescription != null) {
+            applicationEventPublisher.publishEvent(new com.datn.workservice.event.WorkItemContentChangedEvent(
+                    item.getId(), changedSummary, changedDescription, userId));
+        }
         if (request.getTypeId() != null) {
             item.setTypeId(request.getTypeId());
         }
@@ -579,8 +587,13 @@ public class WorkItemServiceImpl implements WorkItemService {
         Project project = projectRepository.findById(item.getProjectId()).orElse(null);
 
         String sprintName = null;
+        com.datn.workservice.enums.SprintState sprintState = null;
         if (item.getSprintId() != null) {
-            sprintName = sprintRepository.findById(item.getSprintId()).map(Sprint::getName).orElse(null);
+            Sprint itemSprint = sprintRepository.findById(item.getSprintId()).orElse(null);
+            if (itemSprint != null) {
+                sprintName = itemSprint.getName();
+                sprintState = itemSprint.getState();
+            }
         }
 
         String componentName = null;
@@ -595,11 +608,26 @@ public class WorkItemServiceImpl implements WorkItemService {
 
         String parentCode = null;
         String parentSummary = null;
+        String parentTypeCode = null;
+        String grandParentCode = null;
+        String grandParentSummary = null;
+        String grandParentTypeCode = null;
         if (item.getParentId() != null) {
             WorkItem parent = workItemRepository.findById(item.getParentId()).orElse(null);
             if (parent != null) {
                 parentCode = parent.getCode();
                 parentSummary = parent.getSummary();
+                parentTypeCode = workItemTypeRepository.findById(parent.getTypeId())
+                        .map(WorkItemType::getCode).orElse(null);
+                if (parent.getParentId() != null) {
+                    WorkItem grand = workItemRepository.findById(parent.getParentId()).orElse(null);
+                    if (grand != null) {
+                        grandParentCode = grand.getCode();
+                        grandParentSummary = grand.getSummary();
+                        grandParentTypeCode = workItemTypeRepository.findById(grand.getTypeId())
+                                .map(WorkItemType::getCode).orElse(null);
+                    }
+                }
             }
         }
 
@@ -688,9 +716,14 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .parentId(item.getParentId())
                 .parentCode(parentCode)
                 .parentSummary(parentSummary)
+                .parentTypeCode(parentTypeCode)
+                .grandParentCode(grandParentCode)
+                .grandParentSummary(grandParentSummary)
+                .grandParentTypeCode(grandParentTypeCode)
                 .sprintId(item.getSprintId())
                 .inBacklog(item.isInBacklog())
                 .sprintName(sprintName)
+                .sprintState(sprintState)
                 .code(item.getCode())
                 .summary(item.getSummary())
                 .priority(item.getPriority())

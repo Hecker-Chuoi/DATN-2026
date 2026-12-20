@@ -119,6 +119,7 @@ public class AgentOrchestrator {
                     sink.onToolStarted(pi.getCallId(), tool.name(), tool.summarize(args));
                     ToolResult r = safeExecute(tool, args, ctx);
                     sink.onToolFinished(pi.getCallId(), tool.name(), !r.error());
+                    if (!r.error() && r.clientData() != null) sink.onToolData(pi.getCallId(), tool.name(), r.clientData());
                     if (r.notice() != null) sink.onNotice(r.notice());
                     response = toResponse(r);
                 }

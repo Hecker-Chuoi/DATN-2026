@@ -1,5 +1,8 @@
-import { Check, X, Loader2, AlertCircle } from 'lucide-react';
+import { Check, X, Loader2, AlertCircle, FolderOpen } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import AiApprovalCard from './AiApprovalCard.jsx';
+import AiProjectPlanCard from './AiProjectPlanCard.jsx';
+import { wsPath } from '../../utils/workspacePath.js';
 import AiChoiceChips from './AiChoiceChips.jsx';
 
 // Mã công việc dạng PROJECT-số (AUTH-12) → link mở WorkItemDetailModal
@@ -105,6 +108,8 @@ function ToolChip({ tool }) {
 
 export default function AiMessage({ message, streaming, isLast, onOpenCode, onAnswer }) {
   const isUser = message.role === 'user';
+  const navigate = useNavigate();
+  const createdProjects = (message.results || []).filter((r) => r.name === 'create_project_plan' && r.data?.projectId);
   const busy = Boolean(streaming && isLast);
   const empty = !message.text && !message.tools?.length && !message.interactions?.length && !message.error;
 
@@ -156,6 +161,13 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
               disabled={streaming}
               onSubmit={(body) => onAnswer(it.interactionId, body, 'ANSWERED')}
             />
+          ) : it.toolName === 'create_project_plan' ? (
+            <AiProjectPlanCard
+              key={it.interactionId}
+              interaction={it}
+              disabled={streaming}
+              onDecide={(approved) => onAnswer(it.interactionId, { approved }, approved ? 'APPROVED' : 'REJECTED')}
+            />
           ) : (
             <AiApprovalCard
               key={it.interactionId}
@@ -167,6 +179,21 @@ export default function AiMessage({ message, streaming, isLast, onOpenCode, onAn
             />
           )
         )}
+
+        {createdProjects.map(({ data }) => (
+          <button
+            key={data.projectId}
+            type="button"
+            onClick={() => navigate(wsPath(data.workspaceId, `/projects/${data.projectId}`))}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8, height: 28, padding: '0 12px',
+              background: '#2563EB', color: '#FFFFFF', border: '1px solid #2563EB', borderRadius: 6,
+              fontSize: 13, fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer',
+            }}
+          >
+            <FolderOpen size={14} aria-hidden="true" /> Mở dự án {data.name || data.key}
+          </button>
+        ))}
 
         {message.error && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#B42318', fontSize: 12, marginTop: 4 }}>

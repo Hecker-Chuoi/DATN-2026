@@ -1,6 +1,6 @@
 # MỤC LỤC BÁO CÁO ĐỒ ÁN TỐT NGHIỆP
 
-**Đề tài:** Xây dựng hệ thống quản lý dự án và công việc DevCentral (DATN-2026)
+**Đề tài:** Xây dựng hệ thống quản lý dự án và công việc Task Central (DATN-2026)
 
 > Cấu trúc bám theo báo cáo tham khảo (`docs/report/tham_khao`): phần đầu → 4 chương → kết luận → tài liệu tham khảo → phụ lục. Nội dung mỗi mục lấy từ mã nguồn và tài liệu trong `docs/` của dự án, mã nguồn là căn cứ cuối cùng khi có chỗ lệch.
 >

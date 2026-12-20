@@ -166,6 +166,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const [selectedTargetItem, setSelectedTargetItem] = useState(null);
   const [isSearchingLinks, setIsSearchingLinks] = useState(false);
   const linkSearchSeqRef = useRef(0); // bỏ kết quả của lần gõ cũ trả về muộn
+  const linkSearchTimerRef = useRef(null); // chờ ngừng gõ rồi mới gọi API
+  useEffect(() => () => clearTimeout(linkSearchTimerRef.current), []);
   const [isCreatingLink, setIsCreatingLink] = useState(false);
 
   const [changelogs, setChangelogs] = useState([]);
@@ -707,28 +709,49 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
 
   // ─── Step 5.4: Linked Issues Logic ─────────────────────────────────────────
 
-  // Dòng phụ: loại · trạng thái · giai đoạn · công việc cha
-  const describeLinkCandidate = (it) => [
-    getTypeDisplayName(it.typeName || it.typeCode),
-    getStatusDisplayName(it.statusName),
-    it.sprintName || 'Chưa vào giai đoạn',
-    it.parentCode && `Thuộc ${it.parentCode}`,
-  ].filter(Boolean).join(' · ');
+  // Dòng phụ: loại · trạng thái · giai đoạn; kèm dòng cha / hạng mục nếu có
+  const describeLinkCandidate = (it) => {
+    const meta = [
+      getTypeDisplayName(it.typeCode || it.typeName),
+      getStatusDisplayName(it.statusName),
+      it.sprintName || 'Chưa vào giai đoạn',
+    ].join(' · ');
+    const ancestors = [
+      it.parentCode && { type: it.parentTypeCode, code: it.parentCode, summary: it.parentSummary },
+      it.grandParentCode && { type: it.grandParentTypeCode, code: it.grandParentCode, summary: it.grandParentSummary },
+    ].filter(Boolean);
+    return (
+      <>
+        <span style={{ display: 'block' }}>{meta}</span>
+        {ancestors.map((a) => (
+          <span key={a.code} style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {getTypeDisplayName(a.type)}: <span style={{ color: '#3C3F45' }}>{a.code}</span>{a.summary ? ` · ${a.summary}` : ''}
+          </span>
+        ))}
+      </>
+    );
+  };
 
-  const handleSearchLinkCandidates = async (query) => {
+  const handleSearchLinkCandidates = (query) => {
     setLinkSearchQuery(query);
     setSelectedTargetItem(null);
     const seq = ++linkSearchSeqRef.current;
+    clearTimeout(linkSearchTimerRef.current);
     if (!query.trim() || !item?.projectId) {
       setLinkSearchResults([]);
       setIsSearchingLinks(false);
       return;
     }
     setIsSearchingLinks(true);
+    linkSearchTimerRef.current = setTimeout(() => runLinkSearch(query, seq), 300);
+  };
+
+  const runLinkSearch = async (query, seq) => {
     try {
       const res = await workItemApi.listAll({
         projectId: item.projectId,
         keyword: query.trim(),
+        statusCategories: 'TODO,IN_PROGRESS', // chỉ công việc chưa hoàn thành
         size: 20,
       });
       if (seq !== linkSearchSeqRef.current) return;
@@ -2557,14 +2580,14 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                           <span style={{ fontWeight: 600, color: '#2563EB', whiteSpace: 'nowrap', flexShrink: 0 }}>{candidate.code}</span>
                           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1B1B1F' }}>{candidate.summary}</span>
                         </span>
-                        <span style={{ display: 'block', fontSize: 12, color: '#6B6F76' }}>{describeLinkCandidate(candidate)}</span>
+                        <span style={{ display: 'block', fontSize: 12, color: '#6B6F76', minWidth: 0 }}>{describeLinkCandidate(candidate)}</span>
                       </button>
                     ))}
                   </div>
                 )}
                 {linkSearchQuery.trim() && !selectedTargetItem && linkSearchResults.length === 0 && (
                   <div role="status" style={{ fontSize: 12, color: '#6B6F76' }}>
-                    {isSearchingLinks ? 'Đang tìm…' : 'Không có công việc nào khớp mã hoặc tiêu đề'}
+                    {isSearchingLinks ? 'Đang tìm…' : 'Không có công việc đang mở nào khớp mã hoặc tiêu đề'}
                   </div>
                 )}
               </Field>
