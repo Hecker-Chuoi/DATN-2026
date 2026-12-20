@@ -57,6 +57,7 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
   const [info, setInfo] = useState(null);
   const [creatingIssue, setCreatingIssue] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedBranch, setCopiedBranch] = useState(false);
   const [popover, setPopover] = useState(null); // { top, left } khi đang mở
   const triggerRef = useRef(null);
   const popoverRef = useRef(null);
@@ -192,6 +193,18 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
     }
   };
 
+  // Chỉ sao chép tên nhánh, để dán thẳng vào ô "tạo nhánh" bên GitHub
+  const handleCopyBranch = async () => {
+    try {
+      await navigator.clipboard.writeText(info.branchName);
+      setCopiedBranch(true);
+      toast.success('Đã sao chép tên nhánh', { id: 'dev-copy' });
+      setTimeout(() => setCopiedBranch(false), 1500);
+    } catch {
+      toast.error('Không sao chép được');
+    }
+  };
+
   return (
     <div>
       <span style={labelStyle}>Phát triển</span>
@@ -303,7 +316,7 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
                 </span>
               )}
               <span style={{ fontSize: 12, color: C.muted }}>Nhánh</span>
-              <span style={{ minWidth: 0, display: 'flex' }}>
+              <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
                 <span
                   title={info.branchName}
                   style={{
@@ -323,6 +336,15 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
                 >
                   {info.branchName}
                 </span>
+                <button
+                  type="button"
+                  onClick={handleCopyBranch}
+                  aria-label="Sao chép tên nhánh"
+                  title="Sao chép tên nhánh"
+                  style={{ width: 24, height: 24, flexShrink: 0, border: 0, borderRadius: 6, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  {copiedBranch ? <Check size={13} color={C.ok} /> : <Copy size={13} color={C.muted} />}
+                </button>
               </span>
               <span style={{ fontSize: 12, color: C.muted }}>Hoàn thành</span>
               <span style={{ fontSize: 12, color: C.textSoft }}>
