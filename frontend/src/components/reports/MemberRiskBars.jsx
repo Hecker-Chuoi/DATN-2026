@@ -77,7 +77,7 @@ export default function MemberRiskBars({ members, selectedId, onSelect, highRati
                     color: m.maxDpr != null && Number(m.maxDpr) > highRatio ? '#BF2600' : SURFACE.text,
                   }}
                   >
-                    <ProductivityTerm>Năng suất {m.maxDpr != null ? fmtNum(m.maxDpr, 2) : '—'}</ProductivityTerm>
+                    <ProductivityTerm>Áp lực {m.maxDpr != null ? fmtNum(m.maxDpr, 2) : '—'}</ProductivityTerm>
                   </div>
                   <div style={{ fontSize: 11, color: SURFACE.textMuted }}>
                     {m.maxDprDate ? `mốc ${formatShortDate(m.maxDprDate)}` : 'chưa có mốc'}
@@ -103,7 +103,7 @@ function Stat({ label, value, danger }) {
 
 function Legend() {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 10, fontSize: 12, color: SURFACE.textMuted }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 10, fontSize: 12, color: SURFACE.text, fontWeight: 500 }}>
       {BAR_SEGMENTS.map((k) => (
         <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
           <span style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: RISK_TOKENS[k].color }} />

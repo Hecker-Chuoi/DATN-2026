@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import {
   CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import { AXIS, GRID, LEGEND_STYLE, CHART_HEIGHT, TOOLTIP_BOX } from '../../constants/chartTheme.js';
+import { AXIS, GRID, LEGEND_STYLE, legendFormatter, CHART_HEIGHT, TOOLTIP_BOX } from '../../constants/chartTheme.js';
 import { formatDate, formatShortDate } from '../../utils/progress.js';
 import { MEMBER_COLORS, fmtNum, memberName } from '../../utils/workloadRisk.js';
 import { EmptyChart } from './BurndownChart.jsx';
@@ -10,8 +10,8 @@ import { EmptyChart } from './BurndownChart.jsx';
 const MAX_LINES = 8;
 
 /**
- * Biểu đồ áp lực deadline: trục X là các mốc hạn chót, trục Y là năng suất (DPR) = khối lượng còn lại / năng lực dự kiến.
- * Đường năng suất = 1 là ngưỡng khối lượng bằng năng lực. Khi đang chọn một thành viên thì chỉ vẽ người đó.
+ * Biểu đồ áp lực deadline: trục X là các mốc hạn chót, trục Y là áp lực (DPR) = khối lượng còn lại / năng lực dự kiến.
+ * Đường áp lực = 1 là ngưỡng khối lượng bằng năng lực. Khi đang chọn một thành viên thì chỉ vẽ người đó.
  */
 export default function DprTimelineChart({ members, selectedId, watchRatio, highRatio }) {
   const shown = useMemo(() => {
@@ -54,10 +54,10 @@ export default function DprTimelineChart({ members, selectedId, watchRatio, high
           <XAxis dataKey="label" {...AXIS} />
           <YAxis {...AXIS} domain={[0, Number(yMax.toFixed(1))]} tickFormatter={(v) => fmtNum(v, 1)} />
           <Tooltip content={<DprTooltip shown={shown} />} />
-          <Legend wrapperStyle={LEGEND_STYLE} />
+          <Legend wrapperStyle={LEGEND_STYLE} formatter={legendFormatter} />
           <ReferenceLine
             y={highRatio} stroke="#BF2600" strokeDasharray="4 4"
-            label={{ value: `Năng suất = ${fmtNum(highRatio, 2)}`, position: 'insideTopRight', style: { fontSize: 11, fill: '#BF2600' } }}
+            label={{ value: `Áp lực = ${fmtNum(highRatio, 2)}`, position: 'insideTopRight', style: { fontSize: 11, fill: '#BF2600' } }}
           />
           {watchRatio < highRatio && (
             <ReferenceLine y={watchRatio} stroke="#FFAB00" strokeDasharray="2 4" />
@@ -94,7 +94,7 @@ function DprTooltip({ active, payload, shown }) {
           <div key={m.userId} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: MEMBER_COLORS[i % MEMBER_COLORS.length] }} />
             <span style={{ flex: 1 }}>{memberName(m)}</span>
-            <b style={{ color: dpr > 1 ? '#BF2600' : undefined }}>Năng suất {fmtNum(dpr, 2)}</b>
+            <b style={{ color: dpr > 1 ? '#BF2600' : undefined }}>Áp lực {fmtNum(dpr, 2)}</b>
             <span style={{ color: '#64748B' }}>
               ({fmtNum(row[`m${i}_w`])} / {fmtNum(row[`m${i}_c`])} điểm)
             </span>

@@ -7,6 +7,8 @@
  *   user1       An Nguyễn Văn  ADMIN workspace "Demo · Quản lý tiến độ", MEMBER mọi dự án
  *   user2       Bình Trần Thị  MEMBER workspace, MEMBER mọi dự án
  *   demo.chi, demo.dung, demo.em  MEMBER;  demo.giang  VIEWER
+ *   demo.hai, demo.khanh, demo.linh  chỉ dùng trong bộ demo website (seed-demo-website.sql):
+ *                                    Hải vào giữa chừng, Khánh và Linh là thành viên mới
  *
  * VÌ SAO GIỮ NGUYÊN ID KEYCLOAK
  * -----------------------------
@@ -53,6 +55,10 @@ const USERS = [
   { username: 'demo.dung', legacy: 'demo.dung', firstName: 'Dũng', lastName: 'Phạm Quốc' },
   { username: 'demo.em', legacy: 'demo.em', firstName: 'Em', lastName: 'Hoàng Thu' },
   { username: 'demo.giang', legacy: 'demo.giang', firstName: 'Giang', lastName: 'Vũ Hương' },
+  // Chỉ có trong bộ demo website (scripts/seed-demo-website.sql).
+  { username: 'demo.hai', legacy: 'demo.hai', firstName: 'Hải', lastName: 'Đỗ Minh' },
+  { username: 'demo.khanh', legacy: 'demo.khanh', firstName: 'Khánh', lastName: 'Bùi Gia' },
+  { username: 'demo.linh', legacy: 'demo.linh', firstName: 'Linh', lastName: 'Ngô Thùy' },
 ];
 
 const ok = (s) => console.log(`  \x1b[32m✓\x1b[0m ${s}`);

@@ -25,7 +25,7 @@ import MemberRiskReport from '../components/reports/MemberRiskReport.jsx';
 const REPORT_TABS = [
   { id: 'contributions', label: 'Quản lý đóng góp' },
   { id: 'progress', label: 'Quản lý tiến độ' },
-  { id: 'risk', label: 'Nguy cơ chậm tiến độ' },
+  { id: 'risk', label: 'Quản lý nguy cơ' },
 ];
 
 // Hai bieu do dau xem theo MOT giai đoạn; Nang suat tinh tren moi giai đoạn da hoan tat nen dat cuoi.

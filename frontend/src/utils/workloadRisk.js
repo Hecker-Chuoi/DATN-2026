@@ -19,9 +19,9 @@ export const RISK_RANK = { OVERDUE: 0, HIGH: 1, WATCH: 2, UNESTIMATED: 3, NO_DUE
 export const PRIORITY_RANK = { HIGHEST: 0, HIGH: 1, MEDIUM: 2, LOW: 3, LOWEST: 4 };
 
 /** Tên hiển thị của chỉ số DPR (Deadline Pressure Ratio) và ghi chú hiện khi di chuột. */
-export const PRODUCTIVITY_LABEL = 'Năng suất';
+export const PRODUCTIVITY_LABEL = 'Áp lực';
 export const PRODUCTIVITY_NOTE =
-  'Năng suất (DPR – tỷ lệ áp lực deadline) = khối lượng còn lại phải xong đến mốc hạn ÷ năng lực xử lý dự kiến '
+  'Áp lực (DPR – tỷ lệ áp lực deadline) = khối lượng còn lại phải xong đến mốc hạn ÷ năng lực xử lý dự kiến '
   + 'đến mốc đó.\n'
   + '• Dưới 1: đủ năng lực, có khả năng xong đúng hạn.\n'
   + '• Bằng 1: khối lượng vừa khít năng lực.\n'
@@ -29,7 +29,7 @@ export const PRODUCTIVITY_NOTE =
   + 'Năng lực tính theo điểm đã hoàn thành gần đây và số ngày làm việc. '
   + 'Đây là chỉ báo áp lực khối lượng, không phải xác suất trễ hạn.';
 
-/** Bảng màu phân biệt các đường năng suất của từng thành viên. */
+/** Bảng màu phân biệt các đường áp lực của từng thành viên. */
 export const MEMBER_COLORS = [
   '#0052CC', '#6554C0', '#00A3BF', '#FF8B00', '#E5493A', '#36B37E', '#8777D9', '#57D9A3',
 ];

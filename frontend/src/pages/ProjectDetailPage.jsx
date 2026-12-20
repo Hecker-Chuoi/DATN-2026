@@ -279,9 +279,9 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
           { to: 'overview', label: 'Tổng quan', visible: true },
           { to: 'board', label: 'Bảng tiến độ', visible: true },
           { to: 'backlog', label: 'Kho việc & Kế hoạch', visible: isScrumProject(project) },
-          { to: 'members', label: 'Thành viên & Vai trò', visible: true },
           // "Báo cáo" gộp cả Đóng góp lẫn Tiến độ (2 tab bên trong ProjectReportsPage).
           { to: 'reports', label: 'Báo cáo', visible: true },
+          { to: 'members', label: 'Thành viên & Vai trò', visible: true },
           { to: 'workflow', label: 'Cấu hình Dự án', visible: true },
           // Cài đặt chung của dự án (hiện có Tích hợp GitHub). Chỉ quản trị dự án: khớp PROJECT_ADMIN ở backend
           { to: 'settings', label: 'Cài đặt', visible: isAdmin },
