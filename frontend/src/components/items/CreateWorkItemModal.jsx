@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { workItemApi, getUserKeycloakId } from '../../api.js';
+import { childBudget, checkChildPoints, childBudgetHint } from '../../utils/storyPointBudget.js';
 import { useProjectPermission } from '../../hooks/useProjectPermission.js';
 import MemberSelect from '../common/MemberSelect.jsx';
 import CustomSelect from '../common/CustomSelect.jsx';
@@ -47,6 +48,7 @@ export default function CreateWorkItemModal({
   const [parentId, setParentId] = useState(defaultParentId || '');
   const [assigneeId, setAssigneeId] = useState('');
   const [existingItems, setExistingItems] = useState([]);
+  const [parentDetail, setParentDetail] = useState(null);
   const [loadingItems, setLoadingItems] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
@@ -93,11 +95,25 @@ export default function CreateWorkItemModal({
     }
   }, [isOpen, projectId, defaultParentId]);
 
-  if (!isOpen) return null;
-
   const currentLevel = selectedType?.hierarchyLevel ?? 0;
   const isEpic = currentLevel === 1;
   const isSubtask = currentLevel === -1 || Boolean(selectedType?.isSubtask);
+
+  // Công việc con: tải công việc cha để biết điểm của cha và phần các công việc con khác đã dùng
+  useEffect(() => {
+    if (!isOpen || !isSubtask || !parentId) return undefined;
+    let cancelled = false;
+    workItemApi.getById(parentId, { skipErrorToast: true })
+      .then((res) => { if (!cancelled) setParentDetail(res?.data || null); })
+      .catch(() => { /* không tải được thì để BE chặn khi gửi */ });
+    return () => { cancelled = true; setParentDetail(null); };
+  }, [isOpen, isSubtask, parentId]);
+
+  if (!isOpen) return null;
+
+  // Ngân sách điểm còn lại của công việc cha (null khi chưa tải được hoặc không phải công việc con)
+  const budget = isSubtask && parentId && parentDetail?.id === parentId ? childBudget(parentDetail) : null;
+  const budgetError = checkChildPoints(budget, storyPoints);
 
   // Phân loại types theo 3 cấp bậc
   const epicTypes = types.filter((t) => t.hierarchyLevel === 1 || t.code === 'EPIC');
@@ -173,6 +189,8 @@ export default function CreateWorkItemModal({
         errs.storyPoints = 'Điểm ước lượng không thể âm';
       } else if (spNum > 999.99) {
         errs.storyPoints = 'Điểm ước lượng tối đa 999.99';
+      } else if (budgetError) {
+        errs.storyPoints = budgetError;
       }
     }
 
@@ -327,7 +345,8 @@ export default function CreateWorkItemModal({
 
           <Field
             label={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>Điểm ước lượng <StoryPointsHelpTooltip align="center" /></span>}
-            error={errors.storyPoints}
+            error={errors.storyPoints || budgetError}
+            hint={childBudgetHint(budget)}
           >
             {isEpic ? (
               <input className="ms-in" disabled value="Không áp dụng" title="Hạng mục lớn tự tính điểm từ các công việc con" />
@@ -338,6 +357,7 @@ export default function CreateWorkItemModal({
                   setStoryPoints(val);
                   if (errors.storyPoints) setErrors((prev) => ({ ...prev, storyPoints: undefined }));
                 }}
+                max={budget ? budget.remaining : null}
                 align="left"
               />
             )}

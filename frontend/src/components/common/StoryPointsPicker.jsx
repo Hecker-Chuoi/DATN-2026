@@ -13,6 +13,9 @@ export const FIBONACCI_STEPS = [
 /**
  * StoryPointsPicker - Dropdown chọn điểm ước lượng đơn giản, hiện đại
  * Sử dụng CustomSelect đồng bộ với toàn bộ hệ thống.
+ *
+ * `max` / `min` (tuỳ chọn): khoá các mức nằm ngoài khoảng cho phép, dùng để chia điểm công việc cha
+ * cho công việc con (con <= phần còn lại của cha, cha >= tổng điểm các con).
  */
 export default function StoryPointsPicker({
   value,
@@ -21,15 +24,19 @@ export default function StoryPointsPicker({
   placeholder = 'Chưa ước lượng điểm',
   width = '100%',
   align = 'left',
+  max = null,
+  min = null,
 }) {
   const strVal = value != null && value !== '' ? String(value) : '';
+  const outOfRange = (n) => (max != null && n > max) || (min != null && n < min);
 
   // Danh sách options dạng dropdown đơn giản
   const options = [
-    { value: '', label: 'Chưa ước lượng điểm' },
+    { value: '', label: 'Chưa ước lượng điểm', disabled: min != null && min > 0 },
     ...FIBONACCI_STEPS.map((step) => ({
       value: String(step.value),
       label: step.label,
+      disabled: outOfRange(step.value),
       badge: (
         <span
           style={{
@@ -52,6 +59,7 @@ export default function StoryPointsPicker({
     options.push({
       value: strVal,
       label: `${strVal} điểm`,
+      disabled: outOfRange(Number(strVal)),
     });
   }
 

@@ -16,6 +16,7 @@ import com.datn.workservice.enums.WorkItemPriority;
 import com.datn.workservice.repository.*;
 import com.datn.workservice.service.AtomicKeySequenceGenerator;
 import com.datn.workservice.service.LexoRankService;
+import com.datn.workservice.service.StoryPointBudgetValidator;
 import com.datn.workservice.service.StrictHierarchyValidator;
 import com.datn.workservice.service.WorkItemService;
 import com.datn.workservice.specification.WorkItemSpecification;
@@ -52,6 +53,7 @@ public class WorkItemServiceImpl implements WorkItemService {
     private final AtomicKeySequenceGenerator atomicKeySequenceGenerator;
     private final LexoRankService lexoRankService;
     private final StrictHierarchyValidator strictHierarchyValidator;
+    private final StoryPointBudgetValidator storyPointBudgetValidator;
     private final com.datn.workservice.service.WorkItemAuditService workItemAuditService;
     private final com.datn.workservice.service.ProjectAccessService projectAccessService;
     private final WorkItemGitHubLinkRepository workItemGitHubLinkRepository;
@@ -86,6 +88,11 @@ public class WorkItemServiceImpl implements WorkItemService {
 
         // Validate 3-level strict hierarchy
         strictHierarchyValidator.validateHierarchy(null, request.getTypeId(), request.getParentId(), projectId);
+
+        // Tổng điểm các công việc con không được vượt điểm của công việc cha
+        if (isSubtaskLevel(type.getHierarchyLevel()) && request.getParentId() != null) {
+            storyPointBudgetValidator.validateChild(request.getParentId(), null, request.getStoryPoints());
+        }
 
         // Công việc con luôn đi theo giai đoạn / Kho việc của công việc cha
         UUID sprintId = request.getSprintId();
@@ -282,6 +289,7 @@ public class WorkItemServiceImpl implements WorkItemService {
         UUID targetParentId = clearParent ? null
                 : request.getParentId() != null ? request.getParentId() : item.getParentId();
         strictHierarchyValidator.validateHierarchy(itemId, targetTypeId, targetParentId, item.getProjectId());
+        validateStoryPointBudget(item, request, targetTypeId, targetParentId);
 
         // Đổi giai đoạn qua API sửa công việc phải theo cùng luật với API giai đoạn
         if (request.getSprintId() != null && !request.getSprintId().equals(item.getSprintId())) {
@@ -443,6 +451,36 @@ public class WorkItemServiceImpl implements WorkItemService {
         workItemRealtime.taskChanged(saved.getId(), userId);
 
         return getWorkItemDetail(saved.getId());
+    }
+
+    private static boolean isSubtaskLevel(Integer hierarchyLevel) {
+        return hierarchyLevel != null && hierarchyLevel == StrictHierarchyValidator.LEVEL_SUBTASK;
+    }
+
+    /**
+     * Điểm ước lượng của công việc cha là ngân sách chia cho các công việc con. Chỉ kiểm tra khi
+     * điểm, công việc cha hoặc loại công việc thực sự đổi để không chặn các lần sửa khác trên dữ liệu cũ.
+     */
+    private void validateStoryPointBudget(WorkItem item, UpdateWorkItemRequest request, UUID targetTypeId, UUID targetParentId) {
+        BigDecimal newPoints = request.getStoryPoints() != null ? request.getStoryPoints() : item.getStoryPoints();
+        boolean pointsChanged = request.getStoryPoints() != null
+                && (item.getStoryPoints() == null || request.getStoryPoints().compareTo(item.getStoryPoints()) != 0);
+        boolean parentChanged = !Objects.equals(targetParentId, item.getParentId());
+        boolean typeChanged = !targetTypeId.equals(item.getTypeId());
+        if (!pointsChanged && !parentChanged && !typeChanged) {
+            return;
+        }
+
+        Integer level = workItemTypeRepository.findById(targetTypeId).map(WorkItemType::getHierarchyLevel).orElse(null);
+        if (isSubtaskLevel(level)) {
+            // Công việc con: điểm mới cộng các con còn lại phải <= điểm của cha (cha mới nếu đang chuyển cha)
+            if (targetParentId != null) {
+                storyPointBudgetValidator.validateChild(targetParentId, item.getId(), newPoints);
+            }
+        } else if (level != null && level == StrictHierarchyValidator.LEVEL_STANDARD && pointsChanged) {
+            // Công việc cha: không được hạ điểm xuống thấp hơn tổng điểm các con
+            storyPointBudgetValidator.validateParent(item.getId(), newPoints);
+        }
     }
 
     private String joinLabelNames(Collection<UUID> labelIds) {

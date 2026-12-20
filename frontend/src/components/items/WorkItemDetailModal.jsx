@@ -43,6 +43,7 @@ import { useProjectPermission } from '../../hooks/useProjectPermission.js';
 import MemberSelect from '../common/MemberSelect.jsx';
 import CustomSelect from '../common/CustomSelect.jsx';
 import StoryPointsPicker from '../common/StoryPointsPicker.jsx';
+import { childBudget, checkChildPoints, childBudgetHint, sumSubtaskPoints, formatPoints } from '../../utils/storyPointBudget.js';
 import StoryPointsHelpTooltip from '../common/StoryPointsHelpTooltip.jsx';
 import ResolveSubtasksModal from '../modals/ResolveSubtasksModal.jsx';
 import CompletionPendingPanel from './CompletionPendingPanel.jsx';
@@ -253,6 +254,23 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
       console.debug('Silent detail refresh error:', err);
     }
   };
+
+  // Công việc con: tải công việc cha để biết ngân sách điểm (điểm của cha trừ điểm các công việc con khác)
+  const [parentForPoints, setParentForPoints] = useState(null);
+  const isSubtaskItem = item?.hierarchyLevel === -1 || Boolean(item?.isSubtask) || item?.typeCode === 'SUBTASK';
+  useEffect(() => {
+    if (!isOpen || !isSubtaskItem || !item?.parentId) return undefined;
+    let cancelled = false;
+    workItemApi.getById(item.parentId, { skipErrorToast: true })
+      .then((res) => { if (!cancelled) setParentForPoints(res?.data || null); })
+      .catch(() => { /* không tải được thì để BE chặn khi lưu */ });
+    return () => { cancelled = true; };
+  }, [isOpen, isSubtaskItem, item?.parentId, item?.storyPoints]);
+  const parentBudget = isSubtaskItem && parentForPoints?.id === item?.parentId
+    ? childBudget(parentForPoints, item?.id)
+    : null;
+  // Công việc cha: không được hạ điểm xuống thấp hơn tổng điểm các công việc con
+  const minPointsFromChildren = isSubtaskItem ? 0 : sumSubtaskPoints(item);
 
   const fetchComments = async (idToFetch = currentId) => {
     if (!idToFetch) return;
@@ -561,6 +579,17 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const handleUpdateStoryPoints = async (val) => {
     const num = parseFloat(val);
     if (isNaN(num) && val !== '') return;
+    if (val !== '') {
+      // Chặn sớm ở FE (BE vẫn kiểm tra lại): con <= phần còn lại của cha, cha >= tổng điểm các con
+      const rejection = checkChildPoints(parentBudget, num)
+        || (num < minPointsFromChildren
+          ? `Điểm của công việc cha không thể nhỏ hơn tổng điểm các công việc con (${formatPoints(minPointsFromChildren)} điểm).`
+          : '');
+      if (rejection) {
+        toast.error(rejection, { id: rejection });
+        return;
+      }
+    }
     try {
       const res = await workItemApi.update(currentId, { storyPoints: val === '' ? null : num });
       if (res && res.data) {
@@ -570,7 +599,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
         if (onItemUpdated) onItemUpdated(res.data);
       }
     } catch (err) {
-      toast.error('Lỗi cập nhật điểm ước lượng');
+      // Câu lỗi của máy chủ (vd: vượt điểm của công việc cha) đã được hiện bởi interceptor
+      console.error('Failed to update story points:', err);
     }
   };
 
@@ -2442,8 +2472,17 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       value={item?.storyPoints}
                       onChange={(val) => handleUpdateStoryPoints(val)}
                       disabled={!canEdit}
+                      max={parentBudget ? parentBudget.remaining : null}
+                      min={minPointsFromChildren > 0 ? minPointsFromChildren : null}
                       align="right"
                     />
+                    {(parentBudget || minPointsFromChildren > 0) && (
+                      <div style={{ fontSize: 12, color: '#6B6F76', marginTop: 4 }}>
+                        {parentBudget
+                          ? childBudgetHint(parentBudget)
+                          : `Tối thiểu ${formatPoints(minPointsFromChildren)} điểm (tổng điểm các công việc con)`}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
