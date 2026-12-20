@@ -311,8 +311,8 @@ class GitHubIntegrationServiceTest {
 
         UUID actorId = UUID.randomUUID();
         UUID doneTransitionId = UUID.randomUUID();
-        when(userGitHubTokenRepository.findFirstByGithubUserId(999L))
-                .thenReturn(Optional.of(UserGitHubToken.builder().userId(actorId).accessTokenEncrypted("x").build()));
+        when(userGitHubTokenRepository.findAllByGithubUserId(999L))
+                .thenReturn(List.of(UserGitHubToken.builder().userId(actorId).accessTokenEncrypted("x").build()));
         when(projectMemberService.hasPermission(projectId, actorId, PermissionKey.ISSUE_TRANSITION)).thenReturn(true);
         when(workItemRepository.findById(workItemId)).thenReturn(Optional.of(existingItem));
         when(statusRepository.findById(todoStatus.getId())).thenReturn(Optional.of(todoStatus));
@@ -348,8 +348,8 @@ class GitHubIntegrationServiceTest {
         UUID actorId = UUID.randomUUID();
         UUID startTransitionId = UUID.randomUUID();
         UUID doneTransitionId = UUID.randomUUID();
-        when(userGitHubTokenRepository.findFirstByGithubUserId(999L))
-                .thenReturn(Optional.of(UserGitHubToken.builder().userId(actorId).accessTokenEncrypted("x").build()));
+        when(userGitHubTokenRepository.findAllByGithubUserId(999L))
+                .thenReturn(List.of(UserGitHubToken.builder().userId(actorId).accessTokenEncrypted("x").build()));
         when(projectMemberService.hasPermission(projectId, actorId, PermissionKey.ISSUE_TRANSITION)).thenReturn(true);
         when(workItemRepository.findById(workItemId)).thenReturn(Optional.of(existingItem));
         when(statusRepository.findById(todoStatus.getId())).thenReturn(Optional.of(todoStatus));
@@ -373,7 +373,7 @@ class GitHubIntegrationServiceTest {
     @DisplayName("handleWebhook: issues.closed bởi người chưa liên kết DATN chỉ cập nhật liên kết, không đổi Task")
     void testHandleWebhook_IssuesClosed_UnknownSender() {
         WorkItemGitHubLink existingLink = stubLinkedIssue15(UUID.randomUUID());
-        when(userGitHubTokenRepository.findFirstByGithubUserId(999L)).thenReturn(Optional.empty());
+        when(userGitHubTokenRepository.findAllByGithubUserId(999L)).thenReturn(List.of());
 
         gitHubIntegrationService.handleWebhook("issues", "valid-sig", CLOSED_PAYLOAD);
 
@@ -391,7 +391,7 @@ class GitHubIntegrationServiceTest {
 
         assertThat(existingLink.getStatus()).isEqualTo("CLOSED");
         verifyNoInteractions(workflowEngineService);
-        verify(userGitHubTokenRepository, never()).findFirstByGithubUserId(any());
+        verify(userGitHubTokenRepository, never()).findAllByGithubUserId(any());
     }
 
     @Test
@@ -809,8 +809,8 @@ class GitHubIntegrationServiceTest {
     }
 
     private void mapGithubUser(long githubId, UUID userId) {
-        when(userGitHubTokenRepository.findFirstByGithubUserId(githubId))
-                .thenReturn(Optional.of(UserGitHubToken.builder().userId(userId).accessTokenEncrypted("x").build()));
+        when(userGitHubTokenRepository.findAllByGithubUserId(githubId))
+                .thenReturn(List.of(UserGitHubToken.builder().userId(userId).accessTokenEncrypted("x").build()));
         when(projectMemberService.hasPermission(projectId, userId, PermissionKey.ISSUE_TRANSITION)).thenReturn(true);
     }
 
@@ -858,7 +858,65 @@ class GitHubIntegrationServiceTest {
         verify(workItemGitHubLinkRepository).save(argThat(l -> "MERGED".equals(l.getStatus())));
         verify(workflowEngineService).executeTransition(eq(item.getId()), eq(doneTransition),
                 argThat(r -> "DONE".equals(r.getResolution())), eq(mergerUserId));
-        verify(userGitHubTokenRepository, never()).findFirstByGithubUserId(999L);
+        verify(userGitHubTokenRepository, never()).findAllByGithubUserId(999L);
+    }
+
+    private static UserGitHubToken tokenOf(UUID userId) {
+        return UserGitHubToken.builder().userId(userId).accessTokenEncrypted("x").build();
+    }
+
+    private void assertSharedGithubAccountMergesAsMember(boolean leadFirst) {
+        WorkItem item = stubPrTask("DATN-15", todoStatus);
+        UUID leadId = UUID.randomUUID();
+        UUID memberId = UUID.randomUUID();
+        when(userGitHubTokenRepository.findAllByGithubUserId(555L))
+                .thenReturn(leadFirst ? List.of(tokenOf(leadId), tokenOf(memberId)) : List.of(tokenOf(memberId), tokenOf(leadId)));
+        when(projectMemberService.hasPermission(projectId, leadId, PermissionKey.ISSUE_TRANSITION)).thenReturn(true);
+        when(projectMemberService.hasPermission(projectId, memberId, PermissionKey.ISSUE_TRANSITION)).thenReturn(true);
+        when(projectMemberService.hasPermission(projectId, leadId, PermissionKey.PROJECT_ADMIN)).thenReturn(true);
+        when(projectMemberService.hasPermission(projectId, memberId, PermissionKey.PROJECT_ADMIN)).thenReturn(false);
+        when(workItemRepository.findById(item.getId())).thenReturn(Optional.of(item));
+        when(statusRepository.findById(todoStatus.getId())).thenReturn(Optional.of(todoStatus));
+        when(workflowEngineService.getAvailableTransitions(item.getId(), memberId)).thenReturn(List.of(
+                AvailableTransitionResponse.builder().transitionId(UUID.randomUUID()).toStatusName("Done").toStatusCategory(StatusCategory.DONE).build()));
+        when(workflowEngineService.executeTransition(eq(item.getId()), any(), any(), eq(memberId))).thenReturn(item);
+
+        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/DATN-15-ui", "Làm giao diện"));
+
+        verify(workflowEngineService).executeTransition(eq(item.getId()), any(), any(), eq(memberId));
+        verify(workflowEngineService, never()).executeTransition(any(), any(), any(), eq(leadId));
+    }
+
+    @Test
+    @DisplayName("một GitHub gắn với cả Admin và thành viên (Admin đứng trước): chọn thành viên, không tự hoàn thành thay Admin")
+    void testMergedPr_SharedGithubAccount_LeadFirst_ActsAsMember() {
+        assertSharedGithubAccountMergesAsMember(true);
+    }
+
+    @Test
+    @DisplayName("một GitHub gắn với cả Admin và thành viên (thành viên đứng trước): kết quả giống hệt, không phụ thuộc thứ tự")
+    void testMergedPr_SharedGithubAccount_MemberFirst_ActsAsMember() {
+        assertSharedGithubAccountMergesAsMember(false);
+    }
+
+    @Test
+    @DisplayName("một GitHub gắn với 2 tài khoản DATN nhưng chỉ một người thuộc dự án: dùng người thuộc dự án")
+    void testMergedPr_SharedGithubAccount_OnlyProjectMemberCounts() {
+        WorkItem item = stubPrTask("DATN-15", todoStatus);
+        UUID outsiderId = UUID.randomUUID();
+        UUID insiderId = UUID.randomUUID();
+        when(userGitHubTokenRepository.findAllByGithubUserId(555L)).thenReturn(List.of(tokenOf(outsiderId), tokenOf(insiderId)));
+        when(projectMemberService.hasPermission(projectId, outsiderId, PermissionKey.ISSUE_TRANSITION)).thenReturn(false);
+        when(projectMemberService.hasPermission(projectId, insiderId, PermissionKey.ISSUE_TRANSITION)).thenReturn(true);
+        when(workItemRepository.findById(item.getId())).thenReturn(Optional.of(item));
+        when(statusRepository.findById(todoStatus.getId())).thenReturn(Optional.of(todoStatus));
+        when(workflowEngineService.getAvailableTransitions(item.getId(), insiderId)).thenReturn(List.of(
+                AvailableTransitionResponse.builder().transitionId(UUID.randomUUID()).toStatusName("Done").toStatusCategory(StatusCategory.DONE).build()));
+        when(workflowEngineService.executeTransition(eq(item.getId()), any(), any(), eq(insiderId))).thenReturn(item);
+
+        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/DATN-15-ui", "Làm giao diện"));
+
+        verify(workflowEngineService).executeTransition(eq(item.getId()), any(), any(), eq(insiderId));
     }
 
     private void stubMergeAsAdmin(WorkItem item) {

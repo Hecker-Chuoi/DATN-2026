@@ -810,14 +810,32 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         return REVIEW_STATUS_KEYWORDS.stream().anyMatch(lower::contains);
     }
 
+    /**
+     * Tài khoản DATN đại diện cho người thao tác trên GitHub, tính trong phạm vi dự án (chỉ xét người có quyền chuyển
+     * trạng thái). Một tài khoản GitHub có thể bị gắn với nhiều tài khoản DATN (VD: một người dùng chung GitHub để thử
+     * nhiều vai trò): GitHub chỉ cho biết id GitHub nên không phân biệt được. Khi đó chọn người KHÔNG có quyền xác nhận
+     * hoàn thành, để không bao giờ tự hoàn thành thay Admin dự án (sai thì chỉ thành yêu cầu chờ duyệt).
+     */
     private UUID resolveActor(Long senderGithubId, UUID projectId) {
         if (senderGithubId == null) {
             return null;
         }
-        return userGitHubTokenRepository.findFirstByGithubUserId(senderGithubId)
+        List<UUID> candidates = userGitHubTokenRepository.findAllByGithubUserId(senderGithubId).stream()
                 .map(UserGitHubToken::getUserId)
+                .distinct()
                 .filter(userId -> projectMemberService.hasPermission(projectId, userId, PermissionKey.ISSUE_TRANSITION))
-                .orElse(null);
+                .toList();
+        if (candidates.size() <= 1) {
+            return candidates.isEmpty() ? null : candidates.get(0);
+        }
+        UUID chosen = candidates.stream()
+                .filter(userId -> !projectMemberService.hasPermission(projectId, userId, PermissionKey.PROJECT_ADMIN))
+                .min(Comparator.comparing(UUID::toString))
+                .orElseGet(() -> candidates.stream().min(Comparator.comparing(UUID::toString)).orElseThrow());
+        log.warn("GitHub id {} đang liên kết với {} tài khoản DATN cùng thuộc dự án {}: dùng {} (ưu tiên người không có "
+                + "quyền xác nhận hoàn thành). Nên chỉ liên kết một tài khoản DATN cho mỗi tài khoản GitHub.",
+                senderGithubId, candidates.size(), projectId, chosen);
+        return chosen;
     }
 
     /**
