@@ -1,7 +1,9 @@
 package com.datn.workservice.realtime;
 
+import com.datn.workservice.cluster.RedisRealtimeRelay;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -22,6 +24,8 @@ import java.util.UUID;
 public class WorkItemRealtimePublisher {
 
     private final SimpMessagingTemplate messagingTemplate;
+    /** Chỉ có bean khi chạy nhiều instance. */
+    private final ObjectProvider<RedisRealtimeRelay> relay;
 
     /** Thuộc tính công việc vừa đổi (trạng thái, người thực hiện, tiêu đề...). */
     public void taskChanged(UUID workItemId, UUID actorId) {
@@ -50,7 +54,7 @@ public class WorkItemRealtimePublisher {
         if (workItemId == null) return;
         Runnable send = () -> {
             try {
-                messagingTemplate.convertAndSend("/topic/work-items/" + workItemId, signal);
+                deliver("/topic/work-items/" + workItemId, signal);
             } catch (Exception e) {
                 log.warn("Không đẩy được tín hiệu realtime cho công việc {}: {}", workItemId, e.getMessage());
             }
@@ -65,6 +69,19 @@ public class WorkItemRealtimePublisher {
         } else {
             send.run();
         }
+    }
+
+    private void deliver(String destination, Map<String, Object> signal) {
+        RedisRealtimeRelay cluster = relay.getIfAvailable();
+        if (cluster != null) {
+            try {
+                cluster.publish(destination, signal);
+                return;
+            } catch (Exception e) {
+                log.warn("Redis không nhận tín hiệu realtime, gửi tại chỗ: {}", e.getMessage());
+            }
+        }
+        messagingTemplate.convertAndSend(destination, signal);
     }
 
     private static String str(Object o) {

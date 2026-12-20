@@ -1,7 +1,9 @@
-# CI/CD DATN-2026: GitHub Actions -> Docker Hub -> SSH sang server ứng dụng -> docker compose.
-# Hướng dẫn: docs/cicd/cac_buoc/06_GITHUB_ACTIONS_CICD.md
+# CI/CD DATN-2026: GitHub Actions -> Docker Hub -> SSH sang server ứng dụng -> Kubernetes (k3s).
+# Hướng dẫn: docs/cicd/cac_buoc/06_GITHUB_ACTIONS_CICD.md, phần Kubernetes: docs/cicd/deploy_kubernetes/
 #
 # - Pull request: chỉ chạy test + build frontend (không đụng tới secret, không deploy).
+# - Chỉ đổi docs/, file .md, .gitignore thì không chạy (cần chạy vẫn bấm Run workflow được).
+# - Kết quả deploy báo về Discord (secret DISCORD_WEBHOOK_DEPLOY, variable tuỳ chọn DISCORD_MENTION).
 # - Push vào main: test -> build + push 7 image (tag = git SHA 7 ký tự) -> deploy -> kiểm tra qua HTTPS.
 # - Chạy tay (Actions > CI/CD > Run workflow): tick "deploy" để build + deploy một nhánh khác main (vd để thử).
 #
@@ -12,7 +14,15 @@ name: CI/CD
 on:
   push:
     branches: [main]
+    paths-ignore:            # chỉ đổi tài liệu thì không test / build / deploy
+      - "docs/**"
+      - "**.md"
+      - ".gitignore"
   pull_request:
+    paths-ignore:            # chỉ đổi tài liệu thì không test / build / deploy
+      - "docs/**"
+      - "**.md"
+      - ".gitignore"
   workflow_dispatch:
     inputs:
       deploy:
@@ -83,6 +93,8 @@ jobs:
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || inputs.deploy)
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    outputs:
+      outcome: ${{ steps.ssh.outputs.outcome }}
     environment: production          # tạo sẵn ở Settings > Environments nếu muốn bắt duyệt tay trước khi deploy
     concurrency:
       group: production-deploy       # không bao giờ hai lượt deploy chạy chồng nhau
@@ -149,11 +161,22 @@ jobs:
         run: bash infrastructure/ci/build-push.sh "$TAG"
 
       # Khoá SSH trên server bị khoá chặt bằng command="/home/deployer/deploy.sh": chỉ chạy được deploy | rollback | check.
-      # deploy.sh giải nén gói, pull, up -d --wait, smoke test; lỗi thì tự về bản trước và thoát mã khác 0 (job đỏ).
+      # deploy.sh (infrastructure/k8s) giải nén gói, kubectl apply, chờ rollout, smoke test; lỗi thì tự về bản trước và thoát mã khác 0 (job đỏ).
       - name: Deploy
+        id: ssh
+        shell: bash
         run: |
-          tar cz -C infrastructure docker-compose.prod.yml prod keycloak \
-            | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 "deployer@$DEPLOY_HOST" "deploy $TAG"
+          code=0
+          tar cz -C infrastructure k8s prod keycloak \
+            | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 "deployer@$DEPLOY_HOST" "deploy $TAG" 2>&1 \
+            | tee deploy.log || code=$?
+          if [ "$code" != 0 ]; then
+            if grep -q 'Đã về' deploy.log; then o=rolled_back
+            elif grep -q 'Rollback cũng lỗi' deploy.log; then o=rollback_failed
+            else o=no_rollback; fi
+            echo "outcome=$o" >> "$GITHUB_OUTPUT"
+          fi
+          exit $code
 
       - name: Kiểm tra công khai qua HTTPS
         run: |
@@ -167,3 +190,46 @@ jobs:
       - name: Đăng xuất Docker Hub
         if: always()
         run: docker logout || true
+
+  notify:
+    name: Báo Discord
+    needs: [backend, frontend, deploy]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || inputs.deploy) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Gửi thông báo
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_DEPLOY }}
+          MENTION: ${{ vars.DISCORD_MENTION }}
+          BACKEND: ${{ needs.backend.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+          DEPLOY: ${{ needs.deploy.result }}
+          OUTCOME: ${{ needs.deploy.outputs.outcome }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}   # chỉ đưa qua env, không chèn thẳng vào script
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$WEBHOOK" ] || { echo "Chưa đặt DISCORD_WEBHOOK_DEPLOY, bỏ qua"; exit 0; }
+          tag=0
+          if [ "$BACKEND" = failure ] || [ "$FRONTEND" = failure ]; then
+            title="🟡 Test / build lỗi, chưa deploy"
+          elif [ "$DEPLOY" = success ]; then
+            title="🟢 Deploy thành công"
+          else
+            tag=1
+            case "$OUTCOME" in
+              rolled_back)     title="🔴 Deploy lỗi, đã tự rollback về bản trước" ;;
+              rollback_failed) title="🔴 Deploy lỗi và rollback cũng lỗi: kiểm tra server ngay" ;;
+              no_rollback)     title="🔴 Deploy lỗi, không có bản nào được khôi phục: kiểm tra server" ;;
+              *)               title="🔴 Lượt deploy không hoàn tất (build, SSH, kiểm tra HTTPS hoặc quá giờ)" ;;
+            esac
+          fi
+          first_line=$(printf '%s' "$COMMIT_MSG" | head -1)
+          text="**$title**
+          Nhánh \`$GITHUB_REF_NAME\` · commit \`${GITHUB_SHA:0:7}\` · $GITHUB_ACTOR
+          ${first_line:0:200}
+          <$RUN_URL>"
+          roles='[]'
+          if [ "$tag" = 1 ] && [ -n "$MENTION" ]; then text="<@&$MENTION> $text"; roles="[\"$MENTION\"]"; fi
+          jq -n --arg c "$text" --argjson r "$roles" '{content:$c, allowed_mentions:{parse:[], roles:$r}}' \
+            | curl -fsS --max-time 15 -H 'Content-Type: application/json' -d @- "$WEBHOOK"

@@ -1,0 +1,39 @@
+# Sao lưu hai database 02:00 hằng ngày, giữ 7 ngày (thay cron + backup-postgres.sh của bản compose).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: backups }
+spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 5Gi } } }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: backup-postgres }
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Asia/Ho_Chi_Minh
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata: { labels: { app: backup-postgres } }
+        spec:
+          restartPolicy: OnFailure
+          enableServiceLinks: false
+          containers:
+            - name: pg-dump
+              image: postgres:15-alpine
+              env:
+                - { name: TZ, value: "ICT-7" }      # tên file theo giờ Việt Nam
+                - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: datn-secrets, key: POSTGRES_PASSWORD } } }
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  stamp=$(date +%Y%m%d-%H%M%S)
+                  for db in datn_main_db keycloak; do
+                    pg_dump -h postgres -U postgres -Fc "$db" > "/backups/$db-$stamp.dump"
+                  done
+                  find /backups -name '*.dump' -mtime +7 -delete
+                  ls -lh /backups
+              volumeMounts: [{ name: backups, mountPath: /backups }]
+          volumes:
+            - name: backups
+              persistentVolumeClaim: { claimName: backups }

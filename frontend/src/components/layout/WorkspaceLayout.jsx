@@ -203,6 +203,7 @@ export default function WorkspaceLayout({ currentUser, onLogout }) {
         workspaceId={workspaceId}
         projectId={currentProjectId}
         projectName={projects.find((p) => p.id === currentProjectId)?.name}
+        onProjectCreated={fetchProjects}
       />
       <AiLaunchButton />
 

@@ -19,4 +19,6 @@ public interface ProjectGitHubRepoRepository extends JpaRepository<ProjectGitHub
     boolean existsByProjectId(UUID projectId);
 
     void deleteByProjectId(UUID projectId);
+
+    List<ProjectGitHubRepo> findAllByConnectedByUserId(UUID connectedByUserId);
 }

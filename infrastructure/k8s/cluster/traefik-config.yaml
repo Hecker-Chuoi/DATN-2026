@@ -1,0 +1,12 @@
+# Chỉnh Traefik đi kèm k3s (Ingress controller).
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata: { name: traefik, namespace: kube-system }
+spec:
+  valuesContent: |-
+    additionalArguments:
+      # Mặc định 60s: tải tệp đính kèm 50 MB qua mạng chậm sẽ bị cắt
+      - "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=600s"
+    service:
+      spec:
+        externalTrafficPolicy: Local      # giữ IP thật của người dùng

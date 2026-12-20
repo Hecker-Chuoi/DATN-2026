@@ -536,6 +536,111 @@ class WorkflowEngineServiceTest {
         assertThat(subtask.getResolvedAt()).isNotNull();
     }
 
+    /** Epic đang làm + một Story chưa xong thuộc giai đoạn cho trước (hoặc Kho việc khi sprint == null). */
+    private WorkflowTransition stubEpicWithOpenStory(WorkItem epic, WorkItem story) {
+        when(workItemRepository.findById(epic.getId())).thenReturn(Optional.of(epic));
+        when(workflowSchemeRepository.findByProjectId(projectId)).thenReturn(List.of());
+        when(workflowRepository.findByProjectIdAndIsDefaultTrue(projectId)).thenReturn(Optional.of(workflow));
+
+        WorkflowTransition transition = WorkflowTransition.builder()
+                .id(UUID.randomUUID())
+                .workflowId(workflowId)
+                .fromStatusId(inProgressStatusId)
+                .toStatusId(doneStatusId)
+                .name("Done")
+                .build();
+        when(workflowTransitionRepository.findById(transition.getId())).thenReturn(Optional.of(transition));
+        when(statusRepository.findById(doneStatusId)).thenReturn(Optional.of(doneStatus));
+        when(statusRepository.findById(inProgressStatusId)).thenReturn(Optional.of(inProgressStatus));
+        when(statusRepository.findById(todoStatusId)).thenReturn(Optional.of(todoStatus));
+        when(workItemRepository.findByParentId(epic.getId())).thenReturn(List.of(story));
+        return transition;
+    }
+
+    @Test
+    @DisplayName("Execute Transition: Epic KHÔNG hoàn thành được (kể cả đóng đồng loạt) khi còn việc chưa xong ở giai đoạn chưa bắt đầu")
+    void testExecuteTransition_Epic_RejectedWhenOpenChildInFutureSprint() {
+        UUID epicId = UUID.randomUUID();
+        WorkItem epic = WorkItem.builder().id(epicId).projectId(projectId).code("PRJ-1").statusId(inProgressStatusId).build();
+
+        UUID futureSprintId = UUID.randomUUID();
+        WorkItem story = WorkItem.builder().id(UUID.randomUUID()).parentId(epicId).code("PRJ-11")
+                .statusId(todoStatusId).sprintId(futureSprintId).build();
+        when(sprintRepository.findAllById(any())).thenReturn(List.of(Sprint.builder()
+                .id(futureSprintId).projectId(projectId).name("Giai đoạn 2")
+                .state(com.datn.workservice.enums.SprintState.FUTURE).build()));
+
+        WorkflowTransition transition = stubEpicWithOpenStory(epic, story);
+        ExecuteTransitionRequest request = ExecuteTransitionRequest.builder()
+                .transitionId(transition.getId())
+                .resolveAllSubtasks(true)
+                .build();
+
+        assertThatThrownBy(() -> workflowEngineService.executeTransition(epicId, transition.getId(), request, currentUserId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("ngoài giai đoạn đang chạy")
+                .hasMessageContaining("PRJ-11")
+                .hasMessageContaining("Giai đoạn 2")
+                // không được chứa cụm khiến bảng mở hộp "đóng đồng loạt"
+                .satisfies(ex -> assertThat(ex.getMessage()).doesNotContainIgnoringCase("công việc con")
+                        .doesNotContainIgnoringCase("sub-task"));
+
+        assertThat(story.getStatusId()).isEqualTo(todoStatusId);
+        assertThat(epic.getStatusId()).isEqualTo(inProgressStatusId);
+        verify(workItemRepository, never()).save(any(WorkItem.class));
+    }
+
+    @Test
+    @DisplayName("Execute Transition: Epic KHÔNG hoàn thành được khi còn việc chưa xong nằm trong Kho việc")
+    void testExecuteTransition_Epic_RejectedWhenOpenChildInBacklog() {
+        UUID epicId = UUID.randomUUID();
+        WorkItem epic = WorkItem.builder().id(epicId).projectId(projectId).code("PRJ-1").statusId(inProgressStatusId).build();
+        WorkItem story = WorkItem.builder().id(UUID.randomUUID()).parentId(epicId).code("PRJ-12")
+                .statusId(todoStatusId).inBacklog(true).build();
+
+        WorkflowTransition transition = stubEpicWithOpenStory(epic, story);
+        ExecuteTransitionRequest request = ExecuteTransitionRequest.builder()
+                .transitionId(transition.getId())
+                .resolveAllSubtasks(true)
+                .build();
+
+        assertThatThrownBy(() -> workflowEngineService.executeTransition(epicId, transition.getId(), request, currentUserId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("PRJ-12 (Kho việc)");
+        assertThat(story.getStatusId()).isEqualTo(todoStatusId);
+    }
+
+    @Test
+    @DisplayName("Execute Transition: Epic vẫn đóng đồng loạt được khi mọi việc chưa xong đều ở giai đoạn đang chạy")
+    void testExecuteTransition_Epic_ResolvesChildrenInActiveSprint() {
+        UUID epicId = UUID.randomUUID();
+        WorkItem epic = WorkItem.builder().id(epicId).projectId(projectId).code("PRJ-1").statusId(inProgressStatusId).build();
+
+        UUID activeSprintId = UUID.randomUUID();
+        WorkItem story = WorkItem.builder().id(UUID.randomUUID()).parentId(epicId).code("PRJ-13")
+                .statusId(todoStatusId).sprintId(activeSprintId).build();
+        when(sprintRepository.findAllById(any())).thenReturn(List.of(Sprint.builder()
+                .id(activeSprintId).projectId(projectId).name("Giai đoạn 1")
+                .state(com.datn.workservice.enums.SprintState.ACTIVE).build()));
+        // Stub thừa: engine tra giai đoạn của các việc con bằng findAllById (stub ở trên), không gọi findById
+        // cho giai đoạn này. Mockito strict báo UnnecessaryStubbingException nên tạm comment lại.
+        // when(sprintRepository.findById(activeSprintId)).thenReturn(Optional.of(Sprint.builder()
+        //         .id(activeSprintId).projectId(projectId).name("Giai đoạn 1")
+        //         .state(com.datn.workservice.enums.SprintState.ACTIVE).build()));
+        when(workItemRepository.save(any(WorkItem.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        WorkflowTransition transition = stubEpicWithOpenStory(epic, story);
+        ExecuteTransitionRequest request = ExecuteTransitionRequest.builder()
+                .transitionId(transition.getId())
+                .resolveAllSubtasks(true)
+                .build();
+
+        WorkItem transitioned = workflowEngineService.executeTransition(epicId, transition.getId(), request, currentUserId);
+
+        assertThat(transitioned.getStatusId()).isEqualTo(doneStatusId);
+        assertThat(story.getStatusId()).isEqualTo(doneStatusId);
+    }
+
     @Test
     @DisplayName("Execute Transition: Auto-transitions parent from TODO to IN_PROGRESS when Subtask starts")
     void testExecuteTransition_AutoTransitionsParentWhenSubtaskStarts() {

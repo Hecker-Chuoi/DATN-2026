@@ -297,3 +297,76 @@ tools:
         targetCode: { type: string, description: "Mã công việc đích" }
         linkType: { type: string, enum: [BLOCKS, RELATES_TO, DUPLICATES, CAUSES] }
       required: [sourceCode, targetCode, linkType]
+
+  # ─── CẤP WORKSPACE ───────────────────────────────────────────────────────
+  - name: create_project_plan
+    kind: WRITE
+    path: create-project-plan
+    requiresProject: false
+    requiresWorkspace: true
+    clientResult: true
+    description: >
+      Tạo MỘT DỰ ÁN MỚI trong workspace đang mở, kèm cả kế hoạch: các giai đoạn (sprint), Epic, Task dưới từng Epic
+      và Subtask dưới từng Task — tất cả trong một lần duyệt, lỗi ở đâu thì không tạo gì.
+      Dùng khi người dùng đưa ra một ý tưởng / mục tiêu và muốn lập kế hoạch thành dự án mới
+      (ví dụ "lập kế hoạch mở tiệm mì", "lên dự án làm app đặt lịch"). Không dùng để thêm việc vào dự án đã có
+      (dùng create_work_item / create_subtasks).
+      Giới hạn: tối đa 6 giai đoạn, 10 Epic, 60 Task tổng cộng, 6 Subtask mỗi Task; nên giữ gọn (khoảng 4–6 Epic,
+      3–6 Task mỗi Epic). Viết bằng ngôn ngữ của người dùng, cụ thể và sát thực tế lĩnh vực của ý tưởng.
+      Task gắn giai đoạn qua sprintName (phải trùng tên một mục trong sprints); bỏ trống = backlog.
+      Không giao người (dự án mới chỉ có người tạo). Nếu mã dự án bị trùng, công cụ trả lỗi kèm gợi ý mã khác.
+      Kết quả có projectId và path; giao diện sẽ hiện nút mở dự án.
+    summary: "Tạo dự án {name} ({key})"
+    parameters:
+      type: object
+      properties:
+        name: { type: string, description: "Tên dự án, ví dụ \"Mở tiệm mì Phố Cổ\"" }
+        key: { type: string, description: "Mã dự án 2–10 ký tự, chữ in hoa không dấu/số/_, bắt đầu bằng chữ, ví dụ MI, TIEMMI" }
+        description: { type: string, description: "Mục tiêu, phạm vi, giả định chính của dự án" }
+        projectType: { type: string, enum: [SOFTWARE_SCRUM, SOFTWARE_KANBAN, BUSINESS], description: "BUSINESS cho dự án kinh doanh/vận hành (board Kanban); SOFTWARE_SCRUM khi làm theo sprint. Mặc định SOFTWARE_SCRUM" }
+        startDate: { type: string, description: "yyyy-MM-dd" }
+        endDate: { type: string, description: "yyyy-MM-dd" }
+        sprints:
+          type: array
+          description: "Các giai đoạn theo thứ tự thời gian (tùy chọn)"
+          items:
+            type: object
+            properties:
+              name: { type: string, description: "Tên giai đoạn, ví dụ \"Giai đoạn 1 – Chuẩn bị\"" }
+              goal: { type: string }
+              startDate: { type: string, description: "yyyy-MM-dd" }
+              endDate: { type: string, description: "yyyy-MM-dd" }
+            required: [name]
+        epics:
+          type: array
+          items:
+            type: object
+            properties:
+              summary: { type: string, description: "Tiêu đề Epic (một mảng công việc lớn)" }
+              description: { type: string }
+              priority: { type: string, enum: [LOWEST, LOW, MEDIUM, HIGH, HIGHEST] }
+              startDate: { type: string, description: "yyyy-MM-dd" }
+              dueDate: { type: string, description: "yyyy-MM-dd" }
+              tasks:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    summary: { type: string }
+                    description: { type: string }
+                    priority: { type: string, enum: [LOWEST, LOW, MEDIUM, HIGH, HIGHEST] }
+                    storyPoints: { type: number }
+                    sprintName: { type: string, description: "Tên giai đoạn trong sprints; bỏ trống = backlog" }
+                    startDate: { type: string, description: "yyyy-MM-dd" }
+                    dueDate: { type: string, description: "yyyy-MM-dd" }
+                    subtasks:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          summary: { type: string }
+                          description: { type: string }
+                        required: [summary]
+                  required: [summary]
+            required: [summary]
+      required: [name, key, epics]

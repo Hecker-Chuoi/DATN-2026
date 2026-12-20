@@ -16,24 +16,19 @@ Bên cạnh đó, hệ thống tích hợp trợ lý trí tuệ nhân tạo đ�
 
 ### 1.1.2. Mục tiêu và phạm vi bài toán
 
-Mục tiêu của đề tài là xây dựng một nền tảng quản lý dự án và công việc nhóm có thể sử dụng trong thực tế. Hệ thống phải bảo mật theo nguyên tắc mặc định từ chối, nghĩa là người dùng chỉ nhìn thấy và thao tác được trên những gì đã được cấp quyền. Hệ thống đồng thời phải thông báo kịp thời cho người liên quan, cung cấp báo cáo tiến độ và đóng góp có số liệu cụ thể, và được thiết kế theo kiến trúc Microservice, đóng gói bằng Docker để có thể tự động triển khai lên máy chủ.
+Mục tiêu của đề tài là xây dựng một nền tảng quản lý dự án và công việc nhóm có thể sử dụng trong thực tế. Hệ thống phải bảo mật theo nguyên tắc mặc định từ chối, nghĩa là người dùng chỉ nhìn thấy và thao tác được trên những gì đã được cấp quyền. Hệ thống đồng thời phải thông báo kịp thời cho người liên quan, cung cấp báo cáo tiến độ và đóng góp có số liệu cụ thể, và được thiết kế theo kiến trúc Microservice, đóng gói bằng Docker và tự động triển khai lên máy chủ chạy Kubernetes.
 
-Về phạm vi, phần đã hoàn thiện gồm các chức năng sau:
-
-- Xác thực người dùng: đăng ký có xác thực email, đăng nhập thường và đăng nhập Google, quên và đặt lại mật khẩu.
-- Quản lý tổ chức: Workspace, thành viên và lời mời tham gia Workspace hoặc dự án.
-- Quản lý công việc: dự án, công việc, workflow, Backlog, Sprint, Board, phân quyền theo dự án và xác nhận hoàn thành công việc.
-- Hỗ trợ dự án: dự án mẫu, nhân bản dự án và tích hợp GitHub.
-- Theo dõi và thông báo: báo cáo tiến độ (burndown, velocity, CFD), quản lý đóng góp, thông báo trong ứng dụng qua WebSocket, email và trang quản trị hệ thống.
-- Trợ lý AI: tra cứu và thao tác công việc qua hội thoại, thao tác ghi phải được người dùng duyệt, có bộ nhớ và hạn mức lượt gọi mỗi ngày.
+Về phạm vi, phần đã hoàn thiện gồm sáu nhóm chức năng. Nhóm xác thực người dùng gồm đăng ký có xác thực email, đăng nhập thường và đăng nhập Google, quên và đặt lại mật khẩu. Nhóm quản lý tổ chức gồm Workspace, thành viên và lời mời tham gia Workspace hoặc dự án. Nhóm quản lý công việc gồm dự án, công việc, workflow, Backlog, giai đoạn (Sprint), Board, phân quyền theo dự án và xác nhận hoàn thành công việc. Nhóm hỗ trợ dự án gồm dự án mẫu, nhân bản dự án và tích hợp GitHub. Nhóm theo dõi và thông báo gồm báo cáo tiến độ (Burndown, Velocity, CFD), quản lý đóng góp, thông báo trong ứng dụng qua WebSocket và email, cùng trang quản trị hệ thống. Cuối cùng là trợ lý AI, cho phép tra cứu và thao tác công việc qua hội thoại; thao tác ghi phải được người dùng duyệt, trợ lý có bộ nhớ và bị giới hạn số lượt gọi mỗi ngày.
 
 ### 1.1.3. Đối tượng người dùng
 
-Hệ thống được thiết kế để phục vụ ba nhóm đối tượng người dùng chính, mỗi nhóm có vai trò và nhu cầu riêng biệt:
+Hệ thống được thiết kế để phục vụ ba nhóm đối tượng người dùng chính, mỗi nhóm có vai trò và nhu cầu riêng biệt.
 
-- Người quản lý dự án: là trưởng nhóm, trưởng dự án hoặc người phụ trách một nhóm làm việc trong các lĩnh vực như phần mềm, tiếp thị, thiết kế, giáo dục hay tổ chức sự kiện. Nhu cầu của họ là lập kế hoạch, giao việc cho đúng người, theo dõi tiến độ, kiểm tra kết quả trước khi đóng công việc và có số liệu cụ thể để đánh giá đóng góp của từng thành viên.
-- Thành viên nhóm: là nhân viên, cộng tác viên hoặc sinh viên làm đồ án nhóm, những người trực tiếp thực hiện công việc. Nhu cầu của họ là biết mình được giao việc gì và hạn đến khi nào, cập nhật trạng thái, trao đổi với đồng đội ngay trên công việc và được thông báo kịp thời khi có thay đổi liên quan đến mình.
-- Quản trị viên hệ thống: là người chịu trách nhiệm vận hành hệ thống. Nhu cầu của họ là quản lý tài khoản người dùng, giám sát hoạt động và đảm bảo hệ thống chạy ổn định, an toàn.
+Người quản lý dự án là trưởng nhóm, trưởng dự án hoặc người phụ trách một nhóm làm việc trong các lĩnh vực như phần mềm, tiếp thị, thiết kế, giáo dục hay tổ chức sự kiện. Nhu cầu của họ là lập kế hoạch, giao việc cho đúng người, theo dõi tiến độ, kiểm tra kết quả trước khi đóng công việc và có số liệu cụ thể để đánh giá đóng góp của từng thành viên.
+
+Thành viên nhóm là nhân viên, cộng tác viên hoặc sinh viên làm đồ án nhóm, những người trực tiếp thực hiện công việc. Nhu cầu của họ là biết mình được giao việc gì và hạn đến khi nào, cập nhật trạng thái, trao đổi với đồng đội ngay trên công việc và được thông báo kịp thời khi có thay đổi liên quan đến mình.
+
+Quản trị viên hệ thống là người chịu trách nhiệm vận hành hệ thống. Nhu cầu của họ là quản lý tài khoản người dùng, giám sát hoạt động và đảm bảo hệ thống chạy ổn định, an toàn.
 
 ## 1.2. Tìm hiểu về công nghệ sử dụng
 
@@ -43,7 +38,7 @@ Các công nghệ dưới đây được lựa chọn dựa trên yêu cầu c�
 
 Kiến trúc Microservice là một phong cách kiến trúc phần mềm [1], trong đó một ứng dụng lớn được chia thành tập hợp các dịch vụ nhỏ, độc lập, mỗi dịch vụ chạy trong tiến trình riêng và giao tiếp với nhau qua giao diện lập trình hoặc hàng đợi thông điệp. Đối lập với kiến trúc nguyên khối, nơi toàn bộ chức năng nằm trong một chương trình duy nhất, cách chia này cho phép mỗi phần được phát triển, kiểm thử và triển khai riêng mà không ảnh hưởng đến phần còn lại.
 
-Hệ thống được tách thành sáu thành phần chạy riêng: cổng giao tiếp (api-gateway), dịch vụ định danh (identity-service), dịch vụ công việc (work-service), dịch vụ không gian làm việc (workspace-service) dịch vụ thông báo (notification-service) và dịch vụ trợ lý AI (ai-service), cùng một module dùng chung (common) chứa các định nghĩa mà các dịch vụ cùng sử dụng. Các đặc điểm được tận dụng gồm:
+Hệ thống được tách thành sáu thành phần chạy riêng: cổng giao tiếp (api-gateway), dịch vụ định danh (identity-service), dịch vụ công việc (work-service), dịch vụ không gian làm việc (workspace-service), dịch vụ thông báo (notification-service) và dịch vụ trợ lý AI (ai-service), cùng một module dùng chung (common) chứa các định nghĩa mà các dịch vụ cùng sử dụng. Các đặc điểm được tận dụng gồm:
 
 Độc lập: mỗi dịch vụ phụ trách một mảng nghiệp vụ riêng và có thể được sửa, khởi động lại mà không dừng cả hệ thống. Chẳng hạn khi cần chỉnh phần thông báo, nhóm chỉ cần triển khai lại dịch vụ thông báo.
 
@@ -52,6 +47,8 @@ Phân tán: các dịch vụ có thể đặt trên những máy chủ khác nha
 Giao tiếp đồng bộ và bất đồng bộ: khi cần kết quả ngay, dịch vụ gọi nhau trực tiếp qua giao diện REST (dùng OpenFeign); khi chỉ cần báo tin như gửi thông báo, dịch vụ phát sự kiện lên hàng đợi để bên nhận xử lý sau. Cách này giảm sự phụ thuộc giữa các dịch vụ và giúp hệ thống chịu lỗi tốt hơn.
 
 Cổng giao tiếp API: toàn bộ yêu cầu từ trình duyệt đi qua một điểm vào duy nhất, được xây dựng bằng Spring Cloud Gateway [2]. Cổng này định tuyến yêu cầu đến đúng dịch vụ, đọc mã xác thực từ tiêu đề hoặc cookie rồi chuyển xuống dịch vụ phía sau, đồng thời giới hạn nguồn truy cập (CORS). Nhờ đó các dịch vụ bên trong không phải lộ trực tiếp ra bên ngoài và không phải lặp lại cùng một đoạn xử lý chung.
+
+Đồ án có hai lựa chọn khác với hình mẫu thường được mô tả của kiến trúc Microservice, và cả hai đều là quyết định có chủ đích. Theo hình mẫu đó [1], mỗi dịch vụ có thể sở hữu một cơ sở dữ liệu riêng và dùng ngôn ngữ lập trình riêng. Ở hệ thống này, các dịch vụ dùng chung một máy chủ PostgreSQL (cơ sở dữ liệu `datn_main_db`) và toàn bộ được viết bằng Java trên nền Spring Boot. Việc dùng chung này không có nghĩa là các dịch vụ đọc ghi lẫn vào bảng của nhau: mỗi dịch vụ chỉ truy cập các bảng của mình, giữ lịch sử migration riêng và chỉ tham chiếu dữ liệu của dịch vụ khác qua mã định danh, không qua khóa ngoại; riêng bảng hộp thư sự kiện (outbox) được dịch vụ công việc và dịch vụ không gian làm việc dùng chung. Lý do chọn như vậy là phạm vi đồ án chỉ có một nhóm nhỏ và một máy chủ triển khai, nên một PostgreSQL duy nhất giúp vận hành, sao lưu và theo dõi đơn giản hơn nhiều so với nhiều cơ sở dữ liệu; một ngôn ngữ duy nhất cho phép các dịch vụ dùng chung module `common` (hợp đồng sự kiện thông báo, các lớp phản hồi và ngoại lệ chuẩn) và nhóm chỉ cần một bộ kỹ năng. Cái giá phải trả là các dịch vụ chưa độc lập hoàn toàn về dữ liệu và cơ sở dữ liệu trở thành điểm lỗi chung; hạn chế này được nêu lại ở mục 4.5.4, cùng với hướng tách cơ sở dữ liệu theo dịch vụ khi quy mô tăng.
 
 ### 1.2.2. Spring Boot
 
@@ -103,7 +100,7 @@ Kết quả của quá trình đăng nhập là mã xác thực dạng JWT (JSON
 
 **Cách hệ thống sử dụng**
 
-Khi người dùng đăng nhập, mã xác thực được trả về và lưu ở trình duyệt, đồng thời có thể được đặt trong cookie chỉ gửi qua giao thức web (httpOnly) để mã độc trên trang không đọc được. Cổng giao tiếp API đọc mã từ tiêu đề Authorization hoặc từ cookie, sau đó chuyển tiếp xuống các dịch vụ phía sau. Cả bốn dịch vụ nghiệp vụ đều đóng vai trò máy chủ tài nguyên theo chuẩn OAuth2 của Spring Security và cùng tin cậy một nơi cấp mã duy nhất.
+Khi người dùng đăng nhập, mã xác thực được trả về và lưu ở trình duyệt, đồng thời có thể được đặt trong cookie chỉ gửi qua giao thức web (httpOnly) để mã độc trên trang không đọc được. Cổng giao tiếp API đọc mã từ tiêu đề Authorization hoặc từ cookie, sau đó chuyển tiếp xuống các dịch vụ phía sau. Cả năm dịch vụ nghiệp vụ đều đóng vai trò máy chủ tài nguyên theo chuẩn OAuth2 của Spring Security và cùng tin cậy một nơi cấp mã duy nhất.
 
 Mã người dùng trong mã xác thực (trường sub) được chọn làm định danh duy nhất của người dùng ở mọi bảng dữ liệu của toàn hệ thống. Nhờ vậy các dịch vụ thống nhất cách gọi tên một người, và dịch vụ nào cũng biết người đang gọi là ai chỉ bằng cách đọc mã xác thực, không cần gọi sang dịch vụ định danh.
 
@@ -117,11 +114,11 @@ Về bảo mật, mật khẩu và việc cấp mã được giao cho một ph�
 
 PostgreSQL [10] là hệ quản trị cơ sở dữ liệu quan hệ mã nguồn mở, nổi tiếng về độ tin cậy, hỗ trợ giao dịch đầy đủ và nhiều kiểu dữ liệu nâng cao. Dữ liệu của hệ thống như dự án, công việc, trạng thái, người được giao hay lịch sử thay đổi có quan hệ chặt chẽ với nhau, nên mô hình quan hệ và các ràng buộc khóa ngoại là lựa chọn tự nhiên. Hệ thống dùng PostgreSQL 15, các dịch vụ dùng chung một cơ sở dữ liệu nhưng mỗi dịch vụ chỉ quản lý các bảng của mình.
 
-Flyway [11] là công cụ quản lý phiên bản cấu trúc cơ sở dữ liệu. Mỗi thay đổi về bảng, cột được viết thành một tệp lệnh đánh số thứ tự và được áp dụng tự động theo đúng thứ tự khi dịch vụ khởi động. Nhờ vậy cấu trúc dữ liệu ở máy phát triển và máy chủ thật luôn khớp nhau, và mọi thay đổi đều có lịch sử để truy vết. Flyway được dùng ở dịch vụ công việc, dịch vụ không gian làm việc và dịch vụ thông báo.
+Flyway [11] là công cụ quản lý phiên bản cấu trúc cơ sở dữ liệu. Mỗi thay đổi về bảng, cột được viết thành một tệp lệnh đánh số thứ tự và được áp dụng tự động theo đúng thứ tự khi dịch vụ khởi động. Nhờ vậy cấu trúc dữ liệu ở máy phát triển và máy chủ thật luôn khớp nhau, và mọi thay đổi đều có lịch sử để truy vết. Flyway được dùng ở dịch vụ công việc, dịch vụ không gian làm việc, dịch vụ thông báo và dịch vụ trợ lý AI.
 
 ### 1.2.6. Redis
 
-Redis [12] là kho dữ liệu lưu trong bộ nhớ, truy xuất rất nhanh, thường dùng làm bộ nhớ đệm và kênh truyền tin. Hệ thống dùng Redis 7 cho hai mục đích. Thứ nhất là lưu tạm các dữ liệu đọc nhiều để giảm tải cho cơ sở dữ liệu. Thứ hai là hỗ trợ chạy nhiều bản sao của cùng một dịch vụ: khi đó thông báo cần được đẩy tới người dùng đang kết nối ở bản sao khác thông qua cơ chế phát và nhận tin của Redis, và các công việc chạy định kỳ như nhắc hạn được khóa lại để chỉ một bản sao thực hiện, tránh gửi trùng.
+Redis [12] là kho dữ liệu lưu trong bộ nhớ, truy xuất rất nhanh, thường dùng làm bộ nhớ đệm và kênh truyền tin. Hệ thống dùng Redis 7 cho hai mục đích. Thứ nhất là giữ các bộ đếm ngắn hạn cần đọc ghi nhanh, ví dụ số lượt gọi trợ lý AI của mỗi người trong ngày. Thứ hai là hỗ trợ chạy nhiều bản sao của cùng một dịch vụ: khi đó thông báo và tín hiệu cập nhật công việc cần được đẩy tới người dùng đang kết nối ở bản sao khác thông qua cơ chế phát và nhận tin của Redis, và các công việc chạy định kỳ như nhắc hạn được khóa lại để chỉ một bản sao thực hiện, tránh gửi trùng.
 
 ### 1.2.7. MinIO
 
@@ -135,12 +132,14 @@ Một vấn đề là nếu dịch vụ lưu dữ liệu xong nhưng gặp sự 
 
 ### 1.2.9. WebSocket, STOMP và thư điện tử
 
-WebSocket [16] là giao thức cho phép trình duyệt và máy chủ giữ một kết nối hai chiều liên tục, để máy chủ chủ động gửi dữ liệu mà không cần trình duyệt hỏi liên tục. STOMP [17] là giao thức nhắn tin đơn giản chạy trên WebSocket, cho phép đăng ký nhận tin theo từng kênh, ở đây là kênh riêng của từng người dùng. Nhờ đó khi được giao việc hoặc bị nhắc tên, người dùng thấy thông báo hiện ngay trên chuông mà không cần tải lại trang.
+WebSocket [16] là giao thức cho phép trình duyệt và máy chủ giữ một kết nối hai chiều liên tục, để máy chủ chủ động gửi dữ liệu mà không cần trình duyệt hỏi liên tục. STOMP [17] là giao thức nhắn tin đơn giản chạy trên WebSocket, cho phép đăng ký nhận tin theo từng kênh, ở đây là kênh riêng của từng người dùng. Nhờ đó khi được giao việc hoặc bị nhắc tên, người dùng thấy thông báo hiện ngay trên chuông mà không cần tải lại trang. Dịch vụ công việc cũng dùng cơ chế này để cập nhật ngay chi tiết công việc và bình luận đang mở khi người khác thay đổi.
 
 Với người không mở ứng dụng, thông báo còn được gửi qua thư điện tử theo giao thức SMTP bằng Spring Mail. Cách này cũng được dùng cho thư xác thực tài khoản và đặt lại mật khẩu. Trong môi trường phát triển, thư được chuyển tới Mailpit, một máy chủ thư giả lập, nên có thể xem nội dung thư mà không gửi ra ngoài.
 
-### 1.2.10. Docker và quy trình triển khai tự động
+### 1.2.10. Docker, Kubernetes và quy trình triển khai tự động
 
-Docker [18] là nền tảng đóng gói ứng dụng cùng toàn bộ môi trường chạy của nó vào một ảnh (image), từ đó chạy giống hệt nhau trên mọi máy, khắc phục tình trạng "chạy được trên máy tôi nhưng lỗi trên máy chủ". Mỗi dịch vụ và giao diện người dùng của hệ thống được đóng thành một ảnh riêng, tổng cộng sáu ảnh. Docker Compose được dùng để khai báo và khởi động đồng thời các ảnh này cùng các thành phần hạ tầng như cơ sở dữ liệu, Keycloak, Redis, Kafka và MinIO, còn giao diện người dùng được phục vụ qua máy chủ web Nginx.
+Docker [18] là nền tảng đóng gói ứng dụng cùng toàn bộ môi trường chạy của nó vào một ảnh (image), từ đó chạy giống hệt nhau trên mọi máy, khắc phục tình trạng "chạy được trên máy tôi nhưng lỗi trên máy chủ". Mỗi dịch vụ và giao diện người dùng của hệ thống được đóng thành một ảnh riêng, tổng cộng bảy ảnh; riêng giao diện người dùng được phục vụ qua máy chủ web Nginx. Ở máy của lập trình viên, Docker Compose được dùng để khởi động nhanh các thành phần hạ tầng như cơ sở dữ liệu, Keycloak, Redis, Kafka và MinIO.
 
-GitHub Actions [19] là dịch vụ tự động hóa quy trình ngay trên kho mã GitHub. Mỗi khi có mã mới được đưa vào nhánh chính, quy trình tự động chạy kiểm thử, dựng các ảnh Docker và đưa lên Docker Hub, sau đó kết nối tới máy chủ AWS EC2 để kéo ảnh mới về và khởi động lại, cuối cùng kiểm tra dịch vụ còn hoạt động qua đường truyền bảo mật HTTPS. Nhờ vậy việc phát hành phiên bản mới diễn ra nhanh, nhất quán và giảm sai sót do thao tác tay.
+Kubernetes [27] là nền tảng điều phối container: người triển khai khai báo trạng thái mong muốn, còn Kubernetes tự khởi động lại container lỗi, chỉ chuyển yêu cầu vào container đã sẵn sàng, cho chạy nhiều bản sao của một dịch vụ và thay phiên bản mới lần lượt từng bản (rolling update). Trên máy chủ, hệ thống chạy bằng k3s [28], một bản phân phối Kubernetes gọn nhẹ, phù hợp với một máy chủ nhỏ. Traefik đóng vai trò Ingress, là cổng vào duy nhất từ Internet, và cert-manager tự xin, gia hạn chứng chỉ HTTPS.
+
+GitHub Actions [19] là dịch vụ tự động hóa quy trình ngay trên kho mã GitHub. Mỗi khi có mã mới được đưa vào nhánh chính, quy trình tự động chạy kiểm thử, dựng các ảnh Docker và đưa lên Docker Hub, sau đó kết nối tới máy chủ AWS EC2 để áp cấu hình mới vào cụm Kubernetes, chờ cập nhật xong rồi kiểm tra dịch vụ còn hoạt động; nếu lỗi thì tự quay về bản trước, và kết quả được báo về kênh Discord của nhóm. Nhờ vậy việc phát hành phiên bản mới diễn ra nhanh, nhất quán và giảm sai sót do thao tác tay.

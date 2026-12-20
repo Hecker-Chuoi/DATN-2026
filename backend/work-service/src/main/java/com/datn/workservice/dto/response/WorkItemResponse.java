@@ -46,9 +46,18 @@ public class WorkItemResponse {
     private UUID parentId;
     private String parentCode;
     private String parentSummary;
+    private String parentTypeCode;
+    /** Ông/bà (cha của cha): với công việc con thường là hạng mục lớn chứa công việc cha. */
+    private String grandParentCode;
+    private String grandParentSummary;
+    private String grandParentTypeCode;
     private UUID sprintId;
     private boolean inBacklog;
     private String sprintName;
+    /** Trạng thái giai đoạn đang chứa việc này (FUTURE / ACTIVE / CLOSED); null khi không thuộc giai đoạn. */
+    private com.datn.workservice.enums.SprintState sprintState;
+    /** Ngày bắt đầu (dự kiến) của giai đoạn đang chứa việc này; dùng so thứ tự giai đoạn khi liên kết "chặn". */
+    private java.time.LocalDateTime sprintStartDate;
 
     // Core content
     private String code; // e.g. "PRJ-101"

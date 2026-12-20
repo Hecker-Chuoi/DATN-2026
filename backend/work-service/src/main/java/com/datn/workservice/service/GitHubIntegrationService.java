@@ -70,10 +70,14 @@ public interface GitHubIntegrationService {
      */
     void syncAssigneeToGitHub(UUID workItemId, UUID newAssigneeId, UUID changedByUserId);
 
+    /** Đẩy tiêu đề / mô tả Task (null = không đổi) sang các GitHub Issue đã liên kết. */
+    void syncContentToGitHub(UUID workItemId, String newSummary, String newDescription, UUID changedByUserId);
+
     /**
-     * Hủy liên kết tài khoản GitHub của người dùng (xóa token)
+     * Bỏ GitHub khỏi dự án: ngắt repo của dự án nếu do người này kết nối; thu hồi token khi không còn dự án khác dùng.
+     * @return tên các dự án khác vẫn dùng token (rỗng = token đã bị thu hồi)
      */
-    void unlinkUserAccount(UUID currentUserId);
+    java.util.List<String> unlinkUserAccount(UUID projectId, UUID currentUserId);
 
     /** Bảng "Phát triển" của Task cho người quản lý: PR / Issue đã liên kết và quy ước đặt tên cho dev. */
     com.datn.workservice.dto.github.WorkItemDevelopmentResponse getDevelopmentInfo(UUID workItemId);

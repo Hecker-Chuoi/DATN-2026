@@ -1,0 +1,35 @@
+# Web ngừng -> Discord #canh-bao (giám sát từ ngoài server). Secret: DISCORD_WEBHOOK_CANH_BAO.
+name: Uptime
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: uptime
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_CANH_BAO }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh run list -R "$GITHUB_REPOSITORY" --workflow=uptime.yml --status completed --limit 1 --json conclusion --jq '.[0].conclusion // "success"')
+          send() { jq -n --arg c "$1" '{content:$c}' | curl -fsS -H 'Content-Type: application/json' -d @- "$WEBHOOK"; }
+          bad=""
+          for url in https://app.taskcentral.id.vn/identity/actuator/health \
+                     https://sso.taskcentral.id.vn/realms/datn-realm/.well-known/openid-configuration; do
+            ok=0
+            for _ in 1 2 3; do curl -fsS -o /dev/null --max-time 15 "$url" && { ok=1; break; }; sleep 20; done
+            [ "$ok" = 1 ] || bad="$bad <$url>"
+          done
+          if [ -n "$bad" ]; then
+            [ "$prev" = failure ] || send "🔴 Không truy cập được:$bad"
+            exit 1      # lượt chạy đỏ = đang hỏng, lượt sau dựa vào đó để không báo lặp
+          elif [ "$prev" = failure ]; then
+            send "🟢 Web đã truy cập được trở lại"
+          fi

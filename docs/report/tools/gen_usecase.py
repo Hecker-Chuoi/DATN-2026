@@ -192,7 +192,7 @@ def uc13():
     draw('uc13_bang_tien_do.png', 'Bảng tiến độ và báo cáo tiến độ',
          {'TV': ('L', 7.0, 'Thành viên dự án')},
          {'e': (0, 5.75, 'Xem báo cáo tiến độ'), 'f': (1, 1.6, 'Chọn giai đoạn hoặc toàn bộ quá trình'),
-          'g': (1, 2.9, 'Biểu đồ tiến độ chu kỳ'), 'h': (1, 4.2, 'Biểu đồ năng suất làm việc'),
+          'g': (1, 2.9, 'Biểu đồ tiến độ giai đoạn'), 'h': (1, 4.2, 'Biểu đồ năng suất làm việc'),
           'i': (1, 5.5, 'Biểu đồ luồng trạng thái'), 'j': (1, 7.3, 'Xem đóng góp theo thành viên'),
           'k': (1, 8.6, 'Đọc bản chụp lưu lúc đóng'), 'l': (1, 9.9, 'Phát lại nhật ký thay đổi'),
           'a': (0, 12.2, 'Xem bảng tiến độ'), 'b': (1, 11.2, 'Lọc và chia phân làn'), 'c': (1, 12.6, 'Kéo thẻ'),

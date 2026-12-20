@@ -1,0 +1,13 @@
+# Server 2 vCPU / 8 GiB (m7i-flex.large): 2 bản cho đường đi chính, 1 bản cho phần còn lại.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: datn
+resources: [../../base/data, ../../base/platform, ../../base/apps, ../../base/edge, pdb.yaml]
+replicas:
+  - { name: frontend, count: 2 }
+  - { name: api-gateway, count: 2 }
+  - { name: identity-service, count: 2 }
+  - { name: work-service, count: 2 }
+  - { name: workspace-service, count: 1 }
+  - { name: notification-service, count: 1 }
+  - { name: ai-service, count: 1 }

@@ -356,6 +356,35 @@ public class GitHubApiClient {
     }
 
     /**
+     * Sửa tiêu đề và / hoặc nội dung của GitHub Issue; tham số null thì giữ nguyên trường đó.
+     */
+    public boolean updateIssueContent(String accessToken, String owner, String repo, int issueNumber,
+                                      String title, String body) {
+        Map<String, String> payload = new HashMap<>();
+        if (title != null) {
+            payload.put("title", title);
+        }
+        if (body != null) {
+            payload.put("body", body);
+        }
+        if (payload.isEmpty()) {
+            return true;
+        }
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        try {
+            restTemplate.exchange(
+                    URI.create(String.format("%s/repos/%s/%s/issues/%d", apiUrl, enc(owner), enc(repo), issueNumber)),
+                    HttpMethod.PATCH, new HttpEntity<>(payload, headers), Void.class);
+            log.info("Updated {} of GitHub issue #{} on {}/{}", payload.keySet(), issueNumber, owner, repo);
+            return true;
+        } catch (Exception e) {
+            log.warn("Failed to update {} of GitHub issue #{} on {}/{}: {}", payload.keySet(), issueNumber, owner, repo, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Tạo Issue mới trên repo, trả về Issue GitHub vừa tạo (số, URL, tác giả).
      * {@code assignees}: login GitHub cần assign; GitHub từ chối (422, VD người đó chưa là collaborator)
      * thì tạo lại không assign để Issue vẫn được tạo.
@@ -418,6 +447,24 @@ public class GitHubApiClient {
         } catch (Exception e) {
             log.warn("Failed to set assignees {} on GitHub issue #{} of {}/{}: {}", logins, issueNumber, owner, repo, e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Thu hồi access token phía GitHub khi người dùng hủy liên kết. Không throw: thu hồi lỗi vẫn cho hủy liên kết.
+     */
+    public void revokeToken(String accessToken) {
+        if (accessToken == null || accessToken.isBlank()) return;
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth(clientId, clientSecret);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(Collections.singletonList(MediaType.parseMediaType("application/vnd.github+json")));
+        headers.set(HttpHeaders.USER_AGENT, "DATN-WorkService-2026");
+        try {
+            restTemplate.exchange(URI.create(String.format("%s/applications/%s/token", apiUrl, enc(clientId))),
+                    HttpMethod.DELETE, new HttpEntity<>(Map.of("access_token", accessToken), headers), Void.class);
+        } catch (Exception e) {
+            log.warn("Không thu hồi được token GitHub: {}", e.getMessage());
         }
     }
 

@@ -45,6 +45,8 @@ public class RemoteToolLoader {
                         ToolKind.valueOf(String.valueOf(t.getOrDefault("kind", "READ"))),
                         (String) t.get("path"),
                         Boolean.TRUE.equals(t.get("requiresProject")),
+                        Boolean.TRUE.equals(t.get("requiresWorkspace")),
+                        Boolean.TRUE.equals(t.get("clientResult")),
                         String.valueOf(t.get("description")).trim(),
                         (String) t.get("summary"),
                         (Map<String, Object>) t.getOrDefault("parameters", Map.of("type", "object", "properties", Map.of())),

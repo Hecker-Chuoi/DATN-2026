@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { GitBranch, GitPullRequest, CircleDot, Copy, Check, Loader2, ChevronRight, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { githubIntegrationApi } from '../../api.js';
+import { useParams } from 'react-router-dom';
+import { connectGitHubAccount } from './githubOAuth.js';
+import { githubIntegrationApi, getUserKeycloakId } from '../../api.js';
 
 const C = {
   accent: '#2563EB',
@@ -55,9 +57,12 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
   const [info, setInfo] = useState(null);
   const [creatingIssue, setCreatingIssue] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedBranch, setCopiedBranch] = useState(false);
   const [popover, setPopover] = useState(null); // { top, left } khi đang mở
   const triggerRef = useRef(null);
   const popoverRef = useRef(null);
+  const { projectId } = useParams();
+  const [linkingAccount, setLinkingAccount] = useState(false);
 
   useEffect(() => {
     if (!itemId) return undefined;
@@ -113,6 +118,18 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
         if (res?.data) setInfo(res.data);
       })
       .catch(() => {});
+  };
+
+  // Liên kết tài khoản GitHub của chính mình ngay tại đây (không chuyển sang trang Tích hợp của dự án)
+  const handleLinkAccount = () => {
+    setLinkingAccount(true);
+    connectGitHubAccount(projectId)
+      .then((status) => {
+        toast.success(status?.githubUsername ? `Đã liên kết GitHub @${status.githubUsername}` : 'Đã liên kết GitHub');
+        reload();
+      })
+      .catch((err) => toast.error(err.message))
+      .finally(() => setLinkingAccount(false));
   };
 
   if (!info?.linked) return null;
@@ -171,6 +188,18 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
       setCopied(true);
       toast.success('Đã sao chép quy ước', { id: 'dev-copy' });
       setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.error('Không sao chép được');
+    }
+  };
+
+  // Chỉ sao chép tên nhánh, để dán thẳng vào ô "tạo nhánh" bên GitHub
+  const handleCopyBranch = async () => {
+    try {
+      await navigator.clipboard.writeText(info.branchName);
+      setCopiedBranch(true);
+      toast.success('Đã sao chép tên nhánh', { id: 'dev-copy' });
+      setTimeout(() => setCopiedBranch(false), 1500);
     } catch {
       toast.error('Không sao chép được');
     }
@@ -264,14 +293,30 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
                   {info.assigneeGithubLogin ? (
                     <span style={{ ...mono, color: C.muted }}>@{info.assigneeGithubLogin}</span>
                   ) : (
-                    <span style={{ color: C.warn }} title="Người này chưa bấm Liên kết GitHub nên Issue không assign được và không nhận ra PR của họ">
-                      · chưa liên kết GitHub
-                    </span>
+                    <>
+                      <span style={{ color: C.warn }} title="Người này chưa bấm Liên kết GitHub nên Issue không assign được và không nhận ra PR của họ">
+                        · chưa liên kết GitHub
+                      </span>
+                      {/* Người được giao chính là mình: đưa tới trang Tích hợp GitHub để tự liên kết */}
+                      {info.assigneeId === getUserKeycloakId() && projectId && (
+                        <>
+                          {' · '}
+                          <button
+                            type="button"
+                            onClick={handleLinkAccount}
+                            disabled={linkingAccount}
+                            style={{ border: 0, background: 'none', padding: 0, font: 'inherit', fontSize: 12, color: C.accent, fontWeight: 600, cursor: linkingAccount ? 'default' : 'pointer' }}
+                          >
+                            {linkingAccount ? 'Đang mở GitHub…' : 'Liên kết ngay'}
+                          </button>
+                        </>
+                      )}
+                    </>
                   )}
                 </span>
               )}
               <span style={{ fontSize: 12, color: C.muted }}>Nhánh</span>
-              <span style={{ minWidth: 0, display: 'flex' }}>
+              <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
                 <span
                   title={info.branchName}
                   style={{
@@ -291,6 +336,15 @@ export default function DevelopmentPanel({ itemId, githubLinks = [], canEdit, la
                 >
                   {info.branchName}
                 </span>
+                <button
+                  type="button"
+                  onClick={handleCopyBranch}
+                  aria-label="Sao chép tên nhánh"
+                  title="Sao chép tên nhánh"
+                  style={{ width: 24, height: 24, flexShrink: 0, border: 0, borderRadius: 6, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  {copiedBranch ? <Check size={13} color={C.ok} /> : <Copy size={13} color={C.muted} />}
+                </button>
               </span>
               <span style={{ fontSize: 12, color: C.muted }}>Hoàn thành</span>
               <span style={{ fontSize: 12, color: C.textSoft }}>

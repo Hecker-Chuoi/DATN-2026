@@ -2,42 +2,35 @@
 
 ## 1. Kết quả đạt được
 
-Đồ án đã xây dựng được một hệ thống quản lý dự án và công việc theo mô hình Agile, học hỏi cách tổ chức của Jira nhưng đơn giản hơn và dùng được cho nhiều ngành nghề. Hệ thống gồm sáu thành phần chạy riêng theo kiến trúc Microservice (cổng giao tiếp API, dịch vụ định danh, dịch vụ công việc, dịch vụ không gian làm việc, dịch vụ thông báo, dịch vụ trợ lý AI) cùng giao diện React, đóng gói bằng Docker và đã được triển khai tự động lên máy chủ AWS EC2 có HTTPS.
+Đồ án đã xây dựng được một hệ thống quản lý dự án và công việc theo mô hình Agile, học hỏi cách tổ chức của Jira nhưng đơn giản hơn và dùng được cho nhiều ngành nghề. Hệ thống gồm sáu thành phần chạy riêng theo kiến trúc Microservice (cổng giao tiếp API, dịch vụ định danh, dịch vụ công việc, dịch vụ không gian làm việc, dịch vụ thông báo, dịch vụ trợ lý AI) cùng giao diện React, đóng gói bằng Docker và được triển khai tự động lên cụm Kubernetes (k3s) trên máy chủ AWS EC2 có HTTPS.
 
-Về chức năng, hệ thống đáp ứng các mục tiêu đề ra ở Chương 1:
+Về chức năng, hệ thống đáp ứng các mục tiêu đề ra ở Chương 1. Về xác thực và phân quyền, đăng nhập được tập trung ở Keycloak (OAuth2, OpenID Connect, JWT) với đăng ký có xác thực email, đăng nhập Google, quên và đặt lại mật khẩu; quyền được phân theo từng dự án bằng ma trận vai trò và quyền lưu thành dữ liệu, cưỡng chế bằng aspect theo nguyên tắc mặc định từ chối, và toàn hệ thống dùng một định danh người dùng duy nhất là Keycloak `sub`. Về quản lý công việc, hệ thống có dự án, công việc phân cấp ba tầng và workflow cấu hình được với điều kiện, bộ kiểm tra và hàm sau chuyển; các liên kết giữa công việc được kiểm tra chu trình phụ thuộc bằng DFS, việc sắp xếp kéo thả dùng LexoRank chỉ cần ghi một bản ghi mỗi lần kéo, mọi thay đổi được ghi nhật ký và bảo vệ bằng khóa lạc quan, còn chi tiết công việc và bình luận đang mở được cập nhật tức thời.
 
-- **Xác thực và phân quyền.** Đăng nhập tập trung bằng Keycloak (OAuth2, OpenID Connect, JWT), đăng ký có xác thực email, đăng nhập Google, quên và đặt lại mật khẩu. Phân quyền theo từng dự án bằng ma trận vai trò–quyền lưu thành dữ liệu, cưỡng chế bằng aspect theo nguyên tắc mặc định từ chối, với một định danh người dùng duy nhất trên toàn hệ thống (Keycloak `sub`).
-- **Quản lý công việc.** Dự án, công việc phân cấp ba tầng, workflow cấu hình được với điều kiện, bộ kiểm tra và hàm sau chuyển; liên kết công việc có phát hiện chu trình phụ thuộc bằng DFS; sắp xếp kéo thả bằng LexoRank với một bản ghi mỗi lần kéo; nhật ký thay đổi và khóa lạc quan.
-- **Agile.** Sprint với vòng đời một chiều, Backlog, Board Scrum/Kanban có giới hạn WIP và swimlane; báo cáo Burndown, Velocity, CFD đúng cả với Sprint đang chạy (phát lại nhật ký) và đã đóng (snapshot bất biến).
-- **Chất lượng công việc và công bằng.** Quy trình "Tạm hoàn thành" chỉ cho quản trị viên dự án xác nhận công việc xong; sổ ghi đóng góp chỉ thêm, tính điểm có phạt trễ hạn, có snapshot theo Sprint để đánh giá đóng góp của từng thành viên.
-- **Thông báo.** Hệ thống thông báo hướng sự kiện với 53 loại: ghi outbox cùng giao dịch, đẩy qua Kafka, lưu bằng chống trùng, đẩy xuống trình duyệt bằng WebSocket/STOMP và gửi email, có cài đặt theo nhóm và kênh, chạy được nhiều bản sao.
-- **Hỗ trợ tạo dự án.** Dự án mẫu, nhân bản sâu có ánh xạ ID và dời ngày, kiểm tra toàn vẹn của mẫu; tích hợp GitHub (OAuth, webhook, đồng bộ Issue, liên kết pull request).
-- **Trợ lý AI.** Tra cứu và thao tác công việc bằng ngôn ngữ tự nhiên qua mô hình Claude, truyền câu trả lời bằng SSE; thao tác ghi phải được người dùng duyệt, quyền được kiểm tra theo chính người đang dùng; có bộ nhớ dài hạn và hạn mức lượt gọi mỗi ngày.
-- **Vận hành.** Quy trình CI/CD bằng GitHub Actions: kiểm thử, dựng sáu ảnh Docker, đẩy lên Docker Hub, triển khai qua SSH với khóa bị hạn chế, kiểm tra sau triển khai và có thể quay về bản trước.
+Về Agile, hệ thống có giai đoạn (Sprint) với vòng đời một chiều, Kho việc (Backlog) và bảng Scrum hoặc Kanban có giới hạn WIP và phân làn. Báo cáo Burndown, Velocity và CFD đúng cả với giai đoạn đang chạy (phát lại nhật ký thay đổi) lẫn giai đoạn đã đóng (bản chụp bất biến). Hệ thống còn theo dõi tiến độ cả dự án và cảnh báo sớm thành viên có nguy cơ trễ hạn bằng chỉ số tỷ lệ áp lực hạn chót (DPR) tính từ năng lực làm việc của từng người. Để bảo đảm chất lượng và công bằng, quy trình "Tạm hoàn thành" chỉ cho quản trị viên dự án xác nhận một công việc đã xong, còn sổ ghi đóng góp chỉ thêm, tính điểm có phạt trễ hạn và có bản chụp theo giai đoạn để đánh giá đóng góp của từng thành viên.
 
-Về chất lượng, có 540 bài kiểm thử đơn vị (work-service 344, workspace-service 48, notification-service 148) đạt trong CI; hệ thống thông báo còn được kiểm thử tích hợp với Kafka và PostgreSQL thật, kiểm thử giao diện đầu cuối và kiểm thử hai bản sao dùng chung Redis. Về tổng quát hóa, khảo sát mô phỏng 20 ngành nghề cho thấy mô hình phù hợp tốt với phần mềm, game, marketing, F&B, thương mại điện tử và sự kiện.
+Hệ thống thông báo hướng sự kiện gồm 56 loại: sự kiện được ghi vào hộp thư outbox cùng giao dịch với nghiệp vụ, đẩy qua Kafka, lưu có chống trùng, rồi đẩy xuống trình duyệt bằng WebSocket/STOMP và gửi email; người dùng cài đặt được theo nhóm và kênh, và dịch vụ chạy được nhiều bản sao. Để hỗ trợ tạo dự án, hệ thống có dự án mẫu, nhân bản sâu với ánh xạ mã định danh và dời ngày, kiểm tra toàn vẹn của mẫu, cùng tích hợp GitHub gồm OAuth, webhook, đồng bộ Issue và liên kết pull request. Trợ lý AI cho phép tra cứu và thao tác công việc bằng ngôn ngữ tự nhiên qua mô hình Claude bằng cách gọi công cụ, truyền câu trả lời bằng SSE; thao tác ghi phải được người dùng duyệt, quyền luôn được kiểm tra theo chính người đang dùng, và trợ lý có bộ nhớ dài hạn cùng hạn mức lượt gọi mỗi ngày.
+
+Về vận hành, quy trình CI/CD bằng GitHub Actions chạy kiểm thử, dựng bảy ảnh Docker, đẩy lên Docker Hub rồi triển khai lên Kubernetes qua SSH với khóa bị hạn chế, cập nhật cuốn chiếu, kiểm tra sau triển khai và tự quay về bản trước khi lỗi. Cơ sở dữ liệu được sao lưu hằng ngày, còn trạng thái triển khai và cảnh báo máy chủ được gửi về Discord.
+
+Về chất lượng, có 632 bài kiểm thử đơn vị (work-service 421, workspace-service 48, notification-service 154, ai-service 9) đều đạt; hệ thống thông báo còn được kiểm thử tích hợp với Kafka và PostgreSQL thật, kiểm thử giao diện đầu cuối và kiểm thử hai bản sao dùng chung Redis. Về khả năng tổng quát hóa, khảo sát mô phỏng 20 ngành nghề cho thấy mô hình phù hợp tốt với phần mềm, game, marketing, F&B, thương mại điện tử và sự kiện.
 
 ## 2. Hạn chế
 
-- Mô hình công việc còn các giới hạn cố ý hoặc chưa kịp mở rộng: ba tầng phân cấp, ba nhóm trạng thái, một người thực hiện duy nhất, đơn vị đo chỉ là điểm câu chuyện và thời gian, chưa có tự động lập lịch theo đường găng và chưa có giao diện quản lý trường tùy chỉnh. Vì vậy các ngành xây dựng, sản xuất, kiểm toán, luật chưa phù hợp.
-- Chỉ thông báo là thời gian thực; Board và danh sách công việc chưa tự cập nhật khi người khác thay đổi.
-- Chưa đo độ phủ mã, chưa có kiểm thử tự động cho frontend và kiểm thử đầu cuối trong CI.
-- Các dịch vụ dùng chung một cơ sở dữ liệu; triển khai trên một máy chủ nên chưa chịu lỗi ở mức máy chủ.
-- Trợ lý AI mới ở mức cơ bản, phụ thuộc dịch vụ mô hình bên ngoài; dịch vụ cộng đồng mới ở mức thiết kế, chưa có mã nguồn.
+Hạn chế đầu tiên nằm ở mô hình công việc, nơi có những giới hạn cố ý hoặc chưa kịp mở rộng: ba tầng phân cấp, ba nhóm trạng thái, một người thực hiện duy nhất, đơn vị đo chỉ là điểm câu chuyện và thời gian, chưa có tự động lập lịch theo đường găng và chưa có giao diện quản lý trường tùy chỉnh. Vì vậy các ngành như xây dựng, sản xuất, kiểm toán và luật chưa phù hợp. Về thời gian thực, hiện mới có thông báo, chi tiết công việc và bình luận đang mở được cập nhật tức thời, còn bảng tiến độ và danh sách công việc chưa tự cập nhật khi người khác thay đổi.
+
+Về chất lượng, độ phủ dòng của kiểm thử đơn vị mới đạt 45,8%, đồng thời chưa có kiểm thử tự động cho frontend và kiểm thử đầu cuối trong CI. Về hạ tầng, các dịch vụ dùng chung một cơ sở dữ liệu theo lựa chọn đã nêu ở mục 1.2.1, và cụm Kubernetes chỉ có một nút trên một máy chủ nên chưa chịu lỗi ở mức máy chủ. Cuối cùng, trợ lý AI mới ở mức cơ bản và phụ thuộc dịch vụ mô hình bên ngoài, còn dịch vụ cộng đồng mới ở mức thiết kế, chưa có mã nguồn.
 
 ## 3. Hướng phát triển
 
-1. **Mở rộng trợ lý AI:** chủ động cảnh báo công việc có nguy cơ trễ hạn dựa trên nhật ký và sổ ghi công, gợi ý lập kế hoạch Sprint, đo chất lượng câu trả lời bằng bộ câu hỏi đánh giá.
-2. **Thời gian thực cho Board** theo kế hoạch đã nghiên cứu (phát sự kiện thay đổi, hiển thị người đang xem, giải quyết xung đột theo trường), tận dụng hạ tầng WebSocket của dịch vụ thông báo.
-3. **Mở rộng mô hình công việc:** thêm nhóm trạng thái ngoại lệ (hủy, tạm dừng), nhiều người thực hiện, đơn vị đo tùy chọn, giao diện quản lý trường tùy chỉnh, tự động dời lịch theo phụ thuộc.
-4. **Dịch vụ cộng đồng** (sáng kiến, bài viết chia sẻ) và tích hợp thêm các công cụ bên ngoài.
-5. **Nâng cao chất lượng và vận hành:** đo độ phủ bằng JaCoCo, kiểm thử giao diện tự động, kiểm thử đầu cuối trong CI, theo dõi bằng chỉ số và nhật ký tập trung, tách cơ sở dữ liệu theo dịch vụ khi quy mô tăng.
+Trước hết, trợ lý AI có thể được mở rộng để chủ động nhắc các công việc có nguy cơ trễ hạn dựa trên phần phân tích tiến độ sẵn có, gợi ý lập kế hoạch giai đoạn và đo chất lượng câu trả lời bằng một bộ câu hỏi đánh giá. Tiếp theo, bảng tiến độ cần được bổ sung khả năng thời gian thực theo kế hoạch đã nghiên cứu, gồm phát sự kiện thay đổi, hiển thị người đang xem và giải quyết xung đột theo từng trường, tận dụng kênh WebSocket đã có của dịch vụ công việc.
+
+Về mô hình công việc, hệ thống có thể thêm nhóm trạng thái ngoại lệ như hủy và tạm dừng, cho phép nhiều người thực hiện, đơn vị đo tùy chọn, giao diện quản lý trường tùy chỉnh và tự động dời lịch theo phụ thuộc. Hệ thống cũng có thể xây dựng dịch vụ cộng đồng (sáng kiến, bài viết chia sẻ) và tích hợp thêm các công cụ bên ngoài. Cuối cùng, về chất lượng và vận hành, cần nâng độ phủ kiểm thử, bổ sung kiểm thử giao diện tự động và kiểm thử đầu cuối trong CI, theo dõi bằng chỉ số và nhật ký tập trung, tách cơ sở dữ liệu theo dịch vụ và mở rộng cụm thành nhiều nút khi quy mô tăng.
 
 ---
 
 # TÀI LIỆU THAM KHẢO
 
-Các mục [1] đến [19] đã được dẫn ở Chương 1; các mục [20] đến [26] bổ sung cho Chương 2 đến Chương 4.
+Các mục [1] đến [19], [27] và [28] đã được dẫn ở Chương 1; các mục [20] đến [26] và [29] bổ sung cho Chương 2 đến Chương 4.
 
 [1] Martin Fowler, "Microservices", martinfowler.com/articles/microservices.html
 
@@ -90,3 +83,9 @@ Các mục [1] đến [19] đã được dẫn ở Chương 1; các mục [20] �
 [25] Spring Security Reference, docs.spring.io/spring-security
 
 [26] Atlassian, tài liệu về xếp hạng công việc (ranking) và LexoRank của Jira Software, support.atlassian.com
+
+[27] Kubernetes Documentation, kubernetes.io/docs
+
+[28] K3s Documentation, docs.k3s.io
+
+[29] Yunfan Gao và cộng sự, "Retrieval-Augmented Generation for Large Language Models: A Survey", arXiv:2312.10997, 2023

@@ -392,6 +392,9 @@ Trong component [`WorkItemDetailModal.jsx`](file:///d:/DATN-2026/frontend/src/co
   - Tự động loại trừ chính công việc hiện tại ($A \rightarrow A$).
   - **Tự động loại trừ công việc cha và công việc con ruột** khỏi danh sách tìm kiếm (ngăn vi phạm Hierarchy vs Link isolation).
   - Nếu công việc hiện tại là Epic, tự động ẩn / vô hiệu hóa các Sub-tasks khi chọn loại quan hệ `BLOCKS` (ngăn vi phạm Scale Mismatch).
+  - **Chiều của `BLOCKS`:** công việc đang mở là bên chặn, công việc được chọn là bên bị chặn (nhãn "Chặn tiến độ của"). Công việc được chọn chỉ chuyển sang Đang thực hiện / Hoàn thành khi công việc đang mở đã xong.
+  - **Chống kẹt theo giai đoạn:** việc trong giai đoạn chưa bắt đầu (FUTURE) chưa đổi được trạng thái. Khi công việc đang mở thuộc giai đoạn FUTURE, ô tìm kiếm ẩn các công việc nằm ở giai đoạn đang chạy hoặc giai đoạn FUTURE bắt đầu trước (theo `SprintSequence.PLAN_ORDER`), vì chúng sẽ chờ một việc chưa thể xong. Backend cũng từ chối tạo liên kết đó (`WorkItemLinkServiceImpl.assertBlockerCanFinishInTime`). Không xét Kho việc / giai đoạn đã đóng.
+  - **Hạng mục lớn (Epic) không xuất hiện trong ô tìm khi chọn `BLOCKS`:** Epic không có giai đoạn riêng nên không kiểm tra được chuyện kẹt theo giai đoạn. Chỉ lọc ở giao diện; backend vẫn nhận liên kết Epic `BLOCKS` Epic qua API (lộ trình chiến lược ở bảng trên).
 
 ---
 > **Tài liệu được lưu trữ tại:** [`docs/services/work_service/7_QUAN_HE_CONG_VIEC_VA_DO_THI_PHU_THUOC.md`](file:///d:/DATN-2026/docs/services/work_service/7_QUAN_HE_CONG_VIEC_VA_DO_THI_PHU_THUOC.md)  

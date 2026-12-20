@@ -354,7 +354,8 @@ function handleMoveError(err, item, column, onReload, onResolveSubtasks) {
     return;
   }
 
-  toast.error(msg);
+  // Lời nhắn dài (vd. việc trực thuộc còn nằm ở giai đoạn khác) cần thời gian để đọc hết.
+  toast.error(msg, msg.length > 120 ? { duration: 9000 } : undefined);
 }
 
 const warnBox = {

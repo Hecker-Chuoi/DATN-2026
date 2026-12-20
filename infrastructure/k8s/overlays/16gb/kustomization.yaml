@@ -1,0 +1,14 @@
+# Server 4 vCPU / 16 GiB (m7i-flex.xlarge): 2 bản cho mọi service, tự co giãn gateway + frontend.
+# ai-service giữ 1 bản: khoá hội thoại nằm trong bộ nhớ (AgentOrchestrator), 2 bản có thể chạy một hành động hai lần.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: datn
+resources: [../../base/data, ../../base/platform, ../../base/apps, ../../base/edge, pdb.yaml, hpa.yaml]
+replicas:
+  - { name: frontend, count: 2 }
+  - { name: api-gateway, count: 2 }
+  - { name: identity-service, count: 2 }
+  - { name: work-service, count: 2 }
+  - { name: workspace-service, count: 2 }
+  - { name: notification-service, count: 2 }
+  - { name: ai-service, count: 1 }

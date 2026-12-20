@@ -89,4 +89,45 @@ class SprintSequenceTest {
     void startableSprintId_nullWhenNoFuture() {
         assertThat(SprintSequence.startableSprintId(List.of())).isNull();
     }
+
+    @Test
+    @DisplayName("blockerStartsTooLate: việc chặn ở giai đoạn chưa mở, việc bị chặn ở giai đoạn đang chạy -> kẹt")
+    void blockerStartsTooLate_trueWhenBlockedIsInActiveSprint() {
+        Sprint active = sprint("Giai đoạn 1", SprintState.ACTIVE, BASE, BASE);
+        Sprint future = sprint("Giai đoạn 3", SprintState.FUTURE, BASE.plusDays(40), BASE);
+
+        assertThat(SprintSequence.blockerStartsTooLate(future, active)).isTrue();
+    }
+
+    @Test
+    @DisplayName("blockerStartsTooLate: cả hai ở giai đoạn chưa mở, giai đoạn việc bị chặn bắt đầu trước -> kẹt")
+    void blockerStartsTooLate_trueWhenBlockedFutureSprintStartsFirst() {
+        Sprint phase2 = sprint("Giai đoạn 2", SprintState.FUTURE, BASE.plusDays(20), BASE);
+        Sprint phase3 = sprint("Giai đoạn 3", SprintState.FUTURE, BASE.plusDays(40), BASE);
+
+        assertThat(SprintSequence.blockerStartsTooLate(phase3, phase2)).isTrue();
+    }
+
+    @Test
+    @DisplayName("blockerStartsTooLate: giai đoạn của việc chặn đến trước hoặc cùng giai đoạn -> không kẹt")
+    void blockerStartsTooLate_falseWhenBlockerIsEarlierOrSameSprint() {
+        Sprint active = sprint("Giai đoạn 1", SprintState.ACTIVE, BASE, BASE);
+        Sprint phase2 = sprint("Giai đoạn 2", SprintState.FUTURE, BASE.plusDays(20), BASE);
+        Sprint phase3 = sprint("Giai đoạn 3", SprintState.FUTURE, BASE.plusDays(40), BASE);
+
+        assertThat(SprintSequence.blockerStartsTooLate(active, phase3)).isFalse();
+        assertThat(SprintSequence.blockerStartsTooLate(phase2, phase3)).isFalse();
+        assertThat(SprintSequence.blockerStartsTooLate(phase3, phase3)).isFalse();
+    }
+
+    @Test
+    @DisplayName("blockerStartsTooLate: thiếu giai đoạn (Kho việc) hoặc giai đoạn đã đóng -> không kẹt")
+    void blockerStartsTooLate_falseWhenNoSprintOrClosed() {
+        Sprint closed = sprint("Giai đoạn cũ", SprintState.CLOSED, BASE.minusDays(40), BASE);
+        Sprint future = sprint("Giai đoạn 3", SprintState.FUTURE, BASE.plusDays(40), BASE);
+
+        assertThat(SprintSequence.blockerStartsTooLate(null, future)).isFalse();
+        assertThat(SprintSequence.blockerStartsTooLate(future, null)).isFalse();
+        assertThat(SprintSequence.blockerStartsTooLate(future, closed)).isFalse();
+    }
 }

@@ -1,5 +1,6 @@
 import { Fragment, useState, useEffect, useRef } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { GITHUB_OAUTH_CHANNEL } from './GitHubCallback.jsx';
 import {
   GitBranch,
   ExternalLink,
@@ -89,6 +90,7 @@ export default function ProjectGitHubPage() {
   const [busy, setBusy] = useState(false);
   const processedCodesRef = useRef(new Set());
   const isHandlingAuthRef = useRef(false);
+  const waitingOAuthRef = useRef(false);
 
   const applyStatus = (data) => {
     setStatus(data);
@@ -171,6 +173,7 @@ export default function ProjectGitHubPage() {
         } finally {
           setIsAuthenticating(false);
           isHandlingAuthRef.current = false;
+          waitingOAuthRef.current = false;
         }
       } else if (event.data?.type === 'GITHUB_OAUTH_ERROR') {
         console.warn('GitHub OAuth status notice:', event.data.error);
@@ -179,30 +182,65 @@ export default function ProjectGitHubPage() {
     };
 
     window.addEventListener('message', handleOAuthMessage);
-    return () => window.removeEventListener('message', handleOAuthMessage);
+    // Kênh dự phòng khi popup mất window.opener (xem GitHubCallback)
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(GITHUB_OAUTH_CHANNEL) : null;
+    if (channel) {
+      channel.onmessage = (e) => {
+        // Chỉ tab vừa bấm "Kết nối GitHub" mới nhận (tab khác cùng mở trang này bỏ qua)
+        if (waitingOAuthRef.current) handleOAuthMessage({ origin: window.location.origin, data: e.data });
+      };
+    }
+    return () => {
+      window.removeEventListener('message', handleOAuthMessage);
+      channel?.close();
+    };
   }, [projectId]);
 
   const handleStartOAuth = async () => {
     setOpenMenu(null);
+    // Mở cửa sổ NGAY trong lúc bấm (trước mọi await), nếu không trình duyệt coi là popup tự bật và chặn lặng lẽ
+    const width = 600;
+    const height = 720;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+    const popup = window.open(
+      '',
+      'github_oauth_popup',
+      `width=${width},height=${height},top=${top},left=${left},status=no,toolbar=no,menubar=no`
+    );
+    if (!popup) {
+      toast.error('Trình duyệt đang chặn cửa sổ bật lên. Cho phép popup với trang này rồi bấm lại.');
+      return;
+    }
+    try {
+      popup.document.title = 'Kết nối GitHub';
+      popup.document.body.style.cssText = 'font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;color:#6B6F76';
+      popup.document.body.textContent = 'Đang mở GitHub…';
+    } catch {
+      /* cửa sổ cũ đang ở trang GitHub: bỏ qua, sẽ chuyển URL bên dưới */
+    }
     try {
       setIsAuthenticating(true);
-      const res = await githubIntegrationApi.getAuthUrl(projectId);
+      waitingOAuthRef.current = true;
+      const res = await githubIntegrationApi.getAuthUrl(projectId, { skipErrorToast: true });
       const authUrl = res?.data?.authUrl;
       if (!authUrl) {
+        popup.close();
         toast.error('Không lấy được URL ủy quyền từ máy chủ');
         setIsAuthenticating(false);
         return;
       }
-      const width = 600;
-      const height = 720;
-      const left = window.screen.width / 2 - width / 2;
-      const top = window.screen.height / 2 - height / 2;
-      window.open(
-        authUrl,
-        'github_oauth_popup',
-        `width=${width},height=${height},top=${top},left=${left},status=no,toolbar=no,menubar=no`
-      );
+      popup.location.href = authUrl;
+      popup.focus();
+      // Người dùng tự đóng cửa sổ: trả nút về trạng thái bấm được (không báo lỗi)
+      const watch = window.setInterval(() => {
+        if (popup.closed) {
+          window.clearInterval(watch);
+          if (!isHandlingAuthRef.current) setIsAuthenticating(false);
+        }
+      }, 800);
     } catch (err) {
+      popup.close();
       toast.error(err?.message || 'Không thể bắt đầu ủy quyền GitHub');
       setIsAuthenticating(false);
     }
@@ -211,7 +249,7 @@ export default function ProjectGitHubPage() {
   const handleDisconnect = async () => {
     try {
       setBusy(true);
-      await githubIntegrationApi.disconnect(projectId);
+      await githubIntegrationApi.disconnect(projectId, { skipErrorToast: true });
       toast.success('Đã ngắt kết nối');
       setConfirming(null);
       await reloadStatus();
@@ -225,8 +263,12 @@ export default function ProjectGitHubPage() {
   const handleUnlinkAccount = async () => {
     try {
       setBusy(true);
-      await githubIntegrationApi.unlinkAccount(projectId);
-      toast.success('Đã huỷ liên kết tài khoản');
+      const res = await githubIntegrationApi.unlinkAccount(projectId, { skipErrorToast: true });
+      // Token dùng chung mọi dự án: còn dự án khác dùng thì chỉ gỡ GitHub khỏi dự án này
+      const stillUsedBy = Array.isArray(res?.data) ? res.data : [];
+      toast.success(stillUsedBy.length
+        ? `Đã gỡ GitHub khỏi dự án này. Tài khoản vẫn dùng cho: ${stillUsedBy.join(', ')}`
+        : 'Đã huỷ liên kết tài khoản');
       setConfirming(null);
       await reloadStatus();
     } catch (err) {
@@ -269,7 +311,7 @@ export default function ProjectGitHubPage() {
   const handleSyncIssues = async () => {
     try {
       setSyncingIssues(true);
-      const res = await githubIntegrationApi.syncIssues(projectId);
+      const res = await githubIntegrationApi.syncIssues(projectId, { skipErrorToast: true });
       const data = res?.data;
       toast.success(
         data
@@ -285,11 +327,8 @@ export default function ProjectGitHubPage() {
     }
   };
 
-  // Thành viên thường không vào được màn này (kể cả gõ thẳng URL): đưa về Bảng tiến độ
-  if (!permissionLoading && !isAdmin) {
-    return <Navigate to="../board" replace />;
-  }
-
+  // Thành viên thường vẫn vào được để liên kết tài khoản GitHub của mình (hệ thống mới nhận ra PR / Issue của họ);
+  // phần repository, đồng bộ, tự động chỉ xem.
   if (loading || permissionLoading) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 8, color: C.muted, fontSize: 13 }}>
@@ -325,12 +364,12 @@ export default function ProjectGitHubPage() {
       <div style={{ maxWidth: 1040, margin: '0 auto', padding: '24px 24px 96px', display: 'flex', flexDirection: 'column', gap: 32 }}>
         <header style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <Link
-            to="../settings"
+            to={isAdmin ? '../settings' : '../board'}
             style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px', marginBottom: 12, border: '1px solid #DCDCE1', borderRadius: 6, color: C.text, fontSize: 13, fontWeight: 500, textDecoration: 'none', background: '#FFFFFF' }}
           >
-            <ArrowLeft size={14} aria-hidden="true" /> Quay lại Cài đặt
+            <ArrowLeft size={14} aria-hidden="true" /> {isAdmin ? 'Quay lại Cài đặt' : 'Quay lại Bảng tiến độ'}
           </Link>
-          <div style={{ fontSize: 12, color: C.muted }}>Cài đặt / Tích hợp</div>
+          <div style={{ fontSize: 12, color: C.muted }}>{isAdmin ? 'Cài đặt / Tích hợp' : 'Tích hợp'}</div>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em' }}>GitHub</h1>
           <p style={{ margin: 0, color: C.muted }}>Issue và Pull Request tự cập nhật Task trong dự án.</p>
         </header>
@@ -361,7 +400,10 @@ export default function ProjectGitHubPage() {
                   )}
                   <span style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flexWrap: 'wrap' }}>
                     <span style={{ fontWeight: 500 }}>@{githubUsername}</span>
-                    <StatusDot color={C.ok}>Đã kết nối</StatusDot>
+                    <StatusDot color={C.ok}>Đã đăng nhập</StatusDot>
+                    {!repoFullName && (
+                      <span style={{ fontSize: 12, color: C.muted }}>Tài khoản dùng chung mọi dự án · dự án này chưa chọn repository</span>
+                    )}
                   </span>
                   <Menu
                     label="Tuỳ chọn tài khoản"
@@ -387,7 +429,9 @@ export default function ProjectGitHubPage() {
             </Row>
             {confirming === 'account' && (
               <ConfirmBar
-                text="Huỷ liên kết tài khoản GitHub của bạn?"
+                text={repoFullName
+                  ? 'Huỷ liên kết GitHub khỏi dự án này? Repo của dự án sẽ bị ngắt; dự án khác dùng tài khoản này vẫn hoạt động.'
+                  : 'Huỷ liên kết tài khoản GitHub của bạn?'}
                 actionLabel="Huỷ liên kết"
                 busy={busy}
                 onCancel={() => setConfirming(null)}
@@ -494,7 +538,7 @@ export default function ProjectGitHubPage() {
                 </Row>
                 {confirming === 'repo' && (
                   <ConfirmBar
-                    text="Ngắt kết nối repo này? Task đã liên kết vẫn giữ nguyên."
+                    text="Ngắt kết nối repo này? Task vẫn giữ nguyên, nhưng liên kết Issue / PR trên các Task sẽ bị xoá."
                     actionLabel="Ngắt kết nối"
                     busy={busy}
                     onCancel={() => setConfirming(null)}
