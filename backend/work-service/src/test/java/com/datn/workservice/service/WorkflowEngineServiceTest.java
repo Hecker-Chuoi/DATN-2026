@@ -622,9 +622,11 @@ class WorkflowEngineServiceTest {
         when(sprintRepository.findAllById(any())).thenReturn(List.of(Sprint.builder()
                 .id(activeSprintId).projectId(projectId).name("Giai đoạn 1")
                 .state(com.datn.workservice.enums.SprintState.ACTIVE).build()));
-        when(sprintRepository.findById(activeSprintId)).thenReturn(Optional.of(Sprint.builder()
-                .id(activeSprintId).projectId(projectId).name("Giai đoạn 1")
-                .state(com.datn.workservice.enums.SprintState.ACTIVE).build()));
+        // Stub thừa: engine tra giai đoạn của các việc con bằng findAllById (stub ở trên), không gọi findById
+        // cho giai đoạn này. Mockito strict báo UnnecessaryStubbingException nên tạm comment lại.
+        // when(sprintRepository.findById(activeSprintId)).thenReturn(Optional.of(Sprint.builder()
+        //         .id(activeSprintId).projectId(projectId).name("Giai đoạn 1")
+        //         .state(com.datn.workservice.enums.SprintState.ACTIVE).build()));
         when(workItemRepository.save(any(WorkItem.class))).thenAnswer(inv -> inv.getArgument(0));
 
         WorkflowTransition transition = stubEpicWithOpenStory(epic, story);
