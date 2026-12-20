@@ -1,7 +1,7 @@
 import {
   Bar, BarChart, CartesianGrid, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import { AXIS, GRID, LEGEND_STYLE, SERIES, CHART_HEIGHT } from '../../constants/chartTheme.js';
+import { AXIS, GRID, LEGEND_STYLE, legendFormatter, SERIES, CHART_HEIGHT } from '../../constants/chartTheme.js';
 import ChartTooltip from './ChartTooltip.jsx';
 import { EmptyChart } from './BurndownChart.jsx';
 
@@ -17,7 +17,7 @@ export default function VelocityChart({ rows, average }) {
         <XAxis dataKey="label" {...AXIS} />
         <YAxis {...AXIS} />
         <Tooltip content={<ChartTooltip />} />
-        <Legend wrapperStyle={LEGEND_STYLE} />
+        <Legend wrapperStyle={LEGEND_STYLE} formatter={legendFormatter} />
         <Bar dataKey="committed" name="Cam kết" fill={SERIES.committed} radius={[4, 4, 0, 0]} barSize={22} />
         <Bar dataKey="completed" name="Hoàn thành" fill={SERIES.completed} radius={[4, 4, 0, 0]} barSize={22} />
         {average > 0 && (

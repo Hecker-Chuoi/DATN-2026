@@ -11,10 +11,9 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  ReferenceLine,
 } from 'recharts';
 import { SURFACE } from '../../constants/jiraTokens.js';
-import { AXIS, GRID, TOOLTIP_BOX, LEGEND_STYLE } from '../../constants/chartTheme.js';
+import { AXIS, GRID, TOOLTIP_BOX, LEGEND_STYLE, legendFormatter } from '../../constants/chartTheme.js';
 
 const COLORS = [
   '#2563EB', // Blue
@@ -122,15 +121,6 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
     reopenedCount: m.reopenedCount || 0,
   }));
 
-  // Data for On-Time Rate Chart
-  const qualityData = validMembers.map((m) => ({
-    name: m.name?.length > 12 ? m.name.substring(0, 10) + '...' : m.name,
-    fullName: m.name,
-    onTimeRate: Number(m.onTimeRatePercent) || 0,
-    bugsReported: m.bugsReported || 0,
-    discussionCount: m.discussionCount || 0,
-  }));
-
   if (validMembers.length === 0) {
     return (
       <div
@@ -195,7 +185,7 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
                       />
                     ))}
                   </Pie>
-                  <Legend wrapperStyle={LEGEND_STYLE} />
+                  <Legend wrapperStyle={LEGEND_STYLE} formatter={legendFormatter} />
                 </PieChart>
               </ResponsiveContainer>
               {/* Center Stat */}
@@ -259,50 +249,13 @@ export default function ContributionChartsView({ members = [], totalPoints = 0, 
                 <XAxis dataKey="name" {...AXIS} />
                 <YAxis {...AXIS} />
                 <Tooltip content={<CustomBarTooltip />} />
-                <Legend wrapperStyle={LEGEND_STYLE} />
+                <Legend wrapperStyle={LEGEND_STYLE} formatter={legendFormatter} />
                 <Bar dataKey="points" name="Điểm xong" fill="#2563EB" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="completedTasks" name="Việc xong" fill="#2E9E5B" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="reopenedCount" name="Bị mở lại" fill="#B42318" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
-      </div>
-
-      {/* Row 2: Quality & Engagement Index */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 10,
-          border: `1px solid ${SURFACE.border}`,
-          padding: '20px 24px',
-        }}
-      >
-        <div style={{ marginBottom: 16 }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#1B1B1F' }}>
-            {!isLeader ? 'Tỉ lệ Đúng hạn & Tinh thần Đồng đội của Bạn' : 'Tỉ lệ Đúng hạn & Tinh thần Đồng đội'}
-          </h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: 12, color: SURFACE.textMuted }}>
-            {!isLeader
-              ? 'Mức độ hoàn thành đúng cam kết (%) và hoạt động thảo luận / báo lỗi của bạn'
-              : 'Mức độ hoàn thành đúng cam kết (%) và hoạt động thảo luận / báo lỗi hỗ trợ nhóm'}
-          </p>
-        </div>
-
-        <div style={{ width: '100%', height: 260 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={qualityData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-              <CartesianGrid {...GRID} />
-              <XAxis dataKey="name" {...AXIS} />
-              <YAxis {...AXIS} domain={[0, 100]} unit="%" />
-              <Tooltip content={<CustomBarTooltip />} />
-              <Legend wrapperStyle={LEGEND_STYLE} />
-              <ReferenceLine y={80} stroke="#B45309" strokeDasharray="3 3" label={{ value: 'Mục tiêu 80%', fill: '#B45309', fontSize: 11 }} />
-              <Bar dataKey="onTimeRate" name="Đúng hạn (%)" fill="#2E9E5B" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="discussionCount" name="Thảo luận (comments)" fill="#6366F1" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="bugsReported" name="Báo lỗi (bugs)" fill="#F97316" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
         </div>
       </div>
     </div>

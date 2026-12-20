@@ -87,7 +87,7 @@ export default function MemberTaskTable({ tasks, onOpenItem }) {
                     </span>
                     {t.dpr != null && (
                       <div style={{ fontSize: 11, color: SURFACE.textMuted, marginTop: 2 }}>
-                        <ProductivityTerm>Năng suất {fmtNum(t.dpr, 2)}</ProductivityTerm>
+                        <ProductivityTerm>Áp lực {fmtNum(t.dpr, 2)}</ProductivityTerm>
                       </div>
                     )}
                   </td>

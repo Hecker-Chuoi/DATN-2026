@@ -3,10 +3,12 @@ package com.datn.workservice.repository;
 import com.datn.workservice.dto.model.ProgressRow;
 import com.datn.workservice.dto.model.WorkloadRow;
 import com.datn.workservice.entity.WorkItem;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -26,7 +28,16 @@ public interface WorkItemRepository extends JpaRepository<WorkItem, UUID>, JpaSp
     List<WorkItem> findBySprintIdOrderByRankAsc(UUID sprintId);
     List<WorkItem> findByProjectIdAndSprintIdIsNull(UUID projectId);
     List<WorkItem> findByParentId(UUID parentId);
+    List<WorkItem> findByParentIdAndDeletedAtIsNull(UUID parentId);
     boolean existsByParentIdAndDeletedAtIsNull(UUID parentId);
+
+    /**
+     * Khoá dòng công việc (SELECT ... FOR UPDATE) để các thao tác chia điểm ước lượng
+     * cho cùng một công việc cha chạy tuần tự, tránh hai request đồng thời cùng vượt tổng điểm.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT wi FROM WorkItem wi WHERE wi.id = :id")
+    Optional<WorkItem> findByIdForUpdate(@Param("id") UUID id);
     List<WorkItem> findByParentIdIn(List<UUID> parentIds);
     List<WorkItem> findByProjectIdAndDeletedAtIsNull(UUID projectId);
     List<WorkItem> findBySprintIdAndDeletedAtIsNull(UUID sprintId);

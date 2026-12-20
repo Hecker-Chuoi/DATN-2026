@@ -455,7 +455,7 @@ export const workItemApi = {
   },
   listByProject: (projectId, params) =>
     apiClient.get(`${WORK_BASE}/projects/${projectId}/items`, { params }),
-  getById: (id) => apiClient.get(`${WORK_BASE}/items/${id}`),
+  getById: (id, config = {}) => apiClient.get(`${WORK_BASE}/items/${id}`, config),
   getByCode: (code, config = {}) => apiClient.get(`${WORK_BASE}/items/code/${encodeURIComponent(code)}`, config),
   create: (projectIdOrData, maybeData) => {
     if (maybeData) {

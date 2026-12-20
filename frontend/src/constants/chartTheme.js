@@ -4,6 +4,7 @@
  * Recharts nhan props/style object chu khong nhan class, va du an khong co Tailwind,
  * nen toan bo theme nam o day de 3 bieu do Burndown / Velocity / CFD nhin nhat quan.
  */
+import { createElement } from 'react';
 import { SURFACE, FONT_STACK } from './jiraTokens.js';
 
 export const AXIS = {
@@ -34,6 +35,13 @@ export const LEGEND_STYLE = {
   color: SURFACE.textMuted,
   fontFamily: FONT_STACK,
 };
+
+/**
+ * Recharts to chu legend bang mau cua chuoi (nhieu mau rat nhat nhu #DFE1E6),
+ * nen doi chu sang mau chu chinh, dam hon; bieu tuong van giu mau chuoi.
+ */
+export const legendFormatter = (value) =>
+  createElement('span', { style: { color: SURFACE.text, fontWeight: 500 } }, value);
 
 /** Mau tung chuoi du lieu, bam theo mo ta trong 5_WORK_FRONTEND_UI_JIRA_SPEC. */
 export const SERIES = {
