@@ -1,7 +1,7 @@
 import {
   Area, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import { AXIS, GRID, LEGEND_STYLE, SERIES, CHART_HEIGHT } from '../../constants/chartTheme.js';
+import { AXIS, GRID, LEGEND_STYLE, legendFormatter, SERIES, CHART_HEIGHT } from '../../constants/chartTheme.js';
 import { SURFACE } from '../../constants/jiraTokens.js';
 import ChartTooltip from './ChartTooltip.jsx';
 
@@ -23,7 +23,7 @@ export default function BurndownChart({ rows }) {
           label={{ value: 'Điểm ước lượng', angle: -90, position: 'insideLeft', style: { fill: SURFACE.textMuted, fontSize: 11 } }}
         />
         <Tooltip content={<ChartTooltip />} />
-        <Legend wrapperStyle={LEGEND_STYLE} />
+        <Legend wrapperStyle={LEGEND_STYLE} formatter={legendFormatter} />
 
         <Area
           type="stepAfter" dataKey="scope" name="Phạm vi"

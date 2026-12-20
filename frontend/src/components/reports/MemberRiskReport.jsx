@@ -10,7 +10,7 @@ import MemberTaskTable from './MemberTaskTable.jsx';
 import ProductivityTerm from './ProductivityTerm.jsx';
 
 /**
- * Tab "Nguy cơ chậm tiến độ" của trang Báo cáo: phân tích khối lượng còn lại, năng lực dự kiến và
+ * Tab "Quản lý nguy cơ" của trang Báo cáo: phân tích khối lượng còn lại, năng lực dự kiến và
  * DPR (Deadline Pressure Ratio) của từng thành viên. Toàn bộ số liệu do backend tính tại thời điểm gọi;
  * tải lại khi refreshKey đổi để phản ánh thay đổi Người thực hiện / Ước lượng / Trạng thái / Hạn chót.
  */
@@ -54,7 +54,7 @@ export default function MemberRiskReport({ projectId, refreshKey, onOpenItem }) 
           label="Thành viên có nguy cơ"
           value={`${s.atRiskMembers ?? 0} / ${s.memberCount ?? 0}`}
           tone={s.atRiskMembers > 0 ? 'warning' : 'positive'}
-          sub={<>Quá hạn hoặc <ProductivityTerm>năng suất</ProductivityTerm> vượt ngưỡng</>}
+          sub={<>Quá hạn hoặc <ProductivityTerm>áp lực</ProductivityTerm> vượt ngưỡng</>}
         />
         <ReportMetricCard
           label="Công việc quá hạn"
@@ -107,7 +107,7 @@ export default function MemberRiskReport({ projectId, refreshKey, onOpenItem }) 
         Số liệu tính đến ngày {formatDate(data.asOf)}. Chỉ tính công việc cấp tiêu chuẩn (không tính hạng mục lớn và
         công việc con để tránh trùng), bỏ việc đã xong hoặc đã hủy. Năng lực = điểm hoàn thành trong {t.historyDays} ngày
         gần nhất chia cho số ngày làm việc (thứ Hai – thứ Sáu); thành viên chưa đủ {t.minHistoryItems} việc có điểm
-        dùng năng lực mặc định {fmtNum(t.defaultPointsPerDay)} điểm/ngày. Năng suất (DPR) là chỉ báo áp lực khối lượng, không phải
+        dùng năng lực mặc định {fmtNum(t.defaultPointsPerDay)} điểm/ngày. Áp lực (DPR) là chỉ báo áp lực khối lượng, không phải
         xác suất trễ hạn.
       </div>
     </div>
@@ -143,7 +143,7 @@ function MemberDetail({ member, thresholds, onOpenItem, onClose }) {
           tone={member.capacitySource === 'HISTORY' ? 'info' : 'warning'}
         />
         <ReportMetricCard
-          label={<ProductivityTerm>Năng suất lớn nhất</ProductivityTerm>}
+          label={<ProductivityTerm>Áp lực lớn nhất</ProductivityTerm>}
           value={member.maxDpr != null ? fmtNum(member.maxDpr, 2) : '—'}
           sub={member.maxDprDate ? `Tại mốc ${formatDate(member.maxDprDate)}` : 'Chưa có mốc để tính'}
           tone={member.maxDpr != null && Number(member.maxDpr) > Number(thresholds.highRatio ?? 1) ? 'warning' : 'neutral'}

@@ -1,7 +1,7 @@
 import {
   Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
-import { AXIS, GRID, LEGEND_STYLE, CHART_HEIGHT } from '../../constants/chartTheme.js';
+import { AXIS, GRID, LEGEND_STYLE, legendFormatter, CHART_HEIGHT } from '../../constants/chartTheme.js';
 import ChartTooltip from './ChartTooltip.jsx';
 import { EmptyChart } from './BurndownChart.jsx';
 
@@ -20,7 +20,7 @@ export default function CumulativeFlowChart({ rows, buckets }) {
         <XAxis dataKey="label" {...AXIS} />
         <YAxis {...AXIS} allowDecimals={false} />
         <Tooltip content={<ChartTooltip />} />
-        <Legend wrapperStyle={LEGEND_STYLE} />
+        <Legend wrapperStyle={LEGEND_STYLE} formatter={legendFormatter} />
         {buckets.map((b) => (
           <Area
             key={b.key}

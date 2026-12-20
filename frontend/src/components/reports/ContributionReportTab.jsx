@@ -279,7 +279,6 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
                       </th>
                       <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Tỉ lệ</th>
                       <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Việc xong</th>
-                      <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Thảo luận</th>
                       <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Báo lỗi</th>
                       <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Đúng hạn</th>
                       <th style={{ padding: '12px 16px', fontWeight: 500, textAlign: 'right' }}>Bị mở lại</th>
@@ -310,9 +309,6 @@ export default function ContributionReportTab({ projectId, sprintId, sprints, is
                         </td>
                         <td style={{ padding: '12px 16px', textAlign: 'right', color: SURFACE.text }}>
                           {m.completedTasks}
-                        </td>
-                        <td style={{ padding: '12px 16px', textAlign: 'right', color: SURFACE.text }}>
-                          {m.discussionCount}
                         </td>
                         <td style={{ padding: '12px 16px', textAlign: 'right', color: SURFACE.text }}>
                           {m.bugsReported}
