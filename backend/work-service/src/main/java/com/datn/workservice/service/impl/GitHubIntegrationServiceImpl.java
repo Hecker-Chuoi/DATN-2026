@@ -85,13 +85,9 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
 
     /** Tên trạng thái được coi là "đang review" (dự án có thể tự đặt tên tiếng Anh hoặc tiếng Việt). */
     private static final List<String> REVIEW_STATUS_KEYWORDS = List.of("review", "duyệt", "kiểm tra", "kiểm thử");
-    /** Từ khoá đóng đứng ngay trước mã Task trong tiêu đề/mô tả PR, kiểu GitHub: "Closes FRONE-2", "fixes: frone-2". */
-    private static final String CLOSE_KEYWORDS = "close[sd]?|fix(?:e[sd])?|resolve[sd]?|đóng|hoàn thành";
-    private static final int MAX_CLOSE_KEYWORDS = 10;
     private static final int MAX_BRANCH_SLUG_LENGTH = 40;
     /** Dấu ẩn trong mô tả Issue do DATN tạo: webhook issues.opened nhận ra để gắn vào Task có sẵn, không tạo Task trùng. */
     private static final Pattern DATN_TASK_MARKER = Pattern.compile("<!--\\s*datn-task:([0-9a-fA-F-]{36})\\s*-->");
-    private static final int MAX_CLOSE_KEYWORD_LENGTH = 40;
 
     @Override
     public String getOAuthAuthorizeUrl(UUID projectId, UUID currentUserId) {
@@ -288,7 +284,6 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                     .autoCloseTaskOnPrMerge(repo.getAutoCloseTaskOnPrMerge())
                     .autoCloseGithubIssueOnDone(repo.getAutoCloseGithubIssueOnDone())
                     .autoCloseTaskOnIssueClose(repo.getAutoCloseTaskOnIssueClose())
-                    .prCloseKeywords(repo.getPrCloseKeywords())
                     .lastSyncedAt(repo.getLastSyncedAt());
         } else {
             builder.projectLinked(false);
@@ -317,9 +312,6 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         }
         if (request.getAutoCloseTaskOnIssueClose() != null) {
             repo.setAutoCloseTaskOnIssueClose(request.getAutoCloseTaskOnIssueClose());
-        }
-        if (request.getPrCloseKeywords() != null) {
-            repo.setPrCloseKeywords(normalizeCloseKeywords(request.getPrCloseKeywords()));
         }
         if (request.getDefaultBranch() != null && !request.getDefaultBranch().isBlank()
                 && !request.getDefaultBranch().trim().equals(repo.getDefaultBranch())) {
@@ -503,7 +495,9 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
     /**
      * Pull Request nhắc mã Task (tiêu đề, tên nhánh hoặc mô tả, ví dụ {@code feat/DATN-12-auth}):
      * gắn liên kết PR vào Task; mở PR (không phải draft) thì chuyển Task sang trạng thái review;
-     * merge PR thì hoàn thành Task (qua workflow + cổng "Tạm hoàn thành", với tư cách người merge).
+     * merge PR vào nhánh đích thì hoàn thành Task qua workflow + cổng "Tạm hoàn thành", với tư cách người merge:
+     * Admin dự án → Hoàn thành ngay, thành viên khác → yêu cầu chờ Admin duyệt. Không cần từ khoá trong PR;
+     * Task còn PR khác đang mở thì chưa hoàn thành (một Task có thể cần nhiều PR).
      */
     private void handlePullRequestEvent(ProjectGitHubRepo repo, JsonNode root) {
         String action = root.path("action").asText("");
@@ -529,9 +523,6 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                     pr.path("head").path("ref").asText(""),
                     pr.path("body").asText(""));
             List<WorkItem> items = findMentionedWorkItems(project, text);
-            // Từ khoá đóng chỉ tính trong tiêu đề + mô tả: nhánh "fix/FRONE-2-..." là quy ước đặt tên, không phải ý định đóng
-            Set<String> closingCodes = findClosingCodes(project, repo.getPrCloseKeywords(),
-                    pr.path("title").asText("") + "\n" + pr.path("body").asText(""));
             if (items.isEmpty()) {
                 return List.<FollowUp>of();
             }
@@ -558,10 +549,9 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                     }
                     case "closed" -> {
                         if (merged && Boolean.TRUE.equals(repo.getAutoCloseTaskOnPrMerge())) {
-                            String code = item.getCode() != null ? item.getCode().toUpperCase(Locale.ROOT) : "";
-                            // Bắt buộc từ khoá đóng: Task cần nhiều PR không bị hoàn thành từ PR đầu tiên
-                            if (!closingCodes.contains(code)) {
-                                log.info("GitHub {} merged: {} chỉ được nhắc, không có Closes/Fixes → giữ trạng thái", ref, code);
+                            // Task cần nhiều PR: chỉ hoàn thành khi PR vừa merge là PR cuối còn mở
+                            if (hasOtherOpenPullRequest(item.getId(), number)) {
+                                log.info("GitHub {} merged: {} còn PR khác đang mở → chưa hoàn thành", ref, item.getCode());
                             } else {
                                 result.add(new FollowUp(item.getId(), project.getId(), MoveTarget.DONE, ref,
                                         mergerId != null ? mergerId : senderId));
@@ -601,65 +591,14 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
     }
 
     /**
-     * Chuẩn hoá danh sách từ khoá người dùng nhập: tách theo dấu phẩy / xuống dòng, bỏ khoảng trắng thừa,
-     * bỏ trùng (không phân biệt hoa thường). Rỗng → null (dùng bộ mặc định).
+     * Task còn PR khác (không phải PR vừa merge) đang mở thì chưa coi là xong. Thay cho việc bắt người dùng ghi từ khoá
+     * "Closes" trong PR: Task cần nhiều PR chỉ hoàn thành khi PR cuối cùng được merge.
      */
-    public static String normalizeCloseKeywords(String raw) {
-        Map<String, String> unique = new LinkedHashMap<>();
-        for (String part : raw.split("[,\\n;]")) {
-            String kw = part.trim().replaceAll("\\s+", " ");
-            if (kw.isEmpty()) {
-                continue;
-            }
-            if (kw.length() > MAX_CLOSE_KEYWORD_LENGTH) {
-                throw new BadRequestException("Từ khoá \"" + kw + "\" dài quá " + MAX_CLOSE_KEYWORD_LENGTH + " ký tự");
-            }
-            if (!kw.matches(".*[\\p{L}\\p{N}].*")) {
-                throw new BadRequestException("Từ khoá \"" + kw + "\" phải có ít nhất một chữ hoặc số");
-            }
-            unique.putIfAbsent(kw.toLowerCase(Locale.ROOT), kw);
-        }
-        if (unique.size() > MAX_CLOSE_KEYWORDS) {
-            throw new BadRequestException("Tối đa " + MAX_CLOSE_KEYWORDS + " từ khoá hoàn thành");
-        }
-        return unique.isEmpty() ? null : String.join(", ", unique.values());
-    }
-
-    /** Biểu thức từ khoá: bộ mặc định (có biến thể closes/closed...) hoặc đúng các cụm người dùng đặt. */
-    private static String closeKeywordRegex(String customKeywords) {
-        if (customKeywords == null || customKeywords.isBlank()) {
-            return CLOSE_KEYWORDS;
-        }
-        List<String> alternatives = new ArrayList<>();
-        for (String kw : customKeywords.split(",")) {
-            String trimmed = kw.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            List<String> words = new ArrayList<>();
-            for (String word : trimmed.split("\\s+")) {
-                words.add(Pattern.quote(word));
-            }
-            alternatives.add(String.join("\\s+", words));
-        }
-        return alternatives.isEmpty() ? CLOSE_KEYWORDS : String.join("|", alternatives);
-    }
-
-    /** Mã Task (chuẩn hoá "KEY-n") đứng ngay sau từ khoá hoàn thành; mỗi mã cần từ khoá riêng như GitHub. */
-    private static Set<String> findClosingCodes(Project project, String customKeywords, String text) {
-        if (project.getKey() == null || project.getKey().isBlank() || text == null || text.isBlank()) {
-            return Set.of();
-        }
-        String key = project.getKey().trim().toUpperCase(Locale.ROOT);
-        Pattern pattern = Pattern.compile("(?<![\\p{L}\\p{N}])(?:" + closeKeywordRegex(customKeywords) + ")\\s*:?\\s+"
-                        + Pattern.quote(key) + "-(\\d+)(?![0-9])",
-                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-        Matcher matcher = pattern.matcher(text);
-        Set<String> codes = new LinkedHashSet<>();
-        while (matcher.find()) {
-            codes.add(key + "-" + matcher.group(1));
-        }
-        return codes;
+    private boolean hasOtherOpenPullRequest(UUID workItemId, int mergedNumber) {
+        return workItemGitHubLinkRepository.findByWorkItemIdOrderByCreatedAtDesc(workItemId).stream()
+                .anyMatch(l -> l.getLinkType() == GitHubLinkType.PULL_REQUEST
+                        && !Integer.valueOf(mergedNumber).equals(l.getGithubNumber())
+                        && "OPEN".equalsIgnoreCase(l.getStatus()));
     }
 
     /** Tìm các mã Task dạng {@code KEY-123} của dự án xuất hiện trong văn bản (không phân biệt hoa/thường). */
@@ -1200,7 +1139,6 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
     }
 
     private WorkItemDevelopmentResponse buildDevelopmentInfo(WorkItem item, ProjectGitHubRepo repo) {
-        String code = item.getCode() != null ? item.getCode() : "";
         String assigneeLogin = githubLoginOf(item.getAssigneeId()).orElse(null);
         List<WorkItemGitHubLinkDto> links = workItemGitHubLinkRepository.findByWorkItemIdOrderByCreatedAtDesc(item.getId()).stream()
                 .filter(l -> l.getLinkType() == GitHubLinkType.ISSUE || l.getLinkType() == GitHubLinkType.PULL_REQUEST)
@@ -1224,7 +1162,6 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
                 .repoUrl(repoUrlOf(repo))
                 .baseBranch(baseBranchOf(repo))
                 .branchName(suggestBranchName(item.getCode(), item.getSummary()))
-                .closeExample((firstCloseKeyword(repo.getPrCloseKeywords()) + " " + code).trim())
                 .assigneeId(item.getAssigneeId())
                 .assigneeName(displayNameOf(item.getAssigneeId()))
                 .assigneeGithubLogin(assigneeLogin)
@@ -1241,15 +1178,6 @@ public class GitHubIntegrationServiceImpl implements GitHubIntegrationService {
         String url = repo.getRepoUrl() != null && !repo.getRepoUrl().isBlank()
                 ? repo.getRepoUrl().trim() : "https://github.com/" + repo.getRepoFullName();
         return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
-    }
-
-    /** Từ khoá đầu tiên trong danh sách tự đặt, mặc định "Closes". */
-    private static String firstCloseKeyword(String customKeywords) {
-        if (customKeywords == null || customKeywords.isBlank()) {
-            return "Closes";
-        }
-        String first = customKeywords.split(",")[0].trim();
-        return first.isEmpty() ? "Closes" : first;
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────

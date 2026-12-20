@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { GITHUB_OAUTH_CHANNEL } from './GitHubCallback.jsx';
 import {
@@ -26,11 +26,7 @@ const DEFAULT_CONFIG = {
   autoCloseTaskOnPrMerge: true,
   autoCloseTaskOnIssueClose: true,
   autoCloseGithubIssueOnDone: true,
-  prCloseKeywords: '',
 };
-
-const DEFAULT_CLOSE_KEYWORDS = 'Closes, Fixes, Resolves, Hoàn thành';
-const firstKeyword = (keywords) => (keywords || 'Closes').split(',')[0].trim() || 'Closes';
 
 const RULES = [
   { key: 'syncIssuesEnabled', from: 'Issue mới', to: 'Tạo Task', hint: 'Nhận sự kiện Issue mở / đóng / sửa từ GitHub' },
@@ -44,8 +40,8 @@ const RULES = [
     key: 'autoCloseTaskOnPrMerge',
     from: 'Merge PR',
     to: 'Task hoàn thành',
-    title: 'Bắt buộc ghi từ khoá hoàn thành ngay trước mã Task trong tiêu đề hoặc mô tả PR. PR chỉ nhắc mã (tên nhánh) khi merge chỉ gắn liên kết, để Task cần nhiều PR không bị hoàn thành sớm. Mỗi mã cần từ khoá riêng.',
-    hint: (branch, key, cfg) => `PR ghi "${firstKeyword(cfg.prCloseKeywords)} ${key}-12" trong tiêu đề hoặc mô tả, merge vào ${branch}`,
+    title: 'Người merge phải liên kết tài khoản GitHub. Admin dự án merge thì Task hoàn thành ngay; thành viên khác merge thì tạo yêu cầu "Tạm hoàn thành" chờ Admin duyệt. Task có nhiều PR chỉ hoàn thành khi không còn PR nào khác đang mở.',
+    hint: (branch) => `PR nhắc mã Task, merge vào ${branch}: Admin merge → hoàn thành, thành viên merge → chờ Admin duyệt`,
   },
   {
     key: 'autoCloseTaskOnIssueClose',
@@ -290,21 +286,6 @@ export default function ProjectGitHubPage() {
     } catch (err) {
       setConfig(previous);
       toast.error(err?.message || 'Không lưu được thay đổi');
-    }
-  };
-
-  const handleSaveKeywords = async (value) => {
-    try {
-      const res = await githubIntegrationApi.updateConfig(projectId, { ...config, prCloseKeywords: value }, { skipErrorToast: true });
-      if (res?.data) {
-        setStatus(res.data);
-        setConfig(configFrom(res.data));
-      }
-      toast.success('Đã lưu từ khoá', { id: 'gh-config-saved' });
-      return true;
-    } catch (err) {
-      toast.error(err?.message || 'Không lưu được từ khoá');
-      return false;
     }
   };
 
@@ -587,8 +568,8 @@ export default function ProjectGitHubPage() {
         >
           <Card>
             {RULES.map((rule, i) => (
-              <Fragment key={rule.key}>
               <div
+                key={rule.key}
                 title={rule.title}
                 style={{
                   display: 'flex',
@@ -619,15 +600,6 @@ export default function ProjectGitHubPage() {
                   onChange={() => handleToggle(rule.key)}
                 />
               </div>
-              {rule.key === 'autoCloseTaskOnPrMerge' && config.autoCloseTaskOnPrMerge && (
-                <CloseKeywordsRow
-                  key={config.prCloseKeywords}
-                  value={config.prCloseKeywords}
-                  disabled={!canEdit}
-                  onSave={handleSaveKeywords}
-                />
-              )}
-              </Fragment>
             ))}
           </Card>
         </Section>
@@ -648,73 +620,6 @@ export default function ProjectGitHubPage() {
           if (newStatus) applyStatus(newStatus);
           reloadStatus();
         }}
-      />
-    </div>
-  );
-}
-
-/* ─── Thành phần nhỏ dùng trong trang ─── */
-
-const normalizeKeywords = (raw) =>
-  raw
-    .split(/[,;\n]/)
-    .map((s) => s.trim().replace(/\s+/g, ' '))
-    .filter(Boolean)
-    .join(', ');
-
-// Ô nhập từ khoá hoàn thành, lưu khi rời ô hoặc Enter; Esc trả về giá trị đã lưu
-function CloseKeywordsRow({ value, disabled, onSave }) {
-  const saved = value || '';
-  const [draft, setDraft] = useState(saved);
-  const [saving, setSaving] = useState(false);
-
-  const commit = async () => {
-    const next = normalizeKeywords(draft);
-    if (next === saved) {
-      setDraft(saved);
-      return;
-    }
-    setSaving(true);
-    const ok = await onSave(next);
-    setSaving(false);
-    if (!ok) setDraft(saved);
-  };
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 14px 12px 14px' }}>
-      <label htmlFor="gh-close-keywords" style={{ fontSize: 12, color: C.muted }}>
-        Từ khoá hoàn thành
-      </label>
-      <input
-        id="gh-close-keywords"
-        type="text"
-        value={draft}
-        disabled={disabled || saving}
-        placeholder={DEFAULT_CLOSE_KEYWORDS}
-        maxLength={500}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
-          if (e.key === 'Escape') {
-            setDraft(saved);
-            e.currentTarget.blur();
-          }
-        }}
-        style={{
-          height: 32,
-          padding: '0 10px',
-          border: `1px solid ${C.border}`,
-          borderRadius: 6,
-          fontSize: 13,
-          color: C.text,
-          background: disabled ? '#F7F7F8' : '#fff',
-          outline: 'none',
-          boxSizing: 'border-box',
-          width: '100%',
-        }}
-        onFocus={(e) => { e.currentTarget.style.borderColor = C.accent; }}
-        onBlurCapture={(e) => { e.currentTarget.style.borderColor = C.border; }}
       />
     </div>
   );

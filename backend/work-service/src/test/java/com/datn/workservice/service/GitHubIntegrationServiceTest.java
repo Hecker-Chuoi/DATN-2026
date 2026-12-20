@@ -513,11 +513,10 @@ class GitHubIntegrationServiceTest {
     }
 
     @Test
-    @DisplayName("development: gợi ý tên nhánh và cách ghi PR hoàn thành theo từ khoá tự đặt")
+    @DisplayName("development: gợi ý tên nhánh, nhánh đích và danh sách PR / Issue đã liên kết")
     void testDevelopmentInfo_DevConvention() {
         WorkItem item = stubDevTask("DATN-15", "Đăng nhập Google");
         stubDevRepo("develop");
-        projectRepo.setPrCloseKeywords("final, done");
         when(workItemGitHubLinkRepository.findByWorkItemIdOrderByCreatedAtDesc(item.getId())).thenReturn(List.of(
                 WorkItemGitHubLink.builder().linkType(GitHubLinkType.PULL_REQUEST).githubNumber(21).status("OPEN").authorName("dev1").build(),
                 WorkItemGitHubLink.builder().linkType(GitHubLinkType.BRANCH).githubId("feat/old").build()));
@@ -526,7 +525,6 @@ class GitHubIntegrationServiceTest {
 
         assertThat(info.isLinked()).isTrue();
         assertThat(info.getBranchName()).isEqualTo("feat/DATN-15-dang-nhap-google");
-        assertThat(info.getCloseExample()).isEqualTo("final DATN-15");
         assertThat(info.getBaseBranch()).isEqualTo("develop");
         assertThat(info.getLinks()).singleElement().satisfies(l -> assertThat(l.getAuthorName()).isEqualTo("dev1"));
         assertThat(info.isIssueLinked()).isFalse();
@@ -877,10 +875,56 @@ class GitHubIntegrationServiceTest {
         return prPayload("closed", true, false, branch, "{ \"id\": 555 }").replace("Thêm đăng nhập OAuth", title);
     }
 
+    private static WorkItemGitHubLink prLink(int number, String status) {
+        return WorkItemGitHubLink.builder().linkType(GitHubLinkType.PULL_REQUEST).githubNumber(number).status(status).build();
+    }
+
     @Test
-    @DisplayName("merge PR chỉ nhắc mã trong tên nhánh (không Closes/Fixes): chỉ cập nhật chip MERGED, giữ trạng thái")
-    void testMergedPr_MentionOnly_KeepsStatus() {
-        stubPrTask("DATN-15", todoStatus);
+    @DisplayName("merge PR chỉ nhắc mã trong tên nhánh (không cần Closes/Fixes): hoàn thành Task")
+    void testMergedPr_MentionOnly_Completes() {
+        WorkItem item = stubPrTask("DATN-15", todoStatus);
+        stubMergeAsAdmin(item);
+
+        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/DATN-15-ui", "Làm giao diện phần 1"));
+
+        verify(workItemGitHubLinkRepository).save(argThat(l -> "MERGED".equals(l.getStatus())));
+        verify(workflowEngineService).executeTransition(eq(item.getId()), any(),
+                argThat(r -> "DONE".equals(r.getResolution())), eq(currentUserId));
+    }
+
+    @Test
+    @DisplayName("nhánh fix/DATN-15 cũng được tính: không còn khái niệm từ khoá đóng")
+    void testMergedPr_FixBranchPrefix_Completes() {
+        WorkItem item = stubPrTask("DATN-15", todoStatus);
+        stubMergeAsAdmin(item);
+
+        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("fix/DATN-15-login", "Sửa lỗi đăng nhập"));
+
+        verify(workflowEngineService).executeTransition(eq(item.getId()), any(), any(), eq(currentUserId));
+    }
+
+    @Test
+    @DisplayName("PR nhắc nhiều mã Task: merge xong cả hai Task cùng được chuyển")
+    void testMergedPr_MultipleCodes_AllMoved() {
+        WorkItem item15 = stubPrTask("DATN-15", todoStatus);
+        WorkItem item16 = WorkItem.builder().id(UUID.randomUUID()).projectId(projectId).code("DATN-16").statusId(todoStatus.getId()).build();
+        when(workItemRepository.findByProjectIdAndCode(projectId, "DATN-16")).thenReturn(Optional.of(item16));
+        stubMergeAsAdmin(item15);
+        stubMergeAsAdmin(item16);
+
+        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/x", "DATN-15 và DATN-16"));
+
+        verify(workflowEngineService).executeTransition(eq(item15.getId()), any(), any(), eq(currentUserId));
+        verify(workflowEngineService).executeTransition(eq(item16.getId()), any(), any(), eq(currentUserId));
+        verify(workItemGitHubLinkRepository, times(2)).save(argThat(l -> "MERGED".equals(l.getStatus())));
+    }
+
+    @Test
+    @DisplayName("Task còn PR khác đang mở: merge một PR chỉ cập nhật liên kết, chưa hoàn thành Task")
+    void testMergedPr_OtherPrStillOpen_KeepsStatus() {
+        WorkItem item = stubPrTask("DATN-15", todoStatus);
+        when(workItemGitHubLinkRepository.findByWorkItemIdOrderByCreatedAtDesc(item.getId()))
+                .thenReturn(List.of(prLink(43, "OPEN"), prLink(42, "MERGED")));
 
         gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/DATN-15-ui", "Làm giao diện phần 1"));
 
@@ -889,87 +933,32 @@ class GitHubIntegrationServiceTest {
     }
 
     @Test
-    @DisplayName("nhánh fix/DATN-15 không được tính là từ khoá đóng")
-    void testMergedPr_FixBranchPrefix_IsNotCloseKeyword() {
-        stubPrTask("DATN-15", todoStatus);
-
-        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("fix/DATN-15-login", "Sửa lỗi đăng nhập"));
-
-        verifyNoInteractions(workflowEngineService);
-    }
-
-    @Test
-    @DisplayName("'fixes: datn-15' và 'Hoàn thành DATN-15' đều là từ khoá đóng (không phân biệt hoa thường)")
-    void testMergedPr_CloseKeywordVariants() {
+    @DisplayName("PR cuối cùng: các PR khác đã merge / đóng (Issue đang mở không tính) thì Task được hoàn thành")
+    void testMergedPr_LastPr_Completes() {
         WorkItem item = stubPrTask("DATN-15", todoStatus);
         stubMergeAsAdmin(item);
+        when(workItemGitHubLinkRepository.findByWorkItemIdOrderByCreatedAtDesc(item.getId())).thenReturn(List.of(
+                prLink(42, "OPEN"), // chính PR vừa merge, bản ghi cũ chưa kịp đổi trạng thái
+                prLink(41, "MERGED"),
+                prLink(40, "CLOSED"),
+                WorkItemGitHubLink.builder().linkType(GitHubLinkType.ISSUE).githubNumber(7).status("OPEN").build()));
 
-        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/x", "fixes: datn-15 phần cuối"));
+        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/DATN-15-ui", "Làm giao diện phần 2"));
 
         verify(workflowEngineService).executeTransition(eq(item.getId()), any(),
                 argThat(r -> "DONE".equals(r.getResolution())), eq(currentUserId));
     }
 
     @Test
-    @DisplayName("'Closes DATN-15, refs DATN-16': chỉ DATN-15 hoàn thành, DATN-16 chỉ gắn liên kết")
-    void testMergedPr_OnlyKeywordedCodeCompletes() {
-        WorkItem item15 = stubPrTask("DATN-15", todoStatus);
-        WorkItem item16 = WorkItem.builder().id(UUID.randomUUID()).projectId(projectId).code("DATN-16").statusId(todoStatus.getId()).build();
-        when(workItemRepository.findByProjectIdAndCode(projectId, "DATN-16")).thenReturn(Optional.of(item16));
-        stubMergeAsAdmin(item15);
-
-        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/x", "Closes DATN-15, refs DATN-16"));
-
-        verify(workflowEngineService).executeTransition(eq(item15.getId()), any(), any(), eq(currentUserId));
-        verify(workflowEngineService, never()).getAvailableTransitions(eq(item16.getId()), any());
-        verify(workItemGitHubLinkRepository, times(2)).save(argThat(l -> "MERGED".equals(l.getStatus())));
-    }
-
-    @Test
-    @DisplayName("từ khoá tự đặt 'done': 'Done FRONE-15' hoàn thành Task")
-    void testMergedPr_CustomKeyword_Completes() {
-        projectRepo.setPrCloseKeywords("done, final");
-        WorkItem item = stubPrTask("DATN-15", todoStatus);
-        stubMergeAsAdmin(item);
-
-        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/x", "Done DATN-15 giao diện"));
-
-        verify(workflowEngineService).executeTransition(eq(item.getId()), any(),
-                argThat(r -> "DONE".equals(r.getResolution())), eq(currentUserId));
-    }
-
-    @Test
-    @DisplayName("đã đặt từ khoá riêng thì 'Closes' mặc định không còn tác dụng")
-    void testMergedPr_CustomKeyword_ReplacesDefaults() {
-        projectRepo.setPrCloseKeywords("final");
+    @DisplayName("PR đóng mà không merge: chỉ cập nhật liên kết CLOSED, không đổi trạng thái Task")
+    void testClosedWithoutMerge_LinkOnly() {
         stubPrTask("DATN-15", todoStatus);
 
-        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/x", "Closes DATN-15"));
+        gitHubIntegrationService.handleWebhook("pull_request", "sig",
+                prPayload("closed", false, false, "feat/DATN-15-ui", "null"));
 
+        verify(workItemGitHubLinkRepository).save(argThat(l -> "CLOSED".equals(l.getStatus())));
         verifyNoInteractions(workflowEngineService);
-    }
-
-    @Test
-    @DisplayName("từ khoá tự đặt có ký tự đặc biệt / nhiều chữ được so khớp nguyên văn")
-    void testMergedPr_CustomKeyword_LiteralMatch() {
-        projectRepo.setPrCloseKeywords("[xong] hết");
-        WorkItem item = stubPrTask("DATN-15", todoStatus);
-        stubMergeAsAdmin(item);
-
-        gitHubIntegrationService.handleWebhook("pull_request", "sig", mergedPr("feat/x", "[XONG]  hết: DATN-15"));
-
-        verify(workflowEngineService).executeTransition(eq(item.getId()), any(), any(), eq(currentUserId));
-    }
-
-    @Test
-    @DisplayName("chuẩn hoá từ khoá: bỏ trống, bỏ trùng, rỗng thì về mặc định, quá dài thì báo lỗi")
-    void testNormalizeCloseKeywords() {
-        assertThat(GitHubIntegrationServiceImpl.normalizeCloseKeywords(" done ,Done,, final  release ")).isEqualTo("done, final release");
-        assertThat(GitHubIntegrationServiceImpl.normalizeCloseKeywords("  , ")).isNull();
-        assertThatThrownBy(() -> GitHubIntegrationServiceImpl.normalizeCloseKeywords("x".repeat(41)))
-                .isInstanceOf(com.datn.common.exception.BadRequestException.class);
-        assertThatThrownBy(() -> GitHubIntegrationServiceImpl.normalizeCloseKeywords("!!!"))
-                .isInstanceOf(com.datn.common.exception.BadRequestException.class);
     }
 
     @Test
