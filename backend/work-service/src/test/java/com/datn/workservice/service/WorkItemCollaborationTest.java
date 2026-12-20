@@ -160,7 +160,8 @@ class WorkItemCollaborationTest {
                 identityClient,
                 completionGate,
                 workItemNotifier,
-                org.mockito.Mockito.mock(org.springframework.context.ApplicationEventPublisher.class)
+                org.mockito.Mockito.mock(org.springframework.context.ApplicationEventPublisher.class),
+                sprintRepository
         );
     }
 
@@ -368,6 +369,101 @@ class WorkItemCollaborationTest {
         assertThat(response).isNotNull();
         assertThat(response.getLinkType()).isEqualTo(LinkType.BLOCKS);
         assertThat(response.getRelationshipDescription()).contains("Chặn");
+        verify(linkRepository).save(any(WorkItemLink.class));
+    }
+
+    private Sprint sprintOf(WorkItem item, String name, com.datn.workservice.enums.SprintState state, LocalDateTime start) {
+        Sprint sprint = Sprint.builder()
+                .id(UUID.randomUUID())
+                .projectId(projectId)
+                .name(name)
+                .state(state)
+                .startDate(start)
+                .build();
+        item.setSprintId(sprint.getId());
+        when(sprintRepository.findById(sprint.getId())).thenReturn(Optional.of(sprint));
+        return sprint;
+    }
+
+    @Test
+    @DisplayName("Links: Chặn việc ở giai đoạn đang chạy bằng việc ở giai đoạn chưa mở bị từ chối (sẽ bị kẹt)")
+    void testBlocksRejectedWhenBlockerSprintNotStartedAndBlockedSprintRunning() {
+        when(workItemRepository.findById(workItemId1)).thenReturn(Optional.of(item1));
+        when(workItemRepository.findById(workItemId2)).thenReturn(Optional.of(item2));
+        LocalDateTime base = LocalDateTime.of(2026, 11, 12, 9, 0);
+        sprintOf(item1, "Giai đoạn 3", com.datn.workservice.enums.SprintState.FUTURE, base.plusDays(40));
+        sprintOf(item2, "Giai đoạn 1", com.datn.workservice.enums.SprintState.ACTIVE, base);
+
+        CreateWorkItemLinkRequest req = CreateWorkItemLinkRequest.builder()
+                .targetItemId(workItemId2)
+                .linkType(LinkType.BLOCKS)
+                .build();
+
+        assertThatThrownBy(() -> linkService.createLink(workItemId1, req, userId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("DATN-101")
+                .hasMessageContaining("Giai đoạn 3")
+                .hasMessageContaining("đang chạy");
+        verify(linkRepository, never()).save(any(WorkItemLink.class));
+    }
+
+    @Test
+    @DisplayName("Links: Không cho chặn Hạng mục lớn (Epic), nhưng liên kết loại khác vẫn tạo được")
+    void testBlocksRejectedWhenTargetIsEpic() {
+        when(workItemRepository.findById(workItemId1)).thenReturn(Optional.of(item1));
+        when(workItemRepository.findById(workItemId2)).thenReturn(Optional.of(item2));
+        when(workItemTypeRepository.findById(item1.getTypeId())).thenReturn(Optional.of(
+                WorkItemType.builder().id(item1.getTypeId()).code("TASK").name("Task").hierarchyLevel(0).build()));
+        when(workItemTypeRepository.findById(item2.getTypeId())).thenReturn(Optional.of(
+                WorkItemType.builder().id(item2.getTypeId()).code("EPIC").name("Epic").hierarchyLevel(1).build()));
+
+        CreateWorkItemLinkRequest blocks = CreateWorkItemLinkRequest.builder()
+                .targetItemId(workItemId2)
+                .linkType(LinkType.BLOCKS)
+                .build();
+
+        assertThatThrownBy(() -> linkService.createLink(workItemId1, blocks, userId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Hạng mục lớn")
+                .hasMessageContaining("DATN-102");
+        verify(linkRepository, never()).save(any(WorkItemLink.class));
+
+        when(linkRepository.save(any(WorkItemLink.class))).thenAnswer(invocation -> {
+            WorkItemLink l = invocation.getArgument(0);
+            l.setId(UUID.randomUUID());
+            l.setCreatedAt(LocalDateTime.now());
+            return l;
+        });
+        CreateWorkItemLinkRequest relates = CreateWorkItemLinkRequest.builder()
+                .targetItemId(workItemId2)
+                .linkType(LinkType.RELATES_TO)
+                .build();
+
+        assertThat(linkService.createLink(workItemId1, relates, userId).getLinkType()).isEqualTo(LinkType.RELATES_TO);
+    }
+
+    @Test
+    @DisplayName("Links: Việc ở giai đoạn đang chạy chặn việc ở giai đoạn chưa mở vẫn tạo được")
+    void testBlocksAllowedWhenBlockerSprintIsEarlier() {
+        when(workItemRepository.findById(workItemId1)).thenReturn(Optional.of(item1));
+        when(workItemRepository.findById(workItemId2)).thenReturn(Optional.of(item2));
+        LocalDateTime base = LocalDateTime.of(2026, 11, 12, 9, 0);
+        sprintOf(item1, "Giai đoạn 1", com.datn.workservice.enums.SprintState.ACTIVE, base);
+        sprintOf(item2, "Giai đoạn 3", com.datn.workservice.enums.SprintState.FUTURE, base.plusDays(40));
+        when(linkRepository.findByLinkType(LinkType.BLOCKS)).thenReturn(Collections.emptyList());
+        when(linkRepository.save(any(WorkItemLink.class))).thenAnswer(invocation -> {
+            WorkItemLink l = invocation.getArgument(0);
+            l.setId(UUID.randomUUID());
+            l.setCreatedAt(LocalDateTime.now());
+            return l;
+        });
+
+        CreateWorkItemLinkRequest req = CreateWorkItemLinkRequest.builder()
+                .targetItemId(workItemId2)
+                .linkType(LinkType.BLOCKS)
+                .build();
+
+        assertThat(linkService.createLink(workItemId1, req, userId).getLinkType()).isEqualTo(LinkType.BLOCKS);
         verify(linkRepository).save(any(WorkItemLink.class));
     }
 

@@ -588,11 +588,13 @@ public class WorkItemServiceImpl implements WorkItemService {
 
         String sprintName = null;
         com.datn.workservice.enums.SprintState sprintState = null;
+        LocalDateTime sprintStartDate = null;
         if (item.getSprintId() != null) {
             Sprint itemSprint = sprintRepository.findById(item.getSprintId()).orElse(null);
             if (itemSprint != null) {
                 sprintName = itemSprint.getName();
                 sprintState = itemSprint.getState();
+                sprintStartDate = itemSprint.getStartDate();
             }
         }
 
@@ -724,6 +726,7 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .inBacklog(item.isInBacklog())
                 .sprintName(sprintName)
                 .sprintState(sprintState)
+                .sprintStartDate(sprintStartDate)
                 .code(item.getCode())
                 .summary(item.getSummary())
                 .priority(item.getPriority())
@@ -919,6 +922,8 @@ public class WorkItemServiceImpl implements WorkItemService {
                 .sprintId(summary.getSprintId())
                 .inBacklog(summary.isInBacklog())
                 .sprintName(summary.getSprintName())
+                .sprintState(summary.getSprintState())
+                .sprintStartDate(summary.getSprintStartDate())
                 .reporterId(summary.getReporterId())
                 .assigneeId(summary.getAssigneeId())
                 .storyPoints(summary.getStoryPoints())

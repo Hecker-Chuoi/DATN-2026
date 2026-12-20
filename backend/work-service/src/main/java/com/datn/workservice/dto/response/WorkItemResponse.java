@@ -56,6 +56,8 @@ public class WorkItemResponse {
     private String sprintName;
     /** Trạng thái giai đoạn đang chứa việc này (FUTURE / ACTIVE / CLOSED); null khi không thuộc giai đoạn. */
     private com.datn.workservice.enums.SprintState sprintState;
+    /** Ngày bắt đầu (dự kiến) của giai đoạn đang chứa việc này; dùng so thứ tự giai đoạn khi liên kết "chặn". */
+    private java.time.LocalDateTime sprintStartDate;
 
     // Core content
     private String code; // e.g. "PRJ-101"

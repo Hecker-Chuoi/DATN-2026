@@ -74,8 +74,8 @@ const TYPE_ICONS = {
 const LINK_TYPE_OPTIONS = [
   {
     value: 'BLOCKS',
-    label: 'Cản trở / Chặn tiến độ',
-    desc: 'Công việc được chọn phải chờ công việc này xong mới chuyển được sang Đang thực hiện / Hoàn thành.',
+    label: 'Chặn tiến độ của',
+    desc: 'Công việc này phải xong trước thì công việc được chọn mới chuyển được sang Đang thực hiện / Hoàn thành.',
   },
   {
     value: 'RELATES_TO',
@@ -94,6 +94,23 @@ const LINK_TYPE_OPTIONS = [
     desc: 'Công việc này là nguyên nhân sinh ra công việc được chọn (vd: một thay đổi gây ra lỗi). Dùng để truy vết, không chặn trạng thái.',
   },
 ];
+
+const isEpicItem = (it) => it?.hierarchyLevel === 1 || it?.typeCode === 'EPIC';
+
+/**
+ * Liên kết "chặn" (blocker chặn blocked) có làm blocked kẹt vì giai đoạn không?
+ * Việc trong giai đoạn chưa bắt đầu (FUTURE) chưa đổi được trạng thái, nên blocker ở giai đoạn đó
+ * chưa thể xong kịp nếu blocked nằm ở giai đoạn đang chạy hoặc giai đoạn bắt đầu trước.
+ * Khớp SprintSequence.blockerStartsTooLate ở backend (backend còn xét ngày tạo khi trùng ngày bắt đầu).
+ */
+function blockerStartsTooLate(blocker, blocked) {
+  if (!blocker?.sprintId || !blocked?.sprintId || blocker.sprintId === blocked.sprintId) return false;
+  if (blocker.sprintState !== 'FUTURE') return false;
+  if (blocked.sprintState === 'ACTIVE') return true;
+  if (blocked.sprintState !== 'FUTURE' || !blocked.sprintStartDate) return false;
+  if (!blocker.sprintStartDate) return true;
+  return new Date(blocked.sprintStartDate) < new Date(blocker.sprintStartDate);
+}
 
 export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onClose, onItemUpdated, members = [], sprints = [], canManageSprint = true, focusCommentId = null }) {
   // Hộp xác nhận thay cho window.confirm: askConfirm trả về Promise<boolean>.
@@ -773,11 +790,38 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
     }
   };
 
+  // Loại "chặn": ẩn Hạng mục lớn (không có giai đoạn riêng nên không kiểm tra được chuyện kẹt)
+  // và việc ở giai đoạn đến trước giai đoạn của việc đang mở (xem blockerStartsTooLate)
+  const isBlocksLink = linkRelationType === 'BLOCKS';
+  const hiddenEpicCandidates = isBlocksLink ? linkSearchResults.filter(isEpicItem) : [];
+  const hiddenStuckCandidates = isBlocksLink
+    ? linkSearchResults.filter((c) => !isEpicItem(c) && blockerStartsTooLate(item, c))
+    : [];
+  const visibleLinkCandidates = isBlocksLink
+    ? linkSearchResults.filter((c) => !hiddenEpicCandidates.includes(c) && !hiddenStuckCandidates.includes(c))
+    : linkSearchResults;
+  const hiddenLinkNotes = [
+    hiddenEpicCandidates.length > 0 && `${hiddenEpicCandidates.length} hạng mục lớn (không dùng để chặn tiến độ)`,
+    hiddenStuckCandidates.length > 0
+      && `${hiddenStuckCandidates.length} công việc ở giai đoạn bắt đầu trước (${item?.code} thuộc "${item?.sprintName}" chưa bắt đầu nên chưa thể xong trước chúng)`,
+  ].filter(Boolean);
+  const hasHiddenLinkCandidates = hiddenLinkNotes.length > 0;
+  // Việc đã chọn (trước khi đổi sang loại "chặn") mà không còn hợp lệ: báo lỗi và khóa nút
+  let selectedTargetProblem = null;
+  if (isBlocksLink && selectedTargetItem) {
+    if (isEpicItem(selectedTargetItem)) {
+      selectedTargetProblem = `${selectedTargetItem.code} là hạng mục lớn nên không dùng để chặn tiến độ. Hãy chọn công việc khác hoặc loại quan hệ khác.`;
+    } else if (blockerStartsTooLate(item, selectedTargetItem)) {
+      selectedTargetProblem = `Không thể chặn: ${item?.code} thuộc "${item?.sprintName}" chưa bắt đầu nên chưa thể xong trước ${selectedTargetItem.code}. Hãy chọn loại quan hệ khác hoặc đưa ${item?.code} vào giai đoạn trước.`;
+    }
+  }
+
   const handleCreateLink = async () => {
     if (!selectedTargetItem) {
       toast.error('Vui lòng chọn một công việc để liên kết');
       return;
     }
+    if (selectedTargetProblem) return; // nút đã bị vô hiệu; backend cũng từ chối trường hợp kẹt giai đoạn
 
     // Scale Mismatch check for BLOCKS between Epic and Subtask
     const isCurrentEpic = item?.hierarchyLevel === 1 || item?.typeCode === 'EPIC';
@@ -2506,14 +2550,19 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
             footer={
               <ModalFooter>
                 <SecondaryButton onClick={() => setShowLinkModal(false)} disabled={isCreatingLink}>Hủy</SecondaryButton>
-                <PrimaryButton onClick={handleCreateLink} disabled={!selectedTargetItem || isCreatingLink}>
+                <PrimaryButton onClick={handleCreateLink} disabled={!selectedTargetItem || Boolean(selectedTargetProblem) || isCreatingLink}>
                   {isCreatingLink ? 'Đang tạo…' : 'Liên kết'}
                 </PrimaryButton>
               </ModalFooter>
             }
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minHeight: 300 }}>
-              <Field label="Loại quan hệ">
+              <Field
+                label="Loại quan hệ"
+                hint={linkRelationType === 'BLOCKS'
+                  ? `${item?.code} phải xong trước thì công việc được chọn bên dưới mới được chuyển sang Đang thực hiện / Hoàn thành.`
+                  : undefined}
+              >
                 <CustomSelect
                   value={linkRelationType}
                   onChange={(val) => setLinkRelationType(val)}
@@ -2549,7 +2598,11 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 )}
               </Field>
 
-              <Field label="Công việc cần liên kết" htmlFor="link-search">
+              <Field
+                label="Công việc cần liên kết"
+                htmlFor="link-search"
+                hint={hasHiddenLinkCandidates ? `Đã ẩn ${hiddenLinkNotes.join('; ')}.` : undefined}
+              >
                 <div style={{ position: 'relative' }}>
                   <Search size={13} color="#6B6F76" aria-hidden="true" style={{ position: 'absolute', left: 9, top: 9 }} />
                   <input
@@ -2563,9 +2616,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     style={{ paddingLeft: 28 }}
                   />
                 </div>
-                {linkSearchResults.length > 0 && (
+                {visibleLinkCandidates.length > 0 && (
                   <div style={{ maxHeight: 220, overflowY: 'auto', border: '1px solid #E6E6EA', borderRadius: 8 }}>
-                    {linkSearchResults.map((candidate, i) => (
+                    {visibleLinkCandidates.map((candidate, i) => (
                       <button
                         key={candidate.id}
                         type="button"
@@ -2585,9 +2638,13 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                     ))}
                   </div>
                 )}
-                {linkSearchQuery.trim() && !selectedTargetItem && linkSearchResults.length === 0 && (
+                {linkSearchQuery.trim() && !selectedTargetItem && visibleLinkCandidates.length === 0 && (
                   <div role="status" style={{ fontSize: 12, color: '#6B6F76' }}>
-                    {isSearchingLinks ? 'Đang tìm…' : 'Không có công việc đang mở nào khớp mã hoặc tiêu đề'}
+                    {isSearchingLinks
+                      ? 'Đang tìm…'
+                      : hasHiddenLinkCandidates
+                        ? 'Không còn công việc nào có thể chọn'
+                        : 'Không có công việc đang mở nào khớp mã hoặc tiêu đề'}
                   </div>
                 )}
               </Field>
@@ -2596,6 +2653,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                 <div style={{ fontSize: 12, color: '#3C3F45' }}>
                   <div>Đã chọn: <b style={{ fontWeight: 600 }}>{selectedTargetItem.code}</b> · {selectedTargetItem.summary}</div>
                   <div style={{ color: '#6B6F76' }}>{describeLinkCandidate(selectedTargetItem)}</div>
+                  {selectedTargetProblem && (
+                    <div role="alert" style={{ color: '#B42318', marginTop: 4 }}>{selectedTargetProblem}</div>
+                  )}
                 </div>
               )}
             </div>
