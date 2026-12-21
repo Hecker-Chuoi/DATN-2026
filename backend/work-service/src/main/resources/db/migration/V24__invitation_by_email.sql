@@ -1,6 +1,6 @@
 -- ============================================================================
 -- DATN-2026: WORK SERVICE
--- Flyway Migration: V23__invitation_by_email.sql
+-- Flyway Migration: V24__invitation_by_email.sql
 -- Description: Mời vào dự án theo email cho người CHƯA có tài khoản.
 --   - invitee_user_id cho phép NULL: lời mời "chờ đăng ký", chỉ biết email.
 --   - invitee_email: email được mời (lưu chữ thường). Khi người đó đăng ký rồi chấp nhận,
