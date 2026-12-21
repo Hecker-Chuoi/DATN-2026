@@ -18,6 +18,11 @@ import java.util.UUID;
 @Component
 public class CurrentUserResolver {
 
+    /** @return email (chữ thường) trong JWT của người gọi, hoặc null nếu token không có */
+    public String currentEmail() {
+        return SecurityUtils.getEmail().orElse(null);
+    }
+
     /**
      * @return Keycloak {@code sub} của người gọi
      * @throws UnauthorizedException khi chưa xác thực hoặc {@code sub} không phải UUID

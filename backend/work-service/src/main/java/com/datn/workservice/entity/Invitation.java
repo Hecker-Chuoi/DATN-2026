@@ -12,6 +12,9 @@ import java.util.UUID;
 /**
  * Lời mời tham gia dự án (PROJECT). Người được mời phải chấp nhận thì mới trở thành thành viên.
  * user id luôn là Keycloak sub (giống role_assignments).
+ * <p>
+ * Mời người CHƯA có tài khoản: {@code inviteeUserId} = null, chỉ có {@code inviteeEmail}.
+ * Khi người đó đăng ký xong và chấp nhận, service gán {@code inviteeUserId} = sub của họ.
  */
 @Entity
 @Table(name = "invitations")
@@ -36,8 +39,17 @@ public class Invitation {
     @Column(name = "target_id", nullable = false)
     private UUID targetId;
 
-    @Column(name = "invitee_user_id", nullable = false)
+    /** Null khi mời theo email người chưa có tài khoản. */
+    @Column(name = "invitee_user_id")
     private UUID inviteeUserId;
+
+    /** Email được mời, lưu chữ thường. Chỉ có với lời mời theo email. */
+    @Column(name = "invitee_email")
+    private String inviteeEmail;
+
+    /** Hạn của lời mời theo email; null = không hết hạn. */
+    @Column(name = "expires_at")
+    private LocalDateTime expiresAt;
 
     @Column(name = "invited_by", nullable = false)
     private UUID invitedBy;

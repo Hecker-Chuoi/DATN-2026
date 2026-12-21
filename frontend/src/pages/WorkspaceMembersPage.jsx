@@ -61,9 +61,11 @@ export default function WorkspaceMembersPage() {
   const [myUserId, setMyUserId] = useState(null);
 
   // Mời 2 bước: tìm đúng email -> xác nhận người dùng -> chọn vai trò & gửi lời mời.
+  // Email chưa có tài khoản: bước 2 là "gửi email mời đăng ký" (unregisteredEmail), backend tự quyết định.
   const [searchEmail, setSearchEmail] = useState('');
   const [searching, setSearching] = useState(false);
   const [foundUser, setFoundUser] = useState(null);
+  const [unregisteredEmail, setUnregisteredEmail] = useState('');
   const [newRole, setNewRole] = useState('MEMBER');
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState('');
@@ -140,6 +142,7 @@ export default function WorkspaceMembersPage() {
   const resetInvite = () => {
     setSearchEmail('');
     setFoundUser(null);
+    setUnregisteredEmail('');
     setNewRole('MEMBER');
     setAddError('');
   };
@@ -158,9 +161,11 @@ export default function WorkspaceMembersPage() {
       setSearching(true);
       setAddError('');
       setFoundUser(null);
+      setUnregisteredEmail('');
       const user = await findUserByExactEmail(email);
       if (!user) {
-        setAddError('Không tìm thấy người dùng có email này. Kiểm tra lại từng ký tự.');
+        // Chưa có tài khoản: cho gửi email mời đăng ký (backend kiểm tra lại, không tin suy đoán này)
+        setUnregisteredEmail(email);
         return;
       }
       if (members.some((m) => m.userId === (user.keycloakId || user.id))) {
@@ -174,13 +179,16 @@ export default function WorkspaceMembersPage() {
   };
 
   const handleInvite = async () => {
-    if (!foundUser) return;
+    const target = foundUser?.email || unregisteredEmail;
+    if (!target) return;
     try {
       setAdding(true);
       setAddError('');
       // Backend tạo lời mời, chưa thêm vào bảng thành viên: chỉ cần reload block lời mời chờ.
-      await workspaceApi.addMember(workspaceId, { identifier: foundUser.email, role: newRole });
-      toast.success('Đã gửi lời mời. Người được mời cần chấp nhận để trở thành thành viên.');
+      const res = await workspaceApi.addMember(workspaceId, { identifier: target, role: newRole });
+      toast.success(res?.data?.pendingSignup
+        ? 'Đã gửi email mời đăng ký. Lời mời có hiệu lực 7 ngày.'
+        : 'Đã gửi lời mời. Người được mời cần chấp nhận để trở thành thành viên.');
       resetInvite();
       setInviteTick((t) => t + 1);
     } catch (err) {
@@ -245,7 +253,7 @@ export default function WorkspaceMembersPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (foundUser) handleInvite();
+                if (foundUser || unregisteredEmail) handleInvite();
                 else handleSearch();
               }}
               style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
@@ -262,6 +270,7 @@ export default function WorkspaceMembersPage() {
                         setSearchEmail(e.target.value);
                         if (addError) setAddError('');
                         if (foundUser) setFoundUser(null);
+                        if (unregisteredEmail) setUnregisteredEmail('');
                       }}
                       placeholder="Nhập chính xác email, ví dụ user@example.com"
                       aria-invalid={addError && !foundUser ? 'true' : undefined}
@@ -293,11 +302,32 @@ export default function WorkspaceMembersPage() {
                     </Row>
                   </div>
                 )}
+                {!foundUser && unregisteredEmail && (
+                  <div style={{ borderTop: `1px solid ${C.divider}`, background: '#F4F5FB', borderRadius: '0 0 8px 8px' }}>
+                    <Row wrap>
+                      <span aria-hidden="true" className="wm-av">{unregisteredEmail.charAt(0).toUpperCase()}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 500, wordBreak: 'break-all' }}>{unregisteredEmail}</div>
+                        <div style={{ fontSize: 12, color: C.muted }}>Chưa có tài khoản · gửi email mời đăng ký, hiệu lực 7 ngày</div>
+                      </div>
+                      <CustomSelect
+                        value={newRole}
+                        onChange={(val) => setNewRole(val)}
+                        options={ALL_ROLES.map((r) => ({ value: r, label: roleLabel(r), disabled: r === 'OWNER' && !isOwner }))}
+                        width={130}
+                      />
+                      <SecondaryButton type="button" onClick={resetInvite}>Đổi email</SecondaryButton>
+                      <PrimaryButton type="submit" disabled={adding}>
+                        {adding ? 'Đang gửi…' : 'Gửi email mời'}
+                      </PrimaryButton>
+                    </Row>
+                  </div>
+                )}
               </Card>
               {addError ? (
                 <div role="alert" style={{ fontSize: 12, color: C.danger }}>{addError}</div>
               ) : (
-                <div style={{ fontSize: 12, color: C.muted }}>Chỉ tìm thấy người dùng có email trùng khớp hoàn toàn.</div>
+                <div style={{ fontSize: 12, color: C.muted }}>Nhập đúng email. Chưa có tài khoản thì gửi email mời đăng ký.</div>
               )}
             </form>
           </Section>

@@ -14,12 +14,14 @@ import com.datn.workservice.entity.RoleAssignment;
 import com.datn.workservice.enums.InvitationStatus;
 import com.datn.workservice.enums.InvitationType;
 import com.datn.workservice.enums.PermissionKey;
+import com.datn.workservice.notification.InvitationEmailSender;
 import com.datn.workservice.repository.InvitationRepository;
 import com.datn.workservice.repository.ProjectRepository;
 import com.datn.workservice.repository.ProjectRoleRepository;
 import com.datn.workservice.repository.RoleAssignmentRepository;
 import com.datn.workservice.service.InvitationService;
 import com.datn.workservice.service.ProjectMemberService;
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
@@ -27,8 +29,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +49,13 @@ public class InvitationServiceImpl implements InvitationService {
     private final IdentityClient identityClient;
     private final com.datn.workservice.notification.ProjectNotifier projectNotifier;
     private final WorkspaceClient workspaceClient;
+    private final InvitationEmailSender invitationEmailSender;
+
+    /** Hạn của lời mời theo email (người nhận cần thời gian đăng ký và xác thực email). */
+    static final int EMAIL_INVITE_TTL_DAYS = 7;
+    /** Tối đa lời mời theo email còn hiệu lực mỗi dự án: tránh dùng hệ thống để gửi mail hàng loạt. */
+    static final int MAX_PENDING_EMAIL_INVITES = 50;
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     @Override
     @Transactional
@@ -74,10 +87,80 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     @Override
+    @Transactional
+    public InvitationResponse inviteToProjectByEmail(UUID projectId, String rawEmail, UUID roleId, UUID invitedBy) {
+        String email = rawEmail == null ? "" : rawEmail.trim().toLowerCase(Locale.ROOT);
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            throw new BadRequestException("Email chưa đúng định dạng, ví dụ: user@example.com");
+        }
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dự án: " + projectId));
+        ProjectRole role = projectRoleRepository.findById(roleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy vai trò: " + roleId));
+        if (!projectId.equals(role.getProjectId())) {
+            throw new BadRequestException("Vai trò không thuộc dự án này");
+        }
+
+        UserResponse existing = lookupUserByEmail(email);
+        if (existing != null) {
+            // Email đã có tài khoản: mời như thường (thông báo + mail đi qua notification-service)
+            UUID inviteeId = parseUuid(existing.getKeycloakId());
+            if (inviteeId == null) inviteeId = existing.getId();
+            if (inviteeId == null) {
+                throw new ResourceNotFoundException("Không tìm thấy người dùng: " + email);
+            }
+            assertNoEmailInvitePending(projectId, email);
+            return inviteToProject(projectId, inviteeId, roleId, invitedBy);
+        }
+
+        // Chưa có tài khoản: lời mời chờ đăng ký, không có user id nên không phát thông báo trong ứng dụng.
+        LocalDateTime now = LocalDateTime.now();
+        Optional<Invitation> pending = invitationRepository
+                .findByTargetAndEmail(InvitationType.PROJECT, projectId, email, InvitationStatus.PENDING);
+        if (pending.isPresent()) {
+            Invitation old = pending.get();
+            if (!isExpired(old, now)) {
+                throw new BadRequestException("Đã có lời mời đang chờ gửi tới email này");
+            }
+            // Lời mời cũ quá hạn: đóng lại để giải phóng ràng buộc "một lời mời chờ mỗi email" rồi mời lại.
+            old.setStatus(InvitationStatus.CANCELLED);
+            old.setRespondedAt(now);
+            invitationRepository.saveAndFlush(old);
+        }
+        if (invitationRepository.countActiveUnclaimed(InvitationType.PROJECT, projectId, InvitationStatus.PENDING, now)
+                >= MAX_PENDING_EMAIL_INVITES) {
+            throw new BadRequestException("Dự án đang có quá nhiều lời mời chờ người chưa đăng ký (tối đa "
+                    + MAX_PENDING_EMAIL_INVITES + "). Hãy huỷ bớt hoặc đợi họ phản hồi.");
+        }
+
+        Invitation saved = invitationRepository.save(Invitation.builder()
+                .type(InvitationType.PROJECT)
+                .targetId(projectId)
+                .inviteeEmail(email)
+                .invitedBy(invitedBy)
+                .projectRoleId(roleId)
+                .expiresAt(now.plusDays(EMAIL_INVITE_TTL_DAYS))
+                .build());
+        log.info("Project email invitation created: project={}, by={}", projectId, invitedBy);
+
+        String inviterName = Optional.ofNullable(fetchUser(invitedBy)).map(InvitationServiceImpl::displayName)
+                .orElse("Một thành viên");
+        invitationEmailSender.sendProjectSignupInvite(email, inviterName, project.getName(), role.getName(),
+                EMAIL_INVITE_TTL_DAYS);
+        return toResponse(saved);
+    }
+
+    @Override
     @Transactional(readOnly = true)
-    public List<InvitationResponse> listMine(UUID userId) {
-        return invitationRepository.findByInviteeUserIdAndStatusOrderByCreatedAtDesc(userId, InvitationStatus.PENDING)
-                .stream().map(this::toResponse).toList();
+    public List<InvitationResponse> listMine(UUID userId, String email) {
+        List<Invitation> mine = new ArrayList<>(invitationRepository
+                .findByInviteeUserIdAndStatusOrderByCreatedAtDesc(userId, InvitationStatus.PENDING));
+        if (email != null && !email.isBlank()) {
+            LocalDateTime now = LocalDateTime.now();
+            invitationRepository.findUnclaimedByEmail(email.trim().toLowerCase(Locale.ROOT), InvitationStatus.PENDING)
+                    .stream().filter(i -> !isExpired(i, now)).forEach(mine::add);
+        }
+        return mine.stream().map(this::toResponse).toList();
     }
 
     @Override
@@ -89,8 +172,8 @@ public class InvitationServiceImpl implements InvitationService {
 
     @Override
     @Transactional
-    public InvitationResponse accept(UUID invitationId, UUID userId) {
-        Invitation inv = requirePendingForInvitee(invitationId, userId);
+    public InvitationResponse accept(UUID invitationId, UUID userId, String email) {
+        Invitation inv = requirePendingForInvitee(invitationId, userId, email);
         ProjectRole role = projectRoleRepository.findById(inv.getProjectRoleId())
                 .orElseThrow(() -> new BadRequestException("Vai trò trong lời mời không còn tồn tại"));
         if (roleAssignmentRepository.findByProjectIdAndUserId(inv.getTargetId(), userId).isEmpty()) {
@@ -129,8 +212,8 @@ public class InvitationServiceImpl implements InvitationService {
 
     @Override
     @Transactional
-    public InvitationResponse decline(UUID invitationId, UUID userId) {
-        Invitation inv = requirePendingForInvitee(invitationId, userId);
+    public InvitationResponse decline(UUID invitationId, UUID userId, String email) {
+        Invitation inv = requirePendingForInvitee(invitationId, userId, email);
         inv.setStatus(InvitationStatus.DECLINED);
         inv.setRespondedAt(LocalDateTime.now());
         Invitation saved = invitationRepository.save(inv);
@@ -178,12 +261,66 @@ public class InvitationServiceImpl implements InvitationService {
         return inv;
     }
 
-    private Invitation requirePendingForInvitee(UUID invitationId, UUID userId) {
+    /**
+     * Lời mời theo email (chưa có user id): chỉ chủ email đó nhận được, và phải còn hạn. Khớp thì gắn lời mời
+     * vào tài khoản người gọi; thay đổi này được lưu cùng lúc accept / decline lưu trạng thái.
+     */
+    private Invitation requirePendingForInvitee(UUID invitationId, UUID userId, String email) {
         Invitation inv = requirePending(invitationId);
+        if (inv.getInviteeUserId() == null) {
+            if (email == null || !email.equalsIgnoreCase(inv.getInviteeEmail())) {
+                throw new AccessDeniedException("Lời mời này không dành cho bạn");
+            }
+            if (isExpired(inv, LocalDateTime.now())) {
+                throw new BadRequestException("Lời mời đã hết hạn, hãy nhờ người mời gửi lại");
+            }
+            inv.setInviteeUserId(userId);
+            return inv;
+        }
         if (!userId.equals(inv.getInviteeUserId())) {
             throw new AccessDeniedException("Lời mời này không dành cho bạn");
         }
         return inv;
+    }
+
+    private static boolean isExpired(Invitation inv, LocalDateTime now) {
+        return inv.getExpiresAt() != null && !inv.getExpiresAt().isAfter(now);
+    }
+
+    /** Đã mời theo email từ lúc người này chưa đăng ký thì không tạo thêm bản thứ hai. */
+    private void assertNoEmailInvitePending(UUID projectId, String email) {
+        boolean pending = invitationRepository
+                .findByTargetAndEmail(InvitationType.PROJECT, projectId, email, InvitationStatus.PENDING)
+                .filter(i -> !isExpired(i, LocalDateTime.now())).isPresent();
+        if (pending) {
+            throw new BadRequestException("Đã có lời mời đang chờ gửi tới email này");
+        }
+    }
+
+    /**
+     * @return null khi identity-service xác nhận KHÔNG có tài khoản với email này (404).
+     * @throws BadRequestException khi identity-service lỗi: chưa biết người này có tài khoản hay không thì
+     *                             không được mời theo email, kẻo gửi mail "hãy đăng ký" cho người đã có tài khoản.
+     */
+    private UserResponse lookupUserByEmail(String email) {
+        try {
+            var res = identityClient.getUserByEmail(email);
+            return res == null ? null : res.getData();
+        } catch (FeignException.NotFound e) {
+            return null;
+        } catch (Exception e) {
+            log.warn("Không tra được user theo email [{}]: {}", email, e.getMessage());
+            throw new BadRequestException("Chưa kiểm tra được tài khoản lúc này, vui lòng thử lại sau ít phút");
+        }
+    }
+
+    private static UUID parseUuid(String s) {
+        if (s == null || s.isBlank()) return null;
+        try {
+            return UUID.fromString(s.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private InvitationResponse toResponse(Invitation inv) {
@@ -206,7 +343,9 @@ public class InvitationServiceImpl implements InvitationService {
                 .inviterName(displayName(inviter))
                 .inviteeUserId(inv.getInviteeUserId())
                 .inviteeName(displayName(invitee))
-                .inviteeEmail(invitee != null ? invitee.getEmail() : null)
+                .inviteeEmail(invitee != null && invitee.getEmail() != null ? invitee.getEmail() : inv.getInviteeEmail())
+                .pendingSignup(inv.getInviteeUserId() == null)
+                .expiresAt(inv.getExpiresAt())
                 .createdAt(inv.getCreatedAt())
                 .respondedAt(inv.getRespondedAt())
                 .build();

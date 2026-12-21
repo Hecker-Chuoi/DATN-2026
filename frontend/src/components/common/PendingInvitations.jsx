@@ -6,6 +6,9 @@ import { getRoleDisplayName } from '../../constants/workConstants.js';
 import { C } from '../ui/tokens.js';
 import { Section, Card, Row } from '../ui/kit.jsx';
 
+/** Lời mời theo email quá hạn (backend vẫn để PENDING cho tới khi hủy hoặc mời lại). */
+const isExpired = (inv) => Boolean(inv.expiresAt) && new Date(inv.expiresAt).getTime() <= Date.now();
+
 /**
  * Danh sách lời mời đang chờ của một workspace (workspaceId) hoặc dự án (projectId), kèm nút hủy.
  * Chỉ người quản trị gọi được API này, nên chỉ render khi canManage.
@@ -62,6 +65,12 @@ export default function PendingInvitations({ workspaceId, projectId, canManage =
                   {inv.inviteeEmail && inv.inviteeName ? `${inv.inviteeEmail} · ` : ''}
                   {inv.roleName || getRoleDisplayName(inv.role) || 'Thành viên'}
                   {inv.inviterName ? ` · mời bởi ${inv.inviterName}` : ''}
+                  {inv.pendingSignup && (
+                    <span style={{ marginLeft: 8, whiteSpace: 'nowrap' }}>
+                      <span aria-hidden="true" style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: C.idle, marginRight: 4, verticalAlign: 'middle' }} />
+                      {isExpired(inv) ? 'Hết hạn, hủy rồi mời lại' : 'Chưa đăng ký'}
+                    </span>
+                  )}
                 </div>
               </div>
               <button

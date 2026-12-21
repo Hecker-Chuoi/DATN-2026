@@ -12,7 +12,9 @@ import com.datn.workspaceservice.dto.response.WorkspaceInvitationResponse;
 import com.datn.workspaceservice.dto.response.WorkspaceMemberResponse;
 import com.datn.workspaceservice.entity.WorkspaceInvitation;
 import com.datn.workspaceservice.entity.WorkspaceMember;
+import com.datn.workspaceservice.enums.InvitationStatus;
 import com.datn.workspaceservice.enums.WorkspaceRole;
+import com.datn.workspaceservice.notification.InvitationEmailSender;
 import com.datn.workspaceservice.repository.WorkspaceInvitationRepository;
 import com.datn.workspaceservice.repository.WorkspaceMemberRepository;
 import com.datn.workspaceservice.repository.WorkspaceRepository;
@@ -28,6 +30,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.data.domain.PageRequest;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -37,7 +40,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -57,6 +62,8 @@ class WorkspaceMemberServiceTest {
     private com.datn.workspaceservice.notification.WorkspaceNotificationPublisher notifications;
     @Mock
     private IdentityClient identityClient;
+    @Mock
+    private InvitationEmailSender emailSender;
 
     @InjectMocks
     private WorkspaceMemberServiceImpl service;
@@ -287,5 +294,218 @@ class WorkspaceMemberServiceTest {
 
         assertThat(page.getTotalElements()).isEqualTo(1);
         assertThat(page.getContent().get(0).getRole()).isEqualTo(WorkspaceRole.MEMBER);
+    }
+
+    // ─── Mời theo email người chưa có tài khoản ──────────────────────────────
+
+    private void givenIdentityHasNoUser() {
+        when(identityClient.getUserByIdentifier(anyString())).thenReturn(ApiResponse.success(null));
+    }
+
+    private void givenSavedInvitationsGetIds() {
+        when(invitationRepository.save(any(WorkspaceInvitation.class))).thenAnswer(i -> {
+            WorkspaceInvitation inv = i.getArgument(0);
+            if (inv.getId() == null) inv.setId(UUID.randomUUID());
+            return inv;
+        });
+    }
+
+    private WorkspaceInvitation emailInvitation(String email, LocalDateTime expiresAt) {
+        return WorkspaceInvitation.builder()
+                .id(UUID.randomUUID()).workspaceId(workspaceId).inviteeEmail(email).invitedBy(ownerId)
+                .role(WorkspaceRole.MEMBER).status(InvitationStatus.PENDING).expiresAt(expiresAt).build();
+    }
+
+    @Test
+    @DisplayName("Mời email chưa có tài khoản -> tạo lời mời theo email (chưa có user id), hạn 7 ngày, gửi mail đăng ký")
+    void invite_unregisteredEmail_createsEmailInvitationAndSendsMail() {
+        givenMember(ownerId, WorkspaceRole.OWNER);
+        givenIdentityHasNoUser();
+        givenSavedInvitationsGetIds();
+
+        WorkspaceInvitationResponse res =
+                service.invite(workspaceId, addRequest("  Newbie@Example.COM ", WorkspaceRole.MEMBER), ownerId);
+
+        assertThat(res.isPendingSignup()).isTrue();
+        assertThat(res.getInviteeUserId()).isNull();
+        assertThat(res.getInviteeEmail()).isEqualTo("newbie@example.com");
+        assertThat(res.getExpiresAt()).isAfter(LocalDateTime.now().plusDays(6));
+        verify(emailSender).sendWorkspaceSignupInvite(eq("newbie@example.com"), anyString(), anyString(),
+                eq("MEMBER"), eq(7));
+        // Chưa có Keycloak sub nên không phát thông báo trong ứng dụng (outbox)
+        verify(notifications, never()).invitationReceived(any(), any());
+    }
+
+    @Test
+    @DisplayName("Username không tồn tại -> vẫn 404 (không có email để gửi mời)")
+    void invite_unknownUsername_isStillNotFound() {
+        givenMember(ownerId, WorkspaceRole.OWNER);
+        givenIdentityHasNoUser();
+
+        assertThatThrownBy(() -> service.invite(workspaceId, addRequest("ghost", WorkspaceRole.MEMBER), ownerId))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(invitationRepository, never()).save(any());
+        verify(emailSender, never()).sendWorkspaceSignupInvite(anyString(), anyString(), anyString(), anyString(), anyInt());
+    }
+
+    @Test
+    @DisplayName("identity-service lỗi -> KHÔNG mời theo email (chưa biết người này có tài khoản hay chưa)")
+    void invite_identityDown_doesNotEmail() {
+        givenMember(ownerId, WorkspaceRole.OWNER);
+        when(identityClient.getUserByIdentifier(anyString())).thenThrow(new RuntimeException("connection refused"));
+
+        assertThatThrownBy(() -> service.invite(workspaceId, addRequest("a@b.co", WorkspaceRole.MEMBER), ownerId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("thử lại");
+        verify(invitationRepository, never()).save(any());
+        verify(emailSender, never()).sendWorkspaceSignupInvite(anyString(), anyString(), anyString(), anyString(), anyInt());
+    }
+
+    @Test
+    @DisplayName("Đã có lời mời theo email còn hạn cho email này -> 400, không gửi mail lần nữa")
+    void invite_emailAlreadyPending_isRejected() {
+        givenMember(ownerId, WorkspaceRole.OWNER);
+        givenIdentityHasNoUser();
+        when(invitationRepository.findByWorkspaceAndEmail(workspaceId, "a@b.co", InvitationStatus.PENDING))
+                .thenReturn(Optional.of(emailInvitation("a@b.co", LocalDateTime.now().plusDays(3))));
+
+        assertThatThrownBy(() -> service.invite(workspaceId, addRequest("a@b.co", WorkspaceRole.MEMBER), ownerId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("đang chờ");
+        verify(invitationRepository, never()).save(any());
+        verify(emailSender, never()).sendWorkspaceSignupInvite(anyString(), anyString(), anyString(), anyString(), anyInt());
+    }
+
+    @Test
+    @DisplayName("Lời mời theo email cũ đã quá hạn -> đóng lại rồi mời lại được")
+    void invite_expiredPendingEmail_isCancelledAndReissued() {
+        givenMember(ownerId, WorkspaceRole.OWNER);
+        givenIdentityHasNoUser();
+        givenSavedInvitationsGetIds();
+        WorkspaceInvitation expired = emailInvitation("a@b.co", LocalDateTime.now().minusDays(1));
+        when(invitationRepository.findByWorkspaceAndEmail(workspaceId, "a@b.co", InvitationStatus.PENDING))
+                .thenReturn(Optional.of(expired));
+
+        service.invite(workspaceId, addRequest("a@b.co", WorkspaceRole.MEMBER), ownerId);
+
+        assertThat(expired.getStatus()).isEqualTo(InvitationStatus.CANCELLED);
+        verify(invitationRepository).saveAndFlush(expired);
+        verify(emailSender).sendWorkspaceSignupInvite(eq("a@b.co"), anyString(), anyString(), eq("MEMBER"), eq(7));
+    }
+
+    @Test
+    @DisplayName("Quá 50 lời mời theo email còn hiệu lực -> 400 (chặn gửi mail hàng loạt)")
+    void invite_tooManyPendingEmailInvites_isRejected() {
+        givenMember(ownerId, WorkspaceRole.OWNER);
+        givenIdentityHasNoUser();
+        when(invitationRepository.countActiveUnclaimed(eq(workspaceId), eq(InvitationStatus.PENDING), any()))
+                .thenReturn(50L);
+
+        assertThatThrownBy(() -> service.invite(workspaceId, addRequest("a@b.co", WorkspaceRole.MEMBER), ownerId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("tối đa 50");
+        verify(emailSender, never()).sendWorkspaceSignupInvite(anyString(), anyString(), anyString(), anyString(), anyInt());
+    }
+
+    @Test
+    @DisplayName("Người đã đăng ký sau khi được mời theo email: mời lại bằng user id -> 400, không tạo bản thứ hai")
+    void invite_registeredUserWithPendingEmailInvite_isRejected() {
+        givenMember(ownerId, WorkspaceRole.OWNER);
+        UUID sub = UUID.randomUUID();
+        when(identityClient.getUserByIdentifier(anyString())).thenReturn(ApiResponse.success(UserResponse.builder()
+                .id(UUID.randomUUID()).keycloakId(sub.toString()).username("newbie").email("New@B.co").build()));
+        when(invitationRepository.findByWorkspaceAndEmail(workspaceId, "new@b.co", InvitationStatus.PENDING))
+                .thenReturn(Optional.of(emailInvitation("new@b.co", LocalDateTime.now().plusDays(2))));
+
+        assertThatThrownBy(() -> service.invite(workspaceId, addRequest("newbie", WorkspaceRole.MEMBER), ownerId))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("đang chờ");
+        verify(invitationRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Danh sách lời mời của tôi gồm cả lời mời theo email còn hạn, bỏ lời mời quá hạn")
+    void listMyInvitations_includesUnclaimedEmailInvitesButNotExpired() {
+        UUID me = UUID.randomUUID();
+        WorkspaceInvitation valid = emailInvitation("me@x.io", LocalDateTime.now().plusDays(2));
+        WorkspaceInvitation expired = emailInvitation("me@x.io", LocalDateTime.now().minusMinutes(1));
+        when(invitationRepository.findByInviteeUserIdAndStatusOrderByCreatedAtDesc(me, InvitationStatus.PENDING))
+                .thenReturn(List.of());
+        when(invitationRepository.findUnclaimedByEmail("me@x.io", InvitationStatus.PENDING))
+                .thenReturn(List.of(valid, expired));
+
+        List<WorkspaceInvitationResponse> mine = service.listMyInvitations(me, "Me@X.io");
+
+        assertThat(mine).extracting(WorkspaceInvitationResponse::getId).containsExactly(valid.getId());
+        assertThat(mine.get(0).isPendingSignup()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Không có email trong token -> chỉ thấy lời mời theo user id, không tra lời mời theo email")
+    void listMyInvitations_withoutEmail_skipsEmailLookup() {
+        UUID me = UUID.randomUUID();
+        when(invitationRepository.findByInviteeUserIdAndStatusOrderByCreatedAtDesc(me, InvitationStatus.PENDING))
+                .thenReturn(List.of());
+
+        assertThat(service.listMyInvitations(me, null)).isEmpty();
+        verify(invitationRepository, never()).findUnclaimedByEmail(anyString(), any());
+    }
+
+    @Test
+    @DisplayName("Chủ email chấp nhận lời mời theo email -> lời mời gắn vào sub của họ và tạo thành viên")
+    void accept_emailInvitation_bindsToAccountAndCreatesMember() {
+        UUID me = UUID.randomUUID();
+        WorkspaceInvitation inv = emailInvitation("me@x.io", LocalDateTime.now().plusDays(2));
+        when(invitationRepository.findById(inv.getId())).thenReturn(Optional.of(inv));
+        when(workspaceRepository.existsByIdAndDeletedAtIsNull(workspaceId)).thenReturn(true);
+        when(invitationRepository.save(any(WorkspaceInvitation.class))).thenAnswer(i -> i.getArgument(0));
+
+        WorkspaceInvitationResponse res = service.acceptInvitation(inv.getId(), me, "me@x.io");
+
+        assertThat(inv.getInviteeUserId()).isEqualTo(me);
+        assertThat(inv.getStatus()).isEqualTo(InvitationStatus.ACCEPTED);
+        assertThat(res.getInviteeUserId()).isEqualTo(me);
+        verify(memberRepository).save(any(WorkspaceMember.class));
+    }
+
+    @Test
+    @DisplayName("Người khác (email khác) chấp nhận lời mời theo email -> 403, không thành viên, không gắn tài khoản")
+    void accept_emailInvitation_byDifferentEmail_isForbidden() {
+        WorkspaceInvitation inv = emailInvitation("me@x.io", LocalDateTime.now().plusDays(2));
+        when(invitationRepository.findById(inv.getId())).thenReturn(Optional.of(inv));
+
+        assertThatThrownBy(() -> service.acceptInvitation(inv.getId(), UUID.randomUUID(), "other@x.io"))
+                .isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> service.acceptInvitation(inv.getId(), UUID.randomUUID(), null))
+                .isInstanceOf(ForbiddenException.class);
+        assertThat(inv.getInviteeUserId()).isNull();
+        verify(memberRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Chấp nhận lời mời theo email đã quá hạn -> 400, không thành viên")
+    void accept_expiredEmailInvitation_isRejected() {
+        UUID me = UUID.randomUUID();
+        WorkspaceInvitation inv = emailInvitation("me@x.io", LocalDateTime.now().minusMinutes(1));
+        when(invitationRepository.findById(inv.getId())).thenReturn(Optional.of(inv));
+
+        assertThatThrownBy(() -> service.acceptInvitation(inv.getId(), me, "me@x.io"))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("hết hạn");
+        verify(memberRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Lời mời theo user id vẫn chỉ đúng người đó nhận, dù email trong token trùng bất kỳ giá trị nào")
+    void accept_userIdInvitation_byAnotherUser_isForbidden() {
+        UUID invitee = UUID.randomUUID();
+        WorkspaceInvitation inv = WorkspaceInvitation.builder()
+                .id(UUID.randomUUID()).workspaceId(workspaceId).inviteeUserId(invitee).invitedBy(ownerId)
+                .role(WorkspaceRole.MEMBER).status(InvitationStatus.PENDING).build();
+        when(invitationRepository.findById(inv.getId())).thenReturn(Optional.of(inv));
+
+        assertThatThrownBy(() -> service.acceptInvitation(inv.getId(), UUID.randomUUID(), "any@x.io"))
+                .isInstanceOf(ForbiddenException.class);
+        verify(memberRepository, never()).save(any());
     }
 }

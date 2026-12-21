@@ -75,9 +75,17 @@ public class ProjectMemberController {
     ) {
         UUID currentUserId = SecurityUtils.getCurrentUserId();
         // Không thêm trực tiếp: gửi lời mời, người được mời chấp nhận mới có role_assignment (InvitationService.accept)
-        InvitationResponse response = invitationService.inviteToProject(projectId, request.getUserId(), request.getRoleId(), currentUserId);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success(response, "Đã gửi lời mời tham gia dự án"));
+        if (request.getUserId() != null) {
+            InvitationResponse response = invitationService.inviteToProject(projectId, request.getUserId(), request.getRoleId(), currentUserId);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(ApiResponse.success(response, "Đã gửi lời mời tham gia dự án"));
+        }
+        // Mời theo email: người chưa có tài khoản sẽ nhận mail mời đăng ký
+        InvitationResponse response = invitationService.inviteToProjectByEmail(projectId, request.getEmail(), request.getRoleId(), currentUserId);
+        String message = response.isPendingSignup()
+                ? "Đã gửi email mời đăng ký và tham gia dự án"
+                : "Đã gửi lời mời tham gia dự án";
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(response, message));
     }
 
     /**

@@ -59,6 +59,28 @@ public final class SecurityUtils {
     }
 
     /**
+     * Email trong JWT, chữ thường. Dùng để khớp lời mời theo email của người mới đăng ký.
+     * <p>
+     * Không bắt claim {@code email_verified}: người đăng nhập Google qua Keycloak có claim này = false
+     * (IdP google đặt {@code trustEmail=false}) dù Google đã xác thực. Vẫn an toàn vì tài khoản đăng ký
+     * thường bị Keycloak vô hiệu cho tới khi bấm link xác thực email, và không có API nào cho người dùng
+     * tự đổi email.
+     */
+    public static Optional<String> getEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return Optional.empty();
+        }
+        if (authentication.getPrincipal() instanceof Jwt jwt) {
+            String email = jwt.getClaimAsString("email");
+            if (email != null && !email.isBlank()) {
+                return Optional.of(email.trim().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
      * Trả về user id hiện tại hoặc ném UnauthorizedException.
      */
     public static UUID getCurrentUserId() {

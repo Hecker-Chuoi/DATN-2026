@@ -33,19 +33,19 @@ public class WorkspaceInvitationController {
     @GetMapping("/my")
     public ResponseEntity<ApiResponse<List<WorkspaceInvitationResponse>>> my() {
         return ResponseEntity.ok(ApiResponse.success(
-                memberService.listMyInvitations(currentUserResolver.currentUserId())));
+                memberService.listMyInvitations(currentUserResolver.currentUserId(), currentUserResolver.currentEmail())));
     }
 
     @PostMapping("/{id}/accept")
     public ResponseEntity<ApiResponse<WorkspaceInvitationResponse>> accept(@PathVariable UUID id) {
-        WorkspaceInvitationResponse res = memberService.acceptInvitation(id, currentUserResolver.currentUserId());
+        WorkspaceInvitationResponse res = memberService.acceptInvitation(id, currentUserResolver.currentUserId(), currentUserResolver.currentEmail());
         return ResponseEntity.ok(ApiResponse.success(res, "Bạn đã tham gia workspace " + res.getWorkspaceName()));
     }
 
     @PostMapping("/{id}/decline")
     public ResponseEntity<ApiResponse<WorkspaceInvitationResponse>> decline(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.success(
-                memberService.declineInvitation(id, currentUserResolver.currentUserId()), "Đã từ chối lời mời"));
+                memberService.declineInvitation(id, currentUserResolver.currentUserId(), currentUserResolver.currentEmail()), "Đã từ chối lời mời"));
     }
 
     @DeleteMapping("/{id}")

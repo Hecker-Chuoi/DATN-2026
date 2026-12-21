@@ -168,6 +168,44 @@ class ProjectMemberControllerTest {
     }
 
     @Test
+    @DisplayName("POST /members - Chỉ có email (người chưa có tài khoản) -> mời theo email")
+    void testAddMemberToProject_ByEmail_CreatesEmailInvitation() throws Exception {
+        com.datn.workservice.dto.response.InvitationResponse response = com.datn.workservice.dto.response.InvitationResponse.builder()
+                .id(UUID.randomUUID())
+                .type(com.datn.workservice.enums.InvitationType.PROJECT)
+                .targetId(projectId)
+                .inviteeEmail("newbie@example.com")
+                .pendingSignup(true)
+                .status(com.datn.workservice.enums.InvitationStatus.PENDING)
+                .createdAt(LocalDateTime.now())
+                .build();
+        when(invitationService.inviteToProjectByEmail(eq(projectId), eq("newbie@example.com"), eq(roleId), eq(currentUserId)))
+                .thenReturn(response);
+
+        mockMvc.perform(post("/api/v1/work/projects/{projectId}/members", projectId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", "newbie@example.com", "roleId", roleId))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.pendingSignup").value(true))
+                .andExpect(jsonPath("$.data.inviteeEmail").value("newbie@example.com"))
+                .andExpect(jsonPath("$.message").value("Đã gửi email mời đăng ký và tham gia dự án"));
+
+        verify(invitationService, never()).inviteToProject(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("POST /members - Thiếu cả userId lẫn email -> 400")
+    void testAddMemberToProject_NoInvitee_IsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/v1/work/projects/{projectId}/members", projectId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("roleId", roleId))))
+                .andExpect(status().isBadRequest());
+
+        verify(invitationService, never()).inviteToProjectByEmail(any(), any(), any(), any());
+        verify(invitationService, never()).inviteToProject(any(), any(), any(), any());
+    }
+
+    @Test
     @DisplayName("PUT /api/v1/work/projects/{projectId}/members/{userId}/role - Updates role successfully")
     void testUpdateMemberRole_Success() throws Exception {
         UUID targetUserId = UUID.randomUUID();
