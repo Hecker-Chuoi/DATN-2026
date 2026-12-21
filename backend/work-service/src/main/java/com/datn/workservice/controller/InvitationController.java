@@ -30,7 +30,7 @@ public class InvitationController {
     /** Lời mời đang chờ tôi trả lời */
     @GetMapping("/my")
     public ResponseEntity<ApiResponse<List<InvitationResponse>>> listMine() {
-        return ResponseEntity.ok(ApiResponse.success(invitationService.listMine(SecurityUtils.getCurrentUserId())));
+        return ResponseEntity.ok(ApiResponse.success(invitationService.listMine(SecurityUtils.getCurrentUserId(), SecurityUtils.getEmail().orElse(null))));
     }
 
     /** Lời mời đang chờ của một dự án (PROJECT_ADMIN) */
@@ -47,14 +47,14 @@ public class InvitationController {
 
     @PostMapping("/{id}/accept")
     public ResponseEntity<ApiResponse<InvitationResponse>> accept(@PathVariable("id") UUID id) {
-        InvitationResponse res = invitationService.accept(id, SecurityUtils.getCurrentUserId());
+        InvitationResponse res = invitationService.accept(id, SecurityUtils.getCurrentUserId(), SecurityUtils.getEmail().orElse(null));
         String name = res.getTargetName() != null ? res.getTargetName() : "";
         return ResponseEntity.ok(ApiResponse.success(res, "Bạn đã tham gia " + name));
     }
 
     @PostMapping("/{id}/decline")
     public ResponseEntity<ApiResponse<InvitationResponse>> decline(@PathVariable("id") UUID id) {
-        InvitationResponse res = invitationService.decline(id, SecurityUtils.getCurrentUserId());
+        InvitationResponse res = invitationService.decline(id, SecurityUtils.getCurrentUserId(), SecurityUtils.getEmail().orElse(null));
         return ResponseEntity.ok(ApiResponse.success(res, "Đã từ chối lời mời"));
     }
 
