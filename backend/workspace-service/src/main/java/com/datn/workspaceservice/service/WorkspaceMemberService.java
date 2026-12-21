@@ -41,18 +41,26 @@ public interface WorkspaceMemberService {
     /**
      * Tạo lời mời (không thêm thẳng). Người được mời chấp nhận qua acceptInvitation
      * mới có hàng workspace_members. Gửi email thông báo, fail-safe.
+     * <p>
+     * identifier là email chưa có tài khoản: tạo lời mời theo email (hạn 7 ngày) và gửi mail mời đăng ký;
+     * người đó đăng ký bằng đúng email rồi chấp nhận thì lời mời được gắn vào tài khoản mới.
      */
     WorkspaceInvitationResponse invite(UUID workspaceId,
                                        AddWorkspaceMemberRequest request,
                                        UUID currentUserId);
 
-    List<WorkspaceInvitationResponse> listMyInvitations(UUID userId);
+    /**
+     * Lời mời chờ của người dùng: theo user id, cộng lời mời theo email chưa gắn tài khoản
+     * ({@code email} là email trong JWT, có thể null).
+     */
+    List<WorkspaceInvitationResponse> listMyInvitations(UUID userId, String email);
 
     List<WorkspaceInvitationResponse> listInvitations(UUID workspaceId);
 
-    WorkspaceInvitationResponse acceptInvitation(UUID invitationId, UUID userId);
+    /** {@code email}: email trong JWT, dùng để nhận lời mời theo email (có thể null). */
+    WorkspaceInvitationResponse acceptInvitation(UUID invitationId, UUID userId, String email);
 
-    WorkspaceInvitationResponse declineInvitation(UUID invitationId, UUID userId);
+    WorkspaceInvitationResponse declineInvitation(UUID invitationId, UUID userId, String email);
 
     /** Hủy bởi người mời hoặc ADMIN+ của workspace. */
     WorkspaceInvitationResponse cancelInvitation(UUID invitationId, UUID userId);

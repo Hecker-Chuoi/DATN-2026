@@ -16,10 +16,12 @@ import com.datn.workspaceservice.entity.WorkspaceInvitation;
 import com.datn.workspaceservice.entity.WorkspaceMember;
 import com.datn.workspaceservice.enums.InvitationStatus;
 import com.datn.workspaceservice.enums.WorkspaceRole;
+import com.datn.workspaceservice.notification.InvitationEmailSender;
 import com.datn.workspaceservice.repository.WorkspaceInvitationRepository;
 import com.datn.workspaceservice.repository.WorkspaceMemberRepository;
 import com.datn.workspaceservice.repository.WorkspaceRepository;
 import com.datn.workspaceservice.service.WorkspaceMemberService;
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -36,6 +39,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
@@ -48,6 +52,13 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
     private final IdentityClient identityClient;
     private final JdbcTemplate jdbcTemplate;
     private final com.datn.workspaceservice.notification.WorkspaceNotificationPublisher notifications;
+    private final InvitationEmailSender invitationEmailSender;
+
+    /** Hạn của lời mời theo email (người nhận cần thời gian đăng ký và xác thực email). */
+    static final int EMAIL_INVITE_TTL_DAYS = 7;
+    /** Tối đa lời mời theo email còn hiệu lực mỗi workspace: tránh dùng hệ thống để gửi mail hàng loạt. */
+    static final int MAX_PENDING_EMAIL_INVITES = 50;
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     @Override
     @Transactional(readOnly = true)
@@ -126,13 +137,30 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
             throw new ForbiddenException("Chỉ OWNER mới có thể cấp vai trò OWNER");
         }
 
-        UUID targetUserId = resolveUserIdByIdentifier(request.getIdentifier());
+        String identifier = request.getIdentifier().trim();
+        UserResponse existing = lookupUser(identifier);
+        if (existing == null) {
+            // Chưa có tài khoản: chỉ mời được khi identifier là email (username thì không có chỗ để gửi mail).
+            if (!EMAIL_PATTERN.matcher(identifier).matches()) {
+                throw new ResourceNotFoundException("Không tìm thấy người dùng: " + identifier);
+            }
+            return inviteByEmail(workspaceId, identifier.toLowerCase(Locale.ROOT), request.getRole(), currentUserId);
+        }
+
+        UUID targetUserId = toKeycloakSub(existing, identifier);
 
         if (memberRepository.existsByWorkspaceIdAndUserId(workspaceId, targetUserId)) {
             throw new BadRequestException("Người dùng đã là thành viên của workspace này");
         }
         if (invitationRepository.existsByWorkspaceIdAndInviteeUserIdAndStatus(
                 workspaceId, targetUserId, InvitationStatus.PENDING)) {
+            throw new BadRequestException("Đã có lời mời đang chờ người dùng này trả lời");
+        }
+        // Đã mời theo email từ lúc người này chưa đăng ký: không tạo bản thứ hai
+        String existingEmail = existing.getEmail() == null ? null : existing.getEmail().trim().toLowerCase(Locale.ROOT);
+        if (existingEmail != null && invitationRepository
+                .findByWorkspaceAndEmail(workspaceId, existingEmail, InvitationStatus.PENDING)
+                .filter(i -> !isExpired(i, LocalDateTime.now())).isPresent()) {
             throw new BadRequestException("Đã có lời mời đang chờ người dùng này trả lời");
         }
 
@@ -151,11 +179,58 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
         return res;
     }
 
+    /**
+     * Mời email chưa có tài khoản: lưu lời mời theo email (chưa có user id) và gửi mail mời đăng ký.
+     * Không đi qua outbox/Kafka vì thông báo cần Keycloak sub của người nhận, mà người này chưa có.
+     */
+    private WorkspaceInvitationResponse inviteByEmail(UUID workspaceId, String email, WorkspaceRole role, UUID currentUserId) {
+        LocalDateTime now = LocalDateTime.now();
+
+        Optional<WorkspaceInvitation> pending = invitationRepository
+                .findByWorkspaceAndEmail(workspaceId, email, InvitationStatus.PENDING);
+        if (pending.isPresent()) {
+            WorkspaceInvitation old = pending.get();
+            if (!isExpired(old, now)) {
+                throw new BadRequestException("Đã có lời mời đang chờ gửi tới email này");
+            }
+            // Lời mời cũ quá hạn: đóng lại để giải phóng ràng buộc "một lời mời chờ mỗi email" rồi mời lại.
+            old.setStatus(InvitationStatus.CANCELLED);
+            old.setRespondedAt(now);
+            invitationRepository.saveAndFlush(old);
+        }
+        if (invitationRepository.countActiveUnclaimed(workspaceId, InvitationStatus.PENDING, now)
+                >= MAX_PENDING_EMAIL_INVITES) {
+            throw new BadRequestException("Workspace đang có quá nhiều lời mời chờ người chưa đăng ký (tối đa "
+                    + MAX_PENDING_EMAIL_INVITES + "). Hãy huỷ bớt hoặc đợi họ phản hồi.");
+        }
+
+        WorkspaceInvitation saved = invitationRepository.save(WorkspaceInvitation.builder()
+                .workspaceId(workspaceId)
+                .inviteeEmail(email)
+                .invitedBy(currentUserId)
+                .role(role)
+                .expiresAt(now.plusDays(EMAIL_INVITE_TTL_DAYS))
+                .build());
+        log.info("Workspace email invitation created: workspace={}, by={}, role={}", workspaceId, currentUserId, role);
+
+        String workspaceName = workspaceRepository.findById(workspaceId).map(Workspace::getName).orElse("");
+        String inviterName = Optional.ofNullable(hydrateUserIds(List.of(currentUserId)).get(currentUserId))
+                .map(WorkspaceMemberServiceImpl::displayName).orElse("Một thành viên");
+        invitationEmailSender.sendWorkspaceSignupInvite(email, inviterName, workspaceName, role.name(), EMAIL_INVITE_TTL_DAYS);
+        return toInvitationResponse(saved);
+    }
+
     @Override
     @Transactional(readOnly = true)
-    public List<WorkspaceInvitationResponse> listMyInvitations(UUID userId) {
-        return invitationRepository.findByInviteeUserIdAndStatusOrderByCreatedAtDesc(userId, InvitationStatus.PENDING)
-                .stream().map(this::toInvitationResponse).toList();
+    public List<WorkspaceInvitationResponse> listMyInvitations(UUID userId, String email) {
+        List<WorkspaceInvitation> mine = new ArrayList<>(invitationRepository
+                .findByInviteeUserIdAndStatusOrderByCreatedAtDesc(userId, InvitationStatus.PENDING));
+        if (email != null && !email.isBlank()) {
+            LocalDateTime now = LocalDateTime.now();
+            invitationRepository.findUnclaimedByEmail(email.trim().toLowerCase(Locale.ROOT), InvitationStatus.PENDING)
+                    .stream().filter(i -> !isExpired(i, now)).forEach(mine::add);
+        }
+        return mine.stream().map(this::toInvitationResponse).toList();
     }
 
     @Override
@@ -167,8 +242,8 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
 
     @Override
     @Transactional
-    public WorkspaceInvitationResponse acceptInvitation(UUID invitationId, UUID userId) {
-        WorkspaceInvitation inv = requirePendingForInvitee(invitationId, userId);
+    public WorkspaceInvitationResponse acceptInvitation(UUID invitationId, UUID userId, String email) {
+        WorkspaceInvitation inv = requirePendingForInvitee(invitationId, userId, email);
         if (!workspaceRepository.existsByIdAndDeletedAtIsNull(inv.getWorkspaceId())) {
             throw new BadRequestException("Workspace không còn tồn tại");
         }
@@ -190,8 +265,8 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
 
     @Override
     @Transactional
-    public WorkspaceInvitationResponse declineInvitation(UUID invitationId, UUID userId) {
-        WorkspaceInvitation inv = requirePendingForInvitee(invitationId, userId);
+    public WorkspaceInvitationResponse declineInvitation(UUID invitationId, UUID userId, String email) {
+        WorkspaceInvitation inv = requirePendingForInvitee(invitationId, userId, email);
         inv.setStatus(InvitationStatus.DECLINED);
         inv.setRespondedAt(LocalDateTime.now());
         WorkspaceInvitation saved = invitationRepository.save(inv);
@@ -404,25 +479,39 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
         return role;
     }
 
-    private UUID resolveUserIdByIdentifier(String identifier) {
+    /**
+     * Tra người dùng đã đăng ký theo email / username.
+     *
+     * @return null khi identity-service xác nhận KHÔNG có người này (404 hoặc data rỗng).
+     * @throws BadRequestException khi identity-service lỗi: chưa biết người này có tài khoản hay không thì
+     *                             không được mời theo email, kẻo gửi mail "hãy đăng ký" cho người đã có tài khoản.
+     */
+    private UserResponse lookupUser(String identifier) {
         ApiResponse<UserResponse> response;
         try {
             response = identityClient.getUserByIdentifier(identifier);
+        } catch (FeignException.NotFound e) {
+            return null;
         } catch (Exception e) {
             log.warn("Không tra được user theo identifier [{}]: {}", identifier, e.getMessage());
-            throw new ResourceNotFoundException("Không tìm thấy người dùng: " + identifier);
+            throw new BadRequestException("Chưa kiểm tra được tài khoản lúc này, vui lòng thử lại sau ít phút");
         }
-        if (response == null || response.getData() == null) {
-            throw new ResourceNotFoundException("Không tìm thấy người dùng: " + identifier);
-        }
+        return response == null ? null : response.getData();
+    }
+
+    private UUID toKeycloakSub(UserResponse user, String identifier) {
         // Quy ước toàn hệ thống: lưu Keycloak sub (xem CurrentUserResolver), không lưu users.id của identity.
-        String keycloakId = response.getData().getKeycloakId();
+        String keycloakId = user.getKeycloakId();
         try {
             return UUID.fromString(keycloakId);
         } catch (Exception e) {
             log.warn("Người dùng [{}] chưa liên kết tài khoản Keycloak hợp lệ: {}", identifier, keycloakId);
             throw new ResourceNotFoundException("Không tìm thấy người dùng: " + identifier);
         }
+    }
+
+    private static boolean isExpired(WorkspaceInvitation inv, LocalDateTime now) {
+        return inv.getExpiresAt() != null && !inv.getExpiresAt().isAfter(now);
     }
 
     /**
@@ -480,8 +569,22 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
         return inv;
     }
 
-    private WorkspaceInvitation requirePendingForInvitee(UUID invitationId, UUID userId) {
+    /**
+     * Lời mời theo email (chưa có user id): chỉ chủ email đó nhận được, và phải còn hạn. Khớp thì gắn lời mời
+     * vào tài khoản người gọi; thay đổi này được lưu cùng lúc accept / decline lưu trạng thái.
+     */
+    private WorkspaceInvitation requirePendingForInvitee(UUID invitationId, UUID userId, String email) {
         WorkspaceInvitation inv = requirePending(invitationId);
+        if (inv.getInviteeUserId() == null) {
+            if (email == null || !email.equalsIgnoreCase(inv.getInviteeEmail())) {
+                throw new ForbiddenException("Lời mời này không dành cho bạn");
+            }
+            if (isExpired(inv, LocalDateTime.now())) {
+                throw new BadRequestException("Lời mời đã hết hạn, hãy nhờ người mời gửi lại");
+            }
+            inv.setInviteeUserId(userId);
+            return inv;
+        }
         if (!userId.equals(inv.getInviteeUserId())) {
             throw new ForbiddenException("Lời mời này không dành cho bạn");
         }
@@ -490,9 +593,13 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
 
     /** ponytail: 1 query workspace + 1 batch identity cho mỗi lời mời; gom batch khi danh sách dài. */
     private WorkspaceInvitationResponse toInvitationResponse(WorkspaceInvitation inv) {
-        Map<UUID, UserResponse> users = hydrateUserIds(List.of(inv.getInvitedBy(), inv.getInviteeUserId()));
+        // inviteeUserId null với lời mời theo email: hydrateUserIds bỏ qua id null, List.of thì không cho null
+        List<UUID> ids = new ArrayList<>();
+        ids.add(inv.getInvitedBy());
+        if (inv.getInviteeUserId() != null) ids.add(inv.getInviteeUserId());
+        Map<UUID, UserResponse> users = hydrateUserIds(ids);
         UserResponse inviter = users.get(inv.getInvitedBy());
-        UserResponse invitee = users.get(inv.getInviteeUserId());
+        UserResponse invitee = inv.getInviteeUserId() == null ? null : users.get(inv.getInviteeUserId());
         return WorkspaceInvitationResponse.builder()
                 .id(inv.getId())
                 .workspaceId(inv.getWorkspaceId())
@@ -502,8 +609,10 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
                 .inviterName(displayName(inviter))
                 .inviteeUserId(inv.getInviteeUserId())
                 .inviteeName(displayName(invitee))
-                .inviteeEmail(invitee == null ? null : invitee.getEmail())
+                .inviteeEmail(invitee != null && invitee.getEmail() != null ? invitee.getEmail() : inv.getInviteeEmail())
                 .status(inv.getStatus())
+                .pendingSignup(inv.getInviteeUserId() == null)
+                .expiresAt(inv.getExpiresAt())
                 .createdAt(inv.getCreatedAt())
                 .build();
     }
