@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authApi } from '../api';
 import { AuthLayout, Field, Note } from '../components/ui/auth.jsx';
 
+/** Chỉ nhận đường dẫn nội bộ (bắt đầu bằng một dấu "/"), tránh chuyển hướng ra trang ngoài. */
+const safeNext = (next) => (next && /^\/(?!\/)/.test(next) ? next : null);
+
 export default function RegisterPage() {
   const navigate = useNavigate();
+  // Link trong email mời: /register?email=...&next=/invitations
+  const [params] = useSearchParams();
+  const invitedEmail = params.get('email') || '';
   const [form, setForm] = useState({
     username: '',
     password: '',
-    email: '',
+    email: invitedEmail,
     firstName: '',
     lastName: '',
   });
@@ -32,6 +38,9 @@ export default function RegisterPage() {
 
     try {
       await authApi.register(form);
+      // Đăng nhập xong thì vào thẳng trang lời mời (nếu mở link xác thực ở tab khác, vẫn thấy lời mời ở chuông / sidebar)
+      const next = safeNext(params.get('next'));
+      if (next) sessionStorage.setItem('redirect_after_login', next);
       setSuccess(true);
       setTimeout(() => {
         navigate('/login');
@@ -47,6 +56,11 @@ export default function RegisterPage() {
     <AuthLayout hero title="Tạo tài khoản" subtitle="Dùng email thật để nhận liên kết xác thực.">
       <form className="au-form" onSubmit={handleSubmit} noValidate>
         {error && <Note>{error}</Note>}
+        {invitedEmail && !success && (
+          <Note tone="ok">
+            Lời mời được gửi tới {invitedEmail}. Hãy đăng ký bằng đúng email này để nhận lời mời.
+          </Note>
+        )}
         {success && (
           <Note tone="ok">
             Đã gửi email xác thực tới {form.email}. Mở email và bấm "Xác thực email" trước khi đăng nhập. Đang chuyển sang trang đăng nhập…

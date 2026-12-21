@@ -124,6 +124,8 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
   const [searchEmail, setSearchEmail] = useState('');
   const [searchingUser, setSearchingUser] = useState(false);
   const [foundUser, setFoundUser] = useState(null);
+  // Email chưa có tài khoản: mời qua email, người đó đăng ký rồi mới chấp nhận (backend kiểm tra lại)
+  const [unregisteredEmail, setUnregisteredEmail] = useState('');
   const [searchError, setSearchError] = useState('');
   const [selectedRoleId, setSelectedRoleId] = useState('');
   const [addingMember, setAddingMember] = useState(false);
@@ -160,6 +162,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
     setSearchEmail('');
     setSearchingUser(false);
     setFoundUser(null);
+    setUnregisteredEmail('');
     setSearchError('');
     setCandidateSearch('');
     setSelectedRoleId(roles[1]?.id || roles[0]?.id || '');
@@ -206,6 +209,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
     setSearchingUser(true);
     setSearchError('');
     setFoundUser(null);
+    setUnregisteredEmail('');
 
     try {
       let matchedUser = null;
@@ -230,7 +234,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
       }
 
       if (!matchedUser) {
-        setSearchError('Không tìm thấy người dùng nào với email này. Vui lòng kiểm tra lại chính xác từng ký tự email.');
+        setUnregisteredEmail(cleanEmail);
         return;
       }
 
@@ -261,7 +265,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
 
   const handleAddMemberSubmit = async (e) => {
     e.preventDefault();
-    if (!foundUser) {
+    if (!foundUser && !unregisteredEmail) {
       toast.error('Vui lòng tìm và xác nhận người dùng qua email trước');
       return;
     }
@@ -272,12 +276,13 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
 
     try {
       setAddingMember(true);
-      await projectApi.addMember(projectId, {
-        userId: foundUser.id,
-        roleId: selectedRoleId,
-      });
+      const res = await projectApi.addMember(projectId, foundUser
+        ? { userId: foundUser.id, roleId: selectedRoleId }
+        : { email: unregisteredEmail, roleId: selectedRoleId });
 
-      toast.success('Đã gửi lời mời. Người được mời cần chấp nhận để trở thành thành viên.');
+      toast.success(res?.data?.pendingSignup
+        ? 'Đã gửi email mời đăng ký. Lời mời có hiệu lực 7 ngày.'
+        : 'Đã gửi lời mời. Người được mời cần chấp nhận để trở thành thành viên.');
       setIsAddModalOpen(false);
       setInviteTick((t) => t + 1);
       fetchMembersAndRoles();
@@ -765,10 +770,12 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
           busy={addingMember}
           zIndex={9999}
           footer={
-            <ModalFooter start={foundUser ? `Đã chọn: ${foundUser.fullName || foundUser.username || foundUser.email}` : 'Chọn hoặc tìm một người dùng'}>
+            <ModalFooter start={foundUser
+              ? `Đã chọn: ${foundUser.fullName || foundUser.username || foundUser.email}`
+              : unregisteredEmail ? `Gửi email mời tới ${unregisteredEmail}` : 'Chọn hoặc tìm một người dùng'}>
               <SecondaryButton onClick={() => setIsAddModalOpen(false)} disabled={addingMember}>Hủy</SecondaryButton>
-              <PrimaryButton type="submit" form="add-member-form" disabled={addingMember || !foundUser}>
-                {addingMember ? 'Đang gửi…' : 'Gửi lời mời'}
+              <PrimaryButton type="submit" form="add-member-form" disabled={addingMember || (!foundUser && !unregisteredEmail)}>
+                {addingMember ? 'Đang gửi…' : (!foundUser && unregisteredEmail ? 'Gửi email mời' : 'Gửi lời mời')}
               </PrimaryButton>
             </ModalFooter>
           }
@@ -841,6 +848,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                             if (isSelected) {
                               setFoundUser(null);
                             } else {
+                              setUnregisteredEmail('');
                               setFoundUser({
                                 id: c.userId,
                                 username: c.username,
@@ -878,7 +886,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                   label="Email người dùng"
                   htmlFor="pm-email"
                   required
-                  hint="Chỉ người dùng có email trùng khớp trong hệ thống mới được hiển thị."
+                  hint="Nhập đúng email. Chưa có tài khoản thì gửi email mời đăng ký."
                   error={searchError}
                 >
                   <div style={{ display: 'flex', gap: 8 }}>
@@ -892,6 +900,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                         setSearchEmail(e.target.value);
                         setSearchError('');
                         if (foundUser) setFoundUser(null);
+                        if (unregisteredEmail) setUnregisteredEmail('');
                       }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
@@ -938,6 +947,33 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
                 {foundUser && !isFoundUserInWorkspace && (
                   <div style={{ fontSize: 12, color: '#6B6F76' }}>
                     Người này sẽ tự được thêm vào không gian làm việc khi chấp nhận lời mời.
+                  </div>
+                )}
+
+                {!foundUser && unregisteredEmail && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', border: '1px solid #E6E6EA', borderRadius: 8 }}>
+                    <span
+                      aria-hidden="true"
+                      style={{ width: 28, height: 28, borderRadius: '50%', background: '#E8E9EE', color: '#3C3F45', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, flexShrink: 0 }}
+                    >
+                      {unregisteredEmail.charAt(0).toUpperCase()}
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontSize: 13, color: '#1B1B1F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {unregisteredEmail}
+                      </span>
+                      <span style={{ display: 'block', fontSize: 12, color: '#6B6F76' }}>
+                        Chưa có tài khoản · gửi email mời đăng ký, hiệu lực 7 ngày
+                      </span>
+                    </span>
+                    <SecondaryButton
+                      onClick={() => {
+                        setUnregisteredEmail('');
+                        setSearchEmail('');
+                      }}
+                    >
+                      Đổi email
+                    </SecondaryButton>
                   </div>
                 )}
               </div>
