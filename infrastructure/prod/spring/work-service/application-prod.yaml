@@ -39,6 +39,8 @@ app:
     workspace:
       url: http://workspace-service:8087
     notification:
+      url: http://notification-service:9994   # InvitationEmailSender gửi mail mời người chưa có tài khoản
+    notification:
       url: http://notification-service:9994
 # Khoá nội bộ cho ai-service gọi /internal/ai-tools/** (cùng giá trị AI_TOOLS_API_KEY với ai-service).
 # Ghi đè KHÔNG kèm giá trị mặc định: application.yaml có khoá mặc định viết cứng trong repo, không được dùng ở production.
