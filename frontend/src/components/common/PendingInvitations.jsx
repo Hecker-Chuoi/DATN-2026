@@ -13,8 +13,9 @@ const isExpired = (inv) => Boolean(inv.expiresAt) && new Date(inv.expiresAt).get
  * Danh sách lời mời đang chờ của một workspace (workspaceId) hoặc dự án (projectId), kèm nút hủy.
  * Chỉ người quản trị gọi được API này, nên chỉ render khi canManage.
  * refreshKey: đổi giá trị để tải lại (vd. sau khi gửi lời mời mới).
+ * inset: đặt bên trong một khung khác (vd. bảng thành viên) nên tự chừa khoảng cách trên và dưới.
  */
-export default function PendingInvitations({ workspaceId, projectId, canManage = false, refreshKey = 0 }) {
+export default function PendingInvitations({ workspaceId, projectId, canManage = false, refreshKey = 0, inset = false }) {
   const [items, setItems] = useState([]);
   const [busyId, setBusyId] = useState(null);
   const api = workspaceId ? workspaceInvitationApi : invitationApi;
@@ -51,7 +52,7 @@ export default function PendingInvitations({ workspaceId, projectId, canManage =
 
   if (!canManage || items.length === 0) return null;
 
-  return (
+  const content = (
     <Section title={`Lời mời đang chờ (${items.length})`}>
       <Card>
         {items.map((inv, idx) => (
@@ -87,4 +88,5 @@ export default function PendingInvitations({ workspaceId, projectId, canManage =
       </Card>
     </Section>
   );
+  return inset ? <div style={{ padding: '14px 0' }}>{content}</div> : content;
 }

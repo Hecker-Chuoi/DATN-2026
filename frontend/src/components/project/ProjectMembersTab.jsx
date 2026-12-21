@@ -426,7 +426,7 @@ export default function ProjectMembersTab({ projectId, project, isAdmin, onMembe
         }}
       >
         <div style={{ padding: '0 18px' }}>
-          <PendingInvitations projectId={projectId} canManage={isAdmin} refreshKey={inviteTick} />
+          <PendingInvitations projectId={projectId} canManage={isAdmin} refreshKey={inviteTick} inset />
         </div>
         <div
           style={{
