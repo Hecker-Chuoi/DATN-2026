@@ -2,19 +2,21 @@ import { Client, ReconnectionTimeMode } from '@stomp/stompjs';
 import { isTokenExpired, notificationApi, userTokenStore } from '../api.js';
 
 /**
- * Kênh realtime theo từng công việc của work-service: ws(s)://<host>/work/ws-work, đích /topic/work-items/{id}.
- * Server chỉ gửi tín hiệu { kind: 'COMMENT' | 'TASK', type, commentId, rootCommentId, actorId }; component
- * tự tải lại qua REST. (Thông báo cá nhân đi kênh khác: notifications/notificationSocket.js.)
+ * Kênh realtime của work-service: ws(s)://<host>/work/ws-work.
+ *  - /topic/work-items/{id}: server gửi tín hiệu { kind: 'COMMENT' | 'TASK', type, commentId, rootCommentId, actorId }.
+ *  - /topic/projects/{id}/chat: phòng trao đổi của dự án, tín hiệu { kind: 'CHAT', type, messageId, actorId }.
+ * Component nhận tín hiệu rồi tự tải lại qua REST. (Thông báo cá nhân đi kênh khác: notifications/notificationSocket.js.)
  *
- * Một kết nối dùng chung: mở khi có người đăng ký đầu tiên, đóng khi không còn ai; tự nối lại (3 giây → 30 giây)
- * và đăng ký lại các kênh.
+ * Một kết nối dùng chung cho mọi kênh: mở khi có người đăng ký đầu tiên, đóng khi không còn ai; tự nối lại
+ * (3 giây → 30 giây) và đăng ký lại các kênh.
  *
  *   const off = subscribeWorkItem(itemId, { onSignal, onStatus });
+ *   const off = subscribeProjectChat(projectId, { onSignal, onStatus });
  */
 
 let client = null;
 let connected = false;
-const subs = new Map(); // key -> { itemId, onSignal, onStatus, handle }
+const subs = new Map(); // key -> { destination, onSignal, onStatus, handle }
 let nextKey = 1;
 
 function setStatus(value) {
@@ -24,7 +26,7 @@ function setStatus(value) {
 
 function attach(entry) {
   if (!client || !connected) return;
-  entry.handle = client.subscribe(`/topic/work-items/${entry.itemId}`, (frame) => {
+  entry.handle = client.subscribe(entry.destination, (frame) => {
     try {
       entry.onSignal?.(JSON.parse(frame.body));
     } catch {
@@ -65,9 +67,9 @@ function ensureClient() {
   client.activate();
 }
 
-export function subscribeWorkItem(itemId, { onSignal, onStatus } = {}) {
+function subscribeTopic(destination, { onSignal, onStatus } = {}) {
   const key = nextKey++;
-  const entry = { itemId, onSignal, onStatus, handle: null };
+  const entry = { destination, onSignal, onStatus, handle: null };
   subs.set(key, entry);
   ensureClient();
   onStatus?.(connected);
@@ -87,4 +89,13 @@ export function subscribeWorkItem(itemId, { onSignal, onStatus } = {}) {
       c.deactivate();
     }
   };
+}
+
+export function subscribeWorkItem(itemId, handlers) {
+  return subscribeTopic(`/topic/work-items/${itemId}`, handlers);
+}
+
+/** Phòng trao đổi của dự án; cần quyền xem dự án (server từ chối đăng ký nếu không). */
+export function subscribeProjectChat(projectId, handlers) {
+  return subscribeTopic(`/topic/projects/${projectId}/chat`, handlers);
 }

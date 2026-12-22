@@ -4,22 +4,33 @@ import { decodeMentions, encodeMentions, foldText, memberDisplayName } from '../
 
 const MAX_OPTIONS = 6;
 const MENU_HEIGHT = 230;
+const SEARCH_DELAY = 250;
+const ITEM_DOT = { TODO: '#A0A3AA', IN_PROGRESS: '#2563EB', DONE: '#2E9E5B' };
 
 /**
- * Ô nhập bình luận có gợi ý nhắc tên: gõ "@" rồi vài chữ để chọn thành viên dự án.
+ * Ô nhập có gợi ý nhắc tên: gõ "@" rồi vài chữ để chọn thành viên dự án.
+ * Truyền thêm `searchItems` thì gõ "#" rồi mã / tiêu đề để nhắc công việc (mọi cấp: Epic, Story, Task, Sub-task).
  *
- * `value` / `onChange` dùng chuỗi đã mã hoá ("@[Tên](id)") để gửi thẳng lên server;
- * trong ô chỉ thấy "@Tên". Các thuộc tính còn lại (rows, placeholder, style, autoFocus…) chuyển cho textarea.
+ * `value` / `onChange` dùng chuỗi đã mã hoá ("@[Tên](id)", "#[MÃ](id)") để gửi thẳng lên server;
+ * trong ô chỉ thấy "@Tên" và "#MÃ". Các thuộc tính còn lại (rows, placeholder, style, autoFocus…) chuyển cho textarea.
+ *
+ * @param {(keyword: string) => Promise<Array<{id: string, code: string, summary?: string, typeName?: string, statusCategory?: string}>>} [searchItems]
+ *   tìm công việc theo từ khoá; bỏ trống thì không bật gợi ý "#"
  */
-export default function MentionTextarea({ value, onChange, members = [], excludeUserId, onKeyDown, onBlur, ...rest }) {
-  const ref = useRef(null);
+export default function MentionTextarea({
+  value, onChange, members = [], excludeUserId, searchItems, onKeyDown, onBlur, textareaRef, ...rest
+}) {
+  const localRef = useRef(null);
+  const ref = textareaRef || localRef;
   const picked = useRef(new Map()); // tên → id đã chọn trong lần soạn này
-  const { text, mentions } = useMemo(() => decodeMentions(value), [value]);
-  const [query, setQuery] = useState(null); // { start, q, rect }
+  const pickedItems = useRef(new Map()); // mã công việc → id đã chọn trong lần soạn này
+  const { text, mentions, items } = useMemo(() => decodeMentions(value), [value]);
+  const [query, setQuery] = useState(null); // { kind: '@' | '#', start, q, rect }
   const [active, setActive] = useState(0);
+  const [itemResults, setItemResults] = useState({ q: null, list: [] });
 
-  const options = useMemo(() => {
-    if (!query) return [];
+  const memberOptions = useMemo(() => {
+    if (!query || query.kind !== '@') return [];
     const q = foldText(query.q.trim());
     return members
       .filter((m) => m?.userId && (!excludeUserId || String(m.userId) !== String(excludeUserId)))
@@ -30,7 +41,27 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
       .slice(0, MAX_OPTIONS);
   }, [query, members, excludeUserId]);
 
-  const open = Boolean(query) && options.length > 0;
+  const itemQuery = query?.kind === '#' ? query.q.trim() : null;
+  const itemOptions = itemQuery !== null && itemResults.q === itemQuery ? itemResults.list.slice(0, MAX_OPTIONS) : [];
+  const itemsLoading = itemQuery !== null && itemResults.q !== itemQuery;
+
+  // Tìm công việc: chờ người dùng ngừng gõ rồi mới gọi; kết quả của lần gõ cũ bị bỏ
+  useEffect(() => {
+    if (itemQuery === null || !searchItems) return undefined;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const list = await Promise.resolve(searchItems(itemQuery)).catch(() => []);
+      if (!cancelled) setItemResults({ q: itemQuery, list: list || [] });
+    }, SEARCH_DELAY);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [itemQuery, searchItems]);
+
+  const options = query?.kind === '#' ? itemOptions : memberOptions;
+  const open = Boolean(query) && (options.length > 0 || query.kind === '#');
+  const selectable = open && options.length > 0;
 
   // Danh sách gợi ý đặt cố định theo ô nhập; cuộn trang thì đóng cho khỏi lệch chỗ
   useEffect(() => {
@@ -47,20 +78,32 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
     };
   }, [open]);
 
-  const known = () => {
+  const knownMentions = () => {
     const map = new Map(picked.current);
     mentions.forEach((m) => { if (!map.has(m.name)) map.set(m.name, m.id); });
     return map;
   };
 
+  const knownItems = () => {
+    const map = new Map(pickedItems.current);
+    items.forEach((i) => { if (!map.has(i.code)) map.set(i.code, i.id); });
+    return map;
+  };
+
+  const encode = (t) => encodeMentions(t, knownMentions(), knownItems());
+
   const detect = (t, caret) => {
     const before = t.slice(0, caret);
-    const at = before.lastIndexOf('@');
-    if (at < 0 || (at > 0 && !/\s/.test(before[at - 1]))) return null;
-    const q = before.slice(at + 1);
+    const start = Math.max(before.lastIndexOf('@'), searchItems ? before.lastIndexOf('#') : -1);
+    if (start < 0 || (start > 0 && !/\s/.test(before[start - 1]))) return null;
+    const kind = before[start];
+    const q = before.slice(start + 1);
     if (q.length > 40 || q.includes('\n') || q.startsWith(' ') || /\s{2,}/.test(q)) return null;
-    if (picked.current.has(q.trim()) || mentions.some((m) => m.name === q.trim())) return null;
-    return { start: at, q };
+    const done = kind === '@'
+      ? picked.current.has(q.trim()) || mentions.some((m) => m.name === q.trim())
+      : pickedItems.current.has(q.trim()) || items.some((i) => i.code === q.trim());
+    if (done) return null;
+    return { kind, start, q };
   };
 
   const refreshQuery = (t, caret) => {
@@ -71,20 +114,26 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
     }
     const r = ref.current?.getBoundingClientRect();
     const rect = r ? { left: r.left, top: r.top, bottom: r.bottom, width: r.width } : null;
-    if (!query || query.q !== found.q || query.start !== found.start) setActive(0);
+    if (!query || query.q !== found.q || query.start !== found.start || query.kind !== found.kind) setActive(0);
     setQuery({ ...found, rect });
   };
 
-  const select = (member) => {
-    if (!query) return;
-    const name = memberDisplayName(member);
-    picked.current.set(name, member.userId);
+  const select = (option) => {
+    if (!query || !option) return;
+    let label;
+    if (query.kind === '#') {
+      label = option.code;
+      pickedItems.current.set(label, option.id);
+    } else {
+      label = memberDisplayName(option);
+      picked.current.set(label, option.userId);
+    }
     const caret = ref.current?.selectionStart ?? text.length;
     const before = text.slice(0, query.start);
     const after = text.slice(caret);
-    const insert = `@${name} `;
+    const insert = `${query.kind}${label} `;
     const next = before + insert + (after.startsWith(' ') ? after.slice(1) : after);
-    onChange?.(encodeMentions(next, known()));
+    onChange?.(encode(next));
     setQuery(null);
     const pos = before.length + insert.length;
     requestAnimationFrame(() => {
@@ -95,13 +144,13 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
 
   const handleKeyDown = (e) => {
     if (open) {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (selectable && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault();
         const step = e.key === 'ArrowDown' ? 1 : -1;
         setActive((i) => (i + step + options.length) % options.length);
         return;
       }
-      if (e.key === 'Enter' || e.key === 'Tab') {
+      if (selectable && (e.key === 'Enter' || e.key === 'Tab')) {
         e.preventDefault();
         select(options[Math.min(active, options.length - 1)]);
         return;
@@ -127,6 +176,10 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
     };
   }
 
+  const rowBase = {
+    display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 6, cursor: 'pointer',
+  };
+
   return (
     <>
       <textarea
@@ -134,7 +187,7 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
         ref={ref}
         value={text}
         onChange={(e) => {
-          onChange?.(encodeMentions(e.target.value, known()));
+          onChange?.(encode(e.target.value));
           refreshQuery(e.target.value, e.target.selectionStart);
         }}
         onSelect={(e) => refreshQuery(e.currentTarget.value, e.currentTarget.selectionStart)}
@@ -150,7 +203,7 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
         <div
           data-mention-menu
           role="listbox"
-          aria-label="Chọn người để nhắc tên"
+          aria-label={query.kind === '#' ? 'Chọn công việc để nhắc' : 'Chọn người để nhắc tên'}
           style={{
             ...menuStyle,
             zIndex: 10050,
@@ -164,7 +217,38 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
             fontFamily: 'inherit',
           }}
         >
-          {options.map((m, i) => {
+          {query.kind === '#' && options.length === 0 && (
+            <div role="status" style={{ padding: '8px 8px', fontSize: 12, color: '#6B6F76' }}>
+              {itemsLoading ? 'Đang tìm công việc…' : 'Không có công việc phù hợp'}
+            </div>
+          )}
+          {query.kind === '#' && options.map((it, i) => {
+            const selected = i === active;
+            return (
+              <div
+                key={it.id}
+                role="option"
+                aria-selected={selected}
+                onMouseDown={(e) => {
+                  e.preventDefault(); // giữ con trỏ trong ô nhập
+                  select(it);
+                }}
+                onMouseEnter={() => setActive(i)}
+                style={{ ...rowBase, background: selected ? '#F4F4F7' : 'transparent' }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, background: ITEM_DOT[it.statusCategory] || '#A0A3AA' }}
+                />
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: '#1B1B1F', flexShrink: 0 }}>{it.code}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: '#3C3F45', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {it.summary}
+                </span>
+                {it.typeName && <span style={{ fontSize: 11, color: '#6B6F76', flexShrink: 0 }}>{it.typeName}</span>}
+              </div>
+            );
+          })}
+          {query.kind === '@' && options.map((m, i) => {
             const name = memberDisplayName(m);
             const selected = i === active;
             return (
@@ -177,10 +261,7 @@ export default function MentionTextarea({ value, onChange, members = [], exclude
                   select(m);
                 }}
                 onMouseEnter={() => setActive(i)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 6, cursor: 'pointer',
-                  background: selected ? '#F4F4F7' : 'transparent',
-                }}
+                style={{ ...rowBase, background: selected ? '#F4F4F7' : 'transparent' }}
               >
                 <span style={{
                   width: 24, height: 24, borderRadius: '50%', background: '#F4F4F7', color: '#2563EB', fontSize: 11, fontWeight: 600,
