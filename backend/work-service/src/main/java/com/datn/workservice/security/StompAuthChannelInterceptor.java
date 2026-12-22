@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
  * <ul>
  *   <li>CONNECT: bắt buộc {@code Authorization: Bearer <JWT Keycloak>}; principal = sub.</li>
  *   <li>SUBSCRIBE {@code /topic/work-items/{id}}: cần PROJECT_VIEW trên dự án của công việc (realm ADMIN được qua).</li>
+ *   <li>SUBSCRIBE {@code /topic/projects/{id}/chat}: phòng trao đổi của dự án, cần PROJECT_VIEW trên dự án đó.</li>
  *   <li>Mọi kênh khác và SEND từ client: từ chối.</li>
  * </ul>
  */
@@ -39,6 +40,7 @@ import java.util.regex.Pattern;
 public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
     private static final Pattern WORK_ITEM_TOPIC = Pattern.compile("^/topic/work-items/([0-9a-fA-F-]{36})$");
+    private static final Pattern PROJECT_CHAT_TOPIC = Pattern.compile("^/topic/projects/([0-9a-fA-F-]{36})/chat$");
 
     private final JwtDecoder jwtDecoder;
     private final Converter<Jwt, AbstractAuthenticationToken> keycloakJwtAuthenticationConverter;
@@ -85,26 +87,32 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
         if (!(principal instanceof Authentication auth) || destination == null) {
             throw new MessageDeliveryException("Chưa xác thực");
         }
-        Matcher m = WORK_ITEM_TOPIC.matcher(destination);
-        if (!m.matches()) {
+        Matcher itemMatch = WORK_ITEM_TOPIC.matcher(destination);
+        Matcher chatMatch = PROJECT_CHAT_TOPIC.matcher(destination);
+        boolean isItem = itemMatch.matches();
+        if (!isItem && !chatMatch.matches()) {
             throw new MessageDeliveryException("Không được đăng ký kênh " + destination);
         }
         boolean globalAdmin = auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
         if (globalAdmin) return;
 
         UUID userId;
-        UUID itemId;
+        UUID targetId;
         try {
             userId = UUID.fromString(auth.getName());
-            itemId = UUID.fromString(m.group(1));
+            targetId = UUID.fromString((isItem ? itemMatch : chatMatch).group(1));
         } catch (IllegalArgumentException e) {
             throw new MessageDeliveryException("Định danh không hợp lệ");
         }
-        UUID projectId = workItemRepository.findById(itemId)
-                .map(WorkItem::getProjectId)
-                .orElseThrow(() -> new MessageDeliveryException("Không tìm thấy công việc"));
+        UUID projectId = isItem
+                ? workItemRepository.findById(targetId)
+                        .map(WorkItem::getProjectId)
+                        .orElseThrow(() -> new MessageDeliveryException("Không tìm thấy công việc"))
+                : targetId;
         if (!projectMemberService.hasPermission(projectId, userId, PermissionKey.PROJECT_VIEW)) {
-            throw new MessageDeliveryException("Bạn không có quyền theo dõi công việc này");
+            throw new MessageDeliveryException(isItem
+                    ? "Bạn không có quyền theo dõi công việc này"
+                    : "Bạn không có quyền xem phòng trao đổi của dự án này");
         }
     }
 }

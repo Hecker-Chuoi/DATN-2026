@@ -14,7 +14,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Phát tín hiệu realtime lên {@code /topic/work-items/{id}} cho những người đang mở công việc.
+ * Phát tín hiệu realtime lên {@code /topic/work-items/{id}} cho những người đang mở công việc,
+ * và {@code /topic/projects/{id}/chat} cho những người đang ở trong phòng trao đổi của dự án.
  * Gửi SAU KHI transaction commit (không báo dữ liệu bị rollback); tín hiệu chỉ chứa id và loại thay đổi,
  * client tự tải lại qua REST. Lỗi đẩy chỉ ghi log, không làm hỏng nghiệp vụ.
  */
@@ -30,7 +31,7 @@ public class WorkItemRealtimePublisher {
     /** Thuộc tính công việc vừa đổi (trạng thái, người thực hiện, tiêu đề...). */
     public void taskChanged(UUID workItemId, UUID actorId) {
         Map<String, Object> signal = base("TASK", workItemId, actorId);
-        sendAfterCommit(workItemId, signal);
+        sendAfterCommit(itemTopic(workItemId), signal);
     }
 
     /** Bình luận vừa được tạo / sửa / xoá. */
@@ -39,7 +40,27 @@ public class WorkItemRealtimePublisher {
         signal.put("type", type);
         signal.put("commentId", str(commentId));
         signal.put("rootCommentId", str(rootCommentId));
-        sendAfterCommit(workItemId, signal);
+        sendAfterCommit(itemTopic(workItemId), signal);
+    }
+
+    /** Tin nhắn trong phòng trao đổi vừa được gửi / sửa / xoá; client tự tải lại qua REST. */
+    public void chatChanged(UUID projectId, String type, UUID messageId, UUID actorId) {
+        if (projectId == null) return;
+        Map<String, Object> signal = new LinkedHashMap<>();
+        signal.put("kind", "CHAT");
+        signal.put("type", type);
+        signal.put("projectId", str(projectId));
+        signal.put("messageId", str(messageId));
+        signal.put("actorId", str(actorId));
+        sendAfterCommit(chatTopic(projectId), signal);
+    }
+
+    public static String itemTopic(UUID workItemId) {
+        return workItemId == null ? null : "/topic/work-items/" + workItemId;
+    }
+
+    public static String chatTopic(UUID projectId) {
+        return projectId == null ? null : "/topic/projects/" + projectId + "/chat";
     }
 
     private Map<String, Object> base(String kind, UUID workItemId, UUID actorId) {
@@ -50,13 +71,13 @@ public class WorkItemRealtimePublisher {
         return m;
     }
 
-    private void sendAfterCommit(UUID workItemId, Map<String, Object> signal) {
-        if (workItemId == null) return;
+    private void sendAfterCommit(String destination, Map<String, Object> signal) {
+        if (destination == null) return;
         Runnable send = () -> {
             try {
-                deliver("/topic/work-items/" + workItemId, signal);
+                deliver(destination, signal);
             } catch (Exception e) {
-                log.warn("Không đẩy được tín hiệu realtime cho công việc {}: {}", workItemId, e.getMessage());
+                log.warn("Không đẩy được tín hiệu realtime tới {}: {}", destination, e.getMessage());
             }
         };
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
