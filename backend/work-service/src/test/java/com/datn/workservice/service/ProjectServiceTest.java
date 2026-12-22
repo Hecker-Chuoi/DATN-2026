@@ -78,6 +78,9 @@ class ProjectServiceTest {
     @org.mockito.Mock
     private com.datn.workservice.notification.ProjectNotifier projectNotifier;
 
+    @org.mockito.Mock
+    private com.datn.workservice.service.template.TemplateCache templateCache;
+
     @InjectMocks
     private ProjectServiceImpl projectService;
 

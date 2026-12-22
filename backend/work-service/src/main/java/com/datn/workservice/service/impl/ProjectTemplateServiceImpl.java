@@ -29,15 +29,18 @@ import com.datn.workservice.service.template.ProjectBlueprint;
 import com.datn.workservice.service.template.ProjectBlueprintLoader;
 import com.datn.workservice.service.template.ProjectCloneEngine;
 import com.datn.workservice.service.template.TemplateIntegrityValidator;
+import com.datn.workservice.service.template.TemplateCache;
 import com.datn.workservice.service.template.TemplatePreviewBuilder;
 import com.datn.workservice.service.template.TemplateDataSeeder;
 import com.datn.workservice.specification.ProjectSpecification;
+import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -62,26 +65,35 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
     private final ProjectAccessService projectAccessService;
     private final WorkspaceAccessChecker workspaceAccessChecker;
     private final TemplateDataSeeder templateDataSeeder;
+    private final TemplateCache templateCache;
+    private final TransactionTemplate transactionTemplate;
 
     // ─── THƯ VIỆN MẪU & XEM TRƯỚC ─────────────────────────────────────────────
 
+    /**
+     * Không đánh {@code @Transactional}: đọc cache Redis trước, chỉ khi hụt mới mở transaction để dựng từ CSDL
+     * (nạp blueprint của từng mẫu là phần tốn thời gian). Kết quả dùng chung cho mọi người gọi cùng phạm vi.
+     */
     @Override
-    @Transactional
     public List<TemplateSummaryResponse> listTemplates(List<UUID> workspaceIds, TemplateCategory category, String search) {
+        return templateCache.getOrLoad(
+                TemplateCache.listKey(workspaceIds, category, search),
+                new TypeReference<List<TemplateSummaryResponse>>() { },
+                () -> transactionTemplate.execute(status -> buildTemplateList(workspaceIds, category, search)),
+                list -> !list.isEmpty());
+    }
+
+    private List<TemplateSummaryResponse> buildTemplateList(List<UUID> workspaceIds, TemplateCategory category, String search) {
         Specification<Project> spec = ProjectSpecification.withFilters(workspaceIds, search, true, false);
         if (category != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("templateCategory"), category));
         }
-        List<TemplateSummaryResponse> list = projectRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "updatedAt")).stream()
-                .map(t -> TemplatePreviewBuilder.summary(blueprintLoader.load(t), usageCount(t.getId())))
-                .toList();
+        List<TemplateSummaryResponse> list = summarize(spec);
 
         if (list.isEmpty()) {
             try {
                 templateDataSeeder.seedDefaultTemplates();
-                return projectRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "updatedAt")).stream()
-                        .map(t -> TemplatePreviewBuilder.summary(blueprintLoader.load(t), usageCount(t.getId())))
-                        .toList();
+                return summarize(spec);
             } catch (Exception e) {
                 log.warn("Tự động seed các mẫu mặc định khi xem thư viện gặp thông báo: {}", e.getMessage());
             }
@@ -89,12 +101,23 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
         return list;
     }
 
+    private List<TemplateSummaryResponse> summarize(Specification<Project> spec) {
+        return projectRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "updatedAt")).stream()
+                .map(t -> TemplatePreviewBuilder.summary(blueprintLoader.load(t), usageCount(t.getId())))
+                .toList();
+    }
+
+    /** Quyền xem kiểm mỗi request (không cache); chỉ phần dựng bản thiết kế nặng mới được cache. */
     @Override
-    @Transactional(readOnly = true)
     public TemplatePreviewResponse getPreview(UUID templateId, UUID currentUserId) {
-        Project template = requireTemplate(templateId);
-        assertCanUseTemplate(template, currentUserId);
-        return TemplatePreviewBuilder.preview(blueprintLoader.load(template), usageCount(templateId));
+        transactionTemplate.executeWithoutResult(status ->
+                assertCanUseTemplate(requireTemplate(templateId), currentUserId));
+        return templateCache.getOrLoad(
+                TemplateCache.previewKey(templateId),
+                new TypeReference<TemplatePreviewResponse>() { },
+                () -> transactionTemplate.execute(status ->
+                        TemplatePreviewBuilder.preview(blueprintLoader.load(requireTemplate(templateId)), usageCount(templateId))),
+                preview -> true);
     }
 
     @Override
@@ -235,6 +258,8 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
             throw new BadRequestException("Mã dự án '" + target.getKey() + "' đã tồn tại trong hệ thống");
         }
         Project saved = projectRepository.save(target);
+        // Thêm mẫu mới (lưu thành mẫu / nhân bản mẫu) hoặc tăng lượt dùng: làm mới thư viện mẫu sau khi commit
+        templateCache.evictAll();
 
         Map<String, Integer> stats = cloneEngine.cloneInto(source, saved, options, currentUserId);
         assignInitialMembers(saved, currentUserId);

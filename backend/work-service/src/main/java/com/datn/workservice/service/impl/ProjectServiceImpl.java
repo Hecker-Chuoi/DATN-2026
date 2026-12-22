@@ -62,6 +62,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectMemberService projectMemberService;
     private final com.datn.workservice.security.WorkspaceAccessChecker workspaceAccessChecker;
     private final com.datn.workservice.notification.ProjectNotifier projectNotifier;
+    private final com.datn.workservice.service.template.TemplateCache templateCache;
 
     @Override
     @Transactional
@@ -95,6 +96,9 @@ public class ProjectServiceImpl implements ProjectService {
                 .build();
 
         Project savedProject = projectRepository.save(project);
+        if (Boolean.TRUE.equals(savedProject.getIsTemplate())) {
+            templateCache.evictAll();
+        }
 
         // Auto-seed project dependencies
         initProjectEcosystem(savedProject, leadUserId, currentUserId);
@@ -172,6 +176,7 @@ public class ProjectServiceImpl implements ProjectService {
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dự án với ID: " + projectId));
         UUID oldLead = project.getLeadUserId();
+        boolean wasTemplate = Boolean.TRUE.equals(project.getIsTemplate());
         java.time.LocalDate oldStart = project.getStartDate();
         java.time.LocalDate oldEnd = project.getEndDate();
 
@@ -218,6 +223,9 @@ public class ProjectServiceImpl implements ProjectService {
         }
 
         Project updatedProject = projectRepository.save(project);
+        if (wasTemplate || Boolean.TRUE.equals(updatedProject.getIsTemplate())) {
+            templateCache.evictAll(); // tên / mô tả / phân loại của mẫu hiện trong thư viện mẫu
+        }
         log.info("Project updated: ID={}, Key={}", updatedProject.getId(), updatedProject.getKey());
         projectNotifier.leadChanged(updatedProject, oldLead, updatedProject.getLeadUserId(), currentUserId); // G7
         projectNotifier.scheduleChanged(updatedProject, oldStart, oldEnd, currentUserId);                  // H3
@@ -260,6 +268,9 @@ public class ProjectServiceImpl implements ProjectService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dự án: " + projectId));
         project.setDeletedAt(LocalDateTime.now());
         projectRepository.save(project);
+        if (Boolean.TRUE.equals(project.getIsTemplate())) {
+            templateCache.evictAll();
+        }
         log.info("Project soft-deleted: id={}, by={}", projectId, currentUserId);
         projectNotifier.projectArchived(project, currentUserId); // H1
     }
@@ -271,6 +282,9 @@ public class ProjectServiceImpl implements ProjectService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dự án: " + projectId));
         project.setDeletedAt(null);
         Project saved = projectRepository.save(project);
+        if (Boolean.TRUE.equals(saved.getIsTemplate())) {
+            templateCache.evictAll();
+        }
         log.info("Project restored: id={}, by={}", projectId, currentUserId);
         projectNotifier.projectRestored(saved, currentUserId); // H2
         return mapToProjectResponse(saved);
