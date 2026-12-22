@@ -359,6 +359,12 @@ public class NotificationCatalog {
                 c.actor() + " đã phản hồi trong cuộc thảo luận bạn tham gia ở " + c.item(),
                 quote(c.str("snippet"), 200), c.browseComment()))
                 .group(byEntity("D4"));
+
+        // D5: được nhắc tên trong phòng trao đổi (chat) của dự án
+        def(CHAT_MENTION, COMMENT, INFO, c -> Rendered.of(
+                c.actor() + " đã nhắc đến bạn trong phòng trao đổi của " + c.project(),
+                quote(c.str("snippet"), 200),
+                c.projectPath(c.has("messageId") ? "/chat?msg=" + c.str("messageId") : "/chat")));
     }
 
     // ═══════════════════════ E. Giai đoạn ═══════════════════════

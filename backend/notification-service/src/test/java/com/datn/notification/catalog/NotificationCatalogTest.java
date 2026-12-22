@@ -111,7 +111,7 @@ class NotificationCatalogTest {
         missing.removeAll(catalog.all().keySet());
         assertThat(missing).isEmpty();
         long visible = Arrays.stream(NotificationType.values()).filter(t -> !t.isInternal()).count();
-        assertThat(visible).as("tài liệu danh mục có 56 loại").isEqualTo(56);
+        assertThat(visible).as("tài liệu danh mục có 57 loại").isEqualTo(57);
     }
 
     @ParameterizedTest
@@ -138,7 +138,7 @@ class NotificationCatalogTest {
         assertThat(counts).containsEntry(NotificationCategory.TASK, 12L)
                 .containsEntry(NotificationCategory.DEPENDENCY, 2L)
                 .containsEntry(NotificationCategory.APPROVAL, 5L)
-                .containsEntry(NotificationCategory.COMMENT, 4L)
+                .containsEntry(NotificationCategory.COMMENT, 5L)
                 .containsEntry(NotificationCategory.SPRINT, 9L)
                 .containsEntry(NotificationCategory.REMINDER, 8L)
                 .containsEntry(NotificationCategory.MEMBER, 11L)
@@ -313,6 +313,14 @@ class NotificationCatalogTest {
         NotificationEvent e = sample(type);
         e.getData().putAll(extra);
         return catalog.find(type).orElseThrow().render(ctx(e));
+    }
+
+    @Test
+    void chatMentionLinksToTheProjectChatRoom() {
+        Rendered r = render(CHAT_MENTION, Map.of("messageId", "77777777-7777-7777-7777-777777777777"));
+        assertThat(r.title()).contains("nhắc đến bạn").contains("Mộc Coffee");
+        assertThat(r.link()).isEqualTo("/w/" + WS + "/projects/" + PROJECT + "/chat?msg=77777777-7777-7777-7777-777777777777");
+        assertThat(render(CHAT_MENTION, Map.of()).link()).isEqualTo("/w/" + WS + "/projects/" + PROJECT + "/chat");
     }
 
     @Test
