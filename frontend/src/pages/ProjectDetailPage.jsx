@@ -210,6 +210,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
     members,
     sprints,
     reloadProject: fetchProject,
+    refreshSidebarProjects: outletContext.refreshProjects,
     canDeleteProject: canDelete,
     requestDeleteProject: () => setIsDeleteModalOpen(true),
     permissions,
@@ -433,6 +434,7 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
         onClose={() => setIsDeleteModalOpen(false)}
         project={project}
         onDeleted={() => {
+          outletContext.refreshProjects?.();
           navigate(wsPath(workspaceId, '/projects'));
         }}
       />
