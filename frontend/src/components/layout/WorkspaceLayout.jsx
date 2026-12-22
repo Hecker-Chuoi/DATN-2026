@@ -30,10 +30,13 @@ export default function WorkspaceLayout({ currentUser, onLogout }) {
   const [isCreateProjectModalOpen, setIsCreateProjectModalOpen] = useState(false);
 
   // Danh sách dự án scope theo workspace đang xem
+  // Chỉ hiện "Đang tải" ở lần nạp đầu của mỗi workspace; các lần làm mới sau chạy ngầm để sidebar không nhấp nháy
+  const loadedWorkspaceRef = useRef(null);
   const fetchProjects = useCallback(async () => {
     if (!workspaceId) return;
     try {
-      setLoadingProjects(true);
+      if (loadedWorkspaceRef.current !== workspaceId) setLoadingProjects(true);
+      loadedWorkspaceRef.current = workspaceId;
       const res = await projectApi.listAll({ workspaceId, size: 50 });
       const content = res?.data?.content || (Array.isArray(res?.data) ? res.data : []);
       setProjects(content);

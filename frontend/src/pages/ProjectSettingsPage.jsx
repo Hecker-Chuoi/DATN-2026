@@ -20,7 +20,7 @@ export default function ProjectSettingsPage() {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const { isAdmin, loading: permissionLoading } = useProjectPermission(projectId);
-  const { project, reloadProject, canDeleteProject, requestDeleteProject } = useProjectContext();
+  const { project, reloadProject, refreshSidebarProjects, canDeleteProject, requestDeleteProject } = useProjectContext();
   const [github, setGithub] = useState({ loading: true, linked: false, userConnected: false, repo: '' });
 
   const [form, setForm] = useState({ name: '', description: '', startDate: '', endDate: '' });
@@ -118,6 +118,7 @@ export default function ProjectSettingsPage() {
       });
       toast.success('Đã lưu thông tin dự án');
       await reloadProject?.();
+      refreshSidebarProjects?.(); // tên dự án trên sidebar đổi theo
     } catch (err) {
       setError(err?.message || 'Không lưu được thông tin dự án.');
     } finally {

@@ -67,7 +67,7 @@ const TONE_BAR = { ok: C.accent, soon: '#B45309', late: C.danger, idle: C.accent
 const TONE_TEXT = { ok: C.muted, soon: '#B45309', late: C.danger, idle: C.muted };
 
 export default function ProjectListPage() {
-  const { currentUser, canCreateProject = true } = useOutletContext() || {};
+  const { currentUser, canCreateProject = true, refreshProjects } = useOutletContext() || {};
   const { currentWorkspace } = useWorkspace();
   const { workspaceId } = useParams();
   const navigate = useNavigate();
@@ -133,6 +133,12 @@ export default function ProjectListPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Sau khi tạo / xoá dự án: nạp lại danh sách của trang này và cả sidebar (do WorkspaceLayout giữ)
+  const syncProjects = () => {
+    fetchProjects();
+    refreshProjects?.();
   };
 
   useEffect(() => {
@@ -401,8 +407,8 @@ export default function ProjectListPage() {
         {!loading && filteredProjects.length > 0 && <div style={{ fontSize: 12, color: C.muted }}>{filteredProjects.length} dự án</div>}
       </div>
 
-      <CreateProjectModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onProjectCreated={fetchProjects} />
-      <DeleteProjectModal isOpen={!!projectToDelete} onClose={() => setProjectToDelete(null)} project={projectToDelete} onDeleted={fetchProjects} />
+      <CreateProjectModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onProjectCreated={syncProjects} />
+      <DeleteProjectModal isOpen={!!projectToDelete} onClose={() => setProjectToDelete(null)} project={projectToDelete} onDeleted={syncProjects} />
       <style>{`
         .pl-icon{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:${C.muted};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
         .pl-icon:hover{background:#F4F4F7}.pl-icon:disabled{opacity:.5;cursor:not-allowed}
