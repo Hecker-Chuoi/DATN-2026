@@ -124,7 +124,8 @@ diagnose() {
 
 case "$CMD" in
   check)
-    kubectl version --client | head -1
+    # sed -n 1p đọc hết đầu vào nên không bị SIGPIPE như `| head -1` (pipefail làm check thoát ≠ 0 ngẫu nhiên)
+    kubectl version --client | sed -n 1p
     k get deployment,statefulset
     k get pods
     echo "tag đang chạy: $(cat "$STATE/current_tag" 2>/dev/null || echo '<chưa có>')"
