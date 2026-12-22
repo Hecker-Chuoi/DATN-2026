@@ -169,6 +169,7 @@ Khi một QL đã xác nhận hoặc từ chối, thông báo C1 của **mọi Q
 | D2 | `COMMENT_ADDED` | Có bình luận mới trên công việc mình thực hiện hoặc đã tạo | `WorkItemCommentServiceImpl.addComment` | NTH + NT | Thông thường, gộp trong 10 phút | **P0** |
 | D3 | `COMMENT_REPLIED` | Có người trả lời (`parentCommentId`) bình luận của mình | `WorkItemCommentServiceImpl.addComment` (có `parentCommentId`) | Tác giả bình luận gốc | Thông thường | P1 |
 | D4 | `COMMENT_THREAD_REPLY` | Có phản hồi mới trong luồng mình từng tham gia (tác giả bình luận gốc hoặc từng phản hồi). Luồng 2 cấp: trả lời một phản hồi được gom về bình luận gốc | `WorkItemCommentServiceImpl.addComment` (có `parentCommentId`) | Người đã tham gia luồng, trừ người đã nhận D1/D3/D2/A12 | Thông thường | P2 |
+| D5 | `CHAT_MENTION` | Được nhắc tên (`@`) trong phòng trao đổi của dự án. Tin thường không báo ai, chỉ người được nhắc; sửa tin chỉ báo người mới được nhắc | `ProjectChatServiceImpl.send` / `update` → `ChatNotifier.mentioned` | Thành viên dự án được nhắc, trừ người gửi | Thông thường | P2 |
 
 **Hiển thị**
 
@@ -178,6 +179,7 @@ Khi một QL đã xác nhận hoặc từ chối, thông báo C1 của **mọi Q
 | D2 | **An** và 1 người khác đã bình luận trong **MOC-2** — *"Nhớ chụp ảnh lối thoát hiểm PCCC nhé."* | `/browse/MOC-2?comment={commentId}` | App |
 | D3 | **An** đã trả lời bình luận của bạn trong **MOC-2** — *"Đồng ý, chốt khung 7h–9h."* | `/browse/MOC-2?comment={commentId}` | App |
 | D4 | **An** đã phản hồi trong cuộc thảo luận bạn tham gia ở **MOC-2** — *"Mình bổ sung số liệu tuần 2."* | `/browse/MOC-2?comment={commentId}` | App |
+| D5 | **An** đã nhắc đến bạn trong phòng trao đổi của **Mộc Coffee** — *"@Bình xem giúp #MOC-2 nhé."* | `/w/{ws}/projects/{pid}/chat?msg={messageId}` | App |
 
 Một người vừa được nhắc tên vừa là NTH chỉ nhận **D1** (lý do mạnh nhất). Bình luận do hệ thống tự ghi (ghi chú kèm yêu cầu Tạm hoàn thành, lý do từ chối) **không** sinh D2, vì đã có C1/C3.
 

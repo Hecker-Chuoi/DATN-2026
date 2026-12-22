@@ -453,8 +453,8 @@ export const workItemApi = {
     }
     return apiClient.get(`${WORK_BASE}/items`, { params });
   },
-  listByProject: (projectId, params) =>
-    apiClient.get(`${WORK_BASE}/projects/${projectId}/items`, { params }),
+  listByProject: (projectId, params, config = {}) =>
+    apiClient.get(`${WORK_BASE}/projects/${projectId}/items`, { params, ...config }),
   getById: (id, config = {}) => apiClient.get(`${WORK_BASE}/items/${id}`, config),
   getByCode: (code, config = {}) => apiClient.get(`${WORK_BASE}/items/code/${encodeURIComponent(code)}`, config),
   create: (projectIdOrData, maybeData) => {
@@ -750,6 +750,24 @@ export const aiApi = {
   deleteMemory: (id) => apiClient.delete(`${AI_BASE}/memories/${id}`),
   getSettings: () => apiClient.get(`${AI_BASE}/settings`),
   updateSettings: (data) => apiClient.put(`${AI_BASE}/settings`, data),
+};
+
+// ─── Phòng trao đổi (chat) của dự án ──────────────────────────────────────────
+// before / after là createdAt của tin (chuỗi ISO server trả về); trả { messages (cũ → mới), hasMore }
+export const projectChatApi = {
+  list: (projectId, params, config = {}) =>
+    apiClient.get(`${WORK_BASE}/projects/${projectId}/chat/messages`, { params, ...config }),
+  get: (projectId, messageId, config = {}) =>
+    apiClient.get(`${WORK_BASE}/projects/${projectId}/chat/messages/${messageId}`, config),
+  send: (projectId, body) => apiClient.post(`${WORK_BASE}/projects/${projectId}/chat/messages`, { body }),
+  update: (projectId, messageId, body) =>
+    apiClient.put(`${WORK_BASE}/projects/${projectId}/chat/messages/${messageId}`, { body }),
+  remove: (projectId, messageId) =>
+    apiClient.delete(`${WORK_BASE}/projects/${projectId}/chat/messages/${messageId}`),
+  markRead: (projectId) =>
+    apiClient.post(`${WORK_BASE}/projects/${projectId}/chat/read`, null, { skipErrorToast: true }),
+  unread: (projectId) =>
+    apiClient.get(`${WORK_BASE}/projects/${projectId}/chat/unread`, { skipErrorToast: true }),
 };
 
 // ─── 8. Notification API (notification-service qua gateway) ───────────────────

@@ -65,6 +65,8 @@ public enum NotificationType {
     COMMENT_REPLIED,
     /** (D4) Có phản hồi mới trong luồng thảo luận mình đã tham gia. */
     COMMENT_THREAD_REPLY,
+    /** (D5) Được nhắc tên trong phòng trao đổi của dự án. */
+    CHAT_MENTION,
 
     // ─── E. Giai đoạn ───
     /** (E1) Giai đoạn bắt đầu. */

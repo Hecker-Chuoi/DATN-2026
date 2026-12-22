@@ -10,6 +10,7 @@ import ProjectDetailPage from './pages/ProjectDetailPage.jsx';
 import ProjectBoardPage from './pages/ProjectBoardPage.jsx';
 import ProjectOverviewPage from './pages/ProjectOverviewPage.jsx';
 import ProjectBacklogPage from './pages/ProjectBacklogPage.jsx';
+import ProjectChatPage from './pages/ProjectChatPage.jsx';
 import ProjectReportsPage from './pages/ProjectReportsPage.jsx';
 import ProjectMembersPage from './pages/ProjectMembersPage.jsx';
 import ProjectWorkflowPage from './pages/ProjectWorkflowPage.jsx';
@@ -267,6 +268,7 @@ function App() {
               <Route path="overview" element={<ProjectOverviewPage />} />
               <Route path="board" element={<ProjectBoardPage />} />
               <Route path="backlog" element={<ProjectBacklogPage />} />
+              <Route path="chat" element={<ProjectChatPage />} />
               {/* Man "Dong gop" da gop vao "Bao cao" (tab Quan ly dong gop); giu route cu de link da luu khong 404. */}
               <Route path="contributions" element={<Navigate to="../reports?tab=contributions" replace />} />
               <Route path="reports" element={<ProjectReportsPage />} />

@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate, useOutletContext, useSearchParams, NavLink, Outlet } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useOutletContext, useSearchParams, NavLink, Outlet } from 'react-router-dom';
 import { MoreHorizontal, Link2, Trash2, ArrowLeft, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { projectApi, sprintApi } from '../api.js';
+import { projectApi, projectChatApi, sprintApi, getUserKeycloakId } from '../api.js';
+import { subscribeProjectChat } from '../realtime/workItemSocket.js';
 import { useProjectPermission } from '../hooks/useProjectPermission.js';
 import { ProjectProvider } from '../context/ProjectContext.jsx';
 import { useAiPanel } from '../context/AiChatContext.jsx';
@@ -28,6 +29,12 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
   const [errorStatus, setErrorStatus] = useState(null); // 403 / 404 từ GET /projects/{id}
   const [members, setMembers] = useState([]);
   const [sprints, setSprints] = useState([]);
+  const [chatUnread, setChatUnread] = useState(0); // số tin chưa đọc của phòng trao đổi (hiện ở tab "Trao đổi")
+  const location = useLocation();
+  const onChatTabRef = useRef(false);
+  useEffect(() => {
+    onChatTabRef.current = /\/chat\/?$/.test(location.pathname);
+  }, [location.pathname]);
 
   // Work Item Modals State
   const [isCreateItemModalOpen, setIsCreateItemModalOpen] = useState(false);
@@ -110,6 +117,37 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
+  // Tin chưa đọc của phòng trao đổi: nạp khi vào dự án, cập nhật khi có người khác nhắn (trừ lúc đang mở phòng đó)
+  const chatEnabled = Boolean(project) && !adminTemplate && !project.isTemplate;
+  useEffect(() => {
+    if (!chatEnabled) return undefined;
+    let cancelled = false;
+    let timer = null;
+    const refresh = async () => {
+      try {
+        const res = await projectChatApi.unread(projectId);
+        if (!cancelled) setChatUnread(Number(res?.data?.unread) || 0);
+      } catch {
+        // không có quyền hoặc mất mạng: bỏ qua, không làm phiền
+      }
+    };
+    refresh();
+    const myId = getUserKeycloakId();
+    const off = subscribeProjectChat(projectId, {
+      onSignal: (sig) => {
+        if (sig?.kind !== 'CHAT' || onChatTabRef.current) return;
+        if (sig.actorId && myId && String(sig.actorId).toLowerCase() === String(myId).toLowerCase()) return;
+        clearTimeout(timer);
+        timer = setTimeout(refresh, 300);
+      },
+    });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      off();
+    };
+  }, [chatEnabled, projectId]);
+
   // Danh sách thành viên chỉ nạp một lần khi vào dự án nên dễ cũ (có người vừa chấp nhận lời mời / đổi vai trò):
   // nạp lại mỗi khi mở chi tiết hoặc tạo công việc để ô "Người thực hiện" luôn đủ người.
   const refreshMembers = async () => {
@@ -183,6 +221,8 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
     bumpRefresh: () => setBoardRefreshKey((prev) => prev + 1),
     openItemDetail: handleOpenDetailModal,
     openCreateItem: handleOpenCreateItem,
+    chatUnread,
+    setChatUnread,
   };
 
   // Người ngoài dự án / dự án không tồn tại: thay toàn bộ nội dung bằng trang lỗi (không render khung trang + toast)
@@ -303,6 +343,8 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
           { to: 'overview', label: 'Tổng quan', visible: true },
           { to: 'board', label: 'Bảng tiến độ', visible: true },
           { to: 'backlog', label: 'Kho việc & Kế hoạch', visible: isScrumProject(project) },
+          // Phòng trao đổi realtime của dự án; dự án mẫu không có người dùng nên không cần
+          { to: 'chat', label: 'Trao đổi', visible: !project?.isTemplate, badge: chatUnread },
           // "Báo cáo" gộp cả Đóng góp lẫn Tiến độ (2 tab bên trong ProjectReportsPage).
           { to: 'reports', label: 'Báo cáo', visible: true },
           { to: 'members', label: 'Thành viên & Vai trò', visible: true },
@@ -314,6 +356,16 @@ export default function ProjectDetailPage({ adminTemplate = false }) {
           .map((tab) => (
             <NavLink key={tab.to} to={tab.to} className={({ isActive }) => `pd-tab${isActive ? ' active' : ''}`}>
               {tab.label}
+              {tab.badge > 0 && (
+                <span
+                  title={`${tab.badge} tin chưa đọc`}
+                  aria-label={`${tab.badge} tin chưa đọc`}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 6, fontSize: 12, fontWeight: 600, color: C.accent }}
+                >
+                  <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: '50%', background: C.accent }} />
+                  {tab.badge > 99 ? '99+' : tab.badge}
+                </span>
+              )}
             </NavLink>
           ))}
       </nav>
