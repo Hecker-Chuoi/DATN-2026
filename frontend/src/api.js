@@ -113,6 +113,8 @@ export function isSessionValid(store = userTokenStore) {
 // ─── Recursive Normalizer for Spring Boot / Jackson DefaultTyping ────────────
 function normalizeResponseData(data) {
   if (data === null || data === undefined) return data;
+  // Dữ liệu nhị phân (tải tệp) giữ nguyên, nếu không sẽ bị duyệt như object thường và thành {}
+  if (data instanceof Blob || data instanceof ArrayBuffer) return data;
   if (Array.isArray(data)) {
     if (
       data.length === 2 &&
@@ -511,6 +513,9 @@ export const workItemApi = {
     }),
   deleteAttachment: (id, attachmentId) =>
     apiClient.delete(`${WORK_BASE}/items/${id}/attachments/${attachmentId}`),
+  /** Nội dung tệp đính kèm dạng Blob (qua axios để có token; thẻ <a>/<iframe> không gửi được Authorization). */
+  downloadAttachment: (attachmentId, { signal } = {}) =>
+    apiClient.get(`${WORK_BASE}/attachments/${attachmentId}/download`, { responseType: 'blob', signal, skipErrorToast: true }),
 
   getLinks: (id) => apiClient.get(`${WORK_BASE}/items/${id}/links`),
   createLink: (id, data) => apiClient.post(`${WORK_BASE}/items/${id}/links`, data),

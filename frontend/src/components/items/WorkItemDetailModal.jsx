@@ -35,7 +35,8 @@ import {
   Check,
   AlertTriangle,
   Lock,
-  HelpCircle
+  HelpCircle,
+  Eye
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { workItemApi, sprintApi, getUserKeycloakId } from '../../api.js';
@@ -58,6 +59,8 @@ import ConfirmModal from '../modals/ConfirmModal.jsx';
 import { getAvatarColor, getInitials } from '../../utils/avatarColor.js';
 import SegmentedTabs from '../common/SegmentedTabs.jsx';
 import { renderMentions } from '../../utils/mentions.jsx';
+import AttachmentPreviewModal from './AttachmentPreviewModal.jsx';
+import { getPreviewKind, saveBlob } from '../../utils/attachmentFile.js';
 import { subscribeWorkItem } from '../../realtime/workItemSocket.js';
 
 /** Mỗi luồng hiện sẵn N phản hồi gần nhất, còn lại bấm "Xem thêm". */
@@ -174,6 +177,9 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [isUploadingFile, setIsUploadingFile] = useState(false);
   const fileInputRef = useRef(null);
+  // Tệp đang xem trước (lớp modal riêng trên modal công việc); gắn kèm id công việc để tự ẩn khi chuyển sang công việc khác
+  const [previewAtt, setPreviewAtt] = useState(null);
+  const [downloadingAttId, setDownloadingAttId] = useState(null);
 
   const [links, setLinks] = useState([]);
   const [showLinkModal, setShowLinkModal] = useState(false);
@@ -737,6 +743,21 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
       fetchChangelogs(currentId);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Không thể xóa tệp tin');
+    }
+  };
+
+  // Tải qua axios (có token). Thẻ <a href> trần không gửi được Authorization và thiếu tiền tố /work.
+  const handleDownloadAttachment = async (att) => {
+    if (downloadingAttId) return;
+    setDownloadingAttId(att.id);
+    try {
+      const blob = await workItemApi.downloadAttachment(att.id);
+      saveBlob(blob, att.fileName);
+    } catch (err) {
+      const status = err?.status ?? err?.response?.status;
+      toast.error(status === 404 ? 'Không tìm thấy tệp (có thể đã bị xóa)' : status === 403 ? 'Bạn không có quyền tải tệp này' : 'Không thể tải tệp về');
+    } finally {
+      setDownloadingAttId(null);
     }
   };
 
@@ -1982,6 +2003,8 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                       {attachments.map((att) => {
                         const FIcon = getFileIcon(att.contentType, att.fileName);
                         const isImg = att.contentType?.startsWith('image/');
+                        const canPreview = Boolean(getPreviewKind(att.fileName, att.contentType));
+                        const openPreview = () => setPreviewAtt({ att, itemId: currentId });
 
                         return (
                           <div
@@ -2015,6 +2038,25 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                                   }}
                                 />
                               </div>
+                            ) : canPreview ? (
+                              <button
+                                type="button"
+                                onClick={openPreview}
+                                aria-label={`Xem ${att.fileName}`}
+                                title="Xem tệp"
+                                style={{
+                                  height: 60,
+                                  border: 0,
+                                  padding: 0,
+                                  backgroundColor: '#F0F0F3',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <FIcon size={28} color="#6B6F76" />
+                              </button>
                             ) : (
                               <div
                                 style={{
@@ -2050,22 +2092,48 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
                               </div>
 
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 8, borderTop: '1px solid #F0F0F3', paddingTop: 6 }}>
-                                <a
-                                  href={att.downloadUrl || att.fileUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
+                                {canPreview && (
+                                  <button
+                                    type="button"
+                                    onClick={openPreview}
+                                    style={{
+                                      border: 'none',
+                                      background: 'transparent',
+                                      padding: 0,
+                                      color: '#2563EB',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: 3,
+                                      fontSize: 11,
+                                      fontWeight: 600,
+                                      fontFamily: 'inherit',
+                                      cursor: 'pointer',
+                                    }}
+                                  >
+                                    <Eye size={12} /> Xem
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleDownloadAttachment(att)}
+                                  disabled={downloadingAttId === att.id}
                                   style={{
+                                    border: 'none',
+                                    background: 'transparent',
+                                    padding: 0,
                                     color: '#2563EB',
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: 3,
                                     fontSize: 11,
-                                    textDecoration: 'none',
                                     fontWeight: 600,
+                                    fontFamily: 'inherit',
+                                    cursor: downloadingAttId === att.id ? 'default' : 'pointer',
+                                    opacity: downloadingAttId === att.id ? 0.55 : 1,
                                   }}
                                 >
-                                  <Download size={12} /> Tải về
-                                </a>
+                                  <Download size={12} /> {downloadingAttId === att.id ? 'Đang tải…' : 'Tải về'}
+                                </button>
                                 {canDeleteAttachment(att) && (
                                 <button
                                   onClick={() => handleDeleteAttachment(att.id)}
@@ -2577,6 +2645,15 @@ export default function WorkItemDetailModal({ itemId: initialItemId, isOpen, onC
               </div>
             </div>
           </div>
+        )}
+
+        {/* ─── Xem tệp đính kèm (PDF / DOCX): lớp trên cùng, đóng lại về modal công việc này ─── */}
+        {previewAtt && previewAtt.itemId === currentId && (
+          <AttachmentPreviewModal
+            key={previewAtt.att.id}
+            attachment={previewAtt.att}
+            onClose={() => setPreviewAtt(null)}
+          />
         )}
 
         {/* ─── Liên kết công việc ─── */}
