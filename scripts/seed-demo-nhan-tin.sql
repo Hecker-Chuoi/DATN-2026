@@ -55,7 +55,8 @@
 -- CHẠY (từ thư mục gốc repo)
 --   PowerShell: Get-Content scripts/seed-demo-nhan-tin.sql -Raw -Encoding UTF8 | docker exec -i app-db psql -U postgres -d datn_main_db -v ON_ERROR_STOP=1
 --   bash:       docker exec -i app-db psql -U postgres -d datn_main_db -v ON_ERROR_STOP=1 < scripts/seed-demo-nhan-tin.sql
---   Đổi chủ:    ... -v owner=ten_dang_nhap_khac ...
+--   pgAdmin:    mở file và bấm Execute (Run) trực tiếp — SQL thuần PostgreSQL.
+--   Đổi chủ:    chạy `SET seed.owner = 'ten_dang_nhap_khac';` trước khi chạy script (mặc định: tien).
 --
 -- XOÁ ĐI LÀM LẠI
 --   DELETE FROM projects WHERE key = 'CHAT';
@@ -64,11 +65,6 @@
 --
 -- Toàn bộ nằm trong một giao dịch: sai ở đâu là quay lui hết.
 -- ============================================================================
-
-\if :{?owner}
-\else
-\set owner tien
-\endif
 
 BEGIN;
 
@@ -98,7 +94,8 @@ $$;
 
 CREATE TEMP TABLE seed_owner ON COMMIT DROP AS
 SELECT u.id AS user_id, u.keycloak_id::uuid AS sub, u.username
-FROM users u WHERE u.username = :'owner';
+FROM users u
+WHERE u.username = COALESCE(NULLIF(current_setting('seed.owner', true), ''), 'tien');
 
 DO $$
 BEGIN
@@ -852,15 +849,14 @@ FROM (
 -- BƯỚC 9 — Dãy sinh mã công việc
 -- ────────────────────────────────────────────────────────────────────────────
 CREATE SEQUENCE IF NOT EXISTS work_item_seq_chat START WITH 1 INCREMENT BY 1 NO MAXVALUE NO CYCLE;
-SELECT setval('work_item_seq_chat', (SELECT max(seq) FROM seed_seq), true) \gset
+SELECT setval('work_item_seq_chat', (SELECT max(seq) FROM seed_seq), true);
 
 COMMIT;
 
 -- ────────────────────────────────────────────────────────────────────────────
 -- Kiểm tra nhanh: tái tính năng lực / DPR giống MemberWorkloadAnalyzer (chỉ việc cấp 0)
 -- ────────────────────────────────────────────────────────────────────────────
-\echo ''
-\echo '=== Số việc từng người theo giai đoạn (cấp 0, có người làm) ==='
+-- === Số việc từng người theo giai đoạn (cấp 0, có người làm) ===
 SELECT u.username,
        count(*) FILTER (WHERE sp.name LIKE 'Giai đoạn 1:%') AS gd1,
        count(*) FILTER (WHERE sp.name LIKE 'Giai đoạn 2:%') AS gd2,
@@ -876,8 +872,7 @@ JOIN users u ON u.keycloak_id::uuid = wi.assignee_id
 LEFT JOIN sprints sp ON sp.id = wi.sprint_id
 GROUP BY u.username ORDER BY u.username;
 
-\echo ''
-\echo '=== Nguy cơ từng việc đang mở (tái tính) ==='
+-- === Nguy cơ từng việc đang mở (tái tính) ===
 WITH h AS (
     SELECT (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS h,
            floor(((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - DATE '2026-12-06') / 7.0)::int * 7 AS d_shift

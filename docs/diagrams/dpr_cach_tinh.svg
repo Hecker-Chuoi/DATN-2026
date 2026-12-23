@@ -25,10 +25,8 @@
   <rect x="40" y="180" width="360" height="130" rx="10" fill="#FFFFFF" stroke="#C0B6F2" stroke-width="1.5"/>
   <rect x="40" y="180" width="6" height="130" rx="3" fill="#6554C0"/>
   <text x="62" y="208" font-size="16" font-weight="700" fill="#6554C0">W(d) · Khối lượng phải xong</text>
-  <text x="62" y="234" font-size="13.5" fill="#334155">Tổng điểm còn lại của mọi việc có</text>
+  <text x="62" y="234" font-size="13.5" fill="#334155">Tổng điểm (SP) của mọi việc có</text>
   <text x="62" y="254" font-size="13.5" fill="#334155"><tspan font-weight="700">hạn ≤ d</tspan> (cộng dồn, kể cả việc quá hạn)</text>
-  <text x="62" y="280" font-size="12.5" fill="#64748B">Điểm còn lại = SP, hoặc SP × thời gian còn lại</text>
-  <text x="62" y="298" font-size="12.5" fill="#64748B">÷ ước lượng ban đầu (nếu đã ghi nhận giờ)</text>
 
   <!-- Thẻ C -->
   <rect x="420" y="180" width="360" height="130" rx="10" fill="#FFFFFF" stroke="#A8C7F0" stroke-width="1.5"/>
@@ -50,7 +48,7 @@
 
   <!-- ───────── Ví dụ ───────── -->
   <text x="40" y="358" font-size="18" font-weight="700" fill="#0F172A">Ví dụ: hai việc có hạn sát nhau</text>
-  <text x="330" y="358" font-size="14" fill="#64748B">Năng lực 1 điểm/ngày · hôm nay là thứ Hai · A: 2,5 điểm, hạn T4 · B: 2,5 điểm, hạn T5 · 1 điểm = 1 ô</text>
+  <text x="330" y="358" font-size="14" fill="#64748B">Năng lực 2 điểm/ngày · hôm nay là thứ Hai · A: 5 điểm, hạn T4 · B: 5 điểm, hạn T5 · 2 điểm = 1 ô</text>
 
   <!-- Tiêu đề ngày -->
   <g font-size="13" font-weight="700" fill="#475569" text-anchor="middle">
@@ -68,10 +66,10 @@
     <rect x="322" y="402" width="156" height="34" rx="5" fill="#DEEBFF"/>
     <rect x="482" y="402" width="156" height="34" rx="5" fill="#DEEBFF"/>
     <rect x="642" y="402" width="156" height="34" rx="5" fill="#DEEBFF"/>
-    <text x="240" y="424">1 điểm</text>
-    <text x="400" y="424">1 điểm</text>
-    <text x="560" y="424">1 điểm</text>
-    <text x="720" y="424">1 điểm</text>
+    <text x="240" y="424">2 điểm</text>
+    <text x="400" y="424">2 điểm</text>
+    <text x="560" y="424">2 điểm</text>
+    <text x="720" y="424">2 điểm</text>
   </g>
 
   <!-- Vạch hạn chót -->
@@ -83,16 +81,16 @@
   <!-- Mốc T4 -->
   <rect x="40" y="452" width="1120" height="92" rx="8" fill="#FAFBFC"/>
   <text x="56" y="478" font-size="15" font-weight="700" fill="#0F172A">Mốc T4</text>
-  <text x="56" y="497" font-size="12" fill="#64748B">C = 1 × 3 ngày</text>
+  <text x="56" y="497" font-size="12" fill="#64748B">C = 2 × 3 ngày</text>
   <text x="56" y="530" font-size="12" fill="#64748B">W: hạn ≤ T4</text>
   <!-- C(T4) -->
   <rect x="160" y="464" width="480" height="28" rx="5" fill="#FFFFFF" stroke="#0052CC" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <text x="400" y="483" font-size="12.5" fill="#0052CC" text-anchor="middle">C(T4) = 3 điểm</text>
+  <text x="400" y="483" font-size="12.5" fill="#0052CC" text-anchor="middle">C(T4) = 6 điểm</text>
   <!-- W(T4) -->
   <rect x="160" y="502" width="400" height="30" rx="5" fill="#6554C0"/>
-  <text x="360" y="522" font-size="12.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">A · 2,5 điểm</text>
+  <text x="360" y="522" font-size="12.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">A · 5 điểm</text>
   <!-- Kết quả T4 -->
-  <text x="980" y="486" font-size="15" fill="#0F172A">DPR = 2,5 ÷ 3</text>
+  <text x="980" y="486" font-size="15" fill="#0F172A">DPR = 5 ÷ 6</text>
   <text x="980" y="514" font-size="22" font-weight="700" fill="#B37400">= 0,83</text>
   <rect x="1062" y="497" width="92" height="24" rx="12" fill="#FFF4CC"/>
   <text x="1108" y="514" font-size="12" font-weight="700" fill="#B37400" text-anchor="middle">Cần theo dõi</text>
@@ -100,20 +98,20 @@
   <!-- Mốc T5 -->
   <rect x="40" y="556" width="1120" height="92" rx="8" fill="#FFF8F6"/>
   <text x="56" y="582" font-size="15" font-weight="700" fill="#0F172A">Mốc T5</text>
-  <text x="56" y="601" font-size="12" fill="#64748B">C = 1 × 4 ngày</text>
+  <text x="56" y="601" font-size="12" fill="#64748B">C = 2 × 4 ngày</text>
   <text x="56" y="634" font-size="12" fill="#64748B">W: hạn ≤ T5</text>
   <!-- C(T5) -->
   <rect x="160" y="568" width="640" height="28" rx="5" fill="#FFFFFF" stroke="#0052CC" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <text x="480" y="587" font-size="12.5" fill="#0052CC" text-anchor="middle">C(T5) = 4 điểm</text>
+  <text x="480" y="587" font-size="12.5" fill="#0052CC" text-anchor="middle">C(T5) = 8 điểm</text>
   <!-- W(T5) = A + B -->
   <rect x="160" y="606" width="400" height="30" rx="5" fill="#6554C0"/>
-  <text x="360" y="626" font-size="12.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">A · 2,5 điểm</text>
+  <text x="360" y="626" font-size="12.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">A · 5 điểm</text>
   <rect x="562" y="606" width="238" height="30" fill="#8777D9"/>
   <rect x="800" y="606" width="160" height="30" rx="5" fill="url(#hatch)" stroke="#FF5630" stroke-width="1.5"/>
-  <text x="681" y="626" font-size="12.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">B · 2,5 điểm</text>
-  <text x="880" y="602" font-size="11.5" font-weight="700" fill="#DE350B" text-anchor="middle">vượt 1 điểm</text>
+  <text x="681" y="626" font-size="12.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">B · 5 điểm</text>
+  <text x="880" y="602" font-size="11.5" font-weight="700" fill="#DE350B" text-anchor="middle">vượt 2 điểm</text>
   <!-- Kết quả T5 -->
-  <text x="980" y="590" font-size="15" fill="#0F172A">DPR = (2,5 + 2,5) ÷ 4</text>
+  <text x="980" y="590" font-size="15" fill="#0F172A">DPR = (5 + 5) ÷ 8</text>
   <text x="980" y="620" font-size="22" font-weight="700" fill="#DE350B">= 1,25</text>
   <rect x="1062" y="603" width="92" height="24" rx="12" fill="#FFEBE6"/>
   <text x="1108" y="620" font-size="12" font-weight="700" fill="#DE350B" text-anchor="middle">Nguy cơ cao</text>
@@ -121,7 +119,7 @@
   <!-- Ghi chú so sánh -->
   <rect x="40" y="692" width="1120" height="78" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
   <text x="60" y="720" font-size="14" fill="#334155">
-    <tspan font-weight="700" fill="#64748B">Nếu tính riêng từng việc:</tspan> A = 2,5 ÷ 3 = 0,83 · B = 2,5 ÷ 4 = 0,63 → tưởng cả hai đều ổn.
+    <tspan font-weight="700" fill="#64748B">Nếu tính riêng từng việc:</tspan> A = 5 ÷ 6 = 0,83 · B = 5 ÷ 8 = 0,63 → tưởng cả hai đều ổn.
   </text>
   <text x="60" y="748" font-size="14" fill="#334155">
     <tspan font-weight="700" fill="#0F172A">Sai vì</tspan> 3 ngày T2–T4 bị cả hai việc dùng chung. W(d) <tspan font-weight="700">cộng dồn</tspan> mọi việc có hạn ≤ d nên phát hiện được B vượt năng lực.
